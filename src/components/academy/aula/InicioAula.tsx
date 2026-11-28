@@ -45,9 +45,11 @@ import type { Route } from 'next';
 // grilla de cursos con la tarjeta de "Cursos Artie".
 
 // Degradado del título: el color principal de la academia.
+// En modo oscuro se mezcla con blanco y en claro con el texto oscuro
+// (--color-white del tema), para que nunca quede pálido.
 const DEGRADADO = [
   'var(--ac-primario)',
-  'color-mix(in srgb, var(--ac-primario) 55%, white)',
+  'color-mix(in srgb, var(--ac-primario) 55%, var(--color-white))',
   'var(--ac-primario)',
 ];
 
@@ -137,14 +139,19 @@ export function InicioAula({
             <div className="relative flex w-full flex-col items-center justify-center gap-4">
               <div className="pointer-events-none absolute -top-24 left-1/2 size-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]" />
               <div className="relative flex flex-col items-center text-center">
+                {/* Como la portada de Artiefy: título grande en dos tonos. */}
+                <h1 className="text-4xl leading-tight font-extrabold text-foreground sm:text-6xl">
+                  Hola, {nombre}
+                </h1>
                 <StudentGradientText
                   colors={DEGRADADO}
-                  className="text-3xl sm:text-5xl"
+                  className="mt-1 text-4xl leading-tight sm:text-6xl"
                 >
-                  Hola, {nombre}
+                  sigue aprendiendo hoy
                 </StudentGradientText>
-                <p className="mt-2 px-4 text-sm text-muted-foreground sm:mt-3 sm:px-0 sm:text-lg">
-                  Encuentra tu próximo curso y continúa donde lo dejaste.
+                <p className="mt-5 max-w-2xl px-4 text-base text-foreground/75 sm:px-0 sm:text-xl">
+                  Encuentra tu próximo curso, continúa donde lo dejaste y
+                  pregúntale al asistente lo que necesites.
                 </p>
               </div>
             </div>

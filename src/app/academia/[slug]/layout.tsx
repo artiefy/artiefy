@@ -7,7 +7,7 @@ import { Loader2 } from 'lucide-react';
 
 import { academiaDeLaPagina } from '~/app/academia/_cache/academia';
 import { MarcaProvider } from '~/components/marca/MarcaProvider';
-import { cssDeMarca, urlLogo } from '~/lib/academy/marca';
+import { cssDeMarca, modoDeFondo, urlLogo } from '~/lib/academy/marca';
 import { obtenerAjustes } from '~/server/academy/ajustes';
 
 import type { Metadata } from 'next';
@@ -71,6 +71,7 @@ async function Marco({ children, params }: Props) {
         logoUrl,
         esAcademia: true,
         colorPrimario: academia.colorPrimario,
+        modoClaro: modoDeFondo(academia.colorFondo) === 'claro',
       }}
     >
       {/* En :root, para que también los tomen los portales (modales,

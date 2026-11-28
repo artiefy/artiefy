@@ -3554,6 +3554,50 @@ export const academyGrupoEstudiantes = pgTable(
   (t) => [unique('academy_grupo_estudiantes_unico').on(t.grupoId, t.userId)]
 );
 
+// Planilla de asistencia de los grupos (como la de Artiefy): fechas de clase
+// y la marca de cada estudiante. SQL: scripts/academy_planilla.sql.
+export const ACADEMY_ASISTENCIA = [
+  'presente',
+  'ausente',
+  'tarde',
+  'excusa',
+] as const;
+
+export const academyGrupoSesiones = pgTable(
+  'academy_grupo_sesiones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    grupoId: integer('grupo_id')
+      .references(() => academyGrupos.id, { onDelete: 'cascade' })
+      .notNull(),
+    fecha: date('fecha').notNull(),
+    titulo: text('titulo'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_grupo_sesiones_grupo_idx').on(t.grupoId, t.fecha)]
+);
+
+export const academyGrupoAsistencia = pgTable(
+  'academy_grupo_asistencia',
+  {
+    id: serial('id').primaryKey(),
+    sesionId: integer('sesion_id')
+      .references(() => academyGrupoSesiones.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    estado: text('estado', { enum: ACADEMY_ASISTENCIA }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_grupo_asistencia_unica').on(t.sesionId, t.userId)]
+);
+
 export const ACADEMY_PAGO_ESTADOS = ['pagado', 'pendiente', 'anulado'] as const;
 
 // Pagos registrados por la academia (cartera de sus estudiantes), en pesos.

@@ -51,12 +51,15 @@ function NetworkScene({
   travel,
   compact,
   color,
+  light = false,
 }: {
   /** Fly the camera with scroll and pointer; off under reduced motion. */
   travel: boolean;
   compact: boolean;
   /** Brand color; null keeps the Artiefy palette. */
   color: string | null;
+  /** Light academy background: draw for a light page. */
+  light?: boolean;
 }) {
   const [network] = useState(
     () =>
@@ -74,8 +77,8 @@ function NetworkScene({
 
   // Academies: the network takes their primary color.
   useEffect(() => {
-    if (color) network.setColor(color);
-  }, [network, color]);
+    if (color) network.setColor(color, light);
+  }, [network, color, light]);
 
   useEffect(() => {
     if (!travel) return;
@@ -176,6 +179,7 @@ export default function NeuralNetworkBackground() {
           travel={!environment.reducedMotion}
           compact={environment.compact}
           color={marca.colorPrimario}
+          light={marca.modoClaro === true}
         />
         {/* Fine dust deep in the scene adds a third depth layer. */}
         <Sparkles

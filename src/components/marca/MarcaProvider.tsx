@@ -16,6 +16,9 @@ export interface Marca {
   // Color principal (#RRGGBB) para lo que no lee las variables CSS, como el
   // fondo 3D. null: los colores de Artiefy.
   colorPrimario: string | null;
+  // Academia con fondo claro: los efectos que brillan sobre oscuro (la red
+  // neuronal del fondo) se dibujan en otro modo para que se vean.
+  modoClaro?: boolean;
 }
 
 const ARTIEFY: Marca = {

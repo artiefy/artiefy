@@ -5,6 +5,7 @@ import {
   Color,
   Group,
   LineSegments,
+  NormalBlending,
   Points,
   ShaderMaterial,
 } from 'three';
@@ -222,13 +223,26 @@ export class NeuralNetwork {
   });
 
   /** Recolors the network with a brand color (academies); links take the
-   * color and nodes a lighter tint of it. */
-  setColor(primary: string) {
+   * color and nodes a lighter tint of it. On a light background additive
+   * blending is invisible, so it switches to normal blending and a darker
+   * tint. */
+  setColor(primary: string, light = false) {
     const base = new Color(primary);
     this.linkMaterial.uniforms.uColor!.value = base;
     this.nodeMaterial.uniforms.uColor!.value = base
       .clone()
-      .lerp(new Color('#ffffff'), 0.35);
+      .lerp(new Color(light ? '#000000' : '#ffffff'), light ? 0.2 : 0.35);
+    if (light) {
+      this.pulseMaterial.uniforms.uColor!.value = base.clone();
+      for (const material of [
+        this.linkMaterial,
+        this.nodeMaterial,
+        this.pulseMaterial,
+      ]) {
+        material.blending = NormalBlending;
+        material.needsUpdate = true;
+      }
+    }
   }
 
   constructor({

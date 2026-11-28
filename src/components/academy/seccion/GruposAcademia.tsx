@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import {
   Folder,
   LayoutGrid,
@@ -26,6 +28,8 @@ import {
   useDatosAcademia,
   useEstudiantesAcademia,
 } from './comun';
+
+import type { Route } from 'next';
 
 // Grupos de la academia: tarjetas con su curso y estudiantes; crear/editar en
 // un modal (nombre, curso y selección de estudiantes).
@@ -187,9 +191,11 @@ export function GruposAcademia({ slug }: { slug: string }) {
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => setEditando(g)}
+              {/* Como en Artiefy: la tarjeta abre la planilla del grupo. */}
+              <Link
+                href={
+                  `/dashboard/super-admin/estudiantes/grupos/${g.id}` as Route
+                }
                 className="block w-full p-4 text-left"
               >
                 <div className="mb-3 flex items-start justify-between gap-2 pr-8">
@@ -214,7 +220,7 @@ export function GruposAcademia({ slug }: { slug: string }) {
                     </span>
                   )}
                 </div>
-              </button>
+              </Link>
             </div>
           ))}
 

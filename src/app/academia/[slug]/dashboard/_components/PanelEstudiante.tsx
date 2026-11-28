@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
 import { EncabezadoAula } from '~/components/academy/aula/EncabezadoAula';
+import { FondoAula } from '~/components/academy/aula/FondoAula';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { GRISES_MODO_OSCURO } from '~/lib/academy/marca';
@@ -43,20 +44,24 @@ export async function PanelEstudiante({
   const previa = cuenta.role !== 'estudiante';
   return (
     <div className="min-h-dvh bg-background text-white">
-      <EncabezadoAula slug={academia.slug} />
-      {previa && (
-        <div className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-sm font-medium text-amber-600">
-          Vista previa del estudiante: ves todos los cursos con las clases
-          abiertas. No se guarda avance ni entregas.{' '}
-          <Link
-            href={RUTA_DASHBOARD[cuenta.role] as Route}
-            className="font-semibold underline"
-          >
-            Volver a mi panel
-          </Link>
-        </div>
-      )}
-      {render({ academia, cuenta, previa })}
+      {/* Constelación de fondo (fixed, z-0); el contenido va encima. */}
+      <FondoAula />
+      <div className="relative z-10">
+        <EncabezadoAula slug={academia.slug} />
+        {previa && (
+          <div className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-sm font-medium text-amber-600">
+            Vista previa del estudiante: ves todos los cursos con las clases
+            abiertas. No se guarda avance ni entregas.{' '}
+            <Link
+              href={RUTA_DASHBOARD[cuenta.role] as Route}
+              className="font-semibold underline"
+            >
+              Volver a mi panel
+            </Link>
+          </div>
+        )}
+        {render({ academia, cuenta, previa })}
+      </div>
       <AsistenteAula slug={academia.slug} />
       {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
           Su fondo es oscuro siempre: con los grises y el blanco originales
