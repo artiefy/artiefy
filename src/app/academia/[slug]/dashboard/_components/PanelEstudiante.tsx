@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
+import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
 import { EncabezadoAula } from '~/components/academy/aula/EncabezadoAula';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import Footer from '~/components/estudiantes/layout/Footer';
@@ -56,6 +57,7 @@ export async function PanelEstudiante({
         </div>
       )}
       {render({ academia, cuenta, previa })}
+      <AsistenteAula slug={academia.slug} />
       {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
           Su fondo es oscuro siempre: con los grises y el blanco originales
           aunque la academia esté en modo claro. */}

@@ -34,6 +34,8 @@ import {
   type TarjetaPrograma,
 } from '~/server/academy/aula';
 
+import { EVENTO_PREGUNTA } from './AsistenteAula';
+
 import type { Route } from 'next';
 
 // Inicio del estudiante de una academia: el mismo /estudiantes de Artiefy
@@ -65,6 +67,15 @@ const fechaCorta = (iso: string) =>
   });
 
 const urlCurso = (id: number) => `/dashboard/student/cursos/${id}` as Route;
+
+/** Abre el asistente de IA (AsistenteAula) y le hace la pregunta. */
+const preguntarAlAsistente = (pregunta: string) => {
+  const limpio = pregunta.trim();
+  if (!limpio) return;
+  window.dispatchEvent(
+    new CustomEvent<string>(EVENTO_PREGUNTA, { detail: limpio })
+  );
+};
 
 export function InicioAula({
   nombre,
@@ -138,7 +149,11 @@ export function InicioAula({
               </div>
             </div>
             <form
-              onSubmit={(e) => e.preventDefault()}
+              // Como en Artiefy: Enter (o la lupa) le pregunta al asistente.
+              onSubmit={(e) => {
+                e.preventDefault();
+                preguntarAlAsistente(busqueda);
+              }}
               className="relative flex w-full flex-col items-center space-y-2 px-4"
             >
               <div className="relative w-full max-w-[700px]">
@@ -150,13 +165,19 @@ export function InicioAula({
                   aria-label="Buscar cursos"
                   className="w-full rounded-xl border-[1.5px] border-border bg-card py-4 pr-12 pl-6 text-[13px] font-medium text-foreground shadow-[0_0_20px_color-mix(in_srgb,var(--ac-primario)_30%,transparent),0_0_40px_color-mix(in_srgb,var(--ac-primario)_10%,transparent)] transition-all duration-300 placeholder:text-muted-foreground focus:shadow-[0_0_25px_color-mix(in_srgb,var(--ac-primario)_50%,transparent),0_0_50px_color-mix(in_srgb,var(--ac-primario)_20%,transparent)] focus:outline-none"
                 />
-                <svg
-                  viewBox="0 0 24 24"
-                  className="absolute top-1/2 right-4 size-5 -translate-y-1/2 fill-primary"
-                  aria-hidden="true"
+                <button
+                  type="submit"
+                  aria-label="Preguntar al asistente"
+                  className="absolute top-1/2 right-4 -translate-y-1/2"
                 >
-                  <path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z" />
-                </svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-5 fill-primary"
+                    aria-hidden="true"
+                  >
+                    <path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z" />
+                  </svg>
+                </button>
               </div>
               <p className="mt-3 text-center text-sm text-muted-foreground">
                 Aprende a tu ritmo y{' '}
@@ -468,6 +489,15 @@ export function InicioAula({
                   {filtro === 'mios'
                     ? 'Aún no estás matriculado en ningún curso.'
                     : 'No hay cursos que coincidan.'}
+                  {q && (
+                    <button
+                      type="button"
+                      onClick={() => preguntarAlAsistente(busqueda)}
+                      className="mt-3 block w-full font-semibold text-primary hover:underline"
+                    >
+                      Preguntarle al asistente: “{busqueda.trim()}”
+                    </button>
+                  )}
                 </p>
               ) : (
                 <RevealStagger className="relative z-0 mb-8 grid grid-cols-1 gap-4 px-8 sm:grid-cols-2 lg:grid-cols-4 lg:px-26">
