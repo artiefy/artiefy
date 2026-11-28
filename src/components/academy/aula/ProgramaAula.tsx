@@ -13,6 +13,8 @@ import {
 
 import { type ProgramaEstudiante } from '~/server/academy/aula';
 
+import { BotonInscribirse } from './BotonInscribirse';
+
 import type { Route } from 'next';
 
 // Detalle de un programa para el estudiante de una academia (como
@@ -26,7 +28,15 @@ const chip =
 const s3 = (key: string | null) =>
   key ? `${process.env.NEXT_PUBLIC_AWS_S3_URL}/${key}` : null;
 
-export function ProgramaAula({ datos }: { datos: ProgramaEstudiante }) {
+export function ProgramaAula({
+  datos,
+  slug,
+  previa = false,
+}: {
+  datos: ProgramaEstudiante;
+  slug: string;
+  previa?: boolean;
+}) {
   const portada = s3(datos.coverImageKey);
   const siguiente = datos.cursos.find(
     (c) => c.matriculado && c.porcentaje < 100
@@ -197,10 +207,11 @@ export function ProgramaAula({ datos }: { datos: ProgramaEstudiante }) {
                 )}
               </>
             ) : (
-              <p className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 text-center text-sm text-muted-foreground">
-                Aún no estás matriculado en los cursos de este programa. Pide a
-                la academia que te matricule.
-              </p>
+              <BotonInscribirse
+                slug={slug}
+                programaId={datos.id}
+                previa={previa}
+              />
             )}
           </div>
         </aside>

@@ -701,7 +701,7 @@ export async function certificadoEstudiante(
 // ------------------------------------------------------------ Programas ---
 
 /** Programas activos de la academia con sus cursos visibles. */
-async function programasConCursos(academyId: number) {
+export async function programasConCursos(academyId: number) {
   const [programas, cursos] = await Promise.all([
     db
       .select({

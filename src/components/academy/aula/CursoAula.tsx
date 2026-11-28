@@ -29,6 +29,7 @@ import {
 import { cn } from '~/lib/utils';
 import { type CursoEstudiante } from '~/server/academy/aula';
 
+import { BotonInscribirse } from './BotonInscribirse';
 import { OpinionesCurso } from './ComentariosAula';
 import { ForoCurso, ProyectosCurso } from './ForoProyectosAula';
 
@@ -477,10 +478,12 @@ export function CursoAula({
                 ) : null}
               </>
             ) : (
-              <p className="rounded-xl border border-white/10 bg-white/5 p-4 text-center text-sm text-white/60">
-                No estás matriculado en este curso. Pide a la academia que te
-                matricule para ver sus clases.
-              </p>
+              <BotonInscribirse
+                slug={slug}
+                courseId={curso.id}
+                precio={curso.individualPrice}
+                previa={previa}
+              />
             )}
           </div>
         </aside>

@@ -20,6 +20,7 @@ export default function ProgramaPage({ params }: Props) {
         render={({ academia, cuenta, previa }) => (
           <Programa
             academyId={academia.id}
+            slug={academia.slug}
             userId={cuenta.userId}
             previa={previa}
             params={params}
@@ -32,11 +33,13 @@ export default function ProgramaPage({ params }: Props) {
 
 async function Programa({
   academyId,
+  slug,
   userId,
   previa,
   params,
 }: {
   academyId: number;
+  slug: string;
   userId: string;
   previa: boolean;
   params: Props['params'];
@@ -45,5 +48,5 @@ async function Programa({
   if (!Number.isInteger(id)) notFound();
   const datos = await programaEstudiante(academyId, userId, id, previa);
   if (!datos) notFound();
-  return <ProgramaAula datos={datos} />;
+  return <ProgramaAula datos={datos} slug={slug} previa={previa} />;
 }
