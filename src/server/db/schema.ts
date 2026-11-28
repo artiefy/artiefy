@@ -3598,6 +3598,23 @@ export const academyGrupoAsistencia = pgTable(
   (t) => [unique('academy_grupo_asistencia_unica').on(t.sesionId, t.userId)]
 );
 
+// Cursos "Top" y "Destacados" de una academia (como is_top / is_featured de
+// Artiefy): tabla aparte para no tocar academy_courses.
+export const academyCursosDestacados = pgTable(
+  'academy_cursos_destacados',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    courseId: integer('course_id')
+      .references(() => academyCourses.id, { onDelete: 'cascade' })
+      .notNull(),
+    tipo: text('tipo').notNull(), // 'top' | 'destacado'
+  },
+  (t) => [unique('academy_cursos_destacados_unica').on(t.courseId, t.tipo)]
+);
+
 export const ACADEMY_PAGO_ESTADOS = ['pagado', 'pendiente', 'anulado'] as const;
 
 // Pagos registrados por la academia (cartera de sus estudiantes), en pesos.

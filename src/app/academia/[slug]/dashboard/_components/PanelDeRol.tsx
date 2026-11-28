@@ -112,8 +112,16 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
       items: [
         { title: 'Todos los Cursos', link: '/dashboard/super-admin/cursos' },
         {
+          title: 'Top / Destacados',
+          link: '/dashboard/super-admin/cursos/destacados',
+        },
+        {
           title: 'Configuraciones',
           link: '/dashboard/super-admin/cursos/configuraciones',
+        },
+        {
+          title: 'Parámetros',
+          link: '/dashboard/super-admin/cursos/parametros',
         },
       ],
     },

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import { InicioAula } from '~/components/academy/aula/InicioAula';
 import { inicioEstudiante, programasEstudiante } from '~/server/academy/aula';
+import { idsDestacados } from '~/server/academy/destacados';
 
 import { PanelEstudiante } from '../_components/PanelEstudiante';
 
@@ -39,9 +40,17 @@ async function Inicio({
   userId: string;
   nombre: string;
 }) {
-  const [datos, programas] = await Promise.all([
+  const [datos, programas, marcados] = await Promise.all([
     inicioEstudiante(academyId, userId, previa),
     programasEstudiante(academyId),
+    idsDestacados(academyId),
   ]);
-  return <InicioAula nombre={nombre} datos={datos} programas={programas} />;
+  return (
+    <InicioAula
+      nombre={nombre}
+      datos={datos}
+      programas={programas}
+      topIds={marcados.top}
+    />
+  );
 }

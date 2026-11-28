@@ -34,6 +34,7 @@ import {
   useCursosAcademia,
   useDatosAcademia,
 } from './seccion/comun';
+import { CarteraEstudianteAcademia } from './CarteraEstudianteAcademia';
 
 // "Gestión de Estudiantes" de una academia: la misma pantalla que "Gestión de
 // Builders" de Artiefy (programs/enrolled_users): barra de acciones, chips de
@@ -409,6 +410,7 @@ export function ListaEstudiantesAcademia({
     cursos: cursosAcademia.map((c) => ({ id: c.id, title: c.title })),
   };
   const [cursosDe, setCursosDe] = useState<string | null>(null);
+  const [carteraDe, setCarteraDe] = useState<string | null>(null);
 
   // Acción de una fila contra el API de estudiantes (grupos, correo).
   const accionFila = async (cuerpo: Record<string, unknown>, ok: string) => {
@@ -960,6 +962,7 @@ export function ListaEstudiantesAcademia({
                               cuenta: (activo) =>
                                 void cambiarCuenta(e.userId, activo),
                               verCursos: () => setCursosDe(e.userId),
+                              verCartera: () => setCarteraDe(e.userId),
                             }}
                           />
                         </td>
@@ -1136,6 +1139,15 @@ export function ListaEstudiantesAcademia({
         />
       )}
 
+      {carteraDe && (
+        <CarteraEstudianteAcademia
+          slug={slug}
+          userId={carteraDe}
+          onClose={() => setCarteraDe(null)}
+          onCambio={() => void mutate()}
+        />
+      )}
+
       {modal === 'comentarios' && seleccionados[0] && (
         <Comentarios
           slug={slug}
@@ -1184,6 +1196,7 @@ export interface AccionesCelda {
   matricular: (courseIds: number[]) => void;
   cuenta: (activo: boolean) => void;
   verCursos: () => void;
+  verCartera: () => void;
 }
 
 /** Fecha: muestra la fecha larga; al hacer clic se edita (FechaCelda). */
@@ -1463,6 +1476,14 @@ function Celda({
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={acciones.verCartera}
+            title="Ver cartera y factura"
+            className="ml-1.5 rounded-full px-2 py-1 text-xs font-semibold text-[var(--ac-primario)] hover:bg-[var(--ac-primario)]/10"
+          >
+            Ver
+          </button>
         </div>
       );
   }

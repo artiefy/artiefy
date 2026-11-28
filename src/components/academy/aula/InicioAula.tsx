@@ -83,10 +83,13 @@ export function InicioAula({
   nombre,
   datos,
   programas,
+  topIds = [],
 }: {
   nombre: string;
   datos: InicioEstudiante;
   programas: TarjetaPrograma[];
+  // Cursos marcados "Top" por el super-admin (Top / Destacados).
+  topIds?: number[];
 }) {
   const { misCursos, todos } = datos;
   const [busqueda, setBusqueda] = useState('');
@@ -126,9 +129,16 @@ export function InicioAula({
     (p) =>
       !q || normalizeSearch(`${p.title} ${p.description ?? ''}`).includes(q)
   );
-  const top = [...todos]
-    .sort((a, b) => b.rating - a.rating || (a.createdAt < b.createdAt ? 1 : -1))
-    .slice(0, 10);
+  // Como Artiefy: los marcados "Top"; si la academia no marcó ninguno, los
+  // mejor calificados.
+  const marcados = todos.filter((c) => topIds.includes(c.id));
+  const top = (
+    marcados.length
+      ? marcados
+      : [...todos].sort(
+          (a, b) => b.rating - a.rating || (a.createdAt < b.createdAt ? 1 : -1)
+        )
+  ).slice(0, 10);
 
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden pb-16">
