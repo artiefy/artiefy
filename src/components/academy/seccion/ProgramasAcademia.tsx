@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import { Layers, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -15,10 +17,12 @@ import {
   useDatosAcademia,
 } from './comun';
 
+import type { Route } from 'next';
+
 // Programas de la academia (como "Todos los programas" de Artiefy): tarjetas
 // con sus cursos, crear/editar en un modal y eliminar con confirmación.
 
-interface Programa {
+export interface Programa {
   id: number;
   title: string;
   description: string | null;
@@ -75,7 +79,13 @@ export function ProgramasAcademia({ slug }: { slug: string }) {
                   <Layers className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-white">{p.title}</h3>
+                  {/* Como en Artiefy: el programa abre su detalle. */}
+                  <Link
+                    href={`/dashboard/super-admin/programas/${p.id}` as Route}
+                    className="font-bold text-white hover:text-[var(--ac-primario)] hover:underline"
+                  >
+                    {p.title}
+                  </Link>
                   {!p.isActive && (
                     <span className="text-xs text-white/50">Inactivo</span>
                   )}
@@ -163,7 +173,7 @@ export function ProgramasAcademia({ slug }: { slug: string }) {
   );
 }
 
-function FormularioPrograma({
+export function FormularioPrograma({
   api,
   programa,
   cursos,
