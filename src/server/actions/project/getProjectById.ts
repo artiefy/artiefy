@@ -1,5 +1,6 @@
 'use server';
 
+import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
 
 import { db } from '~/server/db';
@@ -81,6 +82,21 @@ export interface ProjectDetail {
    * status, for projects created by Artie; null for wizard projects.
    */
   plan?: ProjectPlanView | null;
+}
+
+/**
+ * Deliverables of a project created by Artie hold the owner's work and the
+ * Coach review: only the owner gets them, even on a public project. This
+ * runs as a server action too, so the viewer comes from the session, never
+ * from an argument.
+ */
+async function viewerOwnsProject(ownerId: string): Promise<boolean> {
+  try {
+    const { userId } = await auth();
+    return userId === ownerId;
+  } catch {
+    return false;
+  }
 }
 
 // Obtener un proyecto específico por ID, incluyendo objetivos y actividades
@@ -208,7 +224,9 @@ export async function getProjectById(
     publicComment: false,
     dias_necesarios: project.dias_necesarios ?? undefined, // <-- Añadido
     dias_estimados: project.dias_estimados ?? undefined, // <-- Añadido
-    plan: await getProjectPlan(project.id, project.userId),
+    plan: await getProjectPlan(project.id, project.userId, () =>
+      viewerOwnsProject(project.userId)
+    ),
   };
 
   const hasBasicInfo = Boolean(
@@ -249,8 +267,6 @@ export async function getProjectById(
   ].filter(Boolean).length;
 
   projectDetail.progressPercentage = Math.round((completedSections / 7) * 100);
-
-  console.info(`[getProjectById] Returning project:`, projectDetail);
 
   return projectDetail;
 }

@@ -45,11 +45,14 @@ const toReview = (value: string | null): DeliveryReviewStatus | null =>
 /**
  * The plan of a project created by Artie, or null for a project made with
  * the wizard (its objectives carry no status). Deliverables are the
- * owner's: a user project is worked by the person who created it.
+ * owner's: a user project is worked by the person who created it. They hold
+ * the owner's own work and the Coach review, so they are read only when
+ * `canSeeDeliveries` says the viewer may see them (asked only for a plan).
  */
 export async function getProjectPlan(
   projectId: number,
-  ownerId: string
+  ownerId: string,
+  canSeeDeliveries: () => Promise<boolean>
 ): Promise<ProjectPlanView | null> {
   const objectives = await withRetry(() =>
     db
@@ -74,7 +77,7 @@ export async function getProjectPlan(
   );
   const activityIds = activities.map((activity) => activity.id);
   const deliveries =
-    activityIds.length > 0
+    activityIds.length > 0 && (await canSeeDeliveries())
       ? await withRetry(() =>
           db
             .select()
