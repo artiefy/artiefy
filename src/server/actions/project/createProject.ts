@@ -1,16 +1,13 @@
 'use server';
 
-import { currentUser } from '@clerk/nextjs/server';
-import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   projectActivities,
   projects,
   projectSchedule,
   specificObjectives,
-  users,
 } from '~/server/db/schema';
+import { ensureDbUser } from '~/server/projects/ensureDbUser';
 import { stripWrappingQuotes } from '~/utils/projectTitle';
 
 interface ProjectData {
@@ -57,55 +54,8 @@ interface ProjectData {
 export async function createProject(
   projectData: ProjectData
 ): Promise<{ id: number }> {
-  const user = await currentUser();
-
-  if (!user?.id) {
-    throw new Error('Usuario no autenticado');
-  }
-  const UserId = user.id;
-  console.log('🟡 Datos recibidos:', UserId);
-
-  // Verificar si el usuario existe en la base de datos, si no, crearlo (igual que enrollInCourse)
-  let dbUser = await db.query.users.findFirst({
-    where: eq(users.id, UserId),
-  });
-
-  if (!dbUser) {
-    const primaryEmail = user.emailAddresses.find(
-      (email) => email.id === user.primaryEmailAddressId
-    );
-
-    if (!primaryEmail?.emailAddress) {
-      throw new Error('No se pudo obtener el email del usuario');
-    }
-
-    try {
-      await db.insert(users).values({
-        id: UserId,
-        name:
-          user.firstName && user.lastName
-            ? `${user.firstName} ${user.lastName}`
-            : (user.firstName ?? 'Usuario'),
-        email: primaryEmail.emailAddress,
-        role: 'estudiante',
-        subscriptionStatus: 'inactive', // o 'active' si aplica lógica de suscripción
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-
-      // Verificar que el usuario se creó correctamente
-      dbUser = await db.query.users.findFirst({
-        where: eq(users.id, UserId),
-      });
-
-      if (!dbUser) {
-        throw new Error('Error al crear el usuario en la base de datos');
-      }
-    } catch (error) {
-      console.error('Error creating user:', error);
-      throw new Error('Error al crear el usuario en la base de datos');
-    }
-  }
+  // Ensures the `users` row exists (same as enrollInCourse).
+  const UserId = await ensureDbUser();
 
   const normalizeDate = (value?: string | null) => {
     if (!value) return null;

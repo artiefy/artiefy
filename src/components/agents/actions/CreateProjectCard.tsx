@@ -14,7 +14,6 @@ import {
 import { savePendingArtieDraft } from '~/lib/projects/pendingArtieDraft';
 
 import { ActionCard } from './ActionCard';
-import { formatGoalDate } from './ProjectFormCard';
 
 import type { ArtieActionState } from './types';
 import type { ArtieProjectDraft } from '~/lib/agents/artieActions';
@@ -179,7 +178,31 @@ export function CreateProjectCard({
   );
 }
 
+const shortDate = new Intl.DateTimeFormat('es-CO', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** "2 dic – 15 dic" from two YYYY-MM-DD dates; '' when either is missing. */
+function formatRange(startDate?: string, endDate?: string): string {
+  if (!startDate || !endDate) return '';
+  const format = (isoDate: string) => {
+    const date = new Date(`${isoDate}T12:00:00Z`);
+    return Number.isNaN(date.getTime())
+      ? isoDate
+      : shortDate.format(date).replace('.', '');
+  };
+  return `${format(startDate)} – ${format(endDate)}`;
+}
+
+/**
+ * The plan exactly as it will be saved: the dates come from the server's
+ * schedule (stamped by the chat route), so the project page shows the same.
+ */
 function ProjectSummary({ draft }: { draft: ArtieProjectDraft }) {
+  const projectRange = formatRange(draft.fecha_inicio, draft.fecha_fin);
+
   return (
     <div className="space-y-3">
       {draft.problema ? (
@@ -188,70 +211,85 @@ function ProjectSummary({ draft }: { draft: ArtieProjectDraft }) {
         </p>
       ) : null}
 
-      {draft.modo || draft.horas_semana || draft.fecha_meta ? (
+      {draft.modo || draft.horas_semana || projectRange ? (
         <p className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           {draft.modo ? <span>Modo {draft.modo}</span> : null}
           {draft.horas_semana ? (
             <span>{draft.horas_semana} h por semana</span>
           ) : null}
-          {draft.fecha_meta ? (
-            <span>Primer cobro: {formatGoalDate(draft.fecha_meta)}</span>
-          ) : null}
+          {projectRange ? <span>{projectRange}</span> : null}
         </p>
       ) : null}
 
       {draft.objetivos.length > 0 ? (
         <ol className="space-y-2.5">
-          {draft.objetivos.map((objective, index) => (
-            <li
-              key={`${index}-${objective.titulo}`}
-              className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
-            >
-              <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-foreground">
-                <span className="text-primary">{index + 1}.</span>
-                {objective.titulo}
-                {objective.estado === 'listo' ? (
-                  <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">
-                    Listo
-                  </span>
-                ) : null}
-                {objective.es_cobro ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
-                    <Coins aria-hidden="true" className="size-2.5" />
-                    Primer cobro
-                  </span>
-                ) : null}
-              </p>
-              {objective.listo_cuando ? (
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  Listo cuando: {objective.listo_cuando}
+          {draft.objetivos.map((objective, index) => {
+            const objectiveRange = formatRange(
+              objective.fecha_inicio,
+              objective.fecha_fin
+            );
+            return (
+              <li
+                key={`${index}-${objective.titulo}`}
+                className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+              >
+                <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-foreground">
+                  <span className="text-primary">{index + 1}.</span>
+                  {objective.titulo}
+                  {objective.es_cobro ? (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
+                      <Coins aria-hidden="true" className="size-2.5" />
+                      Primer cobro
+                    </span>
+                  ) : null}
                 </p>
-              ) : null}
-              {objective.actividades.length > 0 ? (
-                <ul className="mt-2 space-y-1">
-                  {objective.actividades.map((activity, activityIndex) => (
-                    <li
-                      key={`${activityIndex}-${activity.titulo}`}
-                      className="flex items-start gap-1.5 text-[11px] text-foreground/85"
-                    >
-                      {activity.estado === 'listo' ? (
-                        <CircleCheck
-                          aria-label="Lista"
-                          className="mt-px size-3 shrink-0 text-emerald-400"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="mt-1.5 size-1 shrink-0 rounded-full bg-white/40"
-                        />
-                      )}
-                      {activity.titulo}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </li>
-          ))}
+                {objective.logro_esperado ? (
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Logro esperado: {objective.logro_esperado}
+                  </p>
+                ) : null}
+                {objectiveRange ? (
+                  <p className="mt-0.5 text-[10px] text-muted-foreground/80">
+                    {objectiveRange}
+                  </p>
+                ) : null}
+                {objective.actividades.length > 0 ? (
+                  <ul className="mt-2 space-y-1">
+                    {objective.actividades.map((activity, activityIndex) => {
+                      const isCurrent = index === 0 && activityIndex === 0;
+                      const activityRange = formatRange(
+                        activity.fecha_inicio,
+                        activity.fecha_fin
+                      );
+                      return (
+                        <li
+                          key={`${activityIndex}-${activity.titulo}`}
+                          className="flex items-start gap-1.5 text-[11px] text-foreground/85"
+                        >
+                          <span className="shrink-0 font-semibold text-primary/80 tabular-nums">
+                            {index + 1}.{activityIndex + 1}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            {activity.titulo}
+                            {isCurrent ? (
+                              <span className="ml-1.5 rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300">
+                                En progreso
+                              </span>
+                            ) : null}
+                          </span>
+                          {activityRange ? (
+                            <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
+                              {activityRange}
+                            </span>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
         </ol>
       ) : null}
     </div>

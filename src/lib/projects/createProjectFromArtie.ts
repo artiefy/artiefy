@@ -6,7 +6,6 @@ import { ensureCanCreateProject } from '~/lib/projects/ensureCanCreateProject';
 import type {
   ArtieChatMode,
   ArtieProjectDraft,
-  ArtieProjectObjective,
 } from '~/lib/agents/artieActions';
 
 /** What the `crear_proyecto` card shows once the attempt settles. */
@@ -29,9 +28,6 @@ interface CreatedProjectRecord {
  */
 const CREATED_STORAGE_KEY = 'artiefy.artie-created-projects';
 const MAX_CREATED_RECORDS = 50;
-
-/** Same project type the wizard and the idea generator save. */
-const PROJECT_TYPE = 'Individual';
 
 /** Attempts still travelling, so a double click shares one request. */
 const inFlight = new Map<string, Promise<ArtieCreationResult>>();
@@ -190,26 +186,6 @@ async function pickCategoryId(text: string): Promise<number | undefined> {
   }
 }
 
-/** Ends a sentence with a period unless it already has punctuation. */
-const sentence = (value: string) =>
-  /[.!?…]$/u.test(value) ? value : `${value}.`;
-
-/**
- * Specific objectives have a single text column, so the "done when" line
- * Artie writes for each one travels inside that text.
- */
-const objectiveText = (objective: ArtieProjectObjective) =>
-  objective.listo_cuando
-    ? `${sentence(objective.titulo)} Listo cuando: ${objective.listo_cuando}`
-    : objective.titulo;
-
-const localIsoDate = (date: Date) =>
-  [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-');
-
 const toChatMode = (
   draft: ArtieProjectDraft,
   fallback: ArtieChatMode | null
@@ -235,60 +211,19 @@ async function postProject(
   }
 
   const mode = toChatMode(draft, fallbackMode);
-  const client = draft.cliente ? `Cliente: ${sentence(draft.cliente)}` : '';
-  const description =
-    draft.descripcion ??
-    [draft.problema ? sentence(draft.problema) : '', client]
-      .filter(Boolean)
-      .join(' ');
-  // The last objective is the first charge, which is what the whole project
-  // is for: it doubles as the general objective.
-  const goal =
-    draft.objetivos.find((objective) => objective.es_cobro) ??
-    draft.objetivos.at(-1);
   const categoryId = await pickCategoryId(
     `${draft.titulo} ${draft.problema} ${draft.cliente}`
   );
 
-  const today = localIsoDate(new Date());
-  const hasGoalDate = Boolean(draft.fecha_meta && draft.fecha_meta >= today);
-
-  const payload = {
-    name: draft.titulo,
-    description: description || draft.titulo,
-    planteamiento: draft.problema || draft.titulo,
-    justificacion: client,
-    objetivo_general: goal?.titulo ?? '',
-    type_project: PROJECT_TYPE,
-    categoryId,
-    fechaInicio: hasGoalDate ? today : undefined,
-    fechaFin: hasGoalDate ? draft.fecha_meta : undefined,
-    objetivos_especificos: draft.objetivos.map((objective, index) => ({
-      id: `artie_${index}`,
-      title: objectiveText(objective),
-      activities: objective.actividades.map((activity) => activity.titulo),
-    })),
-  };
-
-  // Same rule as the idea generator: a field that could not be filled keeps
-  // the project as a lenient draft instead of failing the save.
-  const isComplete = Boolean(
-    payload.planteamiento &&
-    payload.justificacion &&
-    payload.objetivo_general &&
-    categoryId
-  );
-
+  // The server re-parses the draft, checks its structure and lays out the
+  // schedule; the browser only says which card it came from.
   let response: Response;
   try {
-    response = await fetch(
-      isComplete ? '/api/projects' : '/api/projects?draft=true',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }
-    );
+    response = await fetch('/api/projects/artie', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draft, categoryId, mode }),
+    });
   } catch {
     return {
       status: 'error',
@@ -301,14 +236,27 @@ async function postProject(
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as {
       error?: string;
+      issues?: unknown;
     } | null;
-    return response.status === 403
-      ? {
-          status: 'blocked',
-          message:
-            data?.error ?? 'Tu plan actual no te deja crear más proyectos.',
-        }
-      : { status: 'error', message: 'No se pudo guardar tu proyecto.' };
+    if (response.status === 403) {
+      return {
+        status: 'blocked',
+        message:
+          data?.error ?? 'Tu plan actual no te deja crear más proyectos.',
+      };
+    }
+    // The chat already sends a broken plan back to Artie; this only happens
+    // when Artie could not fix it, so the card says what is still wrong.
+    if (response.status === 422 && Array.isArray(data?.issues)) {
+      const issues = data.issues.filter(
+        (issue): issue is string => typeof issue === 'string'
+      );
+      return {
+        status: 'error',
+        message: `Pídele a Artie que ajuste el plan: ${issues.join(' ')}`,
+      };
+    }
+    return { status: 'error', message: 'No se pudo guardar tu proyecto.' };
   }
 
   const data = (await response.json().catch(() => null)) as {
@@ -331,8 +279,9 @@ async function postProject(
 }
 
 /**
- * Creates the project Artie drafted in the chat, through the same
- * `POST /api/projects` and plan gate as every other creation path. `key`
+ * Creates the project Artie drafted in the chat through
+ * `POST /api/projects/artie`, behind the same plan gate as every other
+ * creation path. `key`
  * identifies the card: a project already created for it is returned as is,
  * and a second call while the first is still running shares its request.
  */

@@ -24,14 +24,26 @@ export type ArtieProjectMode = 'Guiado' | 'Copiloto';
 export interface ArtieProjectActivity {
   titulo: string;
   estado: ArtieItemStatus;
+  descripcion: string;
+  /** What has to be handed in for the activity to count as completed. */
+  resultado_esperado: string;
+  /** Estimated hours of work; weights the activity in the schedule. */
+  horas?: number;
+  /** YYYY-MM-DD, stamped by the server from the schedule, never by Artie. */
+  fecha_inicio?: string;
+  fecha_fin?: string;
 }
 
 export interface ArtieProjectObjective {
   titulo: string;
-  listo_cuando: string;
+  /** Met when every activity of the objective is completed. */
+  logro_esperado: string;
   estado: ArtieItemStatus;
   nota?: string;
   es_cobro?: boolean;
+  /** YYYY-MM-DD, stamped by the server from the schedule, never by Artie. */
+  fecha_inicio?: string;
+  fecha_fin?: string;
   actividades: ArtieProjectActivity[];
 }
 
@@ -40,10 +52,16 @@ export interface ArtieProjectDraft {
   problema: string;
   cliente: string;
   descripcion?: string;
+  supuestos: string[];
+  tipo_proyecto?: string;
+  punto_partida?: string;
+  tipo_cliente?: string;
   modo?: ArtieProjectMode;
   horas_semana?: number;
   /** YYYY-MM-DD. */
-  fecha_meta?: string;
+  fecha_inicio?: string;
+  /** YYYY-MM-DD; also read from the older `fecha_meta`. */
+  fecha_fin?: string;
   objetivos: ArtieProjectObjective[];
 }
 
@@ -180,38 +198,67 @@ function lenientList<T>(item: z.ZodType<T>) {
 
 const nonEmptyText = text.refine((value) => value.length > 0);
 
+/**
+ * Copies an older key onto its current name when the current one is absent,
+ * so replies from the previous tool schema keep parsing.
+ */
+const renamed = (from: string, to: string) =>
+  loose.transform((value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return value;
+    }
+    const record = value as Record<string, unknown>;
+    return record[to] === undefined ? { ...record, [to]: record[from] } : value;
+  });
+
 const activity = loose
   .transform((value) => (typeof value === 'string' ? { titulo: value } : value))
   .pipe(
     z.object({
       titulo: nonEmptyText,
       estado: status,
+      descripcion: text,
+      resultado_esperado: text,
+      horas: optionalNumber,
+      fecha_inicio: goalDate,
+      fecha_fin: goalDate,
     })
   );
 
-const objective = z.object({
-  titulo: nonEmptyText,
-  listo_cuando: text,
-  estado: status,
-  nota: optionalText,
-  es_cobro: flag,
-  actividades: lenientList(activity).transform((list) =>
-    list.slice(0, ARTIE_MAX_ACTIVITIES_PER_OBJECTIVE)
-  ),
-});
+const objective = renamed('listo_cuando', 'logro_esperado').pipe(
+  z.object({
+    titulo: nonEmptyText,
+    logro_esperado: text,
+    estado: status,
+    nota: optionalText,
+    es_cobro: flag,
+    fecha_inicio: goalDate,
+    fecha_fin: goalDate,
+    actividades: lenientList(activity).transform((list) =>
+      list.slice(0, ARTIE_MAX_ACTIVITIES_PER_OBJECTIVE)
+    ),
+  })
+);
 
-const project = z.object({
-  titulo: nonEmptyText,
-  problema: text,
-  cliente: text,
-  descripcion: optionalText,
-  modo: projectMode,
-  horas_semana: optionalNumber,
-  fecha_meta: goalDate,
-  objetivos: lenientList(objective).transform((list) =>
-    list.slice(0, ARTIE_MAX_OBJECTIVES)
-  ),
-});
+const project = renamed('fecha_meta', 'fecha_fin').pipe(
+  z.object({
+    titulo: nonEmptyText,
+    problema: text,
+    cliente: text,
+    descripcion: optionalText,
+    supuestos: lenientList(nonEmptyText),
+    tipo_proyecto: optionalText,
+    punto_partida: optionalText,
+    tipo_cliente: optionalText,
+    modo: projectMode,
+    horas_semana: optionalNumber,
+    fecha_inicio: goalDate,
+    fecha_fin: goalDate,
+    objetivos: lenientList(objective).transform((list) =>
+      list.slice(0, ARTIE_MAX_OBJECTIVES)
+    ),
+  })
+);
 
 const criterion = z.object({
   nombre: nonEmptyText,
@@ -243,6 +290,15 @@ const actionSchema = z.discriminatedUnion('type', [
     proyecto: project,
   }),
 ]);
+
+/**
+ * Parses a project draft posted back by the browser. The server re-parses
+ * it instead of trusting the card's copy. Returns null when it is unusable.
+ */
+export function parseArtieProjectDraft(raw: unknown): ArtieProjectDraft | null {
+  const parsed = project.safeParse(raw);
+  return parsed.success ? (parsed.data as ArtieProjectDraft) : null;
+}
 
 /**
  * Validates the `actions` list of an n8n reply. Never throws: an unknown or
