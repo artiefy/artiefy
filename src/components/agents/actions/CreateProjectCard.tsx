@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { savePendingArtieDraft } from '~/lib/projects/pendingArtieDraft';
+import { formatPlanRange } from '~/lib/projects/planDates';
 
 import { ActionCard } from './ActionCard';
 
@@ -178,30 +179,12 @@ export function CreateProjectCard({
   );
 }
 
-const shortDate = new Intl.DateTimeFormat('es-CO', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-/** "2 dic – 15 dic" from two YYYY-MM-DD dates; '' when either is missing. */
-function formatRange(startDate?: string, endDate?: string): string {
-  if (!startDate || !endDate) return '';
-  const format = (isoDate: string) => {
-    const date = new Date(`${isoDate}T12:00:00Z`);
-    return Number.isNaN(date.getTime())
-      ? isoDate
-      : shortDate.format(date).replace('.', '');
-  };
-  return `${format(startDate)} – ${format(endDate)}`;
-}
-
 /**
  * The plan exactly as it will be saved: the dates come from the server's
  * schedule (stamped by the chat route), so the project page shows the same.
  */
 function ProjectSummary({ draft }: { draft: ArtieProjectDraft }) {
-  const projectRange = formatRange(draft.fecha_inicio, draft.fecha_fin);
+  const projectRange = formatPlanRange(draft.fecha_inicio, draft.fecha_fin);
 
   return (
     <div className="space-y-3">
@@ -224,7 +207,7 @@ function ProjectSummary({ draft }: { draft: ArtieProjectDraft }) {
       {draft.objetivos.length > 0 ? (
         <ol className="space-y-2.5">
           {draft.objetivos.map((objective, index) => {
-            const objectiveRange = formatRange(
+            const objectiveRange = formatPlanRange(
               objective.fecha_inicio,
               objective.fecha_fin
             );
@@ -257,7 +240,7 @@ function ProjectSummary({ draft }: { draft: ArtieProjectDraft }) {
                   <ul className="mt-2 space-y-1">
                     {objective.actividades.map((activity, activityIndex) => {
                       const isCurrent = index === 0 && activityIndex === 0;
-                      const activityRange = formatRange(
+                      const activityRange = formatPlanRange(
                         activity.fecha_inicio,
                         activity.fecha_fin
                       );

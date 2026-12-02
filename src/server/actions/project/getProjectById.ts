@@ -10,6 +10,9 @@ import {
   projectSchedule,
   specificObjectives,
 } from '~/server/db/schema';
+import { getProjectPlan } from '~/server/projects/getProjectPlan';
+
+import type { ProjectPlanView } from '~/lib/projects/projectPlanView';
 
 export interface ProjectDetail {
   publicComment: boolean;
@@ -73,6 +76,11 @@ export interface ProjectDetail {
   tipo_visualizacion?: 'meses' | 'dias';
   dias_necesarios?: number; // <-- Añadido
   dias_estimados?: number; // <-- Añadido
+  /**
+   * Objectives and activities with achievement, expected result, dates and
+   * status, for projects created by Artie; null for wizard projects.
+   */
+  plan?: ProjectPlanView | null;
 }
 
 // Obtener un proyecto específico por ID, incluyendo objetivos y actividades
@@ -122,7 +130,9 @@ export async function getProjectById(
       .filter((a) => a.objectiveId === o.id)
       .map((a) => ({
         id: a.id,
-        descripcion: a.description,
+        // Activities created by Artie keep their name in `title` and the
+        // longer how-to in `description`.
+        descripcion: a.title ?? a.description,
         meses: a.meses,
         startDate: a.startDate
           ? new Date(a.startDate).toISOString()
@@ -148,7 +158,7 @@ export async function getProjectById(
   // Todas las actividades (para compatibilidad)
   const actividadesSimple = actividadesConMeses.map((a) => ({
     id: a.id,
-    descripcion: a.description,
+    descripcion: a.title ?? a.description,
     meses: a.meses,
     startDate: a.startDate ? new Date(a.startDate).toISOString() : undefined,
     endDate: a.endDate ? new Date(a.endDate).toISOString() : undefined,
@@ -198,6 +208,7 @@ export async function getProjectById(
     publicComment: false,
     dias_necesarios: project.dias_necesarios ?? undefined, // <-- Añadido
     dias_estimados: project.dias_estimados ?? undefined, // <-- Añadido
+    plan: await getProjectPlan(project.id, project.userId),
   };
 
   const hasBasicInfo = Boolean(

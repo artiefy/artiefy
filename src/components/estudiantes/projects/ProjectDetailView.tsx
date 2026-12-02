@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { useUser } from '@clerk/nextjs';
 import {
@@ -43,7 +44,16 @@ import {
   TabsTrigger,
 } from '~/components/projects/ui/tabs';
 import { useGenerateContent } from '~/hooks/useGenerateContent';
+import { openAgentChatFor } from '~/lib/agents/agentChatBus';
+import {
+  buildActivityGreeting,
+  howToActivityGreeting,
+} from '~/lib/projects/coachGreetings';
 
+import {
+  type ProjectPlanActions,
+  ProjectPlanBoard,
+} from './plan/ProjectPlanBoard';
 import { Progress } from './ui/progress';
 import AddCustomSectionModal from './AddCustomSectionModal';
 import AddSectionDropdown from './AddSectionDropdown';
@@ -271,6 +281,7 @@ export default function ProjectDetailView({
       : fallbackProgress;
   const isProjectComplete = completedSections === totalSections;
   const { user, isLoaded: isUserLoaded } = useUser();
+  const router = useRouter();
   const canEditProject = Boolean(
     user?.id && project.userId && user.id === project.userId
   );
@@ -333,6 +344,38 @@ export default function ProjectDetailView({
 
   // Permitir que usuarios invitados suban entregables pero no editen el proyecto
   const canUploadDeliverables = Boolean(canEditProject || isInvited);
+
+  // A project created by Artie is worked by the person who created it: they
+  // build each activity with the Coach and hand it in for review.
+  const planActions: ProjectPlanActions | undefined =
+    project.plan && canEditProject && !isInvited
+      ? {
+          onBuild: (activity) =>
+            openAgentChatFor({
+              scope: {
+                kind: 'project',
+                id: project.id,
+                title: project.name,
+                source: 'user',
+              },
+              greeting: buildActivityGreeting(
+                activity,
+                user?.firstName ?? null
+              ),
+            }),
+          onHowTo: (activity) =>
+            openAgentChatFor({
+              scope: {
+                kind: 'project',
+                id: project.id,
+                title: project.name,
+                source: 'user',
+              },
+              greeting: howToActivityGreeting(activity),
+            }),
+          onDelivered: () => router.refresh(),
+        }
+      : undefined;
 
   // Visitante: ni dueño ni invitado. Ve el proyecto completo, pero sin
   // controles de edición ni de entrega (el servidor ya rechaza esas
@@ -3326,56 +3369,59 @@ export default function ProjectDetailView({
         <ActivitiesPanelGroup merged={isWorkspaceMenu}>
           <ActivitiesSectionPanel merged={isWorkspaceMenu} value="submissions">
             {/* Entregas por Objetivo */}
-            <div className="rounded-xl border border-border/50 bg-card/50 p-4 sm:p-5">
-              <div
-                className="
+            {project.plan ? (
+              <ProjectPlanBoard plan={project.plan} actions={planActions} />
+            ) : (
+              <div className="rounded-xl border border-border/50 bg-card/50 p-4 sm:p-5">
+                <div
+                  className="
                 relative mb-4
                 sm:flex sm:items-start sm:justify-between sm:gap-3
               "
-              >
-                <div
-                  className="
-                  flex items-start gap-3 pr-10
-                  sm:pr-0
-                "
                 >
                   <div
                     className="
+                  flex items-start gap-3 pr-10
+                  sm:pr-0
+                "
+                  >
+                    <div
+                      className="
                     flex size-8 items-center justify-center rounded-lg
                     bg-blue-500/20
                   "
-                  >
-                    <ListChecks className="size-4 text-blue-400" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-foreground">
-                      Entregas por Objetivo
-                    </h3>
-                    <span
-                      className="
+                    >
+                      <ListChecks className="size-4 text-blue-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-semibold text-foreground">
+                        Entregas por Objetivo
+                      </h3>
+                      <span
+                        className="
                       mt-1 block text-sm text-muted-foreground
                       sm:mt-0 sm:inline
                     "
-                    >
-                      {(() => {
-                        const objetivos = project.objetivos_especificos ?? [];
-                        const completados = objetivos.filter(
-                          (obj) =>
-                            (obj.actividades ?? []).length > 0 &&
-                            (obj.actividades ?? []).every(
-                              (act) => act.startDate && act.endDate
-                            )
-                        ).length;
-                        return `${completados}/${objetivos.length} completados`;
-                      })()}
-                    </span>
+                      >
+                        {(() => {
+                          const objetivos = project.objetivos_especificos ?? [];
+                          const completados = objetivos.filter(
+                            (obj) =>
+                              (obj.actividades ?? []).length > 0 &&
+                              (obj.actividades ?? []).every(
+                                (act) => act.startDate && act.endDate
+                              )
+                          ).length;
+                          return `${completados}/${objetivos.length} completados`;
+                        })()}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                {showEditControls && (
-                  <button
-                    type="button"
-                    onClick={() => onEditSection?.(6, addedSections)}
-                    className="
+                  {showEditControls && (
+                    <button
+                      type="button"
+                      onClick={() => onEditSection?.(6, addedSections)}
+                      className="
                     absolute top-0 right-0 inline-flex size-8 items-center
                     justify-center gap-2 rounded-md text-sm font-medium
                     text-muted-foreground transition-colors
@@ -3386,46 +3432,46 @@ export default function ProjectDetailView({
                     sm:static sm:ml-auto
                     [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
                   "
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                )}
-              </div>
-              {project.objetivos_especificos &&
-              project.objetivos_especificos.length > 0 ? (
-                <div className="space-y-3">
-                  {project.objetivos_especificos.map((objetivo, idx) => {
-                    const actividades = orderActivities(
-                      objetivo.actividades ?? []
-                    );
-                    const actividadesCompletadas = actividades.filter((act) =>
-                      isActivityCompleted(act)
-                    ).length;
-                    const objetivoCompletado =
-                      actividades.length > 0 &&
-                      actividadesCompletadas === actividades.length;
-                    const estadoObjetivo = objetivoCompletado
-                      ? 'Completado'
-                      : 'En progreso';
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                  )}
+                </div>
+                {project.objetivos_especificos &&
+                project.objetivos_especificos.length > 0 ? (
+                  <div className="space-y-3">
+                    {project.objetivos_especificos.map((objetivo, idx) => {
+                      const actividades = orderActivities(
+                        objetivo.actividades ?? []
+                      );
+                      const actividadesCompletadas = actividades.filter((act) =>
+                        isActivityCompleted(act)
+                      ).length;
+                      const objetivoCompletado =
+                        actividades.length > 0 &&
+                        actividadesCompletadas === actividades.length;
+                      const estadoObjetivo = objetivoCompletado
+                        ? 'Completado'
+                        : 'En progreso';
 
-                    return (
-                      <div
-                        key={objetivo.id}
-                        className="
+                      return (
+                        <div
+                          key={objetivo.id}
+                          className="
                         overflow-hidden rounded-lg border border-border/50
                       "
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleObjective(objetivo.id)}
-                          className="
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleObjective(objetivo.id)}
+                            className="
                           relative w-full p-4 text-left transition-colors
                           hover:bg-muted/30
                         "
-                        >
-                          <div className="flex items-start gap-3">
-                            <div
-                              className={`
+                          >
+                            <div className="flex items-start gap-3">
+                              <div
+                                className={`
                               flex size-6 shrink-0 items-center justify-center
                               rounded-full text-xs font-medium
                               ${
@@ -3434,21 +3480,21 @@ export default function ProjectDetailView({
                                   : 'bg-muted text-muted-foreground'
                               }
                             `}
-                            >
-                              {objetivoCompletado ? (
-                                <CircleCheckBig className="size-4" />
-                              ) : (
-                                idx + 1
-                              )}
-                            </div>
-                            <div
-                              className="
+                              >
+                                {objetivoCompletado ? (
+                                  <CircleCheckBig className="size-4" />
+                                ) : (
+                                  idx + 1
+                                )}
+                              </div>
+                              <div
+                                className="
                               min-w-0 flex-1 pr-8
                               sm:pr-0
                             "
-                            >
-                              <span
-                                className={`
+                              >
+                                <span
+                                  className={`
                                 block text-sm
                                 sm:hidden
                                 ${
@@ -3457,11 +3503,11 @@ export default function ProjectDetailView({
                                     : 'text-muted-foreground'
                                 }
                               `}
-                              >
-                                {objetivo.description}
-                              </span>
-                              <span
-                                className={`
+                                >
+                                  {objetivo.description}
+                                </span>
+                                <span
+                                  className={`
                                 hidden text-sm
                                 sm:inline
                                 ${
@@ -3470,21 +3516,21 @@ export default function ProjectDetailView({
                                     : 'text-muted-foreground'
                                 }
                               `}
-                              >
-                                {objetivo.description}
-                              </span>
-                              <div
-                                className="
+                                >
+                                  {objetivo.description}
+                                </span>
+                                <div
+                                  className="
                                 mt-2 flex flex-col gap-1
                                 sm:hidden
                               "
-                              >
-                                <span className="text-xs text-muted-foreground">
-                                  {actividadesCompletadas}/{actividades.length}{' '}
-                                  actividades
-                                </span>
-                                <span
-                                  className={`
+                                >
+                                  <span className="text-xs text-muted-foreground">
+                                    {actividadesCompletadas}/
+                                    {actividades.length} actividades
+                                  </span>
+                                  <span
+                                    className={`
                                   inline-flex items-center rounded-full border
                                   px-2.5 py-0.5 text-xs font-semibold
                                   ${
@@ -3499,22 +3545,22 @@ export default function ProjectDetailView({
                                       `
                                   }
                                 `}
-                                >
-                                  {estadoObjetivo}
-                                </span>
+                                  >
+                                    {estadoObjetivo}
+                                  </span>
+                                </div>
                               </div>
-                            </div>
-                            <span
-                              className="
+                              <span
+                                className="
                               mr-2 hidden text-xs text-muted-foreground
                               sm:inline
                             "
-                            >
-                              {actividadesCompletadas}/{actividades.length}{' '}
-                              actividades
-                            </span>
-                            <span
-                              className={`
+                              >
+                                {actividadesCompletadas}/{actividades.length}{' '}
+                                actividades
+                              </span>
+                              <span
+                                className={`
                               hidden items-center rounded-full border px-2.5
                               py-0.5 text-xs font-semibold
                               sm:inline-flex
@@ -3530,11 +3576,11 @@ export default function ProjectDetailView({
                                   `
                               }
                             `}
-                            >
-                              {estadoObjetivo}
-                            </span>
-                            <ChevronDown
-                              className={`
+                              >
+                                {estadoObjetivo}
+                              </span>
+                              <ChevronDown
+                                className={`
                               hidden size-4 text-muted-foreground
                               transition-transform
                               sm:block
@@ -3544,10 +3590,10 @@ export default function ProjectDetailView({
                                   : 'rotate-0'
                               }
                             `}
-                            />
-                          </div>
-                          <ChevronDown
-                            className={`
+                              />
+                            </div>
+                            <ChevronDown
+                              className={`
                             absolute top-4 right-2 size-4 text-muted-foreground
                             transition-transform
                             sm:hidden
@@ -3557,119 +3603,119 @@ export default function ProjectDetailView({
                                 : 'rotate-0'
                             }
                           `}
-                          />
-                        </button>
+                            />
+                          </button>
 
-                        {expandedObjectives[objetivo.id] &&
-                          actividades.length > 0 && (
-                            <div className="border-t border-border/50 bg-muted/20">
-                              {actividades.map((actividad, actIdx) => {
-                                const activityId = normalizeActivityId(
-                                  (
-                                    actividad as {
-                                      id?: unknown;
-                                      activityId?: unknown;
-                                      activity_id?: unknown;
-                                    }
-                                  ).id ??
+                          {expandedObjectives[objetivo.id] &&
+                            actividades.length > 0 && (
+                              <div className="border-t border-border/50 bg-muted/20">
+                                {actividades.map((actividad, actIdx) => {
+                                  const activityId = normalizeActivityId(
                                     (
                                       actividad as {
+                                        id?: unknown;
                                         activityId?: unknown;
-                                      }
-                                    ).activityId ??
-                                    (
-                                      actividad as {
                                         activity_id?: unknown;
                                       }
-                                    ).activity_id
-                                );
-                                const activityKey =
-                                  activityId ??
-                                  -(objetivo.id * 1000 + actIdx + 1);
-                                const deliverableUrl =
-                                  (activityId
-                                    ? deliverableOverrides[activityId]?.url
-                                    : '') ??
-                                  actividad.deliverableUrl ??
-                                  '';
-                                const activityDescription =
-                                  activityDescriptions[activityKey] ??
-                                  actividad.deliverableDescription ??
-                                  '';
-                                const deliverableSubmittedAt =
-                                  (activityId
-                                    ? deliverableOverrides[activityId]
-                                        ?.submittedAt
-                                    : '') ??
-                                  actividad.deliverableSubmittedAt ??
-                                  '';
-                                const resolvedActivityLinkUrl =
-                                  getResolvedActivityLinkUrl(
-                                    activityId,
-                                    actividad.linkUrl
+                                    ).id ??
+                                      (
+                                        actividad as {
+                                          activityId?: unknown;
+                                        }
+                                      ).activityId ??
+                                      (
+                                        actividad as {
+                                          activity_id?: unknown;
+                                        }
+                                      ).activity_id
                                   );
-                                const hasSavedDescription = Boolean(
-                                  actividad.deliverableDescription
-                                );
-                                const isEditingDescription =
-                                  editingDescriptions[activityKey] ??
-                                  !hasSavedDescription;
-                                const isUploading = activityId
-                                  ? uploadingActivities[activityId]
-                                  : false;
-                                const uploadProgressValue = activityId
-                                  ? (uploadProgress[activityId] ?? 0)
-                                  : 0;
-                                const isSaving = activityId
-                                  ? savingDescriptions[activityId]
-                                  : false;
-                                const isRemoving = activityId
-                                  ? removingActivities[activityId]
-                                  : false;
-                                const actividadCompletada = Boolean(
-                                  deliverableUrl || resolvedActivityLinkUrl
-                                );
-                                const estadoActividad = actividadCompletada
-                                  ? 'Completado'
-                                  : 'En progreso';
+                                  const activityKey =
+                                    activityId ??
+                                    -(objetivo.id * 1000 + actIdx + 1);
+                                  const deliverableUrl =
+                                    (activityId
+                                      ? deliverableOverrides[activityId]?.url
+                                      : '') ??
+                                    actividad.deliverableUrl ??
+                                    '';
+                                  const activityDescription =
+                                    activityDescriptions[activityKey] ??
+                                    actividad.deliverableDescription ??
+                                    '';
+                                  const deliverableSubmittedAt =
+                                    (activityId
+                                      ? deliverableOverrides[activityId]
+                                          ?.submittedAt
+                                      : '') ??
+                                    actividad.deliverableSubmittedAt ??
+                                    '';
+                                  const resolvedActivityLinkUrl =
+                                    getResolvedActivityLinkUrl(
+                                      activityId,
+                                      actividad.linkUrl
+                                    );
+                                  const hasSavedDescription = Boolean(
+                                    actividad.deliverableDescription
+                                  );
+                                  const isEditingDescription =
+                                    editingDescriptions[activityKey] ??
+                                    !hasSavedDescription;
+                                  const isUploading = activityId
+                                    ? uploadingActivities[activityId]
+                                    : false;
+                                  const uploadProgressValue = activityId
+                                    ? (uploadProgress[activityId] ?? 0)
+                                    : 0;
+                                  const isSaving = activityId
+                                    ? savingDescriptions[activityId]
+                                    : false;
+                                  const isRemoving = activityId
+                                    ? removingActivities[activityId]
+                                    : false;
+                                  const actividadCompletada = Boolean(
+                                    deliverableUrl || resolvedActivityLinkUrl
+                                  );
+                                  const estadoActividad = actividadCompletada
+                                    ? 'Completado'
+                                    : 'En progreso';
 
-                                return (
-                                  <div
-                                    key={actIdx}
-                                    className="
+                                  return (
+                                    <div
+                                      key={actIdx}
+                                      className="
                                     border-b border-border/30
                                     last:border-b-0
                                   "
-                                  >
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        toggleActivity(
-                                          activityKey,
-                                          activityId ?? undefined
-                                        )
-                                      }
-                                      className="
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          toggleActivity(
+                                            activityKey,
+                                            activityId ?? undefined
+                                          )
+                                        }
+                                        className="
                                       w-full p-4 text-left transition-colors
                                       hover:bg-muted/30
                                     "
-                                    >
-                                      <div className="sm:hidden">
-                                        <div
-                                          className="
+                                      >
+                                        <div className="sm:hidden">
+                                          <div
+                                            className="
                                           flex items-center justify-between
                                           gap-2
                                         "
-                                        >
-                                          <span
-                                            className="
+                                          >
+                                            <span
+                                              className="
                                             text-xs text-muted-foreground
                                           "
-                                          >
-                                            Actividad {actIdx + 1}
-                                          </span>
-                                          <ChevronDown
-                                            className={`
+                                            >
+                                              Actividad {actIdx + 1}
+                                            </span>
+                                            <ChevronDown
+                                              className={`
                                             size-4 flex-shrink-0
                                             text-muted-foreground
                                             transition-transform
@@ -3679,57 +3725,57 @@ export default function ProjectDetailView({
                                                 : 'rotate-0'
                                             }
                                           `}
-                                          />
-                                        </div>
-                                        <h4
-                                          className="
+                                            />
+                                          </div>
+                                          <h4
+                                            className="
                                           mt-1 text-sm font-medium
                                           text-foreground
                                         "
-                                        >
-                                          {actividad.descripcion}
-                                        </h4>
-                                        {(actividad.startDate ||
-                                          actividad.endDate) && (
-                                          <div
-                                            className="
+                                          >
+                                            {actividad.descripcion}
+                                          </h4>
+                                          {(actividad.startDate ||
+                                            actividad.endDate) && (
+                                            <div
+                                              className="
                                             mt-1 flex items-center gap-3 text-xs
                                             text-muted-foreground
                                           "
-                                          >
-                                            {actividad.startDate && (
-                                              <span
-                                                className="
+                                            >
+                                              {actividad.startDate && (
+                                                <span
+                                                  className="
                                                 flex items-center gap-1
                                               "
-                                              >
-                                                <Calendar className="size-3" />
-                                                {formatActivityDate(
-                                                  actividad.startDate
-                                                )}
-                                              </span>
-                                            )}
-                                            {actividad.startDate &&
-                                              actividad.endDate && (
-                                                <span>-</span>
+                                                >
+                                                  <Calendar className="size-3" />
+                                                  {formatActivityDate(
+                                                    actividad.startDate
+                                                  )}
+                                                </span>
                                               )}
-                                            {actividad.endDate && (
-                                              <span
-                                                className="
+                                              {actividad.startDate &&
+                                                actividad.endDate && (
+                                                  <span>-</span>
+                                                )}
+                                              {actividad.endDate && (
+                                                <span
+                                                  className="
                                                 flex items-center gap-1
                                               "
-                                              >
-                                                <Clock className="size-3" />
-                                                {formatActivityDate(
-                                                  actividad.endDate
-                                                )}
-                                              </span>
-                                            )}
-                                          </div>
-                                        )}
-                                        <div className="mt-2 flex flex-col gap-2">
-                                          <span
-                                            className={`
+                                                >
+                                                  <Clock className="size-3" />
+                                                  {formatActivityDate(
+                                                    actividad.endDate
+                                                  )}
+                                                </span>
+                                              )}
+                                            </div>
+                                          )}
+                                          <div className="mt-2 flex flex-col gap-2">
+                                            <span
+                                              className={`
                                             inline-flex items-center
                                             rounded-full border px-2.5 py-0.5
                                             text-xs font-semibold
@@ -3745,29 +3791,29 @@ export default function ProjectDetailView({
                                                 `
                                             }
                                           `}
-                                          >
-                                            {estadoActividad}
-                                          </span>
+                                            >
+                                              {estadoActividad}
+                                            </span>
+                                          </div>
                                         </div>
-                                      </div>
-                                      <div
-                                        className="
+                                        <div
+                                          className="
                                         hidden
                                         sm:flex sm:items-center
                                         sm:justify-between
                                       "
-                                      >
-                                        <div className="flex flex-col gap-1">
-                                          <div className="flex items-center gap-2">
-                                            <span
-                                              className="
+                                        >
+                                          <div className="flex flex-col gap-1">
+                                            <div className="flex items-center gap-2">
+                                              <span
+                                                className="
                                               text-xs text-muted-foreground
                                             "
-                                            >
-                                              Actividad {actIdx + 1}
-                                            </span>
-                                            <span
-                                              className={`
+                                              >
+                                                Actividad {actIdx + 1}
+                                              </span>
+                                              <span
+                                                className={`
                                               inline-flex items-center
                                               rounded-full border px-2.5 py-0.5
                                               text-xs font-semibold
@@ -3784,67 +3830,67 @@ export default function ProjectDetailView({
                                                   `
                                               }
                                             `}
-                                            >
-                                              {estadoActividad}
-                                            </span>
-                                          </div>
-                                          <div
-                                            className="
+                                              >
+                                                {estadoActividad}
+                                              </span>
+                                            </div>
+                                            <div
+                                              className="
                                             flex flex-wrap items-center gap-x-3
                                             gap-y-1
                                           "
-                                          >
-                                            <h4
-                                              className="
+                                            >
+                                              <h4
+                                                className="
                                               text-sm font-medium
                                               text-foreground
                                             "
-                                            >
-                                              {actividad.descripcion}
-                                            </h4>
-                                            {(actividad.startDate ||
-                                              actividad.endDate) && (
-                                              <div
-                                                className="
+                                              >
+                                                {actividad.descripcion}
+                                              </h4>
+                                              {(actividad.startDate ||
+                                                actividad.endDate) && (
+                                                <div
+                                                  className="
                                                 flex items-center gap-3 text-xs
                                                 text-muted-foreground
                                               "
-                                              >
-                                                {actividad.startDate && (
-                                                  <span
-                                                    className="
+                                                >
+                                                  {actividad.startDate && (
+                                                    <span
+                                                      className="
                                                     flex items-center gap-1
                                                   "
-                                                  >
-                                                    <Calendar className="size-3" />
-                                                    {formatActivityDate(
-                                                      actividad.startDate
-                                                    )}
-                                                  </span>
-                                                )}
-                                                {actividad.startDate &&
-                                                  actividad.endDate && (
-                                                    <span>-</span>
+                                                    >
+                                                      <Calendar className="size-3" />
+                                                      {formatActivityDate(
+                                                        actividad.startDate
+                                                      )}
+                                                    </span>
                                                   )}
-                                                {actividad.endDate && (
-                                                  <span
-                                                    className="
+                                                  {actividad.startDate &&
+                                                    actividad.endDate && (
+                                                      <span>-</span>
+                                                    )}
+                                                  {actividad.endDate && (
+                                                    <span
+                                                      className="
                                                     flex items-center gap-1
                                                   "
-                                                  >
-                                                    <Clock className="size-3" />
-                                                    {formatActivityDate(
-                                                      actividad.endDate
-                                                    )}
-                                                  </span>
-                                                )}
-                                              </div>
-                                            )}
+                                                    >
+                                                      <Clock className="size-3" />
+                                                      {formatActivityDate(
+                                                        actividad.endDate
+                                                      )}
+                                                    </span>
+                                                  )}
+                                                </div>
+                                              )}
+                                            </div>
                                           </div>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                          <ChevronDown
-                                            className={`
+                                          <div className="flex items-center gap-2">
+                                            <ChevronDown
+                                              className={`
                                             size-4 flex-shrink-0
                                             text-muted-foreground
                                             transition-transform
@@ -3854,35 +3900,35 @@ export default function ProjectDetailView({
                                                 : 'rotate-0'
                                             }
                                           `}
-                                          />
+                                            />
+                                          </div>
                                         </div>
-                                      </div>
-                                    </button>
+                                      </button>
 
-                                    {expandedActivities[activityKey] && (
-                                      <div className="space-y-3 px-4 pb-4">
-                                        <div className="rounded-lg bg-muted/30 p-3">
-                                          <span
-                                            className="
+                                      {expandedActivities[activityKey] && (
+                                        <div className="space-y-3 px-4 pb-4">
+                                          <div className="rounded-lg bg-muted/30 p-3">
+                                            <span
+                                              className="
                                             mb-1 block text-xs font-medium
                                             text-muted-foreground
                                           "
-                                          >
-                                            Descripción
-                                          </span>
-                                          <textarea
-                                            value={activityDescription}
-                                            onChange={(event) =>
-                                              setActivityDescriptions(
-                                                (prev) => ({
-                                                  ...prev,
-                                                  [activityKey]:
-                                                    event.target.value,
-                                                })
-                                              )
-                                            }
-                                            readOnly={!isEditingDescription}
-                                            className={`
+                                            >
+                                              Descripción
+                                            </span>
+                                            <textarea
+                                              value={activityDescription}
+                                              onChange={(event) =>
+                                                setActivityDescriptions(
+                                                  (prev) => ({
+                                                    ...prev,
+                                                    [activityKey]:
+                                                      event.target.value,
+                                                  })
+                                                )
+                                              }
+                                              readOnly={!isEditingDescription}
+                                              className={`
                                             w-full rounded-md border
                                             border-border/60 bg-background/60
                                             px-3 py-2 text-sm text-foreground
@@ -3897,49 +3943,49 @@ export default function ProjectDetailView({
                                                 `
                                             }
                                           `}
-                                            rows={3}
-                                            placeholder="Describe el entregable..."
-                                          />
-                                          {canUploadDeliverables && (
-                                            <div className="mt-2 flex justify-end">
-                                              <button
-                                                type="button"
-                                                onClick={async () => {
-                                                  if (!isEditingDescription) {
-                                                    setEditingDescriptions(
-                                                      (prev) => ({
-                                                        ...prev,
-                                                        [activityKey]: true,
-                                                      })
-                                                    );
-                                                    return;
-                                                  }
+                                              rows={3}
+                                              placeholder="Describe el entregable..."
+                                            />
+                                            {canUploadDeliverables && (
+                                              <div className="mt-2 flex justify-end">
+                                                <button
+                                                  type="button"
+                                                  onClick={async () => {
+                                                    if (!isEditingDescription) {
+                                                      setEditingDescriptions(
+                                                        (prev) => ({
+                                                          ...prev,
+                                                          [activityKey]: true,
+                                                        })
+                                                      );
+                                                      return;
+                                                    }
 
-                                                  if (!activityId) {
-                                                    alert(
-                                                      'Guarda el proyecto para generar la actividad antes de editar la descripción.'
-                                                    );
-                                                    return;
-                                                  }
+                                                    if (!activityId) {
+                                                      alert(
+                                                        'Guarda el proyecto para generar la actividad antes de editar la descripción.'
+                                                      );
+                                                      return;
+                                                    }
 
-                                                  const success =
-                                                    await handleDescriptionSave(
-                                                      activityId,
-                                                      activityDescription
-                                                    );
-                                                  if (success) {
-                                                    setEditingDescriptions(
-                                                      (prev) => ({
-                                                        ...prev,
-                                                        [activityKey]: false,
-                                                      })
-                                                    );
+                                                    const success =
+                                                      await handleDescriptionSave(
+                                                        activityId,
+                                                        activityDescription
+                                                      );
+                                                    if (success) {
+                                                      setEditingDescriptions(
+                                                        (prev) => ({
+                                                          ...prev,
+                                                          [activityKey]: false,
+                                                        })
+                                                      );
+                                                    }
+                                                  }}
+                                                  disabled={
+                                                    !activityId || isSaving
                                                   }
-                                                }}
-                                                disabled={
-                                                  !activityId || isSaving
-                                                }
-                                                className="
+                                                  className="
                                                 inline-flex h-8 items-center
                                                 justify-center rounded-[12px]
                                                 bg-[#22c4d3] px-3 text-xs
@@ -3949,28 +3995,28 @@ export default function ProjectDetailView({
                                                 disabled:cursor-not-allowed
                                                 disabled:opacity-70
                                               "
-                                              >
-                                                {isSaving
-                                                  ? 'Guardando...'
-                                                  : isEditingDescription
-                                                    ? 'Guardar Descripción'
-                                                    : 'Editar Descripción'}
-                                              </button>
-                                            </div>
-                                          )}
-                                        </div>
-                                        <div className="rounded-lg bg-muted/30 p-3">
-                                          <span
-                                            className="
+                                                >
+                                                  {isSaving
+                                                    ? 'Guardando...'
+                                                    : isEditingDescription
+                                                      ? 'Guardar Descripción'
+                                                      : 'Editar Descripción'}
+                                                </button>
+                                              </div>
+                                            )}
+                                          </div>
+                                          <div className="rounded-lg bg-muted/30 p-3">
+                                            <span
+                                              className="
                                             mb-2 block text-xs font-medium
                                             text-muted-foreground
                                           "
-                                          >
-                                            Entrega
-                                          </span>
-                                          {canUploadDeliverables && (
-                                            <label
-                                              className="
+                                            >
+                                              Entrega
+                                            </span>
+                                            {canUploadDeliverables && (
+                                              <label
+                                                className="
                                               inline-flex h-9 cursor-pointer
                                               items-center gap-2 rounded-[13px]
                                               bg-[#22c4d3] px-3 text-sm
@@ -3978,117 +4024,118 @@ export default function ProjectDetailView({
                                               transition-colors
                                               hover:bg-[#1fb4c2]
                                             "
-                                            >
-                                              <Upload className="size-4" />
-                                              {isUploading
-                                                ? 'Subiendo...'
-                                                : 'Subir entregable'}
-                                              <input
-                                                type="file"
-                                                className="hidden"
-                                                onChange={(event) => {
-                                                  if (!activityId) {
-                                                    alert(
-                                                      'Guarda el proyecto para generar la actividad antes de subir un entregable.'
+                                              >
+                                                <Upload className="size-4" />
+                                                {isUploading
+                                                  ? 'Subiendo...'
+                                                  : 'Subir entregable'}
+                                                <input
+                                                  type="file"
+                                                  className="hidden"
+                                                  onChange={(event) => {
+                                                    if (!activityId) {
+                                                      alert(
+                                                        'Guarda el proyecto para generar la actividad antes de subir un entregable.'
+                                                      );
+                                                      return;
+                                                    }
+                                                    const selectedFile =
+                                                      event.target.files?.[0];
+                                                    if (!selectedFile) return;
+                                                    void handleDeliverableUpload(
+                                                      activityId,
+                                                      selectedFile,
+                                                      activityDescription
                                                     );
-                                                    return;
-                                                  }
-                                                  const selectedFile =
-                                                    event.target.files?.[0];
-                                                  if (!selectedFile) return;
-                                                  void handleDeliverableUpload(
-                                                    activityId,
-                                                    selectedFile,
-                                                    activityDescription
-                                                  );
-                                                }}
-                                              />
-                                            </label>
-                                          )}
-                                          {isUploading && (
-                                            <div
-                                              className="
+                                                  }}
+                                                />
+                                              </label>
+                                            )}
+                                            {isUploading && (
+                                              <div
+                                                className="
                                               mt-3 rounded-lg border
                                               border-border/40 bg-background/60
                                               p-3
                                             "
-                                            >
-                                              <div
-                                                className="
+                                              >
+                                                <div
+                                                  className="
                                                 mb-2 flex items-center gap-2
                                                 text-sm text-muted-foreground
                                               "
-                                              >
-                                                <span
-                                                  className="
+                                                >
+                                                  <span
+                                                    className="
                                                   size-2 animate-pulse
                                                   rounded-full bg-[#22c4d3]
                                                 "
+                                                  />
+                                                  Subiendo archivo...{' '}
+                                                  {uploadProgressValue}%
+                                                </div>
+                                                <Progress
+                                                  value={uploadProgressValue}
+                                                  className="h-2 w-full"
                                                 />
-                                                Subiendo archivo...{' '}
-                                                {uploadProgressValue}%
                                               </div>
-                                              <Progress
-                                                value={uploadProgressValue}
-                                                className="h-2 w-full"
-                                              />
-                                            </div>
-                                          )}
-                                          {deliverableUrl && (
-                                            <div
-                                              className="
+                                            )}
+                                            {deliverableUrl && (
+                                              <div
+                                                className="
                                               mt-3 rounded-lg border
                                               border-green-500/20
                                               bg-green-500/10 p-3
                                             "
-                                            >
-                                              <div
-                                                className="
+                                              >
+                                                <div
+                                                  className="
                                                 mb-2 flex items-center
                                                 justify-between
                                               "
-                                              >
-                                                <span
-                                                  className="
+                                                >
+                                                  <span
+                                                    className="
                                                   flex items-center gap-2
                                                   text-sm font-medium
                                                   text-green-400
                                                 "
-                                                >
-                                                  <CircleCheckBig className="size-4" />
-                                                  Entregado
-                                                </span>
-                                                <div
-                                                  className="
+                                                  >
+                                                    <CircleCheckBig className="size-4" />
+                                                    Entregado
+                                                  </span>
+                                                  <div
+                                                    className="
                                                   flex items-center gap-2
                                                 "
-                                                >
-                                                  {deliverableSubmittedAt && (
-                                                    <span
-                                                      className="
+                                                  >
+                                                    {deliverableSubmittedAt && (
+                                                      <span
+                                                        className="
                                                       text-xs
                                                       text-muted-foreground
                                                     "
-                                                    >
-                                                      {formatDateTime(
-                                                        deliverableSubmittedAt
-                                                      )}
-                                                    </span>
-                                                  )}
-                                                  {canUploadDeliverables && (
-                                                    <button
-                                                      type="button"
-                                                      onClick={() => {
-                                                        if (!activityId) return;
-                                                        void handleDeliverableRemove(
-                                                          activityId
-                                                        );
-                                                      }}
-                                                      disabled={
-                                                        !activityId ||
-                                                        isRemoving
-                                                      }
-                                                      className="
+                                                      >
+                                                        {formatDateTime(
+                                                          deliverableSubmittedAt
+                                                        )}
+                                                      </span>
+                                                    )}
+                                                    {canUploadDeliverables && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                          if (!activityId)
+                                                            return;
+                                                          void handleDeliverableRemove(
+                                                            activityId
+                                                          );
+                                                        }}
+                                                        disabled={
+                                                          !activityId ||
+                                                          isRemoving
+                                                        }
+                                                        className="
                                                       inline-flex h-7 items-center
                                                       justify-center
                                                       rounded-[10px] border
@@ -4101,72 +4148,73 @@ export default function ProjectDetailView({
                                                       disabled:cursor-not-allowed
                                                       disabled:opacity-70
                                                     "
-                                                    >
-                                                      {isRemoving
-                                                        ? 'Quitando...'
-                                                        : 'Quitar archivo'}
-                                                    </button>
-                                                  )}
-                                                </div>
-                                              </div>
-                                              <div
-                                                className="
-                                                mb-2 flex items-center gap-2
-                                                text-sm text-muted-foreground
-                                              "
-                                              >
-                                                <FileText className="size-4" />
-                                                {(activityId
-                                                  ? deliverableOverrides[
-                                                      activityId
-                                                    ]?.name
-                                                  : undefined) ??
-                                                  actividad.deliverableName}
-                                              </div>
-                                              {activityDescription && (
-                                                <div
-                                                  className="
-                                                  mt-2 border-t
-                                                  border-green-500/20 pt-2
-                                                "
-                                                >
-                                                  <span
-                                                    className="
-                                                    text-xs
-                                                    text-muted-foreground
-                                                  "
-                                                  >
-                                                    Retroalimentación:
-                                                  </span>
-                                                  <div className="mt-1">
-                                                    {renderLimitedText(
-                                                      activityDescription,
-                                                      `activity-feedback-${activityKey}`,
-                                                      'text-foreground'
+                                                      >
+                                                        {isRemoving
+                                                          ? 'Quitando...'
+                                                          : 'Quitar archivo'}
+                                                      </button>
                                                     )}
                                                   </div>
                                                 </div>
-                                              )}
-                                            </div>
-                                          )}
+                                                <div
+                                                  className="
+                                                mb-2 flex items-center gap-2
+                                                text-sm text-muted-foreground
+                                              "
+                                                >
+                                                  <FileText className="size-4" />
+                                                  {(activityId
+                                                    ? deliverableOverrides[
+                                                        activityId
+                                                      ]?.name
+                                                    : undefined) ??
+                                                    actividad.deliverableName}
+                                                </div>
+                                                {activityDescription && (
+                                                  <div
+                                                    className="
+                                                  mt-2 border-t
+                                                  border-green-500/20 pt-2
+                                                "
+                                                  >
+                                                    <span
+                                                      className="
+                                                    text-xs
+                                                    text-muted-foreground
+                                                  "
+                                                    >
+                                                      Retroalimentación:
+                                                    </span>
+                                                    <div className="mt-1">
+                                                      {renderLimitedText(
+                                                        activityDescription,
+                                                        `activity-feedback-${activityKey}`,
+                                                        'text-foreground'
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                )}
+                                              </div>
+                                            )}
+                                          </div>
                                         </div>
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No hay objetivos específicos definidos aún.
-                </p>
-              )}
-            </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No hay objetivos específicos definidos aún.
+                  </p>
+                )}
+              </div>
+            )}
           </ActivitiesSectionPanel>
 
           <ActivitiesSectionPanel

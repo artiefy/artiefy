@@ -704,7 +704,7 @@ export function GuidedActivityDetails({
                       : 'border-transparent text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  Instrucción
+                  Cómo hacerlo
                 </button>
                 {showTranscriptionTab && (
                   <button
@@ -786,7 +786,7 @@ export function GuidedActivityDetails({
               {hasInstructionContent ? (
                 <div className="rounded-xl border border-border/50 bg-card/40 p-5">
                   <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Instrucción
+                    Cómo hacerlo
                   </p>
                   <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
                     {activity.instructionText}

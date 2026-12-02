@@ -1,3 +1,5 @@
+import type { ProjectPlanView } from '~/lib/projects/projectPlanView';
+
 export interface Project {
   id: number;
   name: string;
@@ -50,4 +52,6 @@ export interface Project {
   multimedia?: string; // Multimedia (JSON string array de objetos con name, url, type, key)
   createdAt: string;
   updatedAt: string;
+  /** Plan with statuses, for projects created by Artie; null otherwise. */
+  plan?: ProjectPlanView | null;
 }

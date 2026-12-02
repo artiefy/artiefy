@@ -262,6 +262,25 @@ export function shownStatus(
   return stored ?? 'pendiente';
 }
 
+/** Review state of an activity's deliverable, as saved with it. */
+export type DeliveryReviewStatus = 'pendiente' | 'aprobada' | 'rechazada';
+
+/** The one highlighted button an activity shows at each moment. */
+export type PlanPrimaryAction = 'construir' | 'entregar' | 'ver_entrega';
+
+/**
+ * "Construir" while there is nothing to hand in, "Entregar" once there is a
+ * result (a deliverable waiting for review or sent back by the Coach), and
+ * "Ver entrega" when the activity is completed.
+ */
+export function primaryActionFor(
+  status: PlanItemStatus | null | undefined,
+  deliveryReview: DeliveryReviewStatus | null | undefined
+): PlanPrimaryAction {
+  if (status === 'completado') return 'ver_entrega';
+  return deliveryReview ? 'entregar' : 'construir';
+}
+
 export interface PlanProgressItem {
   id: number;
   status: PlanItemStatus | null;
