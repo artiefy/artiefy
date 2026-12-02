@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 
 import { Header } from '~/components/estudiantes/layout/Header';
+import { WorkspaceAutoHideHeader } from '~/components/estudiantes/layout/WorkspaceAutoHideHeader';
 
 // Route prefixes that must not render the site header. Mounted once from the
 // root layout, the header survives navigation between every other route
@@ -39,8 +40,25 @@ const matchesPrefix = (pathname: string, prefix: string) => {
   );
 };
 
+/**
+ * The user project workspace, `/estudiantes/proyectos/<id>/trabajar`: the
+ * only `/estudiantes/proyectos/**` route that gets a header, and an
+ * auto-hiding one (desktop only).
+ */
+const isUserProjectWorkspace = (pathname: string) => {
+  const segments = toSegments(pathname);
+  return (
+    segments.length === 4 &&
+    segments[0] === 'estudiantes' &&
+    segments[1] === 'proyectos' &&
+    segments[3] === 'trabajar'
+  );
+};
+
 export function SiteHeader() {
   const pathname = usePathname() ?? '/';
+
+  if (isUserProjectWorkspace(pathname)) return <WorkspaceAutoHideHeader />;
 
   const isHeaderless = HEADERLESS_ROUTE_PREFIXES.some((prefix) =>
     matchesPrefix(pathname, prefix)

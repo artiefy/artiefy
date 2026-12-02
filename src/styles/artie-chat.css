@@ -1,0 +1,144 @@
+/* Artie chat panel, docked on the right like Lovable's assistant.
+   Loaded by AgentChatWidget. Unlayered on purpose: it wins over the Tailwind
+   utilities the panel keeps for its phone and tablet layouts. */
+
+:root {
+  --artie-chat-width: 440px;
+  --holo-surface: 213 46% 16%;
+  --holo-surface2: 216 42% 21%;
+  --holo-border: 0 0% 100% / 0.1;
+  --holo-sheen: linear-gradient(
+    135deg,
+    hsl(185 72% 48% / 0.07),
+    hsl(262 83% 58% / 0.04),
+    hsl(185 72% 48% / 0.03)
+  );
+  --chat-icon-btn: 0 0% 13%;
+  --chat-icon-btn-fg: 40 18% 88%;
+}
+
+.artie-holo-glass {
+  background: hsl(var(--holo-surface) / 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsl(var(--holo-border));
+}
+
+.artie-holo-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--holo-sheen);
+  pointer-events: none;
+}
+
+/* Colour changes only, so they stay on under reduced motion. */
+.chat-icon-btn {
+  background: hsl(var(--chat-icon-btn));
+  color: hsl(var(--chat-icon-btn-fg));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    rgba(4, 6, 11, 0.55) 0 3px 9px,
+    rgba(255, 255, 255, 0.18) 0 1px inset,
+    rgba(255, 255, 255, 0.05) 0 -1px inset;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.chat-icon-btn:hover {
+  background: #303030;
+  color: #f7f7f7;
+}
+
+.chat-icon-btn:focus-visible {
+  outline: 2px solid hsl(185 72% 60%);
+  outline-offset: 2px;
+}
+
+.chat-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.artie-chat-input {
+  background: hsl(var(--chat-icon-btn));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    rgba(255, 255, 255, 0.08) 0 1px inset,
+    rgba(4, 6, 11, 0.45) 0 3px 9px;
+}
+
+.artie-chat-input:focus-visible {
+  outline: 2px solid hsl(185 72% 60% / 0.7);
+  outline-offset: 1px;
+}
+
+/* Options Artie marks with ==…== in a reply: tappable, primary-tinted. */
+.artie-option-chip {
+  display: inline-flex;
+  align-items: center;
+  margin: 0.125rem 0.125rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid hsl(185 72% 48% / 0.45);
+  border-radius: 9999px;
+  background: hsl(185 72% 48% / 0.16);
+  color: hsl(185 85% 70%);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+  text-align: start;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+button.artie-option-chip {
+  cursor: pointer;
+}
+
+button.artie-option-chip:hover:not(:disabled) {
+  background: hsl(185 72% 48% / 0.28);
+  border-color: hsl(185 72% 48% / 0.7);
+}
+
+button.artie-option-chip:focus-visible {
+  outline: 2px solid hsl(185 72% 60%);
+  outline-offset: 2px;
+}
+
+button.artie-option-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (min-width: 1024px) {
+  /* Docked: full height below the site header, fixed width on the right. */
+  .artie-chat-panel[data-docked='true'] {
+    inset: calc(
+        var(--site-header-offset, var(--subscription-banner-height, 0px)) + 12px
+      )
+      12px 12px auto;
+    width: var(--artie-chat-width);
+    max-width: calc(100vw - 24px);
+    height: auto;
+    border-radius: 20px;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: top 0.24s;
+    }
+  }
+
+  /* The workspace wrapper makes room for the docked chat. */
+  .project-focus-main {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: padding-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  :root[data-artie-chat='open'] .project-focus-main {
+    padding-right: calc(var(--artie-chat-width) + 24px);
+  }
+}

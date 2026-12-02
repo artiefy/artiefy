@@ -1,9 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { auth, currentUser } from '@clerk/nextjs/server';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 
 import { env } from '~/env';
+import { parseArtieActions } from '~/lib/agents/artieActions';
 import { isUserEnrolled } from '~/server/actions/estudiantes/courses/enrollInCourse';
 import { getGuidedProjectById } from '~/server/actions/estudiantes/guided-projects/getGuidedProjectById';
 import {
@@ -40,6 +41,81 @@ interface AgentChatRequestBody {
    * the conversation and is validated against the known modes here.
    */
   projectMode?: unknown;
+  /**
+   * Where the learner wrote: `entrada_principal` is the idea box on the
+   * landing or `/proyectos`, anything else the chat bubble. Optional, so
+   * older clients keep working and count as the bubble.
+   */
+  origin?: unknown;
+  /** Pathname the chat was used from, so Artie knows where the person is. */
+  page?: unknown;
+  /** Mode picked for the project this conversation is building, if any. */
+  mode?: unknown;
+}
+
+/** Version of the n8n contract this route speaks; v2 adds the `artie` block. */
+const AGENTS_CLIENT_VERSION = 2;
+
+/** How many of the person's own projects Artie gets to see by name. */
+const ARTIE_PROJECTS_LIMIT = 10;
+
+/** Reply shown with a project draft when nobody is signed in to save it. */
+const SIGNED_OUT_CREATE_REPLY =
+  'Tu proyecto está listo, con sus objetivos y actividades. Inicia sesión o crea tu cuenta gratis y queda guardado en tu cuenta automáticamente.';
+
+const ARTIE_PAGE_MAX_LENGTH = 200;
+
+const ARTIE_MODE_LABELS = {
+  guided: 'Guiado',
+  copilot: 'Copiloto',
+} as const;
+
+/**
+ * Keeps only the pathname of what the client reported, trimmed to a sane
+ * length: the value goes into the agent prompt, so no query string (it can
+ * carry tokens) and no control characters.
+ */
+function sanitizeArtiePage(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const pathname = value.trim().split(/[?#]/)[0] ?? '';
+  if (!pathname.startsWith('/')) return '';
+  return Array.from(pathname)
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+      return code > 0x1f && code !== 0x7f;
+    })
+    .join('')
+    .slice(0, ARTIE_PAGE_MAX_LENGTH);
+}
+
+/** Today in Colombia, the way a person would say it: "jueves, 12 de …". */
+function formatArtieDate(now: Date): string {
+  return new Intl.DateTimeFormat('es-CO', {
+    timeZone: 'America/Bogota',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(now);
+}
+
+/**
+ * The signed-in person's own standalone projects, most recently touched
+ * first, as one line Artie can read: `"Nombre (id 12), Otro (id 15)"`.
+ * Read-only and scoped to the session owner.
+ */
+async function listArtieProjects(userId: string): Promise<string> {
+  const rows = await db.query.projects.findMany({
+    where: and(eq(projects.userId, userId), isNull(projects.courseId)),
+    columns: { id: true, name: true },
+    orderBy: [desc(projects.updatedAt)],
+    limit: ARTIE_PROJECTS_LIMIT,
+  });
+
+  if (rows.length === 0) return 'ninguno';
+  return rows
+    .map((row) => `${row.name.trim() || 'Sin nombre'} (id ${row.id})`)
+    .join(', ');
 }
 
 /** Modes the Coach knows how to follow; `autonomous` is not offered yet. */
@@ -510,8 +586,10 @@ export async function POST(request: NextRequest) {
   }
 
   // Plan metadata is not in the session token yet, so it is read from Clerk.
+  // The same read gives Artie the person's first name below.
+  const clerkUser = userId ? await currentUser() : null;
   const tier = userId
-    ? resolveAgentQuotaTier((await currentUser())?.publicMetadata)
+    ? resolveAgentQuotaTier(clerkUser?.publicMetadata)
     : 'anon';
 
   const quota = await consumeAgentQuota(tier, userId ?? anonId!);
@@ -529,6 +607,28 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    // What the orchestrator's system prompt needs to route the turn: who is
+    // writing, from where, how the project should be built, and which
+    // projects already exist. Built here, never trusted from the client.
+    const artie = {
+      nombre: clerkUser?.firstName?.trim() || 'sin nombre',
+      origen:
+        body.origin === 'entrada_principal' ? 'entrada_principal' : 'burbuja',
+      modo:
+        body.mode === 'guided' || body.mode === 'copilot'
+          ? ARTIE_MODE_LABELS[body.mode]
+          : 'sin definir',
+      pagina: sanitizeArtiePage(body.page),
+      // A failed read only costs Artie the list, never the whole turn.
+      proyectos: userId
+        ? await listArtieProjects(userId).catch((error: unknown) => {
+            console.error('Error listing projects for Artie:', error);
+            return 'ninguno';
+          })
+        : 'ninguno',
+      fecha: formatArtieDate(new Date()),
+    };
+
     const response = await fetch(WEBHOOK_URL, {
       method: 'POST',
       headers: {
@@ -557,6 +657,8 @@ export async function POST(request: NextRequest) {
         // match on it today; the whole project already reaches the agent
         // through `context`.
         userProjectId: isUserProjectContext ? projectId : null,
+        clientVersion: AGENTS_CLIENT_VERSION,
+        artie,
       }),
       signal: AbortSignal.timeout(60_000),
     });
@@ -573,7 +675,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const data = (await response.json()) as { reply?: string; agent?: string };
+    const data = (await response.json()) as {
+      reply?: string;
+      agent?: string;
+      actions?: unknown;
+    };
     const reply = typeof data.reply === 'string' ? data.reply : '';
 
     if (!reply) {
@@ -588,10 +694,22 @@ export async function POST(request: NextRequest) {
     // delegating, so the client always gets a valid agent to display.
     const agent: AgentId = isAgentId(data.agent) ? data.agent : 'artie';
 
+    // Cards the widget renders under the reply. A malformed entry is dropped
+    // on its own: the reply itself always goes through.
+    const actions = parseArtieActions(data.actions);
+
+    // Without an account nothing is saved yet: the card asks to sign up, so
+    // the text must not claim the project was created.
+    const finalReply =
+      !userId && actions.some((action) => action.type === 'crear_proyecto')
+        ? SIGNED_OUT_CREATE_REPLY
+        : reply;
+
     return withAnonCookie(
       NextResponse.json({
-        reply,
+        reply: finalReply,
         agent,
+        actions,
         sessionId,
         quota: toQuotaPayload(quota),
       })

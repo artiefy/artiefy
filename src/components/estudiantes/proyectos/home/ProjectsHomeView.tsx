@@ -26,7 +26,10 @@ import {
   type ProjectAiSeed,
   ProjectModeChooser,
 } from '~/components/projects/Modals/ProjectModeChooser';
-import { openCoachChatForNewProject } from '~/lib/agents/agentChatBus';
+import {
+  openAgentChatWithIdea,
+  openCoachChatForNewProject,
+} from '~/lib/agents/agentChatBus';
 import {
   consumePendingCreateEntry,
   consumePendingCreateIdea,
@@ -154,12 +157,15 @@ export function ProjectsHomeView({
     void generateProjectFromIdea({ seed, onCreated: () => router.refresh() });
   };
 
+  // The idea box opens Artie docked on the right, which asks its questions
+  // and creates the project from the chat. Signed-out visitors can talk to
+  // it too; Artie asks for an account only when it is time to save.
   const handleComposerSubmit = (seed: ProjectAiSeed) => {
-    if (isLoaded && !isSignedIn) {
-      router.push(SIGN_IN_HREF);
-      return;
-    }
-    generateProject(seed);
+    openAgentChatWithIdea({
+      idea: seed.idea,
+      details: seed.details,
+      mode: seed.mode === 'autonomous' ? null : seed.mode,
+    });
   };
 
   const toggleSearch = () => {
@@ -205,7 +211,9 @@ export function ProjectsHomeView({
         <div className="absolute right-1/4 bottom-1/4 size-80 rounded-full bg-purple-500/5 blur-[100px]" />
       </div>
 
-      <main className="relative pt-32 pb-12 sm:pt-36">
+      {/* `project-focus-main` narrows the page while Artie's chat is docked
+          on the right (artie-chat.css). */}
+      <main className="project-focus-main relative pt-32 pb-12 sm:pt-36">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <h1 className="mb-6 text-2xl font-bold text-foreground sm:text-3xl">

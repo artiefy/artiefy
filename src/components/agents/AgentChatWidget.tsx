@@ -7,12 +7,15 @@ import {
   type UIEvent as ReactUIEvent,
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { useUser } from '@clerk/nextjs';
 import { useGSAP } from '@gsap/react';
@@ -21,6 +24,7 @@ import {
   AlignLeft,
   ArrowDown,
   ArrowRight,
+  ArrowUp,
   Brain,
   ChevronDown,
   ChevronRight,
@@ -33,22 +37,26 @@ import {
   Play,
   Plus,
   Rocket,
-  Send,
   Sparkles,
   Target,
   Trash2,
-  Users,
   X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { toast } from 'sonner';
 import useSWR from 'swr';
 
-import { messageHasCode } from '~/components/agents/AgentMessageContent';
+import { ArtieActionCards } from '~/components/agents/actions/ArtieActionCards';
+import {
+  AgentOptionsContext,
+  messageHasCode,
+} from '~/components/agents/AgentMessageContent';
 import { AgentRevealedContent } from '~/components/agents/AgentRevealedContent';
 import { ArtiefyMark } from '~/components/agents/ArtiefyMark';
 import { useDocumentPictureInPicture } from '~/hooks/useDocumentPictureInPicture';
 import {
   type AgentChatAction,
+  type AgentChatOpenRequest,
   type AgentChatScope,
   GENERAL_SCOPE,
   scopeBadge,
@@ -62,6 +70,26 @@ import {
   type UserProjectDetails,
 } from '~/lib/agents/agentProject';
 import { readProjectMode } from '~/lib/agents/projectMode';
+import { createProjectFromArtie } from '~/lib/projects/createProjectFromArtie';
+import {
+  claimPendingArtieDraft,
+  savePendingArtieDraft,
+} from '~/lib/projects/pendingArtieDraft';
+
+import type {
+  ArtieActionState,
+  ArtieFormAnswers,
+  ArtieProblemChoice,
+} from '~/components/agents/actions/types';
+import type {
+  ArtieAction,
+  ArtieChatMode,
+  ArtieOrigin,
+  ArtieProjectDraft,
+} from '~/lib/agents/artieActions';
+import type { Route } from 'next';
+
+import '~/styles/artie-chat.css';
 
 export type {
   AgentActivity,
@@ -76,6 +104,32 @@ const LAUNCHER_COLOR = '#22C4D3';
 
 /** Below this width the panel behaves as a full-screen bottom sheet. */
 const BOTTOM_SHEET_QUERY = '(max-width: 767px)';
+
+/**
+ * From this width the open chat docks on the right like Lovable's assistant,
+ * and the project workspace narrows to make room for it (`artie-chat.css`).
+ */
+const DOCK_QUERY = '(min-width: 1024px)';
+
+function subscribeToDockQuery(onChange: () => void) {
+  const query = window.matchMedia(DOCK_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+const readDockQuery = () => window.matchMedia(DOCK_QUERY).matches;
+
+/** The panel only renders after a click, so the server never docks it. */
+const readDockQueryOnServer = () => false;
+
+/** Top and bottom bars fade into the thread with the panel's own surface. */
+const TOP_BAR_FADE =
+  'linear-gradient(rgba(22, 39, 60, 0.96) 0%, rgba(22, 39, 60, 0.75) 55%, transparent 100%)';
+const BOTTOM_BAR_FADE =
+  'linear-gradient(to top, rgba(22, 39, 60, 0.96) 0%, rgba(22, 39, 60, 0.75) 55%, transparent 100%)';
+
+/** How the idea box's attachments reach Artie without filling the bubble. */
+const ATTACHMENTS_NOTE = '(Incluye el texto de tus archivos adjuntos)';
 
 /** Drag distance, in px, past which releasing the handle dismisses the sheet. */
 const DISMISS_THRESHOLD = 120;
@@ -375,7 +429,35 @@ interface ChatMessage {
   time: string;
   /** Button under an agent message; only greetings from the bus carry one. */
   action?: AgentChatAction;
+  /** Cards Artie attached to this reply (form, problem, evaluation, project). */
+  actions?: ArtieAction[];
+  /**
+   * What happened with each card, keyed by its index in `actions`. Stored with
+   * the message so the history remembers answered forms and created projects.
+   */
+  actionStates?: Record<string, ArtieActionState>;
 }
+
+interface SendMessageOptions {
+  /** `entrada_principal` for the idea boxes; the bubble otherwise. */
+  origin?: ArtieOrigin;
+  /** Mode chosen in this same gesture, before state catches up. */
+  mode?: ArtieChatMode | null;
+  /** Sent to the agents instead of the bubble text, e.g. with attachments. */
+  payload?: string;
+  /**
+   * A conversation the bus opened in this same event. The render's state
+   * still describes the previous chat, so the turn is built from scratch.
+   */
+  freshConversationId?: string;
+}
+
+/** Ties a created project to the one card that created it. */
+const creationKeyFor = (
+  conversationId: string,
+  messageId: string,
+  index: number
+) => `${conversationId}:${messageId}:${index}`;
 
 type AgentQuotaTier = 'anon' | 'free' | 'premium';
 
@@ -444,6 +526,8 @@ interface StoredConversation {
   scope?: AgentChatScope;
   /** Absent on conversations stored before per-activity threads existed. */
   threads?: StoredThread[];
+  /** Mode picked for the project this conversation builds, if any. */
+  mode?: ArtieChatMode | null;
 }
 
 /**
@@ -472,6 +556,25 @@ function upsertThread(
     next,
     ...(threads ?? []).filter((item) => item.activityId !== next.activityId),
   ].slice(0, MAX_THREADS_PER_CONVERSATION);
+}
+
+/** Records the outcome of one card on its message, wherever it is listed. */
+function withActionState(
+  messages: ChatMessage[],
+  messageId: string,
+  index: number,
+  state: ArtieActionState
+): ChatMessage[] {
+  if (!messages.some((message) => message.id === messageId)) return messages;
+
+  return messages.map((message) =>
+    message.id === messageId
+      ? {
+          ...message,
+          actionStates: { ...message.actionStates, [String(index)]: state },
+        }
+      : message
+  );
 }
 
 function formatTime(date: Date) {
@@ -553,6 +656,21 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
   /** Full-window mode, stacked above the site header. Additive: it never
    *  touches `panelRect`, so collapsing restores the panel exactly. */
   const [isExpanded, setIsExpanded] = useState(false);
+  /**
+   * Guided or Copilot for the project this conversation builds: picked in the
+   * idea box or in Artie's form, then sent with every message so Artie never
+   * asks twice. Null until known.
+   */
+  const [chatMode, setChatMode] = useState<ArtieChatMode | null>(null);
+  /** Project cards whose creation request is travelling right now. */
+  const [runningCreations, setRunningCreations] = useState<string[]>([]);
+
+  const router = useRouter();
+  const isDesktop = useSyncExternalStore(
+    subscribeToDockQuery,
+    readDockQuery,
+    readDockQueryOnServer
+  );
 
   /**
    * The scope the route itself implies. Project pages mount the widget with
@@ -697,6 +815,9 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     // Whatever bubble was mid-reveal belongs to the conversation being left;
     // it renders its full text instantly once `revealingId` no longer matches.
     setRevealingId(null);
+    // The mode belongs to the project the left conversation was building.
+    // Callers that restore a conversation set it back right after.
+    setChatMode(null);
   }, []);
 
   const agent = AGENTS[agentId];
@@ -721,6 +842,26 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
   /** Whether the panel is wide enough to show two columns side by side. */
   const hasRoomForHistory = panelWidth >= DOCKED_HISTORY_MIN_PANEL;
+
+  /**
+   * Docked on the right edge (desktop, default layout). A panel the learner
+   * moved, popped out or expanded is floating instead, so it neither docks
+   * nor narrows the page behind it.
+   */
+  const isDocked = isDesktop && !isPoppedOut && !isFullWindow && !hasPanelRect;
+
+  // While docked, the workspace (`.project-focus-main`) shrinks to make room,
+  // the way Lovable's editor does. The attribute is the only link between
+  // this portalled panel and the page layout.
+  useEffect(() => {
+    if (!isOpen || !isDocked) return;
+
+    const root = document.documentElement;
+    root.dataset.artieChat = 'open';
+    return () => {
+      delete root.dataset.artieChat;
+    };
+  }, [isOpen, isDocked]);
 
   /**
    * Two columns need room: the history docks beside the thread once the panel
@@ -1251,6 +1392,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
               updatedAt,
               messages,
             }),
+            mode: chatMode,
           }
         : {
             id: conversationId,
@@ -1260,11 +1402,12 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             messages,
             scope,
             threads: stored?.threads,
+            mode: chatMode,
           };
 
       return [entry, ...rest].slice(0, MAX_STORED_CONVERSATIONS);
     });
-  }, [messages, conversationId, agentId, scope, activeThread]);
+  }, [messages, conversationId, agentId, scope, activeThread, chatMode]);
 
   // Persist on every change except the very first render, which would
   // overwrite stored history before the load effect above has run.
@@ -1312,6 +1455,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     setQuotaNotice(null);
     closeHistoryPanel();
     setScope(readScope(conversation));
+    setChatMode(conversation.mode ?? null);
     // A stored conversation carries its scope but no tree, and the one the bus
     // handed over belongs to the chat being left — a project id alone does not
     // prove they are the same project, since `scope.source` may predate it.
@@ -1404,45 +1548,6 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
   };
 
   /**
-   * Enrolling in a course or guided project anywhere in the app opens the chat
-   * on that subject. It always lands in a fresh conversation, so the new
-   * subject never gets mixed into whatever was already open.
-   */
-  useEffect(
-    () =>
-      subscribeToAgentChat(
-        ({ scope: requested, greeting, action, project: seed }) => {
-          const now = new Date();
-          const specialist: AgentId =
-            requested.kind === 'project' ? 'coach' : 'tutor';
-
-          setScope(requested);
-          // Callers that own no widget of their own can send the project along,
-          // so the tree opens with the conversation instead of staying hidden.
-          setRequestedProject(seed ?? null);
-          setAgentId(specialist);
-          leaveConversation(`conv-${now.getTime()}`);
-          setMessages([
-            {
-              id: `${now.getTime()}-agent`,
-              role: 'agent',
-              agent: specialist,
-              text: greeting,
-              time: formatTime(now),
-              action,
-            },
-          ]);
-          setDraft('');
-          setQuotaNotice(null);
-          // Only the overlay hides the new conversation; a docked column does not.
-          if (!hasRoomForHistoryRef.current) setIsHistoryOpen(false);
-          setIsOpen(true);
-        }
-      ),
-    [leaveConversation]
-  );
-
-  /**
    * Deleting is one tap plus a confirmation: the chat is the only copy, since
    * nothing is stored server-side.
    */
@@ -1529,8 +1634,102 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     (expandedObjectives.length === 0 &&
       objective.id === currentActivity?.objective.id);
 
-  const sendMessage = async (text: string) => {
-    if (!text || isSending || quotaNotice) return;
+  /**
+   * Records what happened with one card on its message: in the thread on
+   * screen, in the root branch behind it and in the stored history alike, so
+   * a project that finishes after the learner moved to another chat still
+   * lands on the message that asked for it.
+   */
+  const patchActionState = (
+    messageId: string,
+    index: number,
+    state: ArtieActionState
+  ) => {
+    rootMessagesRef.current = withActionState(
+      rootMessagesRef.current,
+      messageId,
+      index,
+      state
+    );
+    setMessages((prev) => withActionState(prev, messageId, index, state));
+    setHistory((prev) =>
+      prev.map((conversation) => ({
+        ...conversation,
+        messages: withActionState(
+          conversation.messages,
+          messageId,
+          index,
+          state
+        ),
+        threads: conversation.threads?.map((thread) => ({
+          ...thread,
+          messages: withActionState(thread.messages, messageId, index, state),
+        })),
+      }))
+    );
+  };
+
+  /**
+   * Creates the project of one `crear_proyecto` card. `createProjectFromArtie`
+   * keys the attempt by card, so a second call (double click, reopened chat)
+   * reuses the project instead of creating another.
+   */
+  const runCreateProject = async (
+    owner: { conversationId: string; messageId: string; index: number },
+    draft: ArtieProjectDraft,
+    fallbackMode: ArtieChatMode | null
+  ) => {
+    const key = creationKeyFor(
+      owner.conversationId,
+      owner.messageId,
+      owner.index
+    );
+    setRunningCreations((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    patchActionState(owner.messageId, owner.index, {
+      type: 'crear_proyecto',
+      status: 'creating',
+    });
+
+    let next: ArtieActionState;
+    try {
+      const result = await createProjectFromArtie(draft, { key, fallbackMode });
+      next =
+        result.status === 'done'
+          ? {
+              type: 'crear_proyecto',
+              status: 'done',
+              projectId: result.projectId,
+              href: result.href,
+            }
+          : result.status === 'needs_account'
+            ? { type: 'crear_proyecto', status: 'needs_account' }
+            : {
+                type: 'crear_proyecto',
+                status: result.status,
+                message: result.message,
+              };
+    } catch {
+      next = {
+        type: 'crear_proyecto',
+        status: 'error',
+        message: 'No se pudo guardar tu proyecto.',
+      };
+    }
+
+    setRunningCreations((prev) => prev.filter((item) => item !== key));
+    patchActionState(owner.messageId, owner.index, next);
+    // Project lists rendered on the server (/proyectos) pick it up at once.
+    if (next.status === 'done') router.refresh();
+  };
+
+  const sendMessage = async (
+    text: string,
+    options: SendMessageOptions = {}
+  ) => {
+    // A conversation the bus opened in this same event is idle by
+    // construction; this render's flags still belong to the previous one.
+    const fresh = options.freshConversationId ?? null;
+    if (!text || (!fresh && (isSending || quotaNotice))) return;
 
     const now = new Date();
     const userMessageId = `${now.getTime()}-user`;
@@ -1538,14 +1737,25 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     // Everything below belongs to THIS conversation. The learner can start a
     // new chat while the answer is still travelling, so every write that
     // follows the await is checked against what is open by then.
-    const targetConversationId = conversationId ?? `conv-${now.getTime()}`;
-    if (!conversationId) setConversationId(targetConversationId);
+    const targetConversationId =
+      fresh ?? conversationId ?? `conv-${now.getTime()}`;
+    if (!fresh && !conversationId) setConversationId(targetConversationId);
     activeConversationRef.current = targetConversationId;
 
     // The thread counts as much as the conversation: switching activities mid
     // answer must not deliver it into the activity that is open by then.
-    const targetThreadActivityId = activeThread?.activityId ?? null;
+    const targetThreadActivityId = fresh
+      ? null
+      : (activeThread?.activityId ?? null);
     activeThreadRef.current = targetThreadActivityId;
+
+    const requestScope: AgentChatScope = fresh ? GENERAL_SCOPE : scope;
+    const requestAgent: AgentId = fresh ? 'artie' : agentId;
+    const requestMode =
+      options.mode !== undefined ? options.mode : fresh ? null : chatMode;
+    const priorMessages = fresh ? [] : messages;
+    const isProjectOnScreen =
+      requestScope.kind === 'project' && requestScope.id === activeProject?.id;
 
     const isStillOpen = () =>
       activeConversationRef.current === targetConversationId &&
@@ -1564,7 +1774,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       {
         id: userMessageId,
         role: 'user',
-        agent: agentId,
+        agent: requestAgent,
         text,
         time: formatTime(now),
       },
@@ -1578,38 +1788,44 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: text,
-          agent: agentId,
-          projectId: scope.kind === 'project' ? scope.id : undefined,
-          projectSource: scope.kind === 'project' ? scope.source : undefined,
+          message: options.payload ?? text,
+          agent: requestAgent,
+          projectId:
+            requestScope.kind === 'project' ? requestScope.id : undefined,
+          projectSource:
+            requestScope.kind === 'project' ? requestScope.source : undefined,
           // How much the Coach should do, as picked when the project was
           // generated from an idea. Only user projects carry one.
           projectMode:
-            scope.kind === 'project' && scope.source === 'user'
-              ? readProjectMode(scope.id)
+            requestScope.kind === 'project' && requestScope.source === 'user'
+              ? readProjectMode(requestScope.id)
               : undefined,
-          courseId: scope.kind === 'course' ? scope.id : undefined,
+          courseId:
+            requestScope.kind === 'course' ? requestScope.id : undefined,
           // The activity tree only belongs to the project this chat resolved;
           // a project picked up from an enrollment elsewhere has none loaded.
-          activityId:
-            scope.kind === 'project' && scope.id === activeProject?.id
-              ? activeActivityId
-              : undefined,
+          activityId: isProjectOnScreen ? activeActivityId : undefined,
           // Only set once the learner opened a thread, which is what gives it
           // its own memory on the agent side. A project chat without threads
           // keeps the single session it has always had. Scoped like
           // `activityId` above: an activity id only means anything against the
           // project it belongs to.
-          threadActivityId:
-            scope.kind === 'project' && scope.id === activeProject?.id
-              ? (targetThreadActivityId ?? undefined)
-              : undefined,
+          threadActivityId: isProjectOnScreen
+            ? (targetThreadActivityId ?? undefined)
+            : undefined,
+          // What Artie's system prompt routes on: an idea from the big box or
+          // a message from this bubble, where the person is, and the mode of
+          // the project being built (null makes Artie ask for it).
+          origin: options.origin ?? 'burbuja',
+          page: window.location.pathname,
+          mode: requestMode,
         }),
       });
 
       const data = (await response.json()) as {
         reply?: string;
         agent?: AgentId;
+        actions?: ArtieAction[];
         error?: string;
         quota?: AgentQuotaPayload;
         notice?: AgentQuotaNotice;
@@ -1642,10 +1858,49 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       // The orchestrator decides who answers, so the badge follows the reply
       // instead of whatever the previous turn happened to be.
       const answeringAgent =
-        data.agent && AGENTS[data.agent] ? data.agent : agentId;
+        data.agent && AGENTS[data.agent] ? data.agent : requestAgent;
       setAgentId(answeringAgent);
 
       const agentMessageId = `${replyTime.getTime()}-agent`;
+      const actions = Array.isArray(data.actions) ? data.actions : [];
+
+      // A project is only created on its own once the person has seen and
+      // answered a problem card in this conversation, and nothing was created
+      // since. Any other `crear_proyecto` waits for the card's button.
+      const lastProposal = priorMessages.findLastIndex(
+        (message) =>
+          message.role === 'agent' &&
+          (message.actions ?? []).some(
+            (action) => action.type === 'proponer_problema'
+          )
+      );
+      const createdSinceProposal = priorMessages
+        .slice(lastProposal + 1)
+        .some((message) =>
+          Object.values(message.actionStates ?? {}).some(
+            (state) =>
+              state.type === 'crear_proyecto' &&
+              (state.status === 'done' || state.status === 'creating')
+          )
+        );
+      const autoCreateIndex =
+        lastProposal >= 0 && !createdSinceProposal && user
+          ? actions.findIndex((action) => action.type === 'crear_proyecto')
+          : -1;
+      const autoCreateAction =
+        autoCreateIndex >= 0 ? actions[autoCreateIndex] : undefined;
+
+      // Without a session nothing can be saved yet: the draft the person
+      // confirmed waits in this browser and is created the moment they sign
+      // in or sign up (see `claimPendingProject`).
+      if (!user && lastProposal >= 0) {
+        const draftAction = actions.find(
+          (action) => action.type === 'crear_proyecto'
+        );
+        if (draftAction?.type === 'crear_proyecto') {
+          savePendingArtieDraft(draftAction.proyecto, requestMode);
+        }
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -1658,9 +1913,31 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             data.error ??
             'No pude responder en este momento. Intenta de nuevo.',
           time: formatTime(replyTime),
+          actions: actions.length > 0 ? actions : undefined,
+          actionStates:
+            autoCreateAction?.type === 'crear_proyecto'
+              ? {
+                  [String(autoCreateIndex)]: {
+                    type: 'crear_proyecto',
+                    status: 'creating',
+                  },
+                }
+              : undefined,
         },
       ]);
       setRevealingId(agentMessageId);
+
+      if (autoCreateAction?.type === 'crear_proyecto') {
+        void runCreateProject(
+          {
+            conversationId: targetConversationId,
+            messageId: agentMessageId,
+            index: autoCreateIndex,
+          },
+          autoCreateAction.proyecto,
+          requestMode
+        );
+      }
     } catch (error) {
       // Aborting is how leaving a conversation cancels its reply, not a
       // failure the learner should ever be told about.
@@ -1673,7 +1950,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
         {
           id: `${errorTime.getTime()}-agent`,
           role: 'agent',
-          agent: agentId,
+          agent: requestAgent,
           text: 'No pudimos contactar al asistente. Revisa tu conexión e intenta de nuevo.',
           time: formatTime(errorTime),
         },
@@ -1685,6 +1962,153 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       if (isStillOpen()) setIsSending(false);
     }
   };
+
+  /** Locks the form card on its answers and sends them as one message. */
+  const handleFormSubmit = (
+    messageId: string,
+    index: number,
+    answers: ArtieFormAnswers,
+    message: string
+  ) => {
+    if (isSending || quotaNotice) return;
+    const mode = answers.mode ?? chatMode;
+    setChatMode(mode);
+    patchActionState(messageId, index, {
+      type: 'abrir_formulario_proyecto',
+      answers,
+    });
+    void sendMessage(message, { mode });
+  };
+
+  const handleProblemChoice = (
+    messageId: string,
+    index: number,
+    choice: ArtieProblemChoice,
+    message: string
+  ) => {
+    if (isSending || quotaNotice) return;
+    patchActionState(messageId, index, { type: 'proponer_problema', choice });
+    void sendMessage(message);
+  };
+
+  /** The card's own "Crear proyecto" (or "Reintentar") button. */
+  const handleCreateProject = (message: ChatMessage, index: number) => {
+    const action = message.actions?.[index];
+    if (action?.type !== 'crear_proyecto' || !conversationId) return;
+    void runCreateProject(
+      { conversationId, messageId: message.id, index },
+      action.proyecto,
+      chatMode
+    );
+  };
+
+  const isCreatingProject = (messageId: string, index: number) =>
+    conversationId !== null &&
+    runningCreations.includes(creationKeyFor(conversationId, messageId, index));
+
+  /**
+   * A project Artie drafted before the person signed in is created in their
+   * account as soon as the session exists, then opened. A refusal from the
+   * plan gate was already explained by its own toast.
+   */
+  const claimPendingProject = useEffectEvent(async () => {
+    const result = await claimPendingArtieDraft();
+    if (!result) return;
+    if (result.status === 'done') {
+      toast.success(
+        'Guardamos en tu cuenta el proyecto que armaste con Artie.'
+      );
+      router.push(result.href as Route);
+    } else if (result.status === 'error') {
+      toast.error(result.message);
+    }
+  });
+
+  useEffect(() => {
+    if (!isUserLoaded || !user?.id) return;
+    void claimPendingProject();
+  }, [isUserLoaded, user?.id]);
+
+  /**
+   * Enrolling in a course or guided project anywhere in the app opens the chat
+   * on that subject. It always lands in a fresh conversation, so the new
+   * subject never gets mixed into whatever was already open.
+   */
+  const handleOpenRequest = useEffectEvent(
+    ({
+      scope: requested,
+      greeting,
+      action,
+      project: seed,
+      idea,
+    }: AgentChatOpenRequest) => {
+      const now = new Date();
+      const nextConversationId = `conv-${now.getTime()}`;
+
+      // The idea boxes (landing, /proyectos): a fresh chat with Artie whose
+      // first message is the idea itself, flagged as the main entry.
+      if (idea) {
+        setScope(GENERAL_SCOPE);
+        setRequestedProject(null);
+        setAgentId('artie');
+        leaveConversation(nextConversationId);
+        setMessages([]);
+        setDraft('');
+        setQuotaNotice(null);
+        setChatMode(idea.mode);
+        if (!hasRoomForHistoryRef.current) setIsHistoryOpen(false);
+        setIsOpen(true);
+
+        const details = idea.details?.trim();
+        void sendMessage(
+          details ? `${idea.idea}\n\n${ATTACHMENTS_NOTE}` : idea.idea,
+          {
+            origin: 'entrada_principal',
+            mode: idea.mode,
+            payload: details
+              ? `${idea.idea}\n\nTexto de mis archivos adjuntos:\n${details}`
+              : undefined,
+            freshConversationId: nextConversationId,
+          }
+        );
+        return;
+      }
+
+      const specialist: AgentId =
+        requested.kind === 'project' ? 'coach' : 'tutor';
+
+      setScope(requested);
+      // Callers that own no widget of their own can send the project along,
+      // so the tree opens with the conversation instead of staying hidden.
+      setRequestedProject(seed ?? null);
+      setAgentId(specialist);
+      leaveConversation(nextConversationId);
+      setMessages(
+        greeting
+          ? [
+              {
+                id: `${now.getTime()}-agent`,
+                role: 'agent',
+                agent: specialist,
+                text: greeting,
+                time: formatTime(now),
+                action,
+              },
+            ]
+          : []
+      );
+      setDraft('');
+      setQuotaNotice(null);
+      // Only the overlay hides the new conversation; a docked column does not.
+      if (!hasRoomForHistoryRef.current) setIsHistoryOpen(false);
+      setIsOpen(true);
+    }
+  );
+
+  useEffect(
+    () => subscribeToAgentChat((request) => handleOpenRequest(request)),
+    []
+  );
 
   // `js-floating-launcher` lets globals.css lift the launcher above the fixed
   // mobile bottom nav on small screens.
@@ -1962,16 +2386,19 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
   const panel = (
     <div
       ref={rootRef}
+      // Docked from `lg` up (see `artie-chat.css`): full height below the
+      // site header, on the right, while the workspace narrows beside it.
+      data-docked={isDocked ? 'true' : undefined}
       className={
         isPoppedOut
-          ? 'js-agent-chat-panel fixed inset-0 z-60'
+          ? 'js-agent-chat-panel artie-chat-panel fixed inset-0 z-60'
           : isFullWindow
-            ? 'js-agent-chat-panel fixed inset-0 z-[100040]'
+            ? 'js-agent-chat-panel artie-chat-panel fixed inset-0 z-[100040]'
             : hasPanelRect
               ? // A panel the learner has dragged or resized is a floating
                 // window they placed on purpose, so it clears the header the
                 // same way full-window mode does.
-                'js-agent-chat-panel fixed z-[100040]'
+                'js-agent-chat-panel artie-chat-panel fixed z-[100040]'
               : // The desktop card sits above the project wizard overlay
                 // (`z-[100020]` in ModalResumen.tsx) and its select popover
                 // (`z-[100030]` in projects/ui/select.tsx): saving a project
@@ -1979,7 +2406,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 // step, and a panel behind it would be invisible. The mobile
                 // sheet keeps its own stacking, below the site header.
                 `
-                js-agent-chat-panel fixed inset-0 z-60
+                js-agent-chat-panel artie-chat-panel fixed inset-0 z-60
                 md:inset-auto md:right-6 md:bottom-6 md:z-[100040]
                 md:h-[min(70dvh,620px)] md:w-[440px]
                 md:max-w-[calc(100vw-48px)]
@@ -2010,7 +2437,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       <div
         ref={panelRef}
         className={`
-          holo-glass absolute inset-0 flex flex-col overflow-hidden
+          artie-holo-glass absolute inset-0 flex flex-col overflow-hidden
           ${
             isPoppedOut || isFullWindow
               ? 'rounded-none'
@@ -2020,7 +2447,8 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
           }
         `}
         style={{
-          boxShadow: `rgba(4, 6, 11, 0.6) 0px 8px 40px, ${agent.color} 0px 0px 1px`,
+          boxShadow:
+            'rgba(4, 6, 11, 0.6) 0px 8px 40px, rgba(34, 196, 211, 0.15) 0px 0px 1px',
           // Padding, not a flex column: the docked history is positioned into
           // this gutter, so the rest of the panel keeps its existing markup.
           paddingLeft: showDockedHistory ? DOCKED_HISTORY_WIDTH : undefined,
@@ -2037,96 +2465,148 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             {historyPanel}
           </aside>
         )}
-        {/* Grab handle: drag it down to dismiss. Bottom-sheet sizes only. */}
-        {!isPoppedOut && !hasPanelRect && (
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            className="flex shrink-0 touch-none justify-center py-2.5 md:hidden"
-          >
-            <span className="h-1 w-10 rounded-full bg-white/25" />
-          </div>
-        )}
-
-        {/* Header. On the floating card it is also the drag surface, so the
-            learner moves the chat out of the way of whatever they are reading. */}
+        {/* Top bar, Lovable style: history, agent pill, window controls. It
+            fades into the thread instead of cutting it with a border. On the
+            floating card it is also the drag surface. */}
         <div
           onPointerDown={canMovePanel ? handleMoveStart : undefined}
           onPointerMove={canMovePanel ? handleMoveMove : undefined}
           onPointerUp={canMovePanel ? handleMoveEnd : undefined}
           onPointerCancel={canMovePanel ? handleMoveEnd : undefined}
-          className={`relative border-b px-4 py-3 ${
-            canMovePanel ? 'cursor-grab touch-none active:cursor-grabbing' : ''
-          }`}
-          style={{
-            borderColor: 'rgba(255, 255, 255, 0.06)',
-            background:
-              'linear-gradient(135deg, rgba(34, 196, 211, 0.06), rgba(124, 59, 237, 0.03), transparent)',
-          }}
+          // Only the controls take clicks, so the fade never blocks the
+          // thread under it, except on the floating card, where the whole
+          // bar is the handle to move it.
+          className={`
+            relative z-20 -mb-5 shrink-0 px-3 pt-3 pb-5
+            ${
+              canMovePanel
+                ? 'cursor-grab touch-none active:cursor-grabbing'
+                : 'pointer-events-none'
+            }
+          `}
+          style={{ background: TOP_BAR_FADE }}
         >
-          <div className="flex items-center gap-2.5">
+          {/* Grab handle: drag it down to dismiss. Bottom-sheet sizes only. */}
+          {!isPoppedOut && !hasPanelRect && (
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="pointer-events-auto -mt-1 flex touch-none justify-center pb-2.5 md:hidden"
+            >
+              <span className="h-1 w-10 rounded-full bg-white/25" />
+            </div>
+          )}
+
+          <div className="pointer-events-auto flex items-center gap-2">
             <button
               type="button"
               aria-label="Historial de chats"
+              title="Historial de chats"
               aria-expanded={isHistoryOpen}
               onClick={() => setIsHistoryOpen((prev) => !prev)}
-              className="
-                flex size-9 shrink-0 items-center justify-center rounded-full
-                border transition-colors hover:bg-white/[0.08]
-              "
-              style={{
-                borderColor: 'rgba(255, 255, 255, 0.1)',
-                backgroundColor: 'rgba(255, 255, 255, 0.04)',
-              }}
+              className="chat-icon-btn flex size-8 shrink-0 items-center justify-center rounded-full"
             >
-              <AlignLeft className="size-4 text-muted-foreground" />
+              <AlignLeft aria-hidden="true" className="size-4" />
             </button>
 
-            {/* Agent identity: avatar with a live dot, then name and role. */}
-            <div className="relative shrink-0">
-              <div
-                className="flex size-9 items-center justify-center rounded-xl"
-                style={{
-                  background: `linear-gradient(135deg, ${agent.color}40, ${agent.color}14)`,
-                  boxShadow: `inset 0 0 0 1px ${agent.color}33`,
-                }}
-              >
-                <AgentIcon className="size-4" style={{ color: agent.color }} />
-              </div>
-              <span
-                aria-hidden
+            {/* Who answers next, as Lovable's model pill. Opens the manual
+                override; the orchestrator still routes on its own. */}
+            <div className="relative min-w-0 flex-1">
+              <button
+                type="button"
+                aria-label={`Agente: ${agent.name}, ${agent.badge}. Cambiar de agente`}
+                aria-haspopup="true"
+                aria-expanded={isAgentMenuOpen}
+                onClick={() => setIsAgentMenuOpen((prev) => !prev)}
                 className="
-                  absolute -right-0.5 -bottom-0.5 size-2.5 animate-pulse
-                  rounded-full bg-green-500 ring-2 ring-black/40
+                  chat-icon-btn flex h-8 w-full min-w-0 items-center gap-2
+                  rounded-full pr-2.5 pl-3 text-left
                 "
-              />
-            </div>
-
-            <div className="flex min-w-0 flex-1 flex-col text-left">
-              <div className="flex min-w-0 items-center gap-2">
-                <h3 className="truncate text-sm leading-tight font-semibold text-foreground">
+              >
+                <AgentIcon
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0"
+                  style={{ color: agent.color }}
+                />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">
                   {agent.name}
-                </h3>
-                <span
-                  className="
-                    shrink-0 rounded-full px-2 py-0.5 text-[10px] leading-none
-                    font-medium
-                  "
-                  style={{
-                    backgroundColor: `${agent.color}1f`,
-                    color: agent.color,
-                  }}
-                >
-                  {agent.badge}
+                  <span className="text-muted-foreground">
+                    {' '}
+                    · {agent.badge}
+                  </span>
                 </span>
-              </div>
-              <p className="truncate text-[11px] leading-tight text-muted-foreground">
-                {scope.kind === 'general'
-                  ? 'Guía de Artiefy'
-                  : `${scopeBadge(scope)?.label} · ${scope.title}`}
-              </p>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-3.5 shrink-0 opacity-70 transition-transform duration-200 motion-reduce:transition-none ${
+                    isAgentMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {isAgentMenuOpen && (
+                <div
+                  className="
+                    holo-glass absolute top-full right-0 left-0 z-[75] mt-2
+                    min-w-56 overflow-hidden rounded-xl border
+                  "
+                  style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}
+                >
+                  {AGENT_ORDER.map((optionId) => {
+                    const option = AGENTS[optionId];
+                    const OptionIcon = option.icon;
+
+                    return (
+                      <button
+                        key={optionId}
+                        type="button"
+                        aria-current={optionId === agentId ? 'true' : undefined}
+                        onClick={() => {
+                          setAgentId(optionId);
+                          setIsAgentMenuOpen(false);
+                        }}
+                        className="
+                          flex w-full items-center gap-2.5 px-3 py-2.5 text-left
+                          transition-colors
+                          hover:bg-white/[0.06]
+                        "
+                      >
+                        <span
+                          className="
+                            flex size-7 shrink-0 items-center justify-center
+                            rounded-lg
+                          "
+                          style={{ background: `${option.color}26` }}
+                        >
+                          <OptionIcon
+                            className="size-3.5"
+                            style={{ color: option.color }}
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-foreground">
+                            {option.name}
+                            <span className="text-muted-foreground">
+                              {' '}
+                              · {option.badge}
+                            </span>
+                          </span>
+                          <span className="block truncate text-[11px] text-muted-foreground">
+                            {AGENT_ROLES[optionId]}
+                          </span>
+                        </span>
+                        {optionId === agentId && (
+                          <CircleCheck
+                            className="size-4 shrink-0"
+                            style={{ color: option.color }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Desktop Chromium and Firefox get a real always-on-top window;
@@ -2144,20 +2624,16 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                   : 'Ver el chat en una ventana flotante'
               }
               onClick={togglePopOut}
-              className="
-                shrink-0 rounded-lg p-2 transition-colors
-                hover:bg-white/[0.06]
-              "
+              className="chat-icon-btn flex size-8 shrink-0 items-center justify-center rounded-full"
             >
               {isPoppedOut || isDetached ? (
-                <PictureInPicture className="size-4 text-muted-foreground" />
+                <PictureInPicture aria-hidden="true" className="size-4" />
               ) : (
-                <PictureInPicture2 className="size-4 text-muted-foreground" />
+                <PictureInPicture2 aria-hidden="true" className="size-4" />
               )}
             </button>
 
-            {/* Full-window mode, stacked above the site header — additive to
-                the pop-out control above, which keeps working unchanged. */}
+            {/* Full-window mode, stacked above the site header. */}
             <button
               type="button"
               aria-label={
@@ -2173,106 +2649,30 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
               }
               onClick={() => setIsExpanded((prev) => !prev)}
               disabled={isPoppedOut}
-              className="
-                shrink-0 rounded-lg p-2 transition-colors
-                hover:bg-white/[0.06]
-                focus-visible:outline focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-white/60
-                disabled:cursor-not-allowed disabled:opacity-40
-              "
+              className="chat-icon-btn hidden size-8 shrink-0 items-center justify-center rounded-full sm:flex"
             >
               {isFullWindow ? (
-                <Minimize2 className="size-4 text-muted-foreground" />
+                <Minimize2 aria-hidden="true" className="size-4" />
               ) : (
-                <Maximize2 className="size-4 text-muted-foreground" />
+                <Maximize2 aria-hidden="true" className="size-4" />
               )}
             </button>
 
             <button
               type="button"
-              aria-label="Cambiar de agente"
-              aria-expanded={isAgentMenuOpen}
-              title="Cambiar de agente"
-              onClick={() => setIsAgentMenuOpen((prev) => !prev)}
-              className="
-                shrink-0 rounded-lg p-2 transition-colors
-                hover:bg-white/[0.06]
-              "
-            >
-              <Users className="size-4 text-muted-foreground" />
-            </button>
-
-            <button
-              type="button"
               aria-label="Cerrar chat"
+              title="Cerrar chat"
               onClick={dismissChat}
-              className="
-                shrink-0 rounded-lg p-2 transition-colors
-                hover:bg-white/[0.06]
-              "
+              className="chat-icon-btn flex size-8 shrink-0 items-center justify-center rounded-full"
             >
-              <X className="size-4 text-muted-foreground" />
+              <X aria-hidden="true" className="size-4" />
             </button>
           </div>
 
-          {/* Manual override. The orchestrator still routes on its own; this
-              just says who should take the next message. */}
-          {isAgentMenuOpen && (
-            <div
-              className="
-                holo-glass absolute top-full right-3 z-[75] mt-1 w-56
-                overflow-hidden rounded-xl border
-              "
-              style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}
-            >
-              {AGENT_ORDER.map((optionId) => {
-                const option = AGENTS[optionId];
-                const OptionIcon = option.icon;
-
-                return (
-                  <button
-                    key={optionId}
-                    type="button"
-                    onClick={() => {
-                      setAgentId(optionId);
-                      setIsAgentMenuOpen(false);
-                    }}
-                    className="
-                      flex w-full items-center gap-2.5 px-3 py-2.5 text-left
-                      transition-colors
-                      hover:bg-white/[0.06]
-                    "
-                  >
-                    <span
-                      className="
-                        flex size-7 shrink-0 items-center justify-center
-                        rounded-lg
-                      "
-                      style={{ background: `${option.color}26` }}
-                    >
-                      <OptionIcon
-                        className="size-3.5"
-                        style={{ color: option.color }}
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-foreground">
-                        {option.name}
-                      </span>
-                      <span className="block truncate text-[11px] text-muted-foreground">
-                        {AGENT_ROLES[optionId]}
-                      </span>
-                    </span>
-                    {optionId === agentId && (
-                      <CircleCheck
-                        className="size-4 shrink-0"
-                        style={{ color: option.color }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+          {scope.kind !== 'general' && (
+            <p className="pointer-events-auto mt-2 truncate px-1 text-[11px] text-muted-foreground">
+              {`${scopeBadge(scope)?.label} · ${scope.title}`}
+            </p>
           )}
         </div>
 
@@ -2289,7 +2689,8 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
           <div
             ref={scrollAreaRef}
             onScroll={handleScroll}
-            className="scrollbar-minimal flex flex-1 flex-col overflow-y-auto"
+            // Padded past the top and bottom fades, which overlap the thread.
+            className="scrollbar-minimal flex flex-1 flex-col overflow-y-auto pt-5 pb-8"
           >
             {showTree && currentActivity && (
               <button
@@ -2506,7 +2907,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             {activeThread && (
               <div
                 className="
-                  sticky top-0 z-10 mx-3 mt-3 mb-1 flex items-center gap-2.5
+                  sticky top-5 z-10 mx-3 mt-3 mb-1 flex items-center gap-2.5
                   rounded-xl border bg-card px-3 py-2
                 "
                 style={{
@@ -2585,127 +2986,168 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 </div>
               </div>
             ) : (
-              <div className="flex-1 space-y-3 p-4">
-                {messages.map((message) => {
-                  const messageAgent = AGENTS[message.agent];
-                  const MessageIcon = messageAgent.icon;
+              <AgentOptionsContext
+                value={{
+                  onSelect: (option) => void sendMessage(option),
+                  disabled: isSending || Boolean(quotaNotice),
+                }}
+              >
+                <div className="flex-1 space-y-4 p-4">
+                  {messages.map((message) => {
+                    const messageAgent = AGENTS[message.agent];
+                    const MessageIcon = messageAgent.icon;
 
-                  const hasCode = messageHasCode(message.text);
+                    const hasCode = messageHasCode(message.text);
 
-                  return message.role === 'user' ? (
-                    <div key={message.id} className="flex justify-end">
-                      <div className="max-w-[80%] min-w-0 rounded-2xl rounded-br-sm bg-holo-surface2 px-4 py-2.5 text-foreground">
-                        <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
-                          {message.text}
-                        </p>
-                        <span className="mt-1 block text-[10px] text-muted-foreground/60">
-                          {message.time}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={message.id} className="flex justify-start">
-                      <div
-                        className={`holo-glass relative min-w-0 rounded-2xl rounded-bl-sm px-4 py-2.5 ${
-                          hasCode ? 'w-full max-w-[96%]' : 'max-w-[80%]'
-                        }`}
-                        style={{ borderColor: `${messageAgent.color}26` }}
-                      >
-                        <div className="mb-1 flex items-center gap-1.5">
-                          <MessageIcon
-                            className="size-3"
-                            style={{ color: messageAgent.color }}
-                          />
-                          <span
-                            className="text-[10px] font-semibold"
-                            style={{ color: messageAgent.color }}
-                          >
-                            {messageAgent.name}
+                    return message.role === 'user' ? (
+                      <div key={message.id} className="flex justify-end">
+                        <div className="artie-chat-input max-w-[85%] min-w-0 rounded-2xl rounded-br-md px-4 py-2.5 text-foreground">
+                          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
+                            {message.text}
+                          </p>
+                          <span className="mt-1 block text-[10px] text-muted-foreground/60">
+                            {message.time}
                           </span>
                         </div>
-                        <AgentRevealedContent
-                          text={message.text}
-                          accent={messageAgent.color}
-                          active={message.id === revealingId}
-                          onRevealTick={handleRevealTick}
-                        />
-                        {message.action ? (
-                          <Link
-                            href={message.action.href}
-                            className="
+                      </div>
+                    ) : (
+                      // Lovable style: the agent's turn is plain text on the
+                      // panel, no bubble, so cards and code get the full width.
+                      <div key={message.id} className="flex justify-start">
+                        <div
+                          className={`relative min-w-0 px-1 ${
+                            hasCode || message.actions
+                              ? 'w-full'
+                              : 'max-w-[92%]'
+                          }`}
+                        >
+                          <div className="mb-1 flex items-center gap-1.5">
+                            <MessageIcon
+                              className="size-3"
+                              style={{ color: messageAgent.color }}
+                            />
+                            <span
+                              className="text-[10px] font-semibold"
+                              style={{ color: messageAgent.color }}
+                            >
+                              {messageAgent.name}
+                            </span>
+                          </div>
+                          <AgentRevealedContent
+                            text={message.text}
+                            accent={messageAgent.color}
+                            active={message.id === revealingId}
+                            onRevealTick={handleRevealTick}
+                          />
+                          {message.action ? (
+                            <Link
+                              href={message.action.href}
+                              className="
                               mt-3 flex items-center gap-3 rounded-xl border
                               px-3 py-2.5 transition-colors
                               hover:bg-white/5
                               focus-visible:ring-2 focus-visible:ring-ring
                               focus-visible:outline-none
                             "
-                            style={{
-                              borderColor: `${messageAgent.color}66`,
-                              backgroundColor: `${messageAgent.color}14`,
-                            }}
-                          >
-                            <CircleCheck
-                              className="size-5 shrink-0"
-                              style={{ color: messageAgent.color }}
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-semibold text-foreground">
-                                {message.action.label}
-                              </span>
-                              {message.action.hint ? (
-                                <span className="block text-xs text-muted-foreground">
-                                  {message.action.hint}
+                              style={{
+                                borderColor: `${messageAgent.color}66`,
+                                backgroundColor: `${messageAgent.color}14`,
+                              }}
+                            >
+                              <CircleCheck
+                                className="size-5 shrink-0"
+                                style={{ color: messageAgent.color }}
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-semibold text-foreground">
+                                  {message.action.label}
                                 </span>
-                              ) : null}
-                            </span>
-                            <ArrowRight
-                              className="size-4 shrink-0"
-                              style={{ color: messageAgent.color }}
+                                {message.action.hint ? (
+                                  <span className="block text-xs text-muted-foreground">
+                                    {message.action.hint}
+                                  </span>
+                                ) : null}
+                              </span>
+                              <ArrowRight
+                                className="size-4 shrink-0"
+                                style={{ color: messageAgent.color }}
+                              />
+                            </Link>
+                          ) : null}
+                          {message.actions ? (
+                            <ArtieActionCards
+                              actions={message.actions}
+                              states={message.actionStates}
+                              knownMode={chatMode}
+                              isSignedIn={Boolean(user)}
+                              disabled={isSending || Boolean(quotaNotice)}
+                              isCreating={(index) =>
+                                isCreatingProject(message.id, index)
+                              }
+                              onFormSubmit={(index, answers, text) =>
+                                handleFormSubmit(
+                                  message.id,
+                                  index,
+                                  answers,
+                                  text
+                                )
+                              }
+                              onProblemChoice={(index, choice, text) =>
+                                handleProblemChoice(
+                                  message.id,
+                                  index,
+                                  choice,
+                                  text
+                                )
+                              }
+                              onCreateProject={(index) =>
+                                handleCreateProject(message, index)
+                              }
                             />
-                          </Link>
-                        ) : null}
-                        <span className="mt-1 block text-[10px] text-muted-foreground/60">
-                          {message.time}
-                        </span>
+                          ) : null}
+                          <span className="mt-1 block text-[10px] text-muted-foreground/60">
+                            {message.time}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
 
-                {isSending && (
-                  <div className="flex justify-start">
-                    <div
-                      className="holo-glass rounded-2xl rounded-bl-sm px-4 py-3"
-                      style={{ borderColor: `${agent.color}26` }}
-                    >
-                      <div className="mb-2 flex items-center gap-1.5">
-                        <AgentIcon
-                          className="size-3"
-                          style={{ color: agent.color }}
-                        />
-                        <span
-                          className="text-[10px] font-semibold"
-                          style={{ color: agent.color }}
+                  {isSending && (
+                    <div className="flex justify-start">
+                      <div className="p-1">
+                        <div className="mb-2 flex items-center gap-1.5">
+                          <AgentIcon
+                            className="size-3"
+                            style={{ color: agent.color }}
+                          />
+                          <span
+                            className="text-[10px] font-semibold"
+                            style={{ color: agent.color }}
+                          >
+                            {agent.name}
+                          </span>
+                        </div>
+                        <div
+                          className="agent-thinking"
+                          style={
+                            { '--agent-color': agent.color } as CSSProperties
+                          }
+                          aria-live="polite"
                         >
-                          {agent.name}
-                        </span>
-                      </div>
-                      <div
-                        className="agent-thinking"
-                        style={
-                          { '--agent-color': agent.color } as CSSProperties
-                        }
-                        aria-live="polite"
-                      >
-                        <span aria-hidden className="agent-thinking__spinner" />
-                        <span className="agent-thinking__label text-xs font-medium">
-                          {THINKING_STEPS[thinkingStep]}…
-                        </span>
+                          <span
+                            aria-hidden
+                            className="agent-thinking__spinner"
+                          />
+                          <span className="agent-thinking__label text-xs font-medium">
+                            {THINKING_STEPS[thinkingStep]}…
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </AgentOptionsContext>
             )}
           </div>
 
@@ -2720,8 +3162,9 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                   ? `Ir al último mensaje (${unreadCount} sin leer)`
                   : 'Ir al último mensaje'
               }
+              // Above the composer, whose fade overlaps the thread.
               className="
-                absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center
+                absolute bottom-10 left-1/2 z-30 flex -translate-x-1/2 items-center
                 gap-1.5 rounded-full py-1.5 pr-2.5 pl-2 text-xs font-semibold
                 shadow-lg transition-transform
                 hover:scale-105
@@ -2743,11 +3186,16 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
           )}
         </div>
 
-        {/* Upgrade notice: replaces the composer once the allowance is spent */}
-        {quotaNotice ? (
-          <div className="p-3">
+        {/* Bottom bar, Lovable style: it fades over the end of the thread.
+            Holds the upgrade notice once the allowance is spent, otherwise
+            the composer. */}
+        <div
+          className="pointer-events-none relative z-20 -mt-8 shrink-0 p-3 pt-8"
+          style={{ background: BOTTOM_BAR_FADE }}
+        >
+          {quotaNotice ? (
             <div
-              className="rounded-2xl border p-4 text-center"
+              className="pointer-events-auto rounded-2xl border p-4 text-center"
               style={{
                 borderColor: `${LAUNCHER_COLOR}40`,
                 background: `linear-gradient(135deg, ${LAUNCHER_COLOR}1f, ${LAUNCHER_COLOR}08)`,
@@ -2796,64 +3244,86 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 </Link>
               )}
             </div>
-          </div>
-        ) : (
-          /* Composer */
-          <div className="space-y-2.5 p-3">
-            <div className="scrollbar-minimal flex gap-2 overflow-x-auto px-1 pb-1">
-              {QUICK_ACTIONS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => void sendMessage(chip)}
-                  disabled={isSending}
-                  className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:scale-[1.03] disabled:opacity-40"
-                  style={{
-                    borderColor: `${agent.color}33`,
-                    color: agent.color,
-                    backgroundColor: `${agent.color}14`,
-                  }}
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault();
-                    void sendMessage(draft.trim());
-                  }
+          ) : (
+            <div className="pointer-events-auto space-y-2.5">
+              <div className="scrollbar-minimal flex gap-2 overflow-x-auto px-1 pb-0.5">
+                {QUICK_ACTIONS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => void sendMessage(chip)}
+                    disabled={isSending}
+                    className="
+                      chat-icon-btn shrink-0 rounded-full px-3 py-1.5 text-xs
+                      font-medium
+                    "
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void sendMessage(draft.trim());
                 }}
-                placeholder={
-                  isSending
-                    ? `${agent.name} está pensando...`
-                    : 'Escribe tu mensaje...'
-                }
-                aria-label="Mensaje de chat"
-                className="flex-1 rounded-xl border bg-holo-surface2/60 px-4 py-2.5 text-sm text-foreground transition-all placeholder:text-muted-foreground focus:outline-none"
-                style={{ borderColor: 'rgba(255, 255, 255, 0.08)' }}
-              />
-              <button
-                type="button"
-                onClick={() => void sendMessage(draft.trim())}
-                disabled={!draft.trim() || isSending}
-                aria-label="Enviar mensaje"
-                className="flex size-10 items-center justify-center rounded-xl transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
-                style={{
-                  backgroundColor: agent.color,
-                  color: 'rgb(8, 12, 22)',
-                }}
+                className="relative"
               >
-                <Send className="size-4" />
-              </button>
+                {/* Lovable's "+" slot. The chat has no attachments, so it
+                    starts a new conversation, its most common next step. */}
+                <button
+                  type="button"
+                  aria-label="Nuevo chat"
+                  title="Nuevo chat"
+                  onClick={startNewConversation}
+                  className="
+                    chat-icon-btn absolute top-1/2 left-1.5 flex size-7
+                    -translate-y-1/2 items-center justify-center rounded-full
+                  "
+                >
+                  <Plus aria-hidden="true" className="size-4" />
+                </button>
+                <input
+                  type="text"
+                  name="message"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder={
+                    isSending
+                      ? `${agent.name} está pensando…`
+                      : `Escríbele a ${agent.name}…`
+                  }
+                  aria-label="Mensaje de chat"
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  className="
+                    artie-chat-input w-full rounded-full py-2.5 pr-12 pl-11
+                    text-base text-foreground
+                    placeholder:text-muted-foreground
+                    lg:text-sm
+                  "
+                />
+                <button
+                  type="submit"
+                  disabled={!draft.trim() || isSending}
+                  aria-label="Enviar mensaje"
+                  className="
+                    absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2
+                    items-center justify-center rounded-full bg-primary
+                    text-slate-950 transition-colors
+                    hover:bg-primary/90
+                    focus-visible:outline-2 focus-visible:outline-offset-2
+                    focus-visible:outline-primary
+                    disabled:cursor-not-allowed disabled:bg-white/15
+                    disabled:text-white/60
+                  "
+                >
+                  <ArrowUp aria-hidden="true" className="size-4" />
+                </button>
+              </form>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Every side and corner is a grab edge, so the panel is resized by
@@ -2870,9 +3340,10 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             onPointerMove={handleResizeMove}
             onPointerUp={handleResizeEnd}
             onPointerCancel={handleResizeEnd}
+            // Docked from `lg` up, the panel has no free edge to pull.
             className={`
               absolute z-[80] touch-none ${RESIZE_HANDLES[edge].className}
-              ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block'}
+              ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block lg:hidden'}
             `}
           />
         ))}
@@ -2884,7 +3355,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
           className={`
             pointer-events-none absolute right-1.5 bottom-1.5 z-[79] size-2.5
             rounded-tl-sm border-r-2 border-b-2 border-white/25
-            ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block'}
+            ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block lg:hidden'}
           `}
         />
       )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { createContext, use, useMemo } from 'react';
 
 import dynamic from 'next/dynamic';
 
@@ -69,6 +69,98 @@ export function messageHasCode(text: string): boolean {
   return text.includes('```');
 }
 
+/**
+ * Lets an answer's highlighted options (`==texto==`) send themselves as the
+ * person's next message. A context rather than a prop: the bubble reaches
+ * this component through `AgentRevealedContent`, which knows nothing about
+ * sending, and context crosses the portal the chat panel renders into.
+ */
+export interface AgentOptionsContextValue {
+  onSelect: (option: string) => void;
+  /** True while a reply is in flight or the composer is blocked. */
+  disabled: boolean;
+}
+
+export const AgentOptionsContext =
+  createContext<AgentOptionsContextValue | null>(null);
+
+/** `==Opción==`, never across lines. Artie only uses `==` for options. */
+const OPTION_MARK = /==([^=\n]+?)==/g;
+
+interface OptionSegment {
+  kind: 'text' | 'option';
+  content: string;
+}
+
+/** Splits prose into plain runs and the tappable options marked with `==`. */
+export function parseOptionSegments(text: string): OptionSegment[] {
+  const segments: OptionSegment[] = [];
+  const mark = new RegExp(OPTION_MARK.source, OPTION_MARK.flags);
+  let lastIndex = 0;
+  let match = mark.exec(text);
+
+  while (match !== null) {
+    if (match.index > lastIndex) {
+      segments.push({
+        kind: 'text',
+        content: text.slice(lastIndex, match.index),
+      });
+    }
+    const option = match[1]!.trim();
+    if (option) segments.push({ kind: 'option', content: option });
+    lastIndex = mark.lastIndex;
+    match = mark.exec(text);
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ kind: 'text', content: text.slice(lastIndex) });
+  }
+
+  // A half-revealed option (`==Crea` mid typewriter) or a stray mark never
+  // shows its equals signs.
+  return segments.map((segment) =>
+    segment.kind === 'text'
+      ? { ...segment, content: segment.content.replaceAll('==', '') }
+      : segment
+  );
+}
+
+const PROSE_CLASS =
+  'text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground';
+
+/** One prose run, with its options rendered as chips. */
+function AgentProse({ text }: { text: string }) {
+  const options = use(AgentOptionsContext);
+
+  if (!text.includes('==')) {
+    return <p className={PROSE_CLASS}>{text}</p>;
+  }
+
+  return (
+    <p className={PROSE_CLASS}>
+      {parseOptionSegments(text).map((segment, index) =>
+        segment.kind === 'text' ? (
+          segment.content
+        ) : options ? (
+          <button
+            key={`option-${index}`}
+            type="button"
+            disabled={options.disabled}
+            onClick={() => options.onSelect(segment.content)}
+            className="artie-option-chip"
+          >
+            {segment.content}
+          </button>
+        ) : (
+          <span key={`option-${index}`} className="artie-option-chip">
+            {segment.content}
+          </span>
+        )
+      )}
+    </p>
+  );
+}
+
 interface AgentMessageContentProps {
   text: string;
   /** Answering agent colour, passed down to the code blocks. */
@@ -77,7 +169,8 @@ interface AgentMessageContentProps {
 
 /**
  * Renders an agent answer: prose stays plain text with the model's own line
- * breaks, and every fenced block becomes its own card with a copy button.
+ * breaks, options marked with `==` become tappable chips, and every fenced
+ * block becomes its own card with a copy button.
  */
 export function AgentMessageContent({
   text,
@@ -86,11 +179,7 @@ export function AgentMessageContent({
   const segments = useMemo(() => parseMessageSegments(text), [text]);
 
   if (!messageHasCode(text)) {
-    return (
-      <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
-        {text}
-      </p>
-    );
+    return <AgentProse text={text} />;
   }
 
   return (
@@ -104,12 +193,7 @@ export function AgentMessageContent({
             accent={accent}
           />
         ) : (
-          <p
-            key={`text-${index}`}
-            className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
-          >
-            {segment.content.trim()}
-          </p>
+          <AgentProse key={`text-${index}`} text={segment.content.trim()} />
         )
       )}
     </div>

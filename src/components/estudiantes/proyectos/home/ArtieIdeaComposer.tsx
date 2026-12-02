@@ -82,7 +82,9 @@ interface ArtieIdeaComposerProps {
 /**
  * The idea box on `/proyectos` and the landing: the learner writes (or
  * dictates) the idea, may attach documents, picks Guided or Copilot, and
- * sends it to Artie, who builds the project and opens the Coach on it.
+ * sends it to Artie. The pages open Artie's chat docked on the right with the
+ * idea as its first message; Artie asks its questions there and creates the
+ * project from the chat.
  */
 export function ArtieIdeaComposer({
   onSubmit,

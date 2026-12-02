@@ -255,27 +255,48 @@ export function Header({
     </Link>
   );
 
-  const renderAccountMenuButton = () => (
+  // `floating`: the round glass pill of the mobile header. `inline`: the
+  // desktop bar, sized and styled like the compact notifications bell it sits
+  // next to (28px box, 16px icon).
+  const renderAccountMenuButton = (
+    variant: 'floating' | 'inline' = 'floating'
+  ) => (
     <div
-      className="
-        group/account liquid-glass mobile-header-floating-control relative flex
-        size-10 shrink-0 items-center justify-center overflow-hidden
-        rounded-full border border-white/10 !bg-[#01152d]/55
-        !backdrop-blur-2xl !backdrop-saturate-150 transition-colors
-        focus-within:ring-2 focus-within:ring-primary
-        focus-within:ring-offset-2 focus-within:ring-offset-background
-        hover:!border-primary hover:!bg-primary
-      "
+      className={
+        variant === 'inline'
+          ? `
+            group/account relative flex size-7 shrink-0 items-center
+            justify-center overflow-hidden rounded-lg transition-colors
+            focus-within:ring-2 focus-within:ring-primary
+            hover:bg-muted/50
+          `
+          : `
+            group/account liquid-glass mobile-header-floating-control relative
+            flex size-10 shrink-0 items-center justify-center overflow-hidden
+            rounded-full border border-white/10 !bg-[#01152d]/55
+            !backdrop-blur-2xl !backdrop-saturate-150 transition-colors
+            focus-within:ring-2 focus-within:ring-primary
+            focus-within:ring-offset-2 focus-within:ring-offset-background
+            hover:!border-primary hover:!bg-primary
+          `
+      }
       title="Abrir menú de cuenta"
     >
       <span
-        className="
+        className={`
           pointer-events-none absolute inset-0 z-[1] flex items-center
           justify-center text-muted-foreground transition-colors
-          group-hover/account:text-slate-950
-        "
+          ${
+            variant === 'inline'
+              ? 'group-hover/account:text-foreground'
+              : 'group-hover/account:text-slate-950'
+          }
+        `}
       >
-        <IoSettingsOutline className="size-[22px]" aria-hidden="true" />
+        <IoSettingsOutline
+          className={variant === 'inline' ? 'size-4' : 'size-[22px]'}
+          aria-hidden="true"
+        />
       </span>
       <div className={CLERK_TRIGGER_OVERLAY_CLASS}>
         <Suspense fallback={null}>
@@ -686,11 +707,14 @@ export function Header({
 
             <Show when="signed-in">
               <div className="hidden shrink-0 items-center gap-0.5 md:flex">
-                <div className="relative">
+                {/* `.notification-menu` is inline-block, whose line box adds
+                    a few pixels under the bell; as a flex item it is exactly
+                    the bell's 28px, so it lines up with the gear. */}
+                <div className="relative flex [&>.notification-menu]:!flex">
                   <NotificationHeader compact />
                 </div>
-                {renderProfileLink()}
-                <div className="ml-1">{renderAccountMenuButton()}</div>
+                {renderAccountMenuButton('inline')}
+                <div className="ml-1 min-w-0">{renderProfileLink()}</div>
               </div>
             </Show>
           </>

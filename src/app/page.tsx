@@ -10,12 +10,9 @@ import { useAuth, useUser } from '@clerk/nextjs';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { HowItWorksSection } from '~/components/landing/HowItWorksSection';
 import { LandingHero } from '~/components/landing/LandingHero';
-import {
-  savePendingLandingSeed,
-  takePendingLandingSeed,
-} from '~/components/landing/pendingLandingSeed';
+import { takePendingLandingSeed } from '~/components/landing/pendingLandingSeed';
 import { useMarca } from '~/components/marca/MarcaProvider';
-import { generateProjectFromIdea } from '~/lib/projects/generateProjectFromIdea';
+import { openAgentChatWithIdea } from '~/lib/agents/agentChatBus';
 import { getPrivilegedDashboardRoute, getUserRole } from '~/utils/roles';
 
 import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
@@ -157,21 +154,29 @@ export default function HomePage() {
     router.replace(privilegedDashboardRoute);
   }, [_isSignedIn, isLoaded, router, userRole, esAcademia]);
 
-  // An idea sent before signing in is built as soon as the session exists,
-  // whether the visitor signed in here or came back from the OAuth redirect.
+  // An idea saved before signing in (older sessions still carry one) goes
+  // to Artie's chat as soon as the session exists, like a fresh one would.
   useEffect(() => {
     if (!isLoaded || !_isSignedIn) return;
     const seed = takePendingLandingSeed();
-    if (seed) void generateProjectFromIdea({ seed });
+    if (seed) {
+      openAgentChatWithIdea({
+        idea: seed.idea,
+        details: seed.details,
+        mode: null,
+      });
+    }
   }, [isLoaded, _isSignedIn]);
 
+  // The hero box has no mode picker, so Artie asks Guiado or Copiloto in the
+  // chat. Signed-out visitors talk to it too; it asks for an account only
+  // when the project is about to be saved.
   const handleIdeaSubmit = (seed: ProjectAiSeed) => {
-    if (isLoaded && !_isSignedIn) {
-      savePendingLandingSeed(seed);
-      setShowLoginModal(true);
-      return;
-    }
-    void generateProjectFromIdea({ seed });
+    openAgentChatWithIdea({
+      idea: seed.idea,
+      details: seed.details,
+      mode: null,
+    });
   };
 
   // The sign-in modals also call `onClose` after a successful sign-in; only a
@@ -210,7 +215,9 @@ export default function HomePage() {
       {anuncios.length > 0 && <AnuncioCarrusel anuncios={anuncios} />}
 
       <NeuralNetworkBackground />
-      <main className="relative z-10 flex grow flex-col">
+      {/* `project-focus-main` narrows the hero while Artie's chat is docked
+          on the right (artie-chat.css). */}
+      <main className="project-focus-main relative z-10 flex grow flex-col">
         <LandingHero
           idea={idea}
           onIdeaChange={setIdea}

@@ -1,6 +1,7 @@
 'use client';
 
 import type { AgentProject } from '~/lib/agents/agentProject';
+import type { ArtieChatMode } from '~/lib/agents/artieActions';
 
 /**
  * What a conversation is about. It drives three things: the badge shown in the
@@ -34,10 +35,29 @@ export interface AgentChatAction {
   href: string;
 }
 
+/**
+ * An idea typed in one of the big idea boxes (landing, `/proyectos`). The
+ * chat opens on a fresh general conversation with Artie and sends it as the
+ * first message, flagged as coming from the main entry.
+ */
+export interface AgentChatIdeaSeed {
+  /** What the person wrote, shown as their first message. */
+  idea: string;
+  /** Text read from attached files, sent to Artie but not shown in full. */
+  details?: string;
+  /** Mode picked in the idea box; null makes Artie ask for it. */
+  mode: ArtieChatMode | null;
+}
+
 export interface AgentChatOpenRequest {
   scope: AgentChatScope;
-  /** Opening line, shown in place of the generic welcome menu. */
-  greeting: string;
+  /**
+   * Opening line, shown in place of the generic welcome menu. Optional only
+   * for idea requests, which open on the person's own message instead.
+   */
+  greeting?: string;
+  /** Sends this idea as the first message instead of showing a greeting. */
+  idea?: AgentChatIdeaSeed;
   /** Optional button shown under the greeting. */
   action?: AgentChatAction;
   /**
@@ -130,6 +150,21 @@ export function openCoachChatForGeneratedProject(project: {
       href: project.href,
     },
     project: { id: project.id, title: name, source: 'user', objectives: [] },
+  });
+}
+
+/**
+ * The idea boxes on the landing and on `/proyectos`: instead of a modal, the
+ * chat opens docked on the right in a fresh conversation with Artie and the
+ * idea goes out as its first message. Artie then asks its questions there.
+ */
+export function openAgentChatWithIdea(seed: AgentChatIdeaSeed): void {
+  const idea = seed.idea.trim();
+  if (!idea) return;
+
+  openAgentChatFor({
+    scope: GENERAL_SCOPE,
+    idea: { ...seed, idea, details: seed.details?.trim() ?? '' },
   });
 }
 

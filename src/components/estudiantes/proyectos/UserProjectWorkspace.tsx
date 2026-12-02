@@ -107,15 +107,18 @@ export function UserProjectWorkspace({
   };
 
   return (
+    // `project-focus-main` lets the docked Artie chat reserve its width on
+    // large screens (rule in globals.css).
     <div
       className="
-        mx-auto max-w-5xl space-y-6 px-4 py-8
+        project-focus-main mx-auto max-w-5xl space-y-6 px-4 py-8
         sm:px-6
         lg:px-8
       "
     >
       <ProjectDetailView
         project={project}
+        sectionMenu="workspace"
         backHref="/proyectos"
         onEditSection={canEdit ? handleEditSection : undefined}
         addedSections={addedSections}
