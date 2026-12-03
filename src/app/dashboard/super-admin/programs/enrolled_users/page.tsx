@@ -1115,7 +1115,7 @@ export default function EnrolledUsersPage() {
       
       <div class="info-grid">
         <p><strong>NOMBRE ESTUDIANTE:</strong> ${currentUser?.name ?? '-'}</p>
-        <p><strong>CC:</strong> ${currentUser?.document ?? '-'}</p>
+        <p><strong>DOCUMENTO:</strong> ${documentoCartera ?? '-'}</p>
         <p><strong>CELULAR:</strong> ${currentUser?.phone ?? '-'}</p>
         <p><strong>EMAIL:</strong> ${currentUser?.email ?? '-'}</p>
         <p><strong>PROGRAMA:</strong> ${programaCarteraTitulo ?? '-'}</p>
@@ -1792,6 +1792,17 @@ export default function EnrolledUsersPage() {
   const currentUser = currentUserId
     ? students.find((s) => s.id === currentUserId)
     : undefined;
+  // Documento para la cartera y la factura: el mismo de la columna "Número de
+  // documento" de la lista (con su tipo); `document` es el campo viejo.
+  const numeroDocumentoCartera =
+    currentUser?.identificacionNumero?.trim() ||
+    currentUser?.document?.trim() ||
+    null;
+  const documentoCartera = numeroDocumentoCartera
+    ? [currentUser?.identificacionTipo?.trim(), numeroDocumentoCartera]
+        .filter(Boolean)
+        .join(' ')
+    : null;
   // Estado de cartera que respeta la regla del "último pago del mes no verificado".
   // Plain derived value (not useMemo): it's a cheap string computation read
   // once for display, and `currentUser` isn't a referentially-stable value
@@ -6985,8 +6996,8 @@ export default function EnrolledUsersPage() {
                 >
                   {[
                     {
-                      label: 'CC',
-                      valor: currentUser.document,
+                      label: 'Documento',
+                      valor: documentoCartera,
                       color: 'bg-purple-50 dark:bg-purple-900/20',
                     },
                     {
@@ -8569,7 +8580,7 @@ export default function EnrolledUsersPage() {
                       <strong>NOMBRE:</strong> {currentUser?.name}
                     </p>
                     <p style={{ margin: '2px 0' }}>
-                      <strong>CC:</strong> {currentUser?.document ?? '-'}
+                      <strong>DOCUMENTO:</strong> {documentoCartera ?? '-'}
                     </p>
                     <p style={{ margin: '2px 0' }}>
                       <strong>CELULAR:</strong> {currentUser?.phone ?? '-'}
