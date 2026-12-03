@@ -6897,199 +6897,77 @@ export default function EnrolledUsersPage() {
                 dark:bg-gray-800 dark:text-gray-100
               "
             >
-              {/* CABECERA / LOGOS */}
+              {/* CABECERA / LOGOS (compacta) */}
               <div
                 className="
-                  sticky top-0 border-b border-gray-200 bg-white p-3
-                  sm:p-6
+                  sticky top-0 z-10 flex items-center justify-between gap-3
+                  border-b border-gray-200 bg-white px-4 py-2.5
+                  sm:px-6
                   dark:border-gray-700 dark:bg-gray-800
                 "
               >
-                <div
-                  className="
-                    flex flex-col gap-3
-                    sm:flex-row sm:items-center sm:justify-between
-                  "
-                >
-                  {/* Logos: más compactos en móvil */}
-                  <div
-                    className="
-                      flex items-center gap-2
-                      sm:gap-4
-                    "
-                  >
-                    <Image
-                      src="/artiefy-logo.png"
-                      alt="Artiefy"
-                      width={140}
-                      height={42}
-                      className="
-                        h-8 w-auto object-contain
-                        sm:h-12
-                      "
-                    />
-                    <Image
-                      src="/logo-ponao.png"
-                      alt="PONAO"
-                      width={140}
-                      height={42}
-                      className="
-                        h-8 w-auto object-contain
-                        sm:h-12
-                      "
-                    />
-                  </div>
-
-                  <div
-                    className="
-                      text-center
-                      sm:text-right
-                    "
-                  >
-                    <p
-                      className="
-                        text-[11px] font-semibold tracking-wide text-gray-500
-                        sm:text-xs
-                        dark:text-gray-300
-                      "
-                    >
-                      POLITÉCNICO NACIONAL DE ARTES Y OFICIOS
-                    </p>
-                    <h3
-                      className="
-                        text-base font-bold
-                        sm:text-lg
-                      "
-                    >
-                      FACTURA PAGO
-                    </h3>
-                  </div>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <Image
+                    src="/artiefy-logo.png"
+                    alt="Artiefy"
+                    width={140}
+                    height={42}
+                    className="h-6 w-auto object-contain sm:h-8"
+                  />
+                  <Image
+                    src="/logo-ponao.png"
+                    alt="PONAO"
+                    width={140}
+                    height={42}
+                    className="h-6 w-auto object-contain sm:h-8"
+                  />
                 </div>
-              </div>
-
-              {/* INFO INSTITUCIÓN / ESTUDIANTE - CARDS */}
-              <div
-                className="
-                  grid grid-cols-2 gap-2 border-b border-gray-200 p-3
-                  sm:grid-cols-3 sm:gap-3 sm:p-6
-                  lg:grid-cols-4
-                  dark:border-gray-700
-                "
-              >
-                <div
-                  className="
-                    rounded-lg bg-blue-50 p-2.5
-                    dark:bg-blue-900/20
-                  "
-                >
+                <div className="text-right leading-tight">
                   <p
                     className="
-                      text-xs font-medium text-gray-600
+                      hidden text-[10px] font-semibold tracking-wide
+                      text-gray-500
+                      sm:block
                       dark:text-gray-400
                     "
                   >
-                    NOMBRE
+                    POLITÉCNICO NACIONAL DE ARTES Y OFICIOS
                   </p>
-                  <p
+                  <h3 className="text-sm font-bold sm:text-base">
+                    FACTURA PAGO
+                  </h3>
+                </div>
+              </div>
+
+              {/* DATOS DEL ESTUDIANTE (compactos) */}
+              <div
+                className="
+                  border-b border-gray-200 px-4 py-3
+                  sm:px-6
+                  dark:border-gray-700
+                "
+              >
+                <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span
                     className="
-                      mt-1 truncate text-sm font-semibold text-gray-900
+                      text-base font-semibold text-gray-900
                       dark:text-white
                     "
                   >
                     {currentUser.name ?? '-'}
-                  </p>
-                </div>
-                <div
-                  className="
-                    rounded-lg bg-purple-50 p-2.5
-                    dark:bg-purple-900/20
-                  "
-                >
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    CC
-                  </p>
-                  <p
-                    className="
-                      mt-1 truncate text-sm font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
-                    {currentUser.document ?? currentUser.id ?? '-'}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-green-50 p-2.5 dark:bg-green-900/20">
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    CELULAR
-                  </p>
-                  <p
-                    className="
-                      mt-1 truncate text-sm font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
-                    {currentUser.phone ?? '-'}
-                  </p>
-                </div>
-                <div
-                  className="
-                    rounded-lg bg-orange-50 p-2.5
-                    dark:bg-orange-900/20
-                  "
-                >
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    MODALIDAD
-                  </p>
-                  <p
-                    className="
-                      mt-1 text-sm font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
-                    {currentUser.modalidad ?? 'virtual'}
-                  </p>
-                </div>
-                <div
-                  className="
-                    col-span-2 rounded-lg bg-red-50 p-2.5
-                    sm:col-span-1
-                    dark:bg-red-900/20
-                  "
-                >
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    ESTADO
-                  </p>
-                  <p
+                  </span>
+                  <span
                     className={`
-                      mt-1 text-sm font-semibold
+                      rounded-full px-2 py-0.5 text-[11px] font-semibold
                       ${
                         currentUser.carteraStatus === 'activo'
                           ? `
-                            text-green-600
-                            dark:text-green-400
+                            bg-green-100 text-green-700
+                            dark:bg-green-900/30 dark:text-green-300
                           `
                           : `
-                            text-red-600
-                            dark:text-red-400
+                            bg-red-100 text-red-700
+                            dark:bg-red-900/30 dark:text-red-300
                           `
                       }
                     `}
@@ -7097,78 +6975,58 @@ export default function EnrolledUsersPage() {
                     {currentUser.carteraStatus === 'activo'
                       ? 'Al día'
                       : 'En cartera'}
-                  </p>
+                  </span>
                 </div>
-                <div
+                <dl
                   className="
-                    rounded-lg bg-indigo-50 p-2.5
-                    dark:bg-indigo-900/20
+                    grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs
+                    sm:grid-cols-4
                   "
                 >
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    CIUDAD
-                  </p>
-                  <p
-                    className="
-                      mt-1 truncate text-sm font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
-                    {currentUser.city ?? '-'}
-                  </p>
-                </div>
-                <div
-                  className="
-                    rounded-lg bg-yellow-50 p-2.5
-                    dark:bg-yellow-900/20
-                  "
-                >
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    DIRECCIÓN
-                  </p>
-                  <p
-                    className="
-                      mt-1 truncate text-sm font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
-                    {currentUser.address ?? '-'}
-                  </p>
-                </div>
-                <div
-                  className="
-                    col-span-2 rounded-lg bg-pink-50 p-2.5
-                    sm:col-span-1
-                    dark:bg-pink-900/20
-                  "
-                >
-                  <p
-                    className="
-                      text-xs font-medium text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
-                    PROGRAMA
-                  </p>
-                  <p
-                    className="
-                      mt-1 truncate text-sm font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
-                    {programaCarteraTitulo ?? '—'}
-                  </p>
-                </div>
+                  {[
+                    { label: 'CC', valor: currentUser.document },
+                    { label: 'Celular', valor: currentUser.phone },
+                    {
+                      label: 'Modalidad',
+                      valor: currentUser.modalidad ?? 'virtual',
+                    },
+                    { label: 'Ciudad', valor: currentUser.city },
+                    {
+                      label: 'Programa',
+                      valor: programaCarteraTitulo,
+                      ancho: true,
+                    },
+                    {
+                      label: 'Dirección',
+                      valor: currentUser.address,
+                      ancho: true,
+                    },
+                  ].map(({ label, valor, ancho }) => (
+                    <div
+                      key={label}
+                      className={`min-w-0 ${ancho ? 'col-span-2' : ''}`}
+                    >
+                      <dt
+                        className="
+                          text-[10px] font-medium tracking-wide text-gray-500
+                          uppercase
+                          dark:text-gray-400
+                        "
+                      >
+                        {label}
+                      </dt>
+                      <dd
+                        className="
+                          truncate font-medium text-gray-900
+                          dark:text-gray-100
+                        "
+                        title={valor ?? undefined}
+                      >
+                        {valor ?? '-'}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
 
               {/* Pagos en otros programas: aviso y selector (no mueve nada) */}
