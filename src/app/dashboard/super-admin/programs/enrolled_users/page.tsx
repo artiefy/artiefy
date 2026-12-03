@@ -2017,6 +2017,18 @@ export default function EnrolledUsersPage() {
   const DEFAULT_VALOR = 150000;
 
   const [price, setPrice] = useState<number>(0);
+  // Resumen visual de la cartera (solo lectura): lo pagado en las 12 cuotas.
+  const pagadoCuotasCartera = editablePagos.slice(0, 12).reduce((sum, p) => {
+    const v = typeof p?.valor === 'number' ? p.valor : Number(p?.valor ?? 0);
+    return sum + (Number.isFinite(v) ? v : 0);
+  }, 0);
+  const cuotasPagadasCartera = editablePagos
+    .slice(0, 12)
+    .filter((p) => Number(p?.valor ?? 0) > 0).length;
+  const avanceCartera =
+    price > 0
+      ? Math.min(100, Math.round((pagadoCuotasCartera / price) * 100))
+      : 0;
 
   useEffect(() => {
     // Solo actualizar el precio, sin tocar editablePagos
@@ -6891,23 +6903,8 @@ export default function EnrolledUsersPage() {
           </div>
         )}
         {showCarteraModal && currentUser && (
-          <div
-            className="
-              showCarteraModal cartera-embed-visible fixed inset-0 z-50 flex
-              items-end justify-center
-              bg-black/80
-              sm:items-center
-            "
-          >
-            <div
-              className="
-                scroll-cartera h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-white
-                text-gray-900 shadow-2xl
-                sm:h-auto sm:max-h-[90vh] sm:max-w-[min(100vw-1rem,72rem)]
-                sm:rounded-lg
-                dark:bg-gray-800 dark:text-gray-100
-              "
-            >
+          <div className="showCarteraModal cartera-embed-visible fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+            <div className="scroll-cartera h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-white text-gray-900 shadow-2xl ring-1 ring-black/5 sm:h-auto sm:max-h-[90vh] sm:max-w-[min(100vw-1rem,72rem)] sm:rounded-2xl dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10">
               {/* CABECERA / LOGOS (compacta) */}
               <div
                 className="
@@ -6959,12 +6956,7 @@ export default function EnrolledUsersPage() {
                 "
               >
                 <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span
-                    className="
-                      text-base font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
+                  <span className="text-base font-semibold text-gray-900 dark:text-white">
                     {currentUser.name ?? '-'}
                   </span>
                   <span
@@ -7154,127 +7146,78 @@ export default function EnrolledUsersPage() {
                     sm:flex-row sm:items-center sm:justify-between
                   "
                 >
-                  <h4
-                    className="
-                      text-base font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
+                  <h4 className="text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
                     Detalle de pagos
                   </h4>
-                  <div
-                    className="
-                      rounded-lg bg-red-50 p-2
-                      dark:bg-red-900/20
-                    "
-                  >
-                    <span
-                      className="
-                        text-xs font-medium text-gray-600
-                        dark:text-gray-300
-                      "
-                    >
-                      Restante:{' '}
-                    </span>
-                    <strong
-                      className="
-                        text-base text-red-600
-                        dark:text-red-400
-                      "
-                    >
-                      {formatCOP(
-                        price -
-                          editablePagos.slice(0, 12).reduce((sum, p) => {
-                            const v =
-                              typeof p?.valor === 'number'
-                                ? p.valor
-                                : Number(p?.valor ?? 0);
-                            return sum + (Number.isFinite(v) ? v : 0);
-                          }, 0)
-                      )}
-                    </strong>
+                  <div className="w-full space-y-2 sm:w-auto sm:min-w-[440px]">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-900/60">
+                        <p className="text-[10px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                          Programa
+                        </p>
+                        <p className="text-sm font-bold text-gray-900 tabular-nums dark:text-white">
+                          {formatCOP(price)}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 dark:border-green-800/60 dark:bg-green-900/20">
+                        <p className="text-[10px] font-medium tracking-wide text-green-700 uppercase dark:text-green-400">
+                          Pagado
+                        </p>
+                        <p className="text-sm font-bold text-green-700 tabular-nums dark:text-green-400">
+                          {formatCOP(pagadoCuotasCartera)}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 dark:border-red-800/60 dark:bg-red-900/20">
+                        <p className="text-[10px] font-medium tracking-wide text-red-600 uppercase dark:text-red-400">
+                          Restante
+                        </p>
+                        <p className="text-sm font-bold text-red-600 tabular-nums dark:text-red-400">
+                          {formatCOP(price - pagadoCuotasCartera)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all"
+                          style={{ width: `${avanceCartera}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] font-medium whitespace-nowrap text-gray-500 tabular-nums dark:text-gray-400">
+                        {cuotasPagadasCartera} de 12 cuotas · {avanceCartera}%
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <div
-                  className="
-                    scroll-cartera -mx-3 overflow-x-auto px-3
-                    sm:rounded sm:border sm:border-gray-200
-                    dark:sm:border-gray-700
-                  "
-                >
-                  <table className="min-w-full border-collapse text-sm">
-                    <thead
-                      className="
-                        bg-gray-100 text-gray-700
-                        dark:bg-gray-700 dark:text-gray-100
-                      "
-                    >
+                <div className="scroll-cartera -mx-3 overflow-x-auto px-3 sm:mx-0 sm:overflow-hidden sm:overflow-x-auto sm:rounded-xl sm:border sm:border-gray-200 sm:px-0 sm:shadow-sm dark:sm:border-gray-700">
+                  <table className="min-w-full border-separate border-spacing-0 text-sm">
+                    <thead className="text-gray-600 dark:text-gray-300">
                       <tr>
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-left
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           PRODUCTO
                         </th>
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-left
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           N° PAGO{' '}
                         </th>
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-left
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           FECHA PROGRAMADA
                         </th>
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-left
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           FECHA REAL DE PAGO
                         </th>
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-left
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           MÉTODO DE PAGO
                         </th>
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-right
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           VALOR
                         </th>
 
                         {/* 👇 NUEVA COLUMNA */}
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-center
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-center text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           VERIFICADO
                         </th>
 
-                        <th
-                          className="
-                            border-b border-gray-200 px-3 py-2 text-right
-                            dark:border-gray-600
-                          "
-                        >
+                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                           ACCIONES
                         </th>
                       </tr>
@@ -7295,20 +7238,19 @@ export default function EnrolledUsersPage() {
                         return (
                           <tr
                             key={`cuota-${cuotaNum}`}
-                            className="
-                              align-top
-                              odd:bg-white
-                              even:bg-gray-50
-                              dark:odd:bg-gray-800
-                              dark:even:bg-gray-900
-                            "
+                            className="transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-cyan-50/50 dark:odd:bg-gray-800 dark:even:bg-gray-800/60 dark:hover:bg-gray-700/40"
                           >
-                            {/* PRODUCTO */}
+                            {/* PRODUCTO (franja: verde pagada, roja vencida) */}
                             <td
-                              className="
-                                border-b border-gray-100 px-3 py-2
-                                dark:border-gray-700
-                              "
+                              className={`border-l-4 ${
+                                rawValor > 0
+                                  ? 'border-l-emerald-400'
+                                  : String(row.fechaPrograma ?? '') !== '' &&
+                                      String(row.fechaPrograma) <
+                                        new Date().toISOString().slice(0, 10)
+                                    ? 'border-l-red-400'
+                                    : 'border-l-transparent'
+                              } border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60`}
                             >
                               <input
                                 type="text"
@@ -7320,22 +7262,12 @@ export default function EnrolledUsersPage() {
                                     e.target.value
                                   )
                                 }
-                                className="
-                                  w-full rounded border border-gray-300 bg-white
-                                  p-1 text-xs
-                                  dark:border-gray-600 dark:bg-gray-800
-                                  dark:text-gray-100
-                                "
+                                className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                               />
                             </td>
 
                             {/* N° PAGO */}
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2 text-center
-                                dark:border-gray-700
-                              "
-                            >
+                            <td className="border-b border-gray-100 px-3 py-2 text-center align-middle dark:border-gray-700/60">
                               <input
                                 type="text"
                                 value={String(
@@ -7348,22 +7280,12 @@ export default function EnrolledUsersPage() {
                                     e.target.value
                                   )
                                 }
-                                className="
-                                  w-24 rounded border border-gray-300 bg-white
-                                  p-1 text-center text-xs
-                                  dark:border-gray-600 dark:bg-gray-800
-                                  dark:text-gray-100
-                                "
+                                className="h-8 w-16 rounded-lg border border-gray-200 bg-white px-2 text-center text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                               />
                             </td>
 
                             {/* FECHA PROGRAMADA */}
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2
-                                dark:border-gray-700
-                              "
-                            >
+                            <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                               <input
                                 type="date"
                                 value={
@@ -7375,7 +7297,6 @@ export default function EnrolledUsersPage() {
                                         editablePagos[idx]?.fechaPrograma
                                       )
                                 }
-                                style={{ colorScheme: 'light' }}
                                 onChange={(e) =>
                                   handleCuotaChange(
                                     idx,
@@ -7383,22 +7304,12 @@ export default function EnrolledUsersPage() {
                                     e.target.value
                                   )
                                 }
-                                className="
-                                  w-36 rounded border border-gray-300 bg-white
-                                  p-1 text-xs
-                                  dark:border-gray-600 dark:bg-gray-800
-                                  dark:text-gray-100
-                                "
+                                className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                               />
                             </td>
 
                             {/* FECHA REAL DE PAGO */}
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2
-                                dark:border-gray-700
-                              "
-                            >
+                            <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                               <input
                                 type="date"
                                 value={
@@ -7410,7 +7321,6 @@ export default function EnrolledUsersPage() {
                                         editablePagos[idx]?.fechaRealPago
                                       )
                                 }
-                                style={{ colorScheme: 'light' }}
                                 onChange={(e) =>
                                   handleCuotaChange(
                                     idx,
@@ -7418,22 +7328,12 @@ export default function EnrolledUsersPage() {
                                     e.target.value
                                   )
                                 }
-                                className="
-                                  w-36 rounded border border-gray-300 bg-white
-                                  p-1 text-xs
-                                  dark:border-gray-600 dark:bg-gray-800
-                                  dark:text-gray-100
-                                "
+                                className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                               />
                             </td>
 
                             {/* MÉTODO */}
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2
-                                dark:border-gray-700
-                              "
-                            >
+                            <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                               <select
                                 value={row.metodo ?? ''}
                                 onChange={(e) =>
@@ -7443,12 +7343,7 @@ export default function EnrolledUsersPage() {
                                     e.target.value
                                   )
                                 }
-                                className="
-                                  w-full rounded border border-gray-300 bg-white
-                                  p-1 text-xs
-                                  dark:border-gray-600 dark:bg-gray-800
-                                  dark:text-gray-100
-                                "
+                                className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                               >
                                 <option value="">—</option>
                                 <option value="Transferencia">
@@ -7459,13 +7354,7 @@ export default function EnrolledUsersPage() {
                             </td>
 
                             {/* VALOR */}
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2 text-right
-                                tabular-nums
-                                dark:border-gray-700
-                              "
-                            >
+                            <td className="border-b border-gray-100 px-3 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
                               <div
                                 className="
                                   flex flex-col items-end gap-1
@@ -7483,23 +7372,13 @@ export default function EnrolledUsersPage() {
                                       e.target.value
                                     )
                                   }
-                                  className="
-                                    w-28 rounded border border-gray-300 bg-white
-                                    p-1 text-right text-xs
-                                    dark:border-gray-600 dark:bg-gray-800
-                                    dark:text-gray-100
-                                  "
+                                  className="h-8 w-28 rounded-lg border border-gray-200 bg-white px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                                 />
                               </div>
                             </td>
 
                             {/* VERIFICADO */}
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2 text-center
-                                dark:border-gray-700
-                              "
-                            >
+                            <td className="border-b border-gray-100 px-3 py-2 text-center align-middle dark:border-gray-700/60">
                               <div className="flex flex-col items-center gap-1">
                                 <span
                                   className={`
@@ -7538,33 +7417,14 @@ export default function EnrolledUsersPage() {
                               </div>
                             </td>
 
-                            <td
-                              className="
-                                border-b border-gray-100 px-3 py-2 text-right
-                                dark:border-gray-700
-                              "
-                            >
-                              <div
-                                className="
-                                  flex flex-wrap items-center justify-end
-                                  gap-1.5
-                                "
-                              >
+                            <td className="border-b border-gray-100 px-3 py-2 text-right align-middle dark:border-gray-700/60">
+                              <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                                 {/* Guardar */}
                                 <button
                                   type="button"
                                   onClick={() => savePagoRow(idx)}
                                   disabled={savingRows.has(idx)}
-                                  className="
-                                    inline-flex items-center gap-1 rounded-md
-                                    bg-emerald-600 px-2.5 py-1 text-xs
-                                    font-semibold text-white shadow-sm
-                                    hover:bg-emerald-700
-                                    focus:ring-2 focus:ring-emerald-400/60
-                                    focus:outline-none
-                                    disabled:cursor-not-allowed
-                                    disabled:opacity-60
-                                  "
+                                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                   title="Guardar cambios de esta cuota"
                                 >
                                   {savingRows.has(idx) ? (
@@ -7653,15 +7513,7 @@ export default function EnrolledUsersPage() {
                                     setShowReceiptUploadModal(true);
                                     setReceiptUploadFile(null);
                                   }}
-                                  className="
-                                    inline-flex items-center gap-1 rounded-md
-                                    bg-blue-600 px-2.5 py-1 text-xs
-                                    font-semibold text-white shadow-sm
-                                    transition
-                                    hover:bg-blue-700
-                                    focus:ring-2 focus:ring-blue-400/60
-                                    focus:outline-none
-                                  "
+                                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-400/60 focus:outline-none"
                                   title="Subir comprobante 1"
                                 >
                                   <svg
@@ -7687,14 +7539,7 @@ export default function EnrolledUsersPage() {
                                           'Comprobante'
                                       )
                                     }
-                                    className="
-                                      inline-flex items-center gap-1 rounded-md
-                                      border border-gray-300 px-2.5 py-1 text-xs
-                                      font-medium text-gray-700
-                                      hover:bg-gray-50
-                                      dark:border-gray-600 dark:text-gray-200
-                                      dark:hover:bg-gray-700/60
-                                    "
+                                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-700/60"
                                     title={
                                       editablePagos[idx]?.receiptName ??
                                       'Ver comprobante'
@@ -7711,13 +7556,7 @@ export default function EnrolledUsersPage() {
                                   </button>
                                 ) : (
                                   <span
-                                    className="
-                                      inline-flex cursor-not-allowed
-                                      items-center gap-1 rounded-md border
-                                      border-dashed border-gray-300 px-2.5 py-1
-                                      text-xs text-gray-400
-                                      dark:border-gray-700 dark:text-gray-500
-                                    "
+                                    className="inline-flex h-7 cursor-not-allowed items-center gap-1 rounded-lg border border-dashed border-gray-200 px-2.5 text-xs text-gray-400 dark:border-gray-700 dark:text-gray-500"
                                     title="Sin comprobante"
                                   >
                                     <svg
@@ -7824,14 +7663,7 @@ export default function EnrolledUsersPage() {
                                       );
                                       alert('✅ Comprobante verificado');
                                     }}
-                                    className="
-                                      inline-flex items-center gap-1 rounded-md
-                                      bg-amber-600 px-2.5 py-1 text-xs
-                                      font-semibold text-white shadow-sm
-                                      hover:bg-amber-700
-                                      focus:ring-2 focus:ring-amber-400/60
-                                      focus:outline-none
-                                    "
+                                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-amber-500 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600 focus:ring-2 focus:ring-amber-400/60 focus:outline-none"
                                     title="Marcar como verificado"
                                   >
                                     <svg
@@ -7855,13 +7687,7 @@ export default function EnrolledUsersPage() {
                       {/* Encabezado plan */}
                       <tr>
                         <td colSpan={5} className="p-3">
-                          <div
-                            className="
-                              flex items-center justify-between rounded-lg
-                              bg-gray-50 p-3
-                              dark:bg-gray-800
-                            "
-                          >
+                          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60">
                             <span
                               className="
                                 font-semibold text-gray-700
@@ -7873,11 +7699,7 @@ export default function EnrolledUsersPage() {
                             <input
                               type="text"
                               inputMode="numeric"
-                              className="
-                                w-32 rounded border bg-gray-50 px-2 py-1
-                                text-right font-semibold text-gray-900
-                                dark:bg-gray-800 dark:text-white
-                              "
+                              className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-right text-sm font-semibold text-gray-900 tabular-nums [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                               value={price ? String(price) : ''} // muestra 150000
                               onChange={(e) => {
                                 // acepta 150000, 150.000, 150,000 → siempre queda 150000
@@ -7898,27 +7720,11 @@ export default function EnrolledUsersPage() {
                       {/* Valor pagado */}
                       <tr>
                         <td colSpan={5} className="p-3">
-                          <div
-                            className="
-                              flex items-center justify-between rounded-lg
-                              bg-green-50 p-3
-                              dark:bg-green-900/30
-                            "
-                          >
-                            <span
-                              className="
-                                font-semibold text-green-700
-                                dark:text-green-400
-                              "
-                            >
+                          <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-3 dark:border-green-800/60 dark:bg-green-900/20">
+                            <span className="font-semibold text-green-700 tabular-nums dark:text-green-400">
                               VALOR PAGADO
                             </span>
-                            <span
-                              className="
-                                font-semibold text-green-700
-                                dark:text-green-400
-                              "
-                            >
+                            <span className="font-semibold text-green-700 tabular-nums dark:text-green-400">
                               {formatCOP(
                                 editablePagos.slice(0, 12).reduce((sum, p) => {
                                   const v =
@@ -7936,27 +7742,11 @@ export default function EnrolledUsersPage() {
                       {/* Deuda restante */}
                       <tr>
                         <td colSpan={5} className="p-3">
-                          <div
-                            className="
-                              flex items-center justify-between rounded-lg
-                              bg-red-50 p-3
-                              dark:bg-red-900/30
-                            "
-                          >
-                            <span
-                              className="
-                                font-semibold text-red-700
-                                dark:text-red-400
-                              "
-                            >
+                          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/60 dark:bg-red-900/20">
+                            <span className="font-semibold text-red-700 tabular-nums dark:text-red-400">
                               DEUDA RESTANTE
                             </span>
-                            <span
-                              className="
-                                font-semibold text-red-700
-                                dark:text-red-400
-                              "
-                            >
+                            <span className="font-semibold text-red-700 tabular-nums dark:text-red-400">
                               {formatCOP(
                                 price -
                                   editablePagos
@@ -7978,70 +7768,30 @@ export default function EnrolledUsersPage() {
                   {/* ───────────────────────────────────────────────────────── */}
                   {/* TABLA APARTE: Conceptos especiales (13, 14, 15) */}
                   {/* ───────────────────────────────────────────────────────── */}
-                  <div className="mt-6">
-                    <h4 className="mb-3 text-base font-semibold">
+                  <div className="mt-8">
+                    <h4 className="mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
                       Conceptos especiales
                     </h4>
-                    <div
-                      className="
-                        overflow-x-auto rounded border border-gray-200
-                        dark:border-gray-700
-                      "
-                    >
-                      <table className="min-w-full border-collapse text-sm">
-                        <thead
-                          className="
-                            bg-gray-100 text-gray-700
-                            dark:bg-gray-700 dark:text-gray-100
-                          "
-                        >
+                    <div className="scroll-cartera overflow-x-auto rounded-xl border border-gray-200 shadow-sm dark:border-gray-700">
+                      <table className="min-w-full border-separate border-spacing-0 text-sm">
+                        <thead className="text-gray-600 dark:text-gray-300">
                           <tr>
-                            <th
-                              className="
-                                border-b border-gray-200 px-3 py-2 text-left
-                                dark:border-gray-600
-                              "
-                            >
+                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                               PRODUCTO
                             </th>
-                            <th
-                              className="
-                                border-b border-gray-200 px-3 py-2 text-left
-                                dark:border-gray-600
-                              "
-                            >
+                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                               FECHA PROGRAMADA
                             </th>
-                            <th
-                              className="
-                                border-b border-gray-200 px-3 py-2 text-left
-                                dark:border-gray-600
-                              "
-                            >
+                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                               FECHA REAL DE PAGO
                             </th>
-                            <th
-                              className="
-                                border-b border-gray-200 px-3 py-2 text-left
-                                dark:border-gray-600
-                              "
-                            >
+                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                               MÉTODO DE PAGO
                             </th>
-                            <th
-                              className="
-                                border-b border-gray-200 px-3 py-2 text-right
-                                dark:border-gray-600
-                              "
-                            >
+                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                               VALOR
                             </th>
-                            <th
-                              className="
-                                border-b border-gray-200 px-3 py-2 text-right
-                                dark:border-gray-600
-                              "
-                            >
+                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
                               ACCIONES
                             </th>
                           </tr>
@@ -8063,21 +7813,10 @@ export default function EnrolledUsersPage() {
                             return (
                               <tr
                                 key={`especial-${nroPago}`}
-                                className="
-                                  align-top
-                                  odd:bg-white
-                                  even:bg-gray-50
-                                  dark:odd:bg-gray-800
-                                  dark:even:bg-gray-900
-                                "
+                                className="transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-cyan-50/50 dark:odd:bg-gray-800 dark:even:bg-gray-800/60 dark:hover:bg-gray-700/40"
                               >
                                 {/* CONCEPTO (editable, se guarda tal cual en 'pagos') */}
-                                <td
-                                  className="
-                                    border-b border-gray-100 px-3 py-2
-                                    dark:border-gray-700
-                                  "
-                                >
+                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                                   <input
                                     type="text"
                                     value={row.concepto ?? label}
@@ -8088,22 +7827,12 @@ export default function EnrolledUsersPage() {
                                         e.target.value
                                       )
                                     }
-                                    className="
-                                      w-full rounded border border-gray-300
-                                      bg-white p-1 text-xs
-                                      dark:border-gray-600 dark:bg-gray-800
-                                      dark:text-gray-100
-                                    "
+                                    className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                                   />
                                 </td>
 
                                 {/* FECHA PROGRAMADA */}
-                                <td
-                                  className="
-                                    border-b border-gray-100 px-3 py-2
-                                    dark:border-gray-700
-                                  "
-                                >
+                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                                   <input
                                     type="date"
                                     value={
@@ -8116,7 +7845,6 @@ export default function EnrolledUsersPage() {
                                               ?.fechaPrograma
                                           )
                                     }
-                                    style={{ colorScheme: 'light' }}
                                     onChange={(e) =>
                                       handleCuotaChange(
                                         idxBase,
@@ -8124,22 +7852,12 @@ export default function EnrolledUsersPage() {
                                         e.target.value
                                       )
                                     }
-                                    className="
-                                      w-36 rounded border border-gray-300
-                                      bg-white p-1 text-xs
-                                      dark:border-gray-600 dark:bg-gray-800
-                                      dark:text-gray-100
-                                    "
+                                    className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                                   />
                                 </td>
 
                                 {/* FECHA REAL DE PAGO */}
-                                <td
-                                  className="
-                                    border-b border-gray-100 px-3 py-2
-                                    dark:border-gray-700
-                                  "
-                                >
+                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                                   <input
                                     type="date"
                                     value={
@@ -8152,7 +7870,6 @@ export default function EnrolledUsersPage() {
                                               ?.fechaRealPago
                                           )
                                     }
-                                    style={{ colorScheme: 'light' }}
                                     onChange={(e) =>
                                       handleCuotaChange(
                                         idxBase,
@@ -8160,22 +7877,12 @@ export default function EnrolledUsersPage() {
                                         e.target.value
                                       )
                                     }
-                                    className="
-                                      w-36 rounded border border-gray-300
-                                      bg-white p-1 text-xs
-                                      dark:border-gray-600 dark:bg-gray-800
-                                      dark:text-gray-100
-                                    "
+                                    className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                                   />
                                 </td>
 
                                 {/* SELECT MÉTODO */}
-                                <td
-                                  className="
-                                    border-b border-gray-100 px-3 py-2
-                                    dark:border-gray-700
-                                  "
-                                >
+                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
                                   <select
                                     value={row.metodo ?? ''}
                                     onChange={(e) =>
@@ -8185,12 +7892,7 @@ export default function EnrolledUsersPage() {
                                         e.target.value
                                       )
                                     }
-                                    className="
-                                      w-full rounded border border-gray-300
-                                      bg-white p-1 text-xs
-                                      dark:border-gray-600 dark:bg-gray-800
-                                      dark:text-gray-100
-                                    "
+                                    className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                                   >
                                     <option value="">—</option>
                                     <option value="Transferencia">
@@ -8201,13 +7903,7 @@ export default function EnrolledUsersPage() {
                                 </td>
 
                                 {/* VALOR + acciones */}
-                                <td
-                                  className="
-                                    border-b border-gray-100 px-3 py-2
-                                    text-right tabular-nums
-                                    dark:border-gray-700
-                                  "
-                                >
+                                <td className="border-b border-gray-100 px-3 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
                                   <div
                                     className="
                                       flex flex-col items-end gap-1
@@ -8225,22 +7921,11 @@ export default function EnrolledUsersPage() {
                                           e.target.value
                                         )
                                       }
-                                      className="
-                                        w-28 rounded border border-gray-300
-                                        bg-white p-1 text-right text-xs
-                                        dark:border-gray-600 dark:bg-gray-800
-                                        dark:text-gray-100
-                                      "
+                                      className="h-8 w-28 rounded-lg border border-gray-200 bg-white px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
                                     />
                                   </div>
                                 </td>
-                                <td
-                                  className="
-                                    border-b border-gray-100 px-3 py-2
-                                    text-right tabular-nums
-                                    dark:border-gray-700
-                                  "
-                                >
+                                <td className="border-b border-gray-100 px-3 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
                                   <div
                                     className="
                                       flex flex-col items-end gap-1
@@ -8252,14 +7937,7 @@ export default function EnrolledUsersPage() {
                                         type="button"
                                         onClick={() => savePagoRow(idxBase)}
                                         disabled={savingRows.has(idxBase)}
-                                        className="
-                                          inline-flex items-center gap-1 rounded
-                                          bg-emerald-600 px-2 py-1 text-xs
-                                          font-semibold text-white
-                                          hover:bg-emerald-700
-                                          disabled:cursor-not-allowed
-                                          disabled:opacity-60
-                                        "
+                                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                       >
                                         {savingRows.has(idxBase) ? (
                                           <>
@@ -8337,11 +8015,7 @@ export default function EnrolledUsersPage() {
                                           setShowReceiptUploadModal(true);
                                           setReceiptUploadFile(null);
                                         }}
-                                        className="
-                                          rounded bg-blue-600 px-2 py-1 text-xs
-                                          font-semibold text-white transition
-                                          hover:bg-blue-700
-                                        "
+                                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-400/60 focus:outline-none"
                                       >
                                         Subir comprobante 2
                                       </button>
@@ -8393,21 +8067,12 @@ export default function EnrolledUsersPage() {
                   >
                     <button
                       onClick={markCarteraActivo}
-                      className="
-                        w-full rounded bg-emerald-600 px-4 py-2 font-semibold
-                        text-white
-                        hover:bg-emerald-700
-                      "
+                      className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
                     >
                       Marcar AL DÍA
                     </button>
 
-                    <div
-                      className="
-                        rounded border border-gray-300 p-3
-                        dark:border-gray-700
-                      "
-                    >
+                    <div className="rounded-xl border border-dashed border-gray-300 p-3 dark:border-gray-700">
                       <label className="mb-2 block text-sm font-medium">
                         Subir comprobante de pago
                       </label>
@@ -8459,11 +8124,7 @@ export default function EnrolledUsersPage() {
                             setCarteraReceipt(null);
                             setShowCarteraReceiptUploadModal(true);
                           }}
-                          className="
-                            rounded bg-blue-600 px-4 py-2 font-semibold
-                            text-white transition
-                            hover:bg-blue-700
-                          "
+                          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
                         >
                           Subir comprobante 3
                         </button>
@@ -8934,18 +8595,11 @@ export default function EnrolledUsersPage() {
                 </div>
               </div>
               {/* FOOTER / BOTONES */}
-              <div
-                className="
-                  sticky bottom-0 flex flex-col gap-2 border-t border-gray-200
-                  bg-white p-3
-                  sm:flex-row sm:justify-end sm:gap-3 sm:p-4
-                  dark:border-gray-700 dark:bg-gray-800
-                "
-              >
+              <div className="sticky bottom-0 grid grid-cols-3 gap-2 border-t border-gray-200 bg-white/95 p-3 backdrop-blur sm:flex sm:justify-end sm:gap-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800/95">
                 <button
                   onClick={handlePrint}
                   className="
-                    w-full rounded-lg bg-gray-200 px-4 py-3 font-semibold
+                    w-full rounded-xl bg-gray-200 px-3 py-2.5 text-sm font-semibold
                     text-gray-900 transition
                     hover:bg-gray-300
                     active:scale-95
@@ -9192,7 +8846,7 @@ export default function EnrolledUsersPage() {
                     }
                   }}
                   className="
-                    w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold
+                    w-full rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold
                     text-white transition
                     hover:bg-blue-700
                     active:scale-95
@@ -9207,7 +8861,7 @@ export default function EnrolledUsersPage() {
                 <button
                   onClick={() => setShowCarteraModal(false)}
                   className="
-                    w-full rounded-lg bg-gray-900 px-4 py-3 font-semibold
+                    w-full rounded-xl bg-gray-900 px-3 py-2.5 text-sm font-semibold
                     text-white transition
                     hover:bg-black
                     active:scale-95
