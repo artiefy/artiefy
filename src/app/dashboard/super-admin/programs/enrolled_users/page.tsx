@@ -1118,7 +1118,7 @@ export default function EnrolledUsersPage() {
         <p><strong>CC:</strong> ${currentUser?.document ?? '-'}</p>
         <p><strong>CELULAR:</strong> ${currentUser?.phone ?? '-'}</p>
         <p><strong>EMAIL:</strong> ${currentUser?.email ?? '-'}</p>
-        <p><strong>PROGRAMA:</strong> ${userPrograms?.[0]?.title ?? '-'}</p>
+        <p><strong>PROGRAMA:</strong> ${programaCarteraTitulo ?? '-'}</p>
         <p><strong>FECHA:</strong> ${new Date().toLocaleDateString('es-CO')}</p>
         <p><strong>DIRECCIÓN:</strong> ${currentUser?.address ?? '-'}</p>
         <p><strong>CIUDAD:</strong> ${currentUser?.city ?? '-'}</p>
@@ -1782,6 +1782,11 @@ export default function EnrolledUsersPage() {
     { id: string; title: string }[]
   >([]);
   const [showUserProgramsModal, setShowUserProgramsModal] = useState(false);
+  // Pagos del estudiante registrados en OTROS programas (p. ej. si cambió de
+  // programa): la cartera avisa y deja verlos con un selector, sin moverlos.
+  const [pagosOtrosProgramas, setPagosOtrosProgramas] = useState<
+    { id: string; title: string; cuotas: number; total: number }[]
+  >([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   // Dentro de EnrolledUsersPage, antes del return:
   const currentUser = currentUserId
@@ -2426,7 +2431,16 @@ export default function EnrolledUsersPage() {
   const fileInputPagoRef = useRef<HTMLInputElement>(null);
   const existingRecord = Boolean(carteraInfo?.programaPrice); // true si ya hay precio guardado
   const userId = currentUser?.id; // o currentUser?.document si prefieres
-  const programaId = userPrograms?.[0]?.id; // tomamos el primer programa
+  // El programa que se está viendo en la cartera (o el primero).
+  const programaId = currentProgramId ?? userPrograms?.[0]?.id;
+  const tituloPrograma = (id: string | null | undefined) =>
+    id == null
+      ? undefined
+      : (userPrograms.find((p) => String(p.id) === String(id))?.title ??
+        programs.find((p) => String(p.id) === String(id))?.title ??
+        pagosOtrosProgramas.find((p) => p.id === String(id))?.title);
+  const programaCarteraTitulo =
+    tituloPrograma(currentProgramId) ?? userPrograms?.[0]?.title;
   const [bulkSelectOpen, setBulkSelectOpen] = useState(false);
   const handleBulkSelect = (mode: 'visible' | 'all') => {
     setSelectedStudents((prev) => {
@@ -2461,7 +2475,50 @@ export default function EnrolledUsersPage() {
     return data.programs; // 👈 DEVUELVE el array para usarlo al instante
   }
 
-  const openCarteraModal = async (userId: string) => {
+  /** Agrupa los pagos del estudiante que están en otros programas. */
+  const cargarPagosOtrosProgramas = async (
+    userId: string,
+    programId: string | null,
+    progs: { id: string; title: string }[]
+  ) => {
+    setPagosOtrosProgramas([]);
+    try {
+      // Sin programId el endpoint devuelve todos los pagos del estudiante.
+      const res = await fetch(
+        `/api/super-admin/enroll_user_program/programsUser/pagos?userId=${userId}&programId=null`
+      );
+      if (!res.ok) return;
+      const json = (await res.json()) as { pagos?: Record<string, unknown>[] };
+      const grupos = new Map<
+        string,
+        { id: string; title: string; cuotas: number; total: number }
+      >();
+      for (const r of json.pagos ?? []) {
+        const pid = r.programaId ?? r.programa_id;
+        if (pid == null) continue;
+        const id = String(pid as string | number);
+        if (programId != null && id === String(programId)) continue;
+        const g = grupos.get(id) ?? {
+          id,
+          title:
+            progs.find((p) => String(p.id) === id)?.title ??
+            programs.find((p) => String(p.id) === id)?.title ??
+            `Programa #${id}`,
+          cuotas: 0,
+          total: 0,
+        };
+        const v = Number(r.valor);
+        g.cuotas++;
+        g.total += Number.isFinite(v) ? v : 0;
+        grupos.set(id, g);
+      }
+      setPagosOtrosProgramas([...grupos.values()]);
+    } catch {
+      // Solo es un aviso: si falla, la cartera se ve igual.
+    }
+  };
+
+  const openCarteraModal = async (userId: string, programaElegido?: string) => {
     try {
       setCurrentUserId(userId);
       setCarteraUserId(userId);
@@ -2474,9 +2531,15 @@ export default function EnrolledUsersPage() {
 
       // Elegir programa preferido (por título) o el primero
       const preferTitle = students.find((s) => s.id === userId)?.programTitle;
-      const chosen = progs?.find((p) => p.title === preferTitle) ?? progs?.[0];
+      const chosen = programaElegido
+        ? (progs?.find((p) => String(p.id) === programaElegido) ?? {
+            id: programaElegido,
+            title: '',
+          })
+        : (progs?.find((p) => p.title === preferTitle) ?? progs?.[0]);
       const programId = chosen?.id ?? null;
       setCurrentProgramId(programId);
+      void cargarPagosOtrosProgramas(userId, programId, progs ?? []);
 
       if (!programId) {
         // ⬇️ AÚN SIN PROGRAMA: igual traemos pagos (programId=null)
@@ -7103,10 +7166,96 @@ export default function EnrolledUsersPage() {
                       dark:text-white
                     "
                   >
-                    {userPrograms?.[0]?.title ?? '—'}
+                    {programaCarteraTitulo ?? '—'}
                   </p>
                 </div>
               </div>
+
+              {/* Pagos en otros programas: aviso y selector (no mueve nada) */}
+              {currentUserId &&
+                (pagosOtrosProgramas.length > 0 || userPrograms.length > 1) && (
+                  <div
+                    className="
+                      mx-3 mt-3 space-y-2 rounded-lg border border-amber-300
+                      bg-amber-50 p-3 text-sm
+                      sm:mx-6
+                      dark:border-amber-500/40 dark:bg-amber-900/20
+                    "
+                  >
+                    {pagosOtrosProgramas.length > 0 && (
+                      <p className="text-amber-800 dark:text-amber-200">
+                        ⚠️ Este estudiante tiene pagos registrados en otro
+                        programa:{' '}
+                        {pagosOtrosProgramas
+                          .map(
+                            (p) =>
+                              `${p.title} (${p.cuotas} pago${p.cuotas === 1 ? '' : 's'}, ${formatCOP(p.total)})`
+                          )
+                          .join(' · ')}
+                        . No se han borrado: elige el programa para verlos.
+                      </p>
+                    )}
+                    <label
+                      className="
+                        flex flex-wrap items-center gap-2 text-xs font-medium
+                        text-gray-700
+                        dark:text-gray-300
+                      "
+                    >
+                      Ver cartera del programa:
+                      <select
+                        value={currentProgramId ?? ''}
+                        onChange={(e) => {
+                          if (e.target.value && currentUserId) {
+                            void openCarteraModal(
+                              currentUserId,
+                              e.target.value
+                            );
+                          }
+                        }}
+                        className="
+                          rounded-md border border-gray-300 bg-white px-2 py-1
+                          text-sm text-gray-900
+                          dark:border-gray-600 dark:bg-gray-800 dark:text-white
+                        "
+                      >
+                        {[
+                          ...userPrograms.map((p) => ({
+                            id: String(p.id),
+                            title: p.title,
+                          })),
+                          ...pagosOtrosProgramas.filter(
+                            (o) =>
+                              !userPrograms.some((p) => String(p.id) === o.id)
+                          ),
+                          ...(currentProgramId &&
+                          !userPrograms.some(
+                            (p) => String(p.id) === String(currentProgramId)
+                          ) &&
+                          !pagosOtrosProgramas.some(
+                            (o) => o.id === String(currentProgramId)
+                          )
+                            ? [
+                                {
+                                  id: String(currentProgramId),
+                                  title:
+                                    tituloPrograma(currentProgramId) ??
+                                    `Programa #${currentProgramId}`,
+                                },
+                              ]
+                            : []),
+                        ].map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.title}
+                            {userPrograms.some((u) => String(u.id) === p.id)
+                              ? ''
+                              : ' (ya no inscrito)'}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
 
               {/* TABLA DE PAGOS */}
               <div
@@ -8556,8 +8705,7 @@ export default function EnrolledUsersPage() {
                       <strong>EMAIL:</strong> {currentUser?.email ?? '-'}
                     </p>
                     <p style={{ margin: '2px 0' }}>
-                      <strong>PROGRAMA:</strong>{' '}
-                      {userPrograms?.[0]?.title ?? '-'}
+                      <strong>PROGRAMA:</strong> {programaCarteraTitulo ?? '-'}
                     </p>
                     <p style={{ margin: '2px 0' }}>
                       <strong>FECHA:</strong>{' '}
