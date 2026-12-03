@@ -6890,7 +6890,7 @@ export default function EnrolledUsersPage() {
           >
             <div
               className="
-                h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-white
+                scroll-cartera h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-white
                 text-gray-900 shadow-2xl
                 sm:h-auto sm:max-h-[90vh] sm:max-w-[min(100vw-1rem,72rem)]
                 sm:rounded-lg
@@ -6979,32 +6979,47 @@ export default function EnrolledUsersPage() {
                 </div>
                 <dl
                   className="
-                    grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs
+                    grid grid-cols-2 gap-1.5 text-xs
                     sm:grid-cols-4
                   "
                 >
                   {[
-                    { label: 'CC', valor: currentUser.document },
-                    { label: 'Celular', valor: currentUser.phone },
+                    {
+                      label: 'CC',
+                      valor: currentUser.document,
+                      color: 'bg-purple-50 dark:bg-purple-900/20',
+                    },
+                    {
+                      label: 'Celular',
+                      valor: currentUser.phone,
+                      color: 'bg-green-50 dark:bg-green-900/20',
+                    },
                     {
                       label: 'Modalidad',
                       valor: currentUser.modalidad ?? 'virtual',
+                      color: 'bg-orange-50 dark:bg-orange-900/20',
                     },
-                    { label: 'Ciudad', valor: currentUser.city },
+                    {
+                      label: 'Ciudad',
+                      valor: currentUser.city,
+                      color: 'bg-indigo-50 dark:bg-indigo-900/20',
+                    },
                     {
                       label: 'Programa',
                       valor: programaCarteraTitulo,
+                      color: 'bg-pink-50 dark:bg-pink-900/20',
                       ancho: true,
                     },
                     {
                       label: 'Dirección',
                       valor: currentUser.address,
+                      color: 'bg-yellow-50 dark:bg-yellow-900/20',
                       ancho: true,
                     },
-                  ].map(({ label, valor, ancho }) => (
+                  ].map(({ label, valor, color, ancho }) => (
                     <div
                       key={label}
-                      className={`min-w-0 ${ancho ? 'col-span-2' : ''}`}
+                      className={`min-w-0 rounded-md px-2.5 py-1.5 ${color} ${ancho ? 'col-span-2' : ''}`}
                     >
                       <dt
                         className="
@@ -7171,7 +7186,7 @@ export default function EnrolledUsersPage() {
                 </div>
                 <div
                   className="
-                    -mx-3 overflow-x-auto px-3
+                    scroll-cartera -mx-3 overflow-x-auto px-3
                     sm:rounded sm:border sm:border-gray-200
                     dark:sm:border-gray-700
                   "

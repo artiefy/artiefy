@@ -1649,3 +1649,28 @@ button:enabled:hover > .send-button-sheen {
     background-position: 166.667% 50%;
   }
 }
+
+/* Scroll delgado y redondeado de la cartera (con el cian de Artiefy). */
+.scroll-cartera {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 196, 211, 0.55) transparent;
+  scrollbar-gutter: stable;
+}
+
+.scroll-cartera::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.scroll-cartera::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-cartera::-webkit-scrollbar-thumb {
+  background-color: rgba(34, 196, 211, 0.55);
+  border-radius: 9999px;
+}
+
+.scroll-cartera::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(34, 196, 211, 0.85);
+}
