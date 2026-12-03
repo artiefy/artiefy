@@ -1654,7 +1654,6 @@ button:enabled:hover > .send-button-sheen {
 .scroll-cartera {
   scrollbar-width: thin;
   scrollbar-color: rgba(34, 196, 211, 0.55) transparent;
-  scrollbar-gutter: stable;
 }
 
 .scroll-cartera::-webkit-scrollbar {

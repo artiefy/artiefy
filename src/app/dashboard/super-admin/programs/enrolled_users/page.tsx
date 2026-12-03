@@ -2464,6 +2464,25 @@ export default function EnrolledUsersPage() {
         pagosOtrosProgramas.find((p) => p.id === String(id))?.title);
   const programaCarteraTitulo =
     tituloPrograma(currentProgramId) ?? userPrograms?.[0]?.title;
+  // Programas que se pueden ver en la cartera (inscritos + con pagos).
+  const opcionesProgramaCartera = [
+    ...userPrograms.map((p) => ({ id: String(p.id), title: p.title })),
+    ...pagosOtrosProgramas.filter(
+      (o) => !userPrograms.some((p) => String(p.id) === o.id)
+    ),
+    ...(currentProgramId &&
+    !userPrograms.some((p) => String(p.id) === String(currentProgramId)) &&
+    !pagosOtrosProgramas.some((o) => o.id === String(currentProgramId))
+      ? [
+          {
+            id: String(currentProgramId),
+            title:
+              tituloPrograma(currentProgramId) ??
+              `Programa #${currentProgramId}`,
+          },
+        ]
+      : []),
+  ];
   const [bulkSelectOpen, setBulkSelectOpen] = useState(false);
   const handleBulkSelect = (mode: 'visible' | 'all') => {
     setSelectedStudents((prev) => {
@@ -6904,14 +6923,14 @@ export default function EnrolledUsersPage() {
         )}
         {showCarteraModal && currentUser && (
           <div className="showCarteraModal cartera-embed-visible fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
-            <div className="scroll-cartera h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-white text-gray-900 shadow-2xl ring-1 ring-black/5 sm:h-auto sm:max-h-[90vh] sm:max-w-[min(100vw-1rem,72rem)] sm:rounded-2xl dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10">
-              {/* CABECERA / LOGOS (compacta) */}
+            <div className="flex h-[95vh] w-full flex-col overflow-hidden rounded-t-3xl bg-gray-100 text-gray-900 shadow-2xl ring-1 ring-black/5 sm:h-auto sm:max-h-[90vh] sm:max-w-[min(100vw-1rem,72rem)] sm:rounded-2xl dark:bg-gray-900 dark:text-gray-100 dark:ring-white/10">
+              {/* CABECERA (degradado Artiefy) */}
               <div
                 className="
-                  sticky top-0 z-10 flex items-center justify-between gap-3
-                  border-b border-gray-200 bg-white px-4 py-2.5
+                  relative z-10 flex shrink-0 items-center justify-between gap-3
+                  bg-gradient-to-r from-[#01142B] via-[#06294a] to-[#0e7490]
+                  px-4 py-3 text-white shadow-md
                   sm:px-6
-                  dark:border-gray-700 dark:bg-gray-800
                 "
               >
                 <div className="flex items-center gap-2 sm:gap-3">
@@ -6922,659 +6941,624 @@ export default function EnrolledUsersPage() {
                     height={42}
                     className="h-6 w-auto object-contain sm:h-8"
                   />
-                  <Image
-                    src="/logo-ponao.png"
-                    alt="PONAO"
-                    width={140}
-                    height={42}
-                    className="h-6 w-auto object-contain sm:h-8"
-                  />
+                  <span className="rounded-lg bg-white px-1.5 py-1">
+                    <Image
+                      src="/logo-ponao.png"
+                      alt="PONAO"
+                      width={140}
+                      height={42}
+                      className="h-4 w-auto object-contain sm:h-6"
+                    />
+                  </span>
                 </div>
                 <div className="text-right leading-tight">
-                  <p
-                    className="
-                      hidden text-[10px] font-semibold tracking-wide
-                      text-gray-500
-                      sm:block
-                      dark:text-gray-400
-                    "
-                  >
+                  <p className="hidden text-[10px] font-semibold tracking-[0.18em] text-cyan-200/80 sm:block">
                     POLITÉCNICO NACIONAL DE ARTES Y OFICIOS
                   </p>
-                  <h3 className="text-sm font-bold sm:text-base">
+                  <h3 className="text-sm font-extrabold tracking-wide sm:text-lg">
                     FACTURA PAGO
                   </h3>
                 </div>
               </div>
 
-              {/* DATOS DEL ESTUDIANTE (compactos) */}
-              <div
-                className="
-                  border-b border-gray-200 px-4 py-3
-                  sm:px-6
-                  dark:border-gray-700
-                "
-              >
-                <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="text-base font-semibold text-gray-900 dark:text-white">
-                    {currentUser.name ?? '-'}
-                  </span>
-                  <span
-                    className={`
-                      rounded-full px-2 py-0.5 text-[11px] font-semibold
-                      ${
-                        currentUser.carteraStatus === 'activo'
-                          ? `
-                            bg-green-100 text-green-700
-                            dark:bg-green-900/30 dark:text-green-300
-                          `
-                          : `
-                            bg-red-100 text-red-700
-                            dark:bg-red-900/30 dark:text-red-300
-                          `
-                      }
-                    `}
-                  >
-                    {currentUser.carteraStatus === 'activo'
-                      ? 'Al día'
-                      : 'En cartera'}
-                  </span>
-                </div>
-                <dl
-                  className="
+              {/* CUERPO CON SCROLL (cabecera y pie quedan fijos) */}
+              <div className="scroll-cartera min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-4">
+                {/* DATOS DEL ESTUDIANTE */}
+                <div className="px-3 pt-4 sm:px-6">
+                  <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 text-base font-bold text-white shadow-md">
+                        {(currentUser.name ?? '?')
+                          .split(' ')
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0]?.toUpperCase())
+                          .join('')}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-lg leading-tight font-bold text-gray-900 dark:text-white">
+                          {currentUser.name ?? '-'}
+                        </p>
+                        <span
+                          className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            currentUser.carteraStatus === 'activo'
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                              : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+                          }`}
+                        >
+                          <span
+                            className={`size-1.5 rounded-full ${
+                              currentUser.carteraStatus === 'activo'
+                                ? 'bg-green-500'
+                                : 'bg-red-500'
+                            }`}
+                          />
+                          {currentUser.carteraStatus === 'activo'
+                            ? 'Al día'
+                            : 'En cartera'}
+                        </span>
+                      </div>
+                    </div>
+                    <dl
+                      className="
                     grid grid-cols-2 gap-1.5 text-xs
                     sm:grid-cols-4
                   "
-                >
-                  {[
-                    {
-                      label: 'Documento',
-                      valor: documentoCartera,
-                      color: 'bg-purple-50 dark:bg-purple-900/20',
-                    },
-                    {
-                      label: 'Celular',
-                      valor: currentUser.phone,
-                      color: 'bg-green-50 dark:bg-green-900/20',
-                    },
-                    {
-                      label: 'Modalidad',
-                      valor: currentUser.modalidad ?? 'virtual',
-                      color: 'bg-orange-50 dark:bg-orange-900/20',
-                    },
-                    {
-                      label: 'Ciudad',
-                      valor: currentUser.city,
-                      color: 'bg-indigo-50 dark:bg-indigo-900/20',
-                    },
-                    {
-                      label: 'Programa',
-                      valor: programaCarteraTitulo,
-                      color: 'bg-pink-50 dark:bg-pink-900/20',
-                      ancho: true,
-                    },
-                    {
-                      label: 'Dirección',
-                      valor: currentUser.address,
-                      color: 'bg-yellow-50 dark:bg-yellow-900/20',
-                      ancho: true,
-                    },
-                  ].map(({ label, valor, color, ancho }) => (
-                    <div
-                      key={label}
-                      className={`min-w-0 rounded-md px-2.5 py-1.5 ${color} ${ancho ? 'col-span-2' : ''}`}
                     >
-                      <dt
-                        className="
+                      {[
+                        {
+                          label: 'Documento',
+                          valor: documentoCartera,
+                          color: 'bg-purple-50 dark:bg-purple-900/20',
+                        },
+                        {
+                          label: 'Celular',
+                          valor: currentUser.phone,
+                          color: 'bg-green-50 dark:bg-green-900/20',
+                        },
+                        {
+                          label: 'Modalidad',
+                          valor: currentUser.modalidad ?? 'virtual',
+                          color: 'bg-orange-50 dark:bg-orange-900/20',
+                        },
+                        {
+                          label: 'Ciudad',
+                          valor: currentUser.city,
+                          color: 'bg-indigo-50 dark:bg-indigo-900/20',
+                        },
+                        {
+                          label: 'Programa',
+                          valor: programaCarteraTitulo,
+                          color: 'bg-pink-50 dark:bg-pink-900/20',
+                          ancho: true,
+                        },
+                        {
+                          label: 'Dirección',
+                          valor: currentUser.address,
+                          color: 'bg-yellow-50 dark:bg-yellow-900/20',
+                          ancho: true,
+                        },
+                      ].map(({ label, valor, color, ancho }) => (
+                        <div
+                          key={label}
+                          className={`min-w-0 rounded-md px-2.5 py-1.5 ${color} ${ancho ? 'col-span-2' : ''}`}
+                        >
+                          <dt
+                            className="
                           text-[10px] font-medium tracking-wide text-gray-500
                           uppercase
                           dark:text-gray-400
                         "
-                      >
-                        {label}
-                      </dt>
-                      <dd
-                        className="
+                          >
+                            {label}
+                            {label === 'Programa' &&
+                              opcionesProgramaCartera.length > 1 && (
+                                <span className="ml-1 font-normal tracking-normal text-pink-600 normal-case dark:text-pink-300">
+                                  · Selecciona el programa a facturar de la
+                                  persona
+                                </span>
+                              )}
+                          </dt>
+                          <dd
+                            className="
                           truncate font-medium text-gray-900
                           dark:text-gray-100
                         "
-                        title={valor ?? undefined}
-                      >
-                        {valor ?? '-'}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-
-              {/* Pagos en otros programas: aviso y selector (no mueve nada) */}
-              {currentUserId &&
-                (pagosOtrosProgramas.length > 0 || userPrograms.length > 1) && (
-                  <div
-                    className="
-                      mx-3 mt-3 space-y-2 rounded-lg border border-amber-300
-                      bg-amber-50 p-3 text-sm
-                      sm:mx-6
-                      dark:border-amber-500/40 dark:bg-amber-900/20
-                    "
-                  >
-                    {pagosOtrosProgramas.length > 0 && (
-                      <p className="text-amber-800 dark:text-amber-200">
-                        ⚠️ Este estudiante tiene pagos registrados en otro
-                        programa:{' '}
-                        {pagosOtrosProgramas
-                          .map(
-                            (p) =>
-                              `${p.title} (${p.cuotas} pago${p.cuotas === 1 ? '' : 's'}, ${formatCOP(p.total)})`
-                          )
-                          .join(' · ')}
-                        . No se han borrado: elige el programa para verlos.
-                      </p>
-                    )}
-                    <label
-                      className="
-                        flex flex-wrap items-center gap-2 text-xs font-medium
-                        text-gray-700
-                        dark:text-gray-300
-                      "
-                    >
-                      Ver cartera del programa:
-                      <select
-                        value={currentProgramId ?? ''}
-                        onChange={(e) => {
-                          if (e.target.value && currentUserId) {
-                            void openCarteraModal(
-                              currentUserId,
-                              e.target.value
-                            );
-                          }
-                        }}
-                        className="
-                          rounded-md border border-gray-300 bg-white px-2 py-1
-                          text-sm text-gray-900
-                          dark:border-gray-600 dark:bg-gray-800 dark:text-white
-                        "
-                      >
-                        {[
-                          ...userPrograms.map((p) => ({
-                            id: String(p.id),
-                            title: p.title,
-                          })),
-                          ...pagosOtrosProgramas.filter(
-                            (o) =>
-                              !userPrograms.some((p) => String(p.id) === o.id)
-                          ),
-                          ...(currentProgramId &&
-                          !userPrograms.some(
-                            (p) => String(p.id) === String(currentProgramId)
-                          ) &&
-                          !pagosOtrosProgramas.some(
-                            (o) => o.id === String(currentProgramId)
-                          )
-                            ? [
-                                {
-                                  id: String(currentProgramId),
-                                  title:
-                                    tituloPrograma(currentProgramId) ??
-                                    `Programa #${currentProgramId}`,
-                                },
-                              ]
-                            : []),
-                        ].map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.title}
-                            {userPrograms.some((u) => String(u.id) === p.id)
-                              ? ''
-                              : ' (ya no inscrito)'}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                            title={valor ?? undefined}
+                          >
+                            {label === 'Programa' &&
+                            opcionesProgramaCartera.length > 1 ? (
+                              <select
+                                value={currentProgramId ?? ''}
+                                onChange={(e) => {
+                                  if (e.target.value && currentUserId) {
+                                    void openCarteraModal(
+                                      currentUserId,
+                                      e.target.value
+                                    );
+                                  }
+                                }}
+                                title="Ver la cartera de otro programa"
+                                className="-mx-1 w-full cursor-pointer truncate rounded-md border border-pink-200 bg-white/70 px-1 py-0.5 text-xs font-medium text-gray-900 outline-none focus:ring-2 focus:ring-pink-300 dark:border-pink-800 dark:bg-gray-900/40 dark:text-gray-100"
+                              >
+                                {opcionesProgramaCartera.map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.title}
+                                    {userPrograms.some(
+                                      (u) => String(u.id) === p.id
+                                    )
+                                      ? ''
+                                      : ' (ya no inscrito)'}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              (valor ?? '-')
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
+                </div>
+
+                {/* Pagos en otros programas: solo el aviso (el selector está en Programa) */}
+                {pagosOtrosProgramas.length > 0 && (
+                  <p className="mx-3 mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 sm:mx-6 dark:border-amber-500/40 dark:bg-amber-900/20 dark:text-amber-200">
+                    ⚠️ Este estudiante tiene pagos registrados en otro programa:{' '}
+                    {pagosOtrosProgramas
+                      .map(
+                        (p) =>
+                          `${p.title} (${p.cuotas} pago${p.cuotas === 1 ? '' : 's'}, ${formatCOP(p.total)})`
+                      )
+                      .join(' · ')}
+                    . No se han borrado: elígelo en “Programa” para verlos.
+                  </p>
                 )}
 
-              {/* TABLA DE PAGOS */}
-              <div
-                className="
+                {/* TABLA DE PAGOS */}
+                <div
+                  className="
                   space-y-4 p-3
                   sm:p-6
                 "
-              >
-                <div
-                  className="
+                >
+                  <div
+                    className="
                     flex flex-col gap-3
                     sm:flex-row sm:items-center sm:justify-between
                   "
-                >
-                  <h4 className="text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
-                    Detalle de pagos
-                  </h4>
-                  <div className="w-full space-y-2 sm:w-auto sm:min-w-[440px]">
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-900/60">
-                        <p className="text-[10px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                          Programa
-                        </p>
-                        <p className="text-sm font-bold text-gray-900 tabular-nums dark:text-white">
-                          {formatCOP(price)}
-                        </p>
+                  >
+                    <h4 className="text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
+                      Detalle de pagos
+                    </h4>
+                    <div className="w-full space-y-2 sm:w-auto sm:min-w-[440px]">
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                          <p className="text-[10px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                            Programa
+                          </p>
+                          <p className="text-sm font-bold text-gray-900 tabular-nums dark:text-white">
+                            {formatCOP(price)}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 dark:border-green-800/60 dark:bg-green-900/20">
+                          <p className="text-[10px] font-medium tracking-wide text-green-700 uppercase dark:text-green-400">
+                            Pagado
+                          </p>
+                          <p className="text-sm font-bold text-green-700 tabular-nums dark:text-green-400">
+                            {formatCOP(pagadoCuotasCartera)}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 dark:border-red-800/60 dark:bg-red-900/20">
+                          <p className="text-[10px] font-medium tracking-wide text-red-600 uppercase dark:text-red-400">
+                            Restante
+                          </p>
+                          <p className="text-sm font-bold text-red-600 tabular-nums dark:text-red-400">
+                            {formatCOP(price - pagadoCuotasCartera)}
+                          </p>
+                        </div>
                       </div>
-                      <div className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 dark:border-green-800/60 dark:bg-green-900/20">
-                        <p className="text-[10px] font-medium tracking-wide text-green-700 uppercase dark:text-green-400">
-                          Pagado
-                        </p>
-                        <p className="text-sm font-bold text-green-700 tabular-nums dark:text-green-400">
-                          {formatCOP(pagadoCuotasCartera)}
-                        </p>
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all"
+                            style={{ width: `${avanceCartera}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-medium whitespace-nowrap text-gray-500 tabular-nums dark:text-gray-400">
+                          {cuotasPagadasCartera} de 12 cuotas · {avanceCartera}%
+                        </span>
                       </div>
-                      <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 dark:border-red-800/60 dark:bg-red-900/20">
-                        <p className="text-[10px] font-medium tracking-wide text-red-600 uppercase dark:text-red-400">
-                          Restante
-                        </p>
-                        <p className="text-sm font-bold text-red-600 tabular-nums dark:text-red-400">
-                          {formatCOP(price - pagadoCuotasCartera)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all"
-                          style={{ width: `${avanceCartera}%` }}
-                        />
-                      </div>
-                      <span className="text-[11px] font-medium whitespace-nowrap text-gray-500 tabular-nums dark:text-gray-400">
-                        {cuotasPagadasCartera} de 12 cuotas · {avanceCartera}%
-                      </span>
                     </div>
                   </div>
-                </div>
-                <div className="scroll-cartera -mx-3 overflow-x-auto px-3 sm:mx-0 sm:overflow-hidden sm:overflow-x-auto sm:rounded-xl sm:border sm:border-gray-200 sm:px-0 sm:shadow-sm dark:sm:border-gray-700">
-                  <table className="min-w-full border-separate border-spacing-0 text-sm">
-                    <thead className="text-gray-600 dark:text-gray-300">
-                      <tr>
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          PRODUCTO
-                        </th>
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          N° PAGO{' '}
-                        </th>
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          FECHA PROGRAMADA
-                        </th>
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          FECHA REAL DE PAGO
-                        </th>
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          MÉTODO DE PAGO
-                        </th>
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          VALOR
-                        </th>
+                  <div className="scroll-cartera -mx-3 overflow-x-auto bg-white px-3 sm:mx-0 sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-gray-200 sm:px-0 sm:shadow-sm dark:bg-gray-800 dark:sm:border-gray-700">
+                    <table className="min-w-full border-separate border-spacing-0 text-sm">
+                      <thead className="text-gray-600 dark:text-gray-300">
+                        <tr>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            PRODUCTO
+                          </th>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            N° PAGO{' '}
+                          </th>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            FECHA PROGRAMADA
+                          </th>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            FECHA REAL DE PAGO
+                          </th>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            MÉTODO DE PAGO
+                          </th>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-right text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            VALOR
+                          </th>
 
-                        {/* 👇 NUEVA COLUMNA */}
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-center text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          VERIFICADO
-                        </th>
+                          {/* 👇 NUEVA COLUMNA */}
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-center text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            VERIFICADO
+                          </th>
 
-                        <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                          ACCIONES
-                        </th>
-                      </tr>
-                    </thead>
+                          <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-right text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                            ACCIONES
+                          </th>
+                        </tr>
+                      </thead>
 
-                    {/* ───────────────────────────────────────────────────────── */}
-                    {/* TABLA: 12 cuotas (ahora con select en Método de pago) */}
-                    {/* ───────────────────────────────────────────────────────── */}
-                    <tbody>
-                      {Array.from({ length: 12 }, (_, idx) => {
-                        const cuotaNum = idx + 1;
-                        const row = editablePagos[idx] ?? {};
-                        const rawValor =
-                          (typeof row.valor === 'number'
-                            ? row.valor
-                            : Number(row.valor ?? 0)) || 0;
+                      {/* ───────────────────────────────────────────────────────── */}
+                      {/* TABLA: 12 cuotas (ahora con select en Método de pago) */}
+                      {/* ───────────────────────────────────────────────────────── */}
+                      <tbody>
+                        {Array.from({ length: 12 }, (_, idx) => {
+                          const cuotaNum = idx + 1;
+                          const row = editablePagos[idx] ?? {};
+                          const rawValor =
+                            (typeof row.valor === 'number'
+                              ? row.valor
+                              : Number(row.valor ?? 0)) || 0;
 
-                        return (
-                          <tr
-                            key={`cuota-${cuotaNum}`}
-                            className="transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-cyan-50/50 dark:odd:bg-gray-800 dark:even:bg-gray-800/60 dark:hover:bg-gray-700/40"
-                          >
-                            {/* PRODUCTO (franja: verde pagada, roja vencida) */}
-                            <td
-                              className={`border-l-4 ${
-                                rawValor > 0
-                                  ? 'border-l-emerald-400'
-                                  : String(row.fechaPrograma ?? '') !== '' &&
-                                      String(row.fechaPrograma) <
-                                        new Date().toISOString().slice(0, 10)
-                                    ? 'border-l-red-400'
-                                    : 'border-l-transparent'
-                              } border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60`}
+                          return (
+                            <tr
+                              key={`cuota-${cuotaNum}`}
+                              className="bg-white transition-colors hover:bg-cyan-50/60 dark:bg-gray-800 dark:hover:bg-gray-700/40"
                             >
-                              <input
-                                type="text"
-                                value={row.concepto ?? `Cuota ${cuotaNum}`}
-                                onChange={(e) =>
-                                  handleCuotaChange(
-                                    idx,
-                                    'concepto',
-                                    e.target.value
-                                  )
-                                }
-                                className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                              />
-                            </td>
-
-                            {/* N° PAGO */}
-                            <td className="border-b border-gray-100 px-3 py-2 text-center align-middle dark:border-gray-700/60">
-                              <input
-                                type="text"
-                                value={String(
-                                  row.nro_pago ?? row.nroPago ?? cuotaNum
-                                )}
-                                onChange={(e) =>
-                                  handleCuotaChange(
-                                    idx,
-                                    'nro_pago',
-                                    e.target.value
-                                  )
-                                }
-                                className="h-8 w-16 rounded-lg border border-gray-200 bg-white px-2 text-center text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                              />
-                            </td>
-
-                            {/* FECHA PROGRAMADA */}
-                            <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                              <input
-                                type="date"
-                                value={
-                                  typeof editablePagos[idx]?.fechaPrograma ===
-                                  'string'
-                                    ? (editablePagos[idx]!
-                                        .fechaPrograma as string)
-                                    : toISODateLike(
-                                        editablePagos[idx]?.fechaPrograma
-                                      )
-                                }
-                                onChange={(e) =>
-                                  handleCuotaChange(
-                                    idx,
-                                    'fechaPrograma',
-                                    e.target.value
-                                  )
-                                }
-                                className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                              />
-                            </td>
-
-                            {/* FECHA REAL DE PAGO */}
-                            <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                              <input
-                                type="date"
-                                value={
-                                  typeof editablePagos[idx]?.fechaRealPago ===
-                                  'string'
-                                    ? (editablePagos[idx]!
-                                        .fechaRealPago as string)
-                                    : toISODateLike(
-                                        editablePagos[idx]?.fechaRealPago
-                                      )
-                                }
-                                onChange={(e) =>
-                                  handleCuotaChange(
-                                    idx,
-                                    'fechaRealPago',
-                                    e.target.value
-                                  )
-                                }
-                                className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                              />
-                            </td>
-
-                            {/* MÉTODO */}
-                            <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                              <select
-                                value={row.metodo ?? ''}
-                                onChange={(e) =>
-                                  handleCuotaChange(
-                                    idx,
-                                    'metodo',
-                                    e.target.value
-                                  )
-                                }
-                                className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                              >
-                                <option value="">—</option>
-                                <option value="Transferencia">
-                                  Transferencia
-                                </option>
-                                <option value="Artiefy">Artiefy</option>
-                              </select>
-                            </td>
-
-                            {/* VALOR */}
-                            <td className="border-b border-gray-100 px-3 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
-                              <div
-                                className="
-                                  flex flex-col items-end gap-1
-                                  sm:flex-row sm:items-center sm:justify-end
-                                "
+                              {/* PRODUCTO (franja: verde pagada, roja vencida) */}
+                              <td
+                                className={`border-l-4 ${
+                                  rawValor > 0
+                                    ? 'border-l-emerald-400'
+                                    : String(row.fechaPrograma ?? '') !== '' &&
+                                        String(row.fechaPrograma) <
+                                          new Date().toISOString().slice(0, 10)
+                                      ? 'border-l-red-400'
+                                      : 'border-l-transparent'
+                                } border-b border-gray-100 px-2 py-1.5 align-middle dark:border-gray-700/60`}
                               >
                                 <input
                                   type="text"
-                                  inputMode="numeric"
-                                  value={rawValor.toString()}
+                                  value={row.concepto ?? `Cuota ${cuotaNum}`}
                                   onChange={(e) =>
                                     handleCuotaChange(
                                       idx,
-                                      'valor',
+                                      'concepto',
                                       e.target.value
                                     )
                                   }
-                                  className="h-8 w-28 rounded-lg border border-gray-200 bg-white px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
+                                  className="h-8 w-20 rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
                                 />
-                              </div>
-                            </td>
+                              </td>
 
-                            {/* VERIFICADO */}
-                            <td className="border-b border-gray-100 px-3 py-2 text-center align-middle dark:border-gray-700/60">
-                              <div className="flex flex-col items-center gap-1">
-                                <span
-                                  className={`
-                                    rounded px-2 py-0.5 text-[10px]
-                                    font-semibold
+                              {/* N° PAGO */}
+                              <td className="border-b border-gray-100 px-1.5 py-2 text-center align-middle dark:border-gray-700/60">
+                                <input
+                                  type="text"
+                                  value={String(
+                                    row.nro_pago ?? row.nroPago ?? cuotaNum
+                                  )}
+                                  onChange={(e) =>
+                                    handleCuotaChange(
+                                      idx,
+                                      'nro_pago',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="size-8 rounded-full border border-transparent bg-cyan-50 p-0 text-center text-xs font-bold text-cyan-700 outline-none focus:border-cyan-500 dark:bg-cyan-900/40 dark:text-cyan-300"
+                                />
+                              </td>
+
+                              {/* FECHA PROGRAMADA */}
+                              <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
+                                <input
+                                  type="date"
+                                  value={
+                                    typeof editablePagos[idx]?.fechaPrograma ===
+                                    'string'
+                                      ? (editablePagos[idx]!
+                                          .fechaPrograma as string)
+                                      : toISODateLike(
+                                          editablePagos[idx]?.fechaPrograma
+                                        )
+                                  }
+                                  onChange={(e) =>
+                                    handleCuotaChange(
+                                      idx,
+                                      'fechaPrograma',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="h-8 w-[8rem] rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                />
+                              </td>
+
+                              {/* FECHA REAL DE PAGO */}
+                              <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
+                                <input
+                                  type="date"
+                                  value={
+                                    typeof editablePagos[idx]?.fechaRealPago ===
+                                    'string'
+                                      ? (editablePagos[idx]!
+                                          .fechaRealPago as string)
+                                      : toISODateLike(
+                                          editablePagos[idx]?.fechaRealPago
+                                        )
+                                  }
+                                  onChange={(e) =>
+                                    handleCuotaChange(
+                                      idx,
+                                      'fechaRealPago',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="h-8 w-[8rem] rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                />
+                              </td>
+
+                              {/* MÉTODO */}
+                              <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
+                                <select
+                                  value={row.metodo ?? ''}
+                                  onChange={(e) =>
+                                    handleCuotaChange(
+                                      idx,
+                                      'metodo',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="h-8 w-28 rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                >
+                                  <option value="">—</option>
+                                  <option value="Transferencia">
+                                    Transferencia
+                                  </option>
+                                  <option value="Artiefy">Artiefy</option>
+                                </select>
+                              </td>
+
+                              {/* VALOR */}
+                              <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
+                                <div
+                                  className="
+                                  flex flex-col items-end gap-1
+                                  sm:flex-row sm:items-center sm:justify-end
+                                "
+                                >
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={formatCOP(rawValor)}
+                                    onChange={(e) =>
+                                      handleCuotaChange(
+                                        idx,
+                                        'valor',
+                                        e.target.value
+                                      )
+                                    }
+                                    className="h-8 w-24 rounded-lg border border-transparent bg-transparent px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                  />
+                                </div>
+                              </td>
+
+                              {/* VERIFICADO */}
+                              <td className="border-b border-gray-100 px-1.5 py-2 text-center align-middle dark:border-gray-700/60">
+                                <div className="flex flex-col items-center gap-1">
+                                  <span
+                                    className={`
+                                    rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap
                                     ${
                                       editablePagos[idx]?.receiptVerified
-                                        ? 'bg-green-600 text-white'
-                                        : 'bg-gray-500 text-white'
+                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                        : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300'
                                     }
                                   `}
-                                  title="Estado de verificación del comprobante"
-                                >
-                                  {editablePagos[idx]?.receiptVerified
-                                    ? 'Verificado'
-                                    : 'No verificado'}
-                                </span>
-
-                                {editablePagos[idx]?.verifiedReceiptUrl && (
-                                  <a
-                                    href={
-                                      editablePagos[idx]
-                                        .verifiedReceiptUrl as string
-                                    }
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-[11px] underline"
-                                    title={
-                                      editablePagos[idx]?.verifiedReceiptName ??
-                                      'Comprobante verificado'
-                                    }
+                                    title="Estado de verificación del comprobante"
                                   >
-                                    Ver verificado
-                                  </a>
-                                )}
-                              </div>
-                            </td>
+                                    {editablePagos[idx]?.receiptVerified
+                                      ? 'Verificado'
+                                      : 'No verificado'}
+                                  </span>
 
-                            <td className="border-b border-gray-100 px-3 py-2 text-right align-middle dark:border-gray-700/60">
-                              <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                                {/* Guardar */}
-                                <button
-                                  type="button"
-                                  onClick={() => savePagoRow(idx)}
-                                  disabled={savingRows.has(idx)}
-                                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                                  title="Guardar cambios de esta cuota"
-                                >
-                                  {savingRows.has(idx) ? (
-                                    <>
-                                      <svg
-                                        className="size-3.5 animate-spin"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                      >
-                                        <circle
-                                          className="opacity-25"
-                                          cx="12"
-                                          cy="12"
-                                          r="10"
-                                          stroke="currentColor"
-                                          strokeWidth="4"
-                                        />
-                                        <path
-                                          className="opacity-75"
+                                  {editablePagos[idx]?.verifiedReceiptUrl && (
+                                    <a
+                                      href={
+                                        editablePagos[idx]
+                                          .verifiedReceiptUrl as string
+                                      }
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="text-[11px] underline"
+                                      title={
+                                        editablePagos[idx]
+                                          ?.verifiedReceiptName ??
+                                        'Comprobante verificado'
+                                      }
+                                    >
+                                      Ver verificado
+                                    </a>
+                                  )}
+                                </div>
+                              </td>
+
+                              <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle dark:border-gray-700/60">
+                                <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                  {/* Guardar */}
+                                  <button
+                                    type="button"
+                                    onClick={() => savePagoRow(idx)}
+                                    disabled={savingRows.has(idx)}
+                                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                    title="Guardar cambios de esta cuota"
+                                  >
+                                    {savingRows.has(idx) ? (
+                                      <>
+                                        <svg
+                                          className="size-3.5 animate-spin"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                        >
+                                          <circle
+                                            className="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            strokeWidth="4"
+                                          />
+                                          <path
+                                            className="opacity-75"
+                                            fill="currentColor"
+                                            d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"
+                                          />
+                                        </svg>
+                                        Guardando…
+                                      </>
+                                    ) : (
+                                      <>
+                                        <svg
+                                          viewBox="0 0 20 20"
                                           fill="currentColor"
-                                          d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"
-                                        />
-                                      </svg>
-                                      Guardando…
-                                    </>
-                                  ) : (
-                                    <>
+                                          className="size-3.5"
+                                        >
+                                          <path d="M3 4a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4zM5 4v4h6V4H5z" />
+                                        </svg>
+                                        Guardar
+                                      </>
+                                    )}
+                                  </button>
+
+                                  {/* Subir comprobante */}
+                                  <button
+                                    type="button"
+                                    onDragOver={(e) => {
+                                      e.preventDefault();
+                                      e.currentTarget.classList.add(
+                                        'ring-2',
+                                        'ring-blue-400',
+                                        'border-2',
+                                        'border-blue-500',
+                                        'shadow-lg',
+                                        'shadow-blue-400/50',
+                                        'bg-blue-700'
+                                      );
+                                    }}
+                                    onDragLeave={(e) => {
+                                      e.currentTarget.classList.remove(
+                                        'ring-2',
+                                        'ring-blue-400',
+                                        'border-2',
+                                        'border-blue-500',
+                                        'shadow-lg',
+                                        'shadow-blue-400/50',
+                                        'bg-blue-700'
+                                      );
+                                    }}
+                                    onDrop={(e) => {
+                                      e.preventDefault();
+                                      e.currentTarget.classList.remove(
+                                        'ring-2',
+                                        'ring-blue-400',
+                                        'border-2',
+                                        'border-blue-500',
+                                        'shadow-lg',
+                                        'shadow-blue-400/50',
+                                        'bg-blue-700'
+                                      );
+                                      const files = e.dataTransfer?.files;
+                                      if (files && files.length > 0) {
+                                        setPendingRowForReceipt(idx);
+                                        setReceiptUploadFile(files[0]);
+                                        setShowReceiptUploadModal(true);
+                                      }
+                                    }}
+                                    onClick={() => {
+                                      setPendingRowForReceipt(idx);
+                                      setShowReceiptUploadModal(true);
+                                      setReceiptUploadFile(null);
+                                    }}
+                                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 focus:ring-2 focus:ring-blue-400/60 focus:outline-none dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                                    title="Subir comprobante 1"
+                                  >
+                                    <svg
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                      className="size-3.5"
+                                    >
+                                      <path d="M3 16a2 2 0 002 2h10a2 2 0 002-2v-5h-2v5H5V5h5V3H5a2 2 0 00-2 2v11z" />
+                                      <path d="M15 3h-3V1h5v5h-2V3z" />
+                                      <path d="M10 14l4-4h-3V5H9v5H6l4 4z" />
+                                    </svg>
+                                    Subir
+                                  </button>
+
+                                  {/* Ver comprobante (si existe) */}
+                                  {editablePagos[idx]?.receiptUrl ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        openReceiptPreview(
+                                          editablePagos[idx].receiptUrl!,
+                                          editablePagos[idx]?.receiptName ??
+                                            'Comprobante'
+                                        )
+                                      }
+                                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-700/60"
+                                      title={
+                                        editablePagos[idx]?.receiptName ??
+                                        'Ver comprobante'
+                                      }
+                                    >
                                       <svg
                                         viewBox="0 0 20 20"
                                         fill="currentColor"
                                         className="size-3.5"
                                       >
-                                        <path d="M3 4a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4zM5 4v4h6V4H5z" />
+                                        <path d="M10 3c-5 0-8 7-8 7s3 7 8 7 8-7 8-7-3-7-8-7zm0 2a5 5 0 110 10A5 5 0 0110 5zm0 2a3 3 0 100 6 3 3 0 000-6z" />
                                       </svg>
-                                      Guardar
-                                    </>
+                                      Ver
+                                    </button>
+                                  ) : (
+                                    <span
+                                      className="inline-flex h-7 cursor-not-allowed items-center gap-1 rounded-lg border border-dashed border-gray-200 px-2 text-xs text-gray-400 dark:border-gray-700 dark:text-gray-500"
+                                      title="Sin comprobante"
+                                    >
+                                      <svg
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                        className="size-3.5"
+                                      >
+                                        <path d="M10 3c-5 0-8 7-8 7l2 2s3-7 6-7 6 7 6 7l2-2s-3-7-8-7z" />
+                                      </svg>
+                                      Ver
+                                    </span>
                                   )}
-                                </button>
 
-                                {/* Subir comprobante */}
-                                <button
-                                  type="button"
-                                  onDragOver={(e) => {
-                                    e.preventDefault();
-                                    e.currentTarget.classList.add(
-                                      'ring-2',
-                                      'ring-blue-400',
-                                      'border-2',
-                                      'border-blue-500',
-                                      'shadow-lg',
-                                      'shadow-blue-400/50',
-                                      'bg-blue-700'
-                                    );
-                                  }}
-                                  onDragLeave={(e) => {
-                                    e.currentTarget.classList.remove(
-                                      'ring-2',
-                                      'ring-blue-400',
-                                      'border-2',
-                                      'border-blue-500',
-                                      'shadow-lg',
-                                      'shadow-blue-400/50',
-                                      'bg-blue-700'
-                                    );
-                                  }}
-                                  onDrop={(e) => {
-                                    e.preventDefault();
-                                    e.currentTarget.classList.remove(
-                                      'ring-2',
-                                      'ring-blue-400',
-                                      'border-2',
-                                      'border-blue-500',
-                                      'shadow-lg',
-                                      'shadow-blue-400/50',
-                                      'bg-blue-700'
-                                    );
-                                    const files = e.dataTransfer?.files;
-                                    if (files && files.length > 0) {
-                                      setPendingRowForReceipt(idx);
-                                      setReceiptUploadFile(files[0]);
-                                      setShowReceiptUploadModal(true);
-                                    }
-                                  }}
-                                  onClick={() => {
-                                    setPendingRowForReceipt(idx);
-                                    setShowReceiptUploadModal(true);
-                                    setReceiptUploadFile(null);
-                                  }}
-                                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-400/60 focus:outline-none"
-                                  title="Subir comprobante 1"
-                                >
-                                  <svg
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    className="size-3.5"
-                                  >
-                                    <path d="M3 16a2 2 0 002 2h10a2 2 0 002-2v-5h-2v5H5V5h5V3H5a2 2 0 00-2 2v11z" />
-                                    <path d="M15 3h-3V1h5v5h-2V3z" />
-                                    <path d="M10 14l4-4h-3V5H9v5H6l4 4z" />
-                                  </svg>
-                                  Subir
-                                </button>
-
-                                {/* Ver comprobante (si existe) */}
-                                {editablePagos[idx]?.receiptUrl ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      openReceiptPreview(
-                                        editablePagos[idx].receiptUrl!,
-                                        editablePagos[idx]?.receiptName ??
-                                          'Comprobante'
-                                      )
-                                    }
-                                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-700/60"
-                                    title={
-                                      editablePagos[idx]?.receiptName ??
-                                      'Ver comprobante'
-                                    }
-                                  >
-                                    <svg
-                                      viewBox="0 0 20 20"
-                                      fill="currentColor"
-                                      className="size-3.5"
-                                    >
-                                      <path d="M10 3c-5 0-8 7-8 7s3 7 8 7 8-7 8-7-3-7-8-7zm0 2a5 5 0 110 10A5 5 0 0110 5zm0 2a3 3 0 100 6 3 3 0 000-6z" />
-                                    </svg>
-                                    Ver
-                                  </button>
-                                ) : (
+                                  {/* Badge de verificación (compacto) */}
                                   <span
-                                    className="inline-flex h-7 cursor-not-allowed items-center gap-1 rounded-lg border border-dashed border-gray-200 px-2.5 text-xs text-gray-400 dark:border-gray-700 dark:text-gray-500"
-                                    title="Sin comprobante"
-                                  >
-                                    <svg
-                                      viewBox="0 0 20 20"
-                                      fill="currentColor"
-                                      className="size-3.5"
-                                    >
-                                      <path d="M10 3c-5 0-8 7-8 7l2 2s3-7 6-7 6 7 6 7l2-2s-3-7-8-7z" />
-                                    </svg>
-                                    Ver
-                                  </span>
-                                )}
-
-                                {/* Badge de verificación (compacto) */}
-                                <span
-                                  className={`
-                                    inline-flex items-center gap-1 rounded-full
-                                    px-2 py-0.5 text-[10px] font-semibold
+                                    className={`
+                                    hidden items-center
+                                    gap-1 rounded-full px-2
+                                    py-0.5 text-[10px] font-semibold 2xl:inline-flex
                                     ${
                                       editablePagos[idx]?.receiptVerified
                                         ? `
@@ -7590,165 +7574,144 @@ export default function EnrolledUsersPage() {
                                         `
                                     }
                                   `}
-                                  title="Estado de verificación del comprobante"
-                                >
-                                  <svg
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    className="size-3"
-                                    aria-hidden="true"
-                                  >
-                                    {editablePagos[idx]?.receiptVerified ? (
-                                      <path d="M16.707 5.293l-8 8-4-4 1.414-1.414L8.707 10.586l6.293-6.293 1.707 1z" />
-                                    ) : (
-                                      <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-5H9v2h2v-2zm0-8H9v6h2V5z" />
-                                    )}
-                                  </svg>
-                                  {editablePagos[idx]?.receiptVerified
-                                    ? 'Verificado'
-                                    : 'No verificado'}
-                                </span>
-
-                                {/* Verificar (solo si hay comprobante) */}
-                                {!!editablePagos[idx]?.receiptUrl && (
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      const nro_pago = Number(
-                                        editablePagos[idx]?.nro_pago ??
-                                          editablePagos[idx]?.nroPago ??
-                                          idx + 1
-                                      );
-                                      const verifiedBy = clerkUser?.id ?? null; // ID real del admin (o null si no está logueado)
-                                      const programIdNum = currentProgramId
-                                        ? Number(currentProgramId)
-                                        : null;
-
-                                      const res = await fetch(
-                                        '/api/super-admin/enroll_user_program/programsUser/pagos/verify',
-                                        {
-                                          method: 'POST',
-                                          headers: {
-                                            'Content-Type': 'application/json',
-                                          },
-                                          body: JSON.stringify({
-                                            userId: carteraUserId,
-                                            programId: programIdNum,
-                                            nro_pago,
-                                            verified: true,
-                                            verifiedBy,
-                                          }),
-                                        }
-                                      );
-
-                                      if (!res.ok) {
-                                        const data = await res
-                                          .json()
-                                          .catch(() => ({}));
-                                        alert(
-                                          isErrorResponse(data)
-                                            ? data.error
-                                            : 'No se pudo verificar'
-                                        );
-                                        return;
-                                      }
-
-                                      const pagosRefrescados =
-                                        await fetchPagosUsuarioPrograma(
-                                          carteraUserId!,
-                                          String(currentProgramId)
-                                        );
-                                      setEditablePagos(
-                                        mapPagosToEditable(pagosRefrescados)
-                                      );
-                                      alert('✅ Comprobante verificado');
-                                    }}
-                                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-amber-500 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600 focus:ring-2 focus:ring-amber-400/60 focus:outline-none"
-                                    title="Marcar como verificado"
+                                    title="Estado de verificación del comprobante"
                                   >
                                     <svg
                                       viewBox="0 0 20 20"
                                       fill="currentColor"
-                                      className="size-3.5"
+                                      className="size-3"
+                                      aria-hidden="true"
                                     >
-                                      <path d="M10 2l2.39 4.84 5.34.78-3.86 3.76.91 5.31L10 14.77 4.22 16.7l.91-5.31L1.27 7.62l5.34-.78L10 2z" />
+                                      {editablePagos[idx]?.receiptVerified ? (
+                                        <path d="M16.707 5.293l-8 8-4-4 1.414-1.414L8.707 10.586l6.293-6.293 1.707 1z" />
+                                      ) : (
+                                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-5H9v2h2v-2zm0-8H9v6h2V5z" />
+                                      )}
                                     </svg>
-                                    Verificar
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
+                                    {editablePagos[idx]?.receiptVerified
+                                      ? 'Verificado'
+                                      : 'No verificado'}
+                                  </span>
 
-                    <tfoot>
-                      {/* Encabezado plan */}
-                      <tr>
-                        <td colSpan={5} className="p-3">
-                          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60">
-                            <span
-                              className="
+                                  {/* Verificar (solo si hay comprobante) */}
+                                  {!!editablePagos[idx]?.receiptUrl && (
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        const nro_pago = Number(
+                                          editablePagos[idx]?.nro_pago ??
+                                            editablePagos[idx]?.nroPago ??
+                                            idx + 1
+                                        );
+                                        const verifiedBy =
+                                          clerkUser?.id ?? null; // ID real del admin (o null si no está logueado)
+                                        const programIdNum = currentProgramId
+                                          ? Number(currentProgramId)
+                                          : null;
+
+                                        const res = await fetch(
+                                          '/api/super-admin/enroll_user_program/programsUser/pagos/verify',
+                                          {
+                                            method: 'POST',
+                                            headers: {
+                                              'Content-Type':
+                                                'application/json',
+                                            },
+                                            body: JSON.stringify({
+                                              userId: carteraUserId,
+                                              programId: programIdNum,
+                                              nro_pago,
+                                              verified: true,
+                                              verifiedBy,
+                                            }),
+                                          }
+                                        );
+
+                                        if (!res.ok) {
+                                          const data = await res
+                                            .json()
+                                            .catch(() => ({}));
+                                          alert(
+                                            isErrorResponse(data)
+                                              ? data.error
+                                              : 'No se pudo verificar'
+                                          );
+                                          return;
+                                        }
+
+                                        const pagosRefrescados =
+                                          await fetchPagosUsuarioPrograma(
+                                            carteraUserId!,
+                                            String(currentProgramId)
+                                          );
+                                        setEditablePagos(
+                                          mapPagosToEditable(pagosRefrescados)
+                                        );
+                                        alert('✅ Comprobante verificado');
+                                      }}
+                                      className="inline-flex h-7 items-center gap-1 rounded-lg bg-amber-500 px-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600 focus:ring-2 focus:ring-amber-400/60 focus:outline-none"
+                                      title="Marcar como verificado"
+                                    >
+                                      <svg
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                        className="size-3.5"
+                                      >
+                                        <path d="M10 2l2.39 4.84 5.34.78-3.86 3.76.91 5.31L10 14.77 4.22 16.7l.91-5.31L1.27 7.62l5.34-.78L10 2z" />
+                                      </svg>
+                                      Verificar
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+
+                      <tfoot>
+                        {/* Encabezado plan */}
+                        <tr>
+                          <td colSpan={5} className="p-3">
+                            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60">
+                              <span
+                                className="
                                 font-semibold text-gray-700
                                 dark:text-gray-200
                               "
-                            >
-                              PLAN / VALOR PROGRAMA
-                            </span>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-right text-sm font-semibold text-gray-900 tabular-nums [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                              value={price ? String(price) : ''} // muestra 150000
-                              onChange={(e) => {
-                                // acepta 150000, 150.000, 150,000 → siempre queda 150000
-                                const onlyDigits = e.target.value.replace(
-                                  /\D/g,
-                                  ''
-                                );
-                                setPrice(
-                                  onlyDigits ? parseInt(onlyDigits, 10) : 0
-                                );
-                              }}
-                              onBlur={handleSavePrice}
-                            />
-                          </div>
-                        </td>
-                      </tr>
+                              >
+                                PLAN / VALOR PROGRAMA
+                              </span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                className="h-9 w-36 rounded-lg border border-gray-200 bg-white px-2 text-right text-sm font-semibold text-gray-900 tabular-nums shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+                                value={price ? String(price) : ''} // muestra 150000
+                                onChange={(e) => {
+                                  // acepta 150000, 150.000, 150,000 → siempre queda 150000
+                                  const onlyDigits = e.target.value.replace(
+                                    /\D/g,
+                                    ''
+                                  );
+                                  setPrice(
+                                    onlyDigits ? parseInt(onlyDigits, 10) : 0
+                                  );
+                                }}
+                                onBlur={handleSavePrice}
+                              />
+                            </div>
+                          </td>
+                        </tr>
 
-                      {/* Valor pagado */}
-                      <tr>
-                        <td colSpan={5} className="p-3">
-                          <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-3 dark:border-green-800/60 dark:bg-green-900/20">
-                            <span className="font-semibold text-green-700 tabular-nums dark:text-green-400">
-                              VALOR PAGADO
-                            </span>
-                            <span className="font-semibold text-green-700 tabular-nums dark:text-green-400">
-                              {formatCOP(
-                                editablePagos.slice(0, 12).reduce((sum, p) => {
-                                  const v =
-                                    typeof p?.valor === 'number'
-                                      ? p.valor
-                                      : Number(p?.valor ?? 0);
-                                  return sum + (Number.isFinite(v) ? v : 0);
-                                }, 0)
-                              )}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-
-                      {/* Deuda restante */}
-                      <tr>
-                        <td colSpan={5} className="p-3">
-                          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/60 dark:bg-red-900/20">
-                            <span className="font-semibold text-red-700 tabular-nums dark:text-red-400">
-                              DEUDA RESTANTE
-                            </span>
-                            <span className="font-semibold text-red-700 tabular-nums dark:text-red-400">
-                              {formatCOP(
-                                price -
+                        {/* Valor pagado */}
+                        <tr>
+                          <td colSpan={5} className="p-3">
+                            <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-3 dark:border-green-800/60 dark:bg-green-900/20">
+                              <span className="font-semibold text-green-700 tabular-nums dark:text-green-400">
+                                VALOR PAGADO
+                              </span>
+                              <span className="font-semibold text-green-700 tabular-nums dark:text-green-400">
+                                {formatCOP(
                                   editablePagos
                                     .slice(0, 12)
                                     .reduce((sum, p) => {
@@ -7758,850 +7721,875 @@ export default function EnrolledUsersPage() {
                                           : Number(p?.valor ?? 0);
                                       return sum + (Number.isFinite(v) ? v : 0);
                                     }, 0)
-                              )}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                  {/* ───────────────────────────────────────────────────────── */}
-                  {/* TABLA APARTE: Conceptos especiales (13, 14, 15) */}
-                  {/* ───────────────────────────────────────────────────────── */}
-                  <div className="mt-8">
-                    <h4 className="mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
-                      Conceptos especiales
-                    </h4>
-                    <div className="scroll-cartera overflow-x-auto rounded-xl border border-gray-200 shadow-sm dark:border-gray-700">
-                      <table className="min-w-full border-separate border-spacing-0 text-sm">
-                        <thead className="text-gray-600 dark:text-gray-300">
-                          <tr>
-                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                              PRODUCTO
-                            </th>
-                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                              FECHA PROGRAMADA
-                            </th>
-                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                              FECHA REAL DE PAGO
-                            </th>
-                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                              MÉTODO DE PAGO
-                            </th>
-                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                              VALOR
-                            </th>
-                            <th className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-[11px] font-semibold tracking-wide whitespace-nowrap text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-400">
-                              ACCIONES
-                            </th>
-                          </tr>
-                        </thead>
+                                )}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
 
-                        <tbody>
-                          {[
-                            { label: 'PÓLIZA Y CARNET', idxBase: 12 }, // nroPago 13
-                            { label: 'UNIFORME', idxBase: 13 }, // nroPago 14
-                            { label: 'DERECHOS DE GRADO', idxBase: 14 }, // nroPago 15
-                          ].map(({ label, idxBase }) => {
-                            const nroPago = idxBase + 1;
-                            const row = editablePagos[idxBase] ?? {};
-                            const rawValor =
-                              (typeof row.valor === 'number'
-                                ? row.valor
-                                : Number(row.valor ?? 0)) || 0;
+                        {/* Deuda restante */}
+                        <tr>
+                          <td colSpan={5} className="p-3">
+                            <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/60 dark:bg-red-900/20">
+                              <span className="font-semibold text-red-700 tabular-nums dark:text-red-400">
+                                DEUDA RESTANTE
+                              </span>
+                              <span className="font-semibold text-red-700 tabular-nums dark:text-red-400">
+                                {formatCOP(
+                                  price -
+                                    editablePagos
+                                      .slice(0, 12)
+                                      .reduce((sum, p) => {
+                                        const v =
+                                          typeof p?.valor === 'number'
+                                            ? p.valor
+                                            : Number(p?.valor ?? 0);
+                                        return (
+                                          sum + (Number.isFinite(v) ? v : 0)
+                                        );
+                                      }, 0)
+                                )}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                    {/* ───────────────────────────────────────────────────────── */}
+                    {/* TABLA APARTE: Conceptos especiales (13, 14, 15) */}
+                    {/* ───────────────────────────────────────────────────────── */}
+                    <div className="mt-8">
+                      <h4 className="mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
+                        Conceptos especiales
+                      </h4>
+                      <div className="scroll-cartera overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <table className="min-w-full border-separate border-spacing-0 text-sm">
+                          <thead className="text-gray-600 dark:text-gray-300">
+                            <tr>
+                              <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                PRODUCTO
+                              </th>
+                              <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                FECHA PROGRAMADA
+                              </th>
+                              <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                FECHA REAL DE PAGO
+                              </th>
+                              <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                MÉTODO DE PAGO
+                              </th>
+                              <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-right text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                VALOR
+                              </th>
+                              <th className="border-b border-gray-200 bg-white px-2 py-2.5 text-right text-[11px] font-semibold tracking-wide text-gray-500 uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                ACCIONES
+                              </th>
+                            </tr>
+                          </thead>
 
-                            return (
-                              <tr
-                                key={`especial-${nroPago}`}
-                                className="transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-cyan-50/50 dark:odd:bg-gray-800 dark:even:bg-gray-800/60 dark:hover:bg-gray-700/40"
-                              >
-                                {/* CONCEPTO (editable, se guarda tal cual en 'pagos') */}
-                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                                  <input
-                                    type="text"
-                                    value={row.concepto ?? label}
-                                    onChange={(e) =>
-                                      handleCuotaChange(
-                                        idxBase,
-                                        'concepto',
-                                        e.target.value
-                                      )
-                                    }
-                                    className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                                  />
-                                </td>
+                          <tbody>
+                            {[
+                              { label: 'PÓLIZA Y CARNET', idxBase: 12 }, // nroPago 13
+                              { label: 'UNIFORME', idxBase: 13 }, // nroPago 14
+                              { label: 'DERECHOS DE GRADO', idxBase: 14 }, // nroPago 15
+                            ].map(({ label, idxBase }) => {
+                              const nroPago = idxBase + 1;
+                              const row = editablePagos[idxBase] ?? {};
+                              const rawValor =
+                                (typeof row.valor === 'number'
+                                  ? row.valor
+                                  : Number(row.valor ?? 0)) || 0;
 
-                                {/* FECHA PROGRAMADA */}
-                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                                  <input
-                                    type="date"
-                                    value={
-                                      typeof editablePagos[idxBase]
-                                        ?.fechaPrograma === 'string'
-                                        ? (editablePagos[idxBase]!
-                                            .fechaPrograma as string)
-                                        : toISODateLike(
-                                            editablePagos[idxBase]
-                                              ?.fechaPrograma
-                                          )
-                                    }
-                                    onChange={(e) =>
-                                      handleCuotaChange(
-                                        idxBase,
-                                        'fechaPrograma',
-                                        e.target.value
-                                      )
-                                    }
-                                    className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                                  />
-                                </td>
-
-                                {/* FECHA REAL DE PAGO */}
-                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                                  <input
-                                    type="date"
-                                    value={
-                                      typeof editablePagos[idxBase]
-                                        ?.fechaRealPago === 'string'
-                                        ? (editablePagos[idxBase]!
-                                            .fechaRealPago as string)
-                                        : toISODateLike(
-                                            editablePagos[idxBase]
-                                              ?.fechaRealPago
-                                          )
-                                    }
-                                    onChange={(e) =>
-                                      handleCuotaChange(
-                                        idxBase,
-                                        'fechaRealPago',
-                                        e.target.value
-                                      )
-                                    }
-                                    className="h-8 w-36 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                                  />
-                                </td>
-
-                                {/* SELECT MÉTODO */}
-                                <td className="border-b border-gray-100 px-3 py-2 align-middle dark:border-gray-700/60">
-                                  <select
-                                    value={row.metodo ?? ''}
-                                    onChange={(e) =>
-                                      handleCuotaChange(
-                                        idxBase,
-                                        'metodo',
-                                        e.target.value
-                                      )
-                                    }
-                                    className="h-8 w-full min-w-24 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-900 [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
-                                  >
-                                    <option value="">—</option>
-                                    <option value="Transferencia">
-                                      Transferencia
-                                    </option>
-                                    <option value="Artiefy">Artiefy</option>
-                                  </select>
-                                </td>
-
-                                {/* VALOR + acciones */}
-                                <td className="border-b border-gray-100 px-3 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
-                                  <div
-                                    className="
-                                      flex flex-col items-end gap-1
-                                      sm:flex-row sm:items-center sm:justify-end
-                                    "
-                                  >
+                              return (
+                                <tr
+                                  key={`especial-${nroPago}`}
+                                  className="bg-white transition-colors hover:bg-cyan-50/60 dark:bg-gray-800 dark:hover:bg-gray-700/40"
+                                >
+                                  {/* CONCEPTO (editable, se guarda tal cual en 'pagos') */}
+                                  <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
                                     <input
                                       type="text"
-                                      inputMode="numeric"
-                                      value={rawValor.toString()}
+                                      value={row.concepto ?? label}
                                       onChange={(e) =>
                                         handleCuotaChange(
                                           idxBase,
-                                          'valor',
+                                          'concepto',
                                           e.target.value
                                         )
                                       }
-                                      className="h-8 w-28 rounded-lg border border-gray-200 bg-white px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] shadow-sm transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark]"
+                                      className="h-8 w-40 rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
                                     />
-                                  </div>
-                                </td>
-                                <td className="border-b border-gray-100 px-3 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
-                                  <div
-                                    className="
+                                  </td>
+
+                                  {/* FECHA PROGRAMADA */}
+                                  <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
+                                    <input
+                                      type="date"
+                                      value={
+                                        typeof editablePagos[idxBase]
+                                          ?.fechaPrograma === 'string'
+                                          ? (editablePagos[idxBase]!
+                                              .fechaPrograma as string)
+                                          : toISODateLike(
+                                              editablePagos[idxBase]
+                                                ?.fechaPrograma
+                                            )
+                                      }
+                                      onChange={(e) =>
+                                        handleCuotaChange(
+                                          idxBase,
+                                          'fechaPrograma',
+                                          e.target.value
+                                        )
+                                      }
+                                      className="h-8 w-[8rem] rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                    />
+                                  </td>
+
+                                  {/* FECHA REAL DE PAGO */}
+                                  <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
+                                    <input
+                                      type="date"
+                                      value={
+                                        typeof editablePagos[idxBase]
+                                          ?.fechaRealPago === 'string'
+                                          ? (editablePagos[idxBase]!
+                                              .fechaRealPago as string)
+                                          : toISODateLike(
+                                              editablePagos[idxBase]
+                                                ?.fechaRealPago
+                                            )
+                                      }
+                                      onChange={(e) =>
+                                        handleCuotaChange(
+                                          idxBase,
+                                          'fechaRealPago',
+                                          e.target.value
+                                        )
+                                      }
+                                      className="h-8 w-[8rem] rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                    />
+                                  </td>
+
+                                  {/* SELECT MÉTODO */}
+                                  <td className="border-b border-gray-100 p-1.5 align-middle dark:border-gray-700/60">
+                                    <select
+                                      value={row.metodo ?? ''}
+                                      onChange={(e) =>
+                                        handleCuotaChange(
+                                          idxBase,
+                                          'metodo',
+                                          e.target.value
+                                        )
+                                      }
+                                      className="h-8 w-28 rounded-lg border border-transparent bg-transparent px-2 text-xs text-gray-900 [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                    >
+                                      <option value="">—</option>
+                                      <option value="Transferencia">
+                                        Transferencia
+                                      </option>
+                                      <option value="Artiefy">Artiefy</option>
+                                    </select>
+                                  </td>
+
+                                  {/* VALOR + acciones */}
+                                  <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
+                                    <div
+                                      className="
                                       flex flex-col items-end gap-1
                                       sm:flex-row sm:items-center sm:justify-end
                                     "
-                                  >
-                                    <div className="flex items-center gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => savePagoRow(idxBase)}
-                                        disabled={savingRows.has(idxBase)}
-                                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                                      >
-                                        {savingRows.has(idxBase) ? (
-                                          <>
-                                            <svg
-                                              className="size-3 animate-spin"
-                                              viewBox="0 0 24 24"
-                                              fill="none"
-                                            >
-                                              <circle
-                                                className="opacity-25"
-                                                cx="12"
-                                                cy="12"
-                                                r="10"
-                                                stroke="currentColor"
-                                                strokeWidth="4"
-                                              />
-                                              <path
-                                                className="opacity-75"
-                                                fill="currentColor"
-                                                d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"
-                                              />
-                                            </svg>
-                                            Guardando…
-                                          </>
-                                        ) : (
-                                          'Guardar'
-                                        )}
-                                      </button>
-
-                                      <button
-                                        type="button"
-                                        onDragOver={(e) => {
-                                          e.preventDefault();
-                                          e.currentTarget.classList.add(
-                                            'ring-2',
-                                            'ring-blue-400',
-                                            'border-2',
-                                            'border-blue-500',
-                                            'shadow-lg',
-                                            'shadow-blue-400/50',
-                                            'bg-blue-700'
-                                          );
-                                        }}
-                                        onDragLeave={(e) => {
-                                          e.currentTarget.classList.remove(
-                                            'ring-2',
-                                            'ring-blue-400',
-                                            'border-2',
-                                            'border-blue-500',
-                                            'shadow-lg',
-                                            'shadow-blue-400/50',
-                                            'bg-blue-700'
-                                          );
-                                        }}
-                                        onDrop={(e) => {
-                                          e.preventDefault();
-                                          e.currentTarget.classList.remove(
-                                            'ring-2',
-                                            'ring-blue-400',
-                                            'border-2',
-                                            'border-blue-500',
-                                            'shadow-lg',
-                                            'shadow-blue-400/50',
-                                            'bg-blue-700'
-                                          );
-                                          const files = e.dataTransfer?.files;
-                                          if (files && files.length > 0) {
-                                            setPendingRowForReceipt(idxBase);
-                                            setReceiptUploadFile(files[0]);
-                                            setShowReceiptUploadModal(true);
-                                          }
-                                        }}
-                                        onClick={() => {
-                                          setPendingRowForReceipt(idxBase);
-                                          setShowReceiptUploadModal(true);
-                                          setReceiptUploadFile(null);
-                                        }}
-                                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-400/60 focus:outline-none"
-                                      >
-                                        Subir comprobante 2
-                                      </button>
-
-                                      {editablePagos[idxBase]?.receiptUrl && (
-                                        <a
-                                          href={
-                                            editablePagos[idxBase]
-                                              .receiptUrl as string
-                                          }
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="ml-1 text-xs underline"
-                                          title={
-                                            editablePagos[idxBase]
-                                              ?.receiptName ?? 'Comprobante'
-                                          }
-                                        >
-                                          Ver
-                                        </a>
-                                      )}
+                                    >
+                                      <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={formatCOP(rawValor)}
+                                        onChange={(e) =>
+                                          handleCuotaChange(
+                                            idxBase,
+                                            'valor',
+                                            e.target.value
+                                          )
+                                        }
+                                        className="h-8 w-24 rounded-lg border border-transparent bg-transparent px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
+                                      />
                                     </div>
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+                                  </td>
+                                  <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
+                                    <div
+                                      className="
+                                      flex flex-col items-end gap-1
+                                      sm:flex-row sm:items-center sm:justify-end
+                                    "
+                                    >
+                                      <div className="flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => savePagoRow(idxBase)}
+                                          disabled={savingRows.has(idxBase)}
+                                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                        >
+                                          {savingRows.has(idxBase) ? (
+                                            <>
+                                              <svg
+                                                className="size-3 animate-spin"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                              >
+                                                <circle
+                                                  className="opacity-25"
+                                                  cx="12"
+                                                  cy="12"
+                                                  r="10"
+                                                  stroke="currentColor"
+                                                  strokeWidth="4"
+                                                />
+                                                <path
+                                                  className="opacity-75"
+                                                  fill="currentColor"
+                                                  d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"
+                                                />
+                                              </svg>
+                                              Guardando…
+                                            </>
+                                          ) : (
+                                            'Guardar'
+                                          )}
+                                        </button>
 
-                  {/* input global para subir comprobantes */}
-                  <input
-                    ref={fileInputPagoRef}
-                    type="file"
-                    accept="application/pdf,image/png,image/jpeg"
-                    className="hidden"
-                    onChange={onReceiptChange}
-                  />
-                </div>
-                {/* Acciones de cartera (cuando NO está al día) */}
-                {currentUser.carteraStatus !== 'activo' && (
-                  <div
-                    className="
-                      mt-4 grid grid-cols-1 gap-3
-                      sm:grid-cols-2
-                    "
-                  >
-                    <button
-                      onClick={markCarteraActivo}
-                      className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-                    >
-                      Marcar AL DÍA
-                    </button>
+                                        <button
+                                          type="button"
+                                          onDragOver={(e) => {
+                                            e.preventDefault();
+                                            e.currentTarget.classList.add(
+                                              'ring-2',
+                                              'ring-blue-400',
+                                              'border-2',
+                                              'border-blue-500',
+                                              'shadow-lg',
+                                              'shadow-blue-400/50',
+                                              'bg-blue-700'
+                                            );
+                                          }}
+                                          onDragLeave={(e) => {
+                                            e.currentTarget.classList.remove(
+                                              'ring-2',
+                                              'ring-blue-400',
+                                              'border-2',
+                                              'border-blue-500',
+                                              'shadow-lg',
+                                              'shadow-blue-400/50',
+                                              'bg-blue-700'
+                                            );
+                                          }}
+                                          onDrop={(e) => {
+                                            e.preventDefault();
+                                            e.currentTarget.classList.remove(
+                                              'ring-2',
+                                              'ring-blue-400',
+                                              'border-2',
+                                              'border-blue-500',
+                                              'shadow-lg',
+                                              'shadow-blue-400/50',
+                                              'bg-blue-700'
+                                            );
+                                            const files = e.dataTransfer?.files;
+                                            if (files && files.length > 0) {
+                                              setPendingRowForReceipt(idxBase);
+                                              setReceiptUploadFile(files[0]);
+                                              setShowReceiptUploadModal(true);
+                                            }
+                                          }}
+                                          onClick={() => {
+                                            setPendingRowForReceipt(idxBase);
+                                            setShowReceiptUploadModal(true);
+                                            setReceiptUploadFile(null);
+                                          }}
+                                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 focus:ring-2 focus:ring-blue-400/60 focus:outline-none dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                                        >
+                                          Subir
+                                        </button>
 
-                    <div className="rounded-xl border border-dashed border-gray-300 p-3 dark:border-gray-700">
-                      <label className="mb-2 block text-sm font-medium">
-                        Subir comprobante de pago
-                      </label>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onDragOver={(e) => {
-                            e.preventDefault();
-                            e.currentTarget.classList.add(
-                              'ring-2',
-                              'ring-blue-400',
-                              'border-2',
-                              'border-blue-500',
-                              'shadow-lg',
-                              'shadow-blue-400/50',
-                              'bg-blue-700'
-                            );
-                          }}
-                          onDragLeave={(e) => {
-                            e.currentTarget.classList.remove(
-                              'ring-2',
-                              'ring-blue-400',
-                              'border-2',
-                              'border-blue-500',
-                              'shadow-lg',
-                              'shadow-blue-400/50',
-                              'bg-blue-700'
-                            );
-                          }}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            e.currentTarget.classList.remove(
-                              'ring-2',
-                              'ring-blue-400',
-                              'border-2',
-                              'border-blue-500',
-                              'shadow-lg',
-                              'shadow-blue-400/50',
-                              'bg-blue-700'
-                            );
-                            const files = e.dataTransfer?.files;
-                            if (files && files.length > 0) {
-                              setCarteraReceipt(files[0]);
-                              setShowCarteraReceiptUploadModal(true);
-                            }
-                          }}
-                          onClick={() => {
-                            setCarteraReceipt(null);
-                            setShowCarteraReceiptUploadModal(true);
-                          }}
-                          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-                        >
-                          Subir comprobante 3
-                        </button>
-
-                        {carteraReceipt && (
-                          <p className="mt-2 w-full text-xs text-gray-500">
-                            Archivo seleccionado:{' '}
-                            <strong>{carteraReceipt.name}</strong>
-                          </p>
-                        )}
+                                        {editablePagos[idxBase]?.receiptUrl && (
+                                          <a
+                                            href={
+                                              editablePagos[idxBase]
+                                                .receiptUrl as string
+                                            }
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="ml-1 text-xs underline"
+                                            title={
+                                              editablePagos[idxBase]
+                                                ?.receiptName ?? 'Comprobante'
+                                            }
+                                          >
+                                            Ver
+                                          </a>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
+
+                    {/* input global para subir comprobantes */}
+                    <input
+                      ref={fileInputPagoRef}
+                      type="file"
+                      accept="application/pdf,image/png,image/jpeg"
+                      className="hidden"
+                      onChange={onReceiptChange}
+                    />
                   </div>
-                )}
-                {/* Contenido específico para impresión - agregarlo después del botón imprimir */}
-                <div
-                  id="printable-invoice"
-                  className="
+                  {/* Acciones de cartera (cuando NO está al día) */}
+                  {currentUser.carteraStatus !== 'activo' && (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                      <button
+                        onClick={markCarteraActivo}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+                      >
+                        ✓ Marcar AL DÍA
+                      </button>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                          Subir comprobante de pago
+                        </label>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              e.currentTarget.classList.add(
+                                'ring-2',
+                                'ring-blue-400',
+                                'border-2',
+                                'border-blue-500',
+                                'shadow-lg',
+                                'shadow-blue-400/50',
+                                'bg-blue-700'
+                              );
+                            }}
+                            onDragLeave={(e) => {
+                              e.currentTarget.classList.remove(
+                                'ring-2',
+                                'ring-blue-400',
+                                'border-2',
+                                'border-blue-500',
+                                'shadow-lg',
+                                'shadow-blue-400/50',
+                                'bg-blue-700'
+                              );
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              e.currentTarget.classList.remove(
+                                'ring-2',
+                                'ring-blue-400',
+                                'border-2',
+                                'border-blue-500',
+                                'shadow-lg',
+                                'shadow-blue-400/50',
+                                'bg-blue-700'
+                              );
+                              const files = e.dataTransfer?.files;
+                              if (files && files.length > 0) {
+                                setCarteraReceipt(files[0]);
+                                setShowCarteraReceiptUploadModal(true);
+                              }
+                            }}
+                            onClick={() => {
+                              setCarteraReceipt(null);
+                              setShowCarteraReceiptUploadModal(true);
+                            }}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                          >
+                            Subir comprobante general
+                          </button>
+
+                          {carteraReceipt && (
+                            <p className="mt-2 w-full text-xs text-gray-500">
+                              Archivo seleccionado:{' '}
+                              <strong>{carteraReceipt.name}</strong>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {/* Contenido específico para impresión - agregarlo después del botón imprimir */}
+                  <div
+                    id="printable-invoice"
+                    className="
                     pointer-events-none hidden
                     print:block
                   "
-                  style={{
-                    backgroundColor: 'white',
-                    padding: '40px 48px',
-                    color: 'black',
-                    fontFamily: 'Arial, sans-serif',
-                    fontSize: '12px',
-                    lineHeight: '1.4',
-                    position: 'relative',
-                    overflow: 'visible',
-                    minWidth: '794px',
-                    maxWidth: '900px',
-                    width: '100%',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginBottom: '16px',
-                      paddingBottom: '12px',
-                      borderBottom: '2px solid black',
+                      backgroundColor: 'white',
+                      padding: '40px 48px',
+                      color: 'black',
+                      fontFamily: 'Arial, sans-serif',
+                      fontSize: '12px',
+                      lineHeight: '1.4',
+                      position: 'relative',
+                      overflow: 'visible',
+                      minWidth: '794px',
+                      maxWidth: '900px',
+                      width: '100%',
+                      boxSizing: 'border-box',
                     }}
                   >
                     <div
                       style={{
                         display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        marginBottom: '16px',
+                        paddingBottom: '12px',
+                        borderBottom: '2px solid black',
                       }}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/artiefy-logo.png"
-                        alt="Artiefy"
+                      <div
                         style={{
-                          height: '56px',
-                          width: 'auto',
-                          objectFit: 'contain',
-                          display: 'block',
-                          maxWidth: '180px',
-                        }}
-                      />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/logo-ponao.png"
-                        alt="PONAO"
-                        style={{
-                          height: '56px',
-                          width: 'auto',
-                          objectFit: 'contain',
-                          display: 'block',
-                          maxWidth: '180px',
-                        }}
-                      />
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <p
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: '600',
-                          color: 'black',
-                          margin: '0 0 4px 0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
                         }}
                       >
-                        POLITÉCNICO NACIONAL DE ARTES Y OFICIOS
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/artiefy-logo.png"
+                          alt="Artiefy"
+                          style={{
+                            height: '56px',
+                            width: 'auto',
+                            objectFit: 'contain',
+                            display: 'block',
+                            maxWidth: '180px',
+                          }}
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/logo-ponao.png"
+                          alt="PONAO"
+                          style={{
+                            height: '56px',
+                            width: 'auto',
+                            objectFit: 'contain',
+                            display: 'block',
+                            maxWidth: '180px',
+                          }}
+                        />
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <p
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: '600',
+                            color: 'black',
+                            margin: '0 0 4px 0',
+                          }}
+                        >
+                          POLITÉCNICO NACIONAL DE ARTES Y OFICIOS
+                        </p>
+                        <h3
+                          style={{
+                            fontSize: '16px',
+                            fontWeight: 'bold',
+                            color: 'black',
+                            margin: '0',
+                          }}
+                        >
+                          FACTURA PAGO DE MATRÍCULA
+                        </h3>
+                      </div>
+                    </div>
+
+                    {/* Info estudiante */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: '2px 20px',
+                        marginBottom: '10px',
+                        fontSize: '12px',
+                      }}
+                    >
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>NOMBRE:</strong> {currentUser?.name}
                       </p>
-                      <h3
-                        style={{
-                          fontSize: '16px',
-                          fontWeight: 'bold',
-                          color: 'black',
-                          margin: '0',
-                        }}
-                      >
-                        FACTURA PAGO DE MATRÍCULA
-                      </h3>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>DOCUMENTO:</strong> {documentoCartera ?? '-'}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>CELULAR:</strong> {currentUser?.phone ?? '-'}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>EMAIL:</strong> {currentUser?.email ?? '-'}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>PROGRAMA:</strong>{' '}
+                        {programaCarteraTitulo ?? '-'}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>FECHA:</strong>{' '}
+                        {new Date().toISOString().split('T')[0]}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>DIRECCIÓN:</strong>{' '}
+                        {currentUser?.address ?? '-'}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>CIUDAD:</strong> {currentUser?.city ?? '-'}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>ESTADO:</strong> {estadoCarteraUI}
+                      </p>
+                      <p style={{ margin: '2px 0' }}>
+                        <strong>FIN SUSCRIPCIÓN:</strong>
+                        {currentUser?.subscriptionEndDate
+                          ? new Date(currentUser.subscriptionEndDate)
+                              .toISOString()
+                              .split('T')[0]
+                          : '-'}
+                      </p>
                     </div>
-                  </div>
 
-                  {/* Info estudiante */}
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 1fr',
-                      gap: '2px 20px',
-                      marginBottom: '10px',
-                      fontSize: '12px',
-                    }}
-                  >
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>NOMBRE:</strong> {currentUser?.name}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>DOCUMENTO:</strong> {documentoCartera ?? '-'}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>CELULAR:</strong> {currentUser?.phone ?? '-'}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>EMAIL:</strong> {currentUser?.email ?? '-'}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>PROGRAMA:</strong> {programaCarteraTitulo ?? '-'}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>FECHA:</strong>{' '}
-                      {new Date().toISOString().split('T')[0]}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>DIRECCIÓN:</strong> {currentUser?.address ?? '-'}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>CIUDAD:</strong> {currentUser?.city ?? '-'}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>ESTADO:</strong> {estadoCarteraUI}
-                    </p>
-                    <p style={{ margin: '2px 0' }}>
-                      <strong>FIN SUSCRIPCIÓN:</strong>
-                      {currentUser?.subscriptionEndDate
-                        ? new Date(currentUser.subscriptionEndDate)
-                            .toISOString()
-                            .split('T')[0]
-                        : '-'}
-                    </p>
-                  </div>
-
-                  {/* Tabla de pagos solo con información, sin inputs */}
-                  <table
-                    className="
+                    {/* Tabla de pagos solo con información, sin inputs */}
+                    <table
+                      className="
                       mb-6 w-full border-collapse border border-black text-sm
                     "
-                    style={{
-                      pageBreakAfter: 'always',
-                      marginBottom: '0',
-                      width: '100%',
-                      tableLayout: 'fixed',
-                    }}
-                  >
-                    <thead>
-                      <tr className="bg-white">
-                        <th
-                          style={{
-                            border: '1px solid black',
-                            padding: '3px 5px',
-                            textAlign: 'left',
-                            fontWeight: 'bold',
-                            color: 'black',
-                            fontSize: '10px',
-                          }}
-                        >
-                          PRODUCTO
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid black',
-                            padding: '3px 5px',
-                            textAlign: 'center',
-                            fontWeight: 'bold',
-                            color: 'black',
-                            fontSize: '10px',
-                          }}
-                        >
-                          N° PAGO
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid black',
-                            padding: '3px 5px',
-                            textAlign: 'left',
-                            fontWeight: 'bold',
-                            color: 'black',
-                            fontSize: '10px',
-                          }}
-                        >
-                          FECHA PROGRAMADA
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid black',
-                            padding: '3px 5px',
-                            textAlign: 'left',
-                            fontWeight: 'bold',
-                            color: 'black',
-                            fontSize: '10px',
-                          }}
-                        >
-                          FECHA REAL DE PAGO
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid black',
-                            padding: '3px 5px',
-                            textAlign: 'left',
-                            fontWeight: 'bold',
-                            color: 'black',
-                            fontSize: '10px',
-                          }}
-                        >
-                          MÉTODO DE PAGO
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid black',
-                            padding: '3px 5px',
-                            textAlign: 'right',
-                            fontWeight: 'bold',
-                            color: 'black',
-                            fontSize: '10px',
-                          }}
-                        >
-                          VALOR
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {/* Primero las 12 cuotas */}
-                      {Array.from({ length: 12 }, (_, idx) => {
-                        const cuotaNum = idx + 1;
-                        const row = editablePagos[idx] ?? {};
-                        const valor =
-                          typeof row.valor === 'number'
-                            ? row.valor
-                            : Number(row.valor ?? 0);
-
-                        return (
-                          <tr
-                            key={`print-cuota-${cuotaNum}`}
-                            className="bg-white"
+                      style={{
+                        pageBreakAfter: 'always',
+                        marginBottom: '0',
+                        width: '100%',
+                        tableLayout: 'fixed',
+                      }}
+                    >
+                      <thead>
+                        <tr className="bg-white">
+                          <th
+                            style={{
+                              border: '1px solid black',
+                              padding: '3px 5px',
+                              textAlign: 'left',
+                              fontWeight: 'bold',
+                              color: 'black',
+                              fontSize: '10px',
+                            }}
                           >
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.concepto ?? `Cuota ${cuotaNum}`}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                textAlign: 'center',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.nro_pago ?? row.nroPago ?? cuotaNum}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.fechaPrograma
-                                ? new Date(
-                                    row.fechaPrograma
-                                  ).toLocaleDateString('es-CO')
-                                : '-'}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.fechaRealPago
-                                ? new Date(
-                                    row.fechaRealPago as string | Date
-                                  ).toLocaleDateString('es-CO')
-                                : '-'}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.metodo ?? '-'}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                textAlign: 'right',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {formatCOP(valor)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-
-                      {/* Luego los conceptos especiales */}
-                      {[
-                        { label: 'PÓLIZA Y CARNET', idxBase: 12 },
-                        { label: 'UNIFORME', idxBase: 13 },
-                        { label: 'DERECHOS DE GRADO', idxBase: 14 },
-                      ].map(({ label, idxBase }) => {
-                        const row = editablePagos[idxBase] ?? {};
-                        const valor =
-                          typeof row.valor === 'number'
-                            ? row.valor
-                            : Number(row.valor ?? 0);
-
-                        return (
-                          <tr
-                            key={`print-especial-${idxBase}`}
-                            className="bg-white"
+                            PRODUCTO
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid black',
+                              padding: '3px 5px',
+                              textAlign: 'center',
+                              fontWeight: 'bold',
+                              color: 'black',
+                              fontSize: '10px',
+                            }}
                           >
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                fontWeight: 'bold',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.concepto ?? label}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                textAlign: 'center',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {idxBase + 1}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.fechaPrograma
-                                ? new Date(
-                                    row.fechaPrograma as string | Date
-                                  ).toLocaleDateString('es-CO')
-                                : '-'}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.fechaRealPago
-                                ? new Date(
-                                    row.fechaRealPago as string | Date
-                                  ).toLocaleDateString('es-CO')
-                                : '-'}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {row.metodo ?? '-'}
-                            </td>
-                            <td
-                              style={{
-                                border: '1px solid black',
-                                padding: '3px 5px',
-                                textAlign: 'right',
-                                color: 'black',
-                                fontSize: '10px',
-                              }}
-                            >
-                              {formatCOP(valor)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                            N° PAGO
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid black',
+                              padding: '3px 5px',
+                              textAlign: 'left',
+                              fontWeight: 'bold',
+                              color: 'black',
+                              fontSize: '10px',
+                            }}
+                          >
+                            FECHA PROGRAMADA
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid black',
+                              padding: '3px 5px',
+                              textAlign: 'left',
+                              fontWeight: 'bold',
+                              color: 'black',
+                              fontSize: '10px',
+                            }}
+                          >
+                            FECHA REAL DE PAGO
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid black',
+                              padding: '3px 5px',
+                              textAlign: 'left',
+                              fontWeight: 'bold',
+                              color: 'black',
+                              fontSize: '10px',
+                            }}
+                          >
+                            MÉTODO DE PAGO
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid black',
+                              padding: '3px 5px',
+                              textAlign: 'right',
+                              fontWeight: 'bold',
+                              color: 'black',
+                              fontSize: '10px',
+                            }}
+                          >
+                            VALOR
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {/* Primero las 12 cuotas */}
+                        {Array.from({ length: 12 }, (_, idx) => {
+                          const cuotaNum = idx + 1;
+                          const row = editablePagos[idx] ?? {};
+                          const valor =
+                            typeof row.valor === 'number'
+                              ? row.valor
+                              : Number(row.valor ?? 0);
 
-                  {/* Totales */}
-                  <div
-                    style={{
-                      marginTop: '20px',
-                      paddingTop: '12px',
-                      borderTop: '2px solid black',
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 1fr',
-                      gap: '6px',
-                      fontSize: '13px',
-                      width: '100%',
-                      backgroundColor: 'white',
-                      position: 'relative',
-                      zIndex: 10,
-                      clear: 'both',
-                    }}
-                  >
-                    <p style={{ margin: '3px 0' }}>
-                      <strong>PLAN / VALOR PROGRAMA:</strong> {formatCOP(price)}
-                    </p>
-                    <p style={{ margin: '3px 0' }}>
-                      <strong>VALOR PAGADO:</strong>{' '}
-                      {formatCOP(totalesFactura().pagado)}
-                    </p>
-                    <p style={{ margin: '3px 0', gridColumn: '1 / 2' }}>
-                      <strong>DEUDA RESTANTE:</strong>{' '}
-                      <span style={{ fontWeight: 'bold', fontSize: '15px' }}>
-                        {formatCOP(totalesFactura().deuda)}
-                      </span>
-                    </p>
-                  </div>
+                          return (
+                            <tr
+                              key={`print-cuota-${cuotaNum}`}
+                              className="bg-white"
+                            >
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.concepto ?? `Cuota ${cuotaNum}`}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  textAlign: 'center',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.nro_pago ?? row.nroPago ?? cuotaNum}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.fechaPrograma
+                                  ? new Date(
+                                      row.fechaPrograma
+                                    ).toLocaleDateString('es-CO')
+                                  : '-'}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.fechaRealPago
+                                  ? new Date(
+                                      row.fechaRealPago as string | Date
+                                    ).toLocaleDateString('es-CO')
+                                  : '-'}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.metodo ?? '-'}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  textAlign: 'right',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {formatCOP(valor)}
+                              </td>
+                            </tr>
+                          );
+                        })}
 
-                  {/* Pie de página opcional */}
-                  <div
-                    className="
+                        {/* Luego los conceptos especiales */}
+                        {[
+                          { label: 'PÓLIZA Y CARNET', idxBase: 12 },
+                          { label: 'UNIFORME', idxBase: 13 },
+                          { label: 'DERECHOS DE GRADO', idxBase: 14 },
+                        ].map(({ label, idxBase }) => {
+                          const row = editablePagos[idxBase] ?? {};
+                          const valor =
+                            typeof row.valor === 'number'
+                              ? row.valor
+                              : Number(row.valor ?? 0);
+
+                          return (
+                            <tr
+                              key={`print-especial-${idxBase}`}
+                              className="bg-white"
+                            >
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  fontWeight: 'bold',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.concepto ?? label}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  textAlign: 'center',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {idxBase + 1}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.fechaPrograma
+                                  ? new Date(
+                                      row.fechaPrograma as string | Date
+                                    ).toLocaleDateString('es-CO')
+                                  : '-'}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.fechaRealPago
+                                  ? new Date(
+                                      row.fechaRealPago as string | Date
+                                    ).toLocaleDateString('es-CO')
+                                  : '-'}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {row.metodo ?? '-'}
+                              </td>
+                              <td
+                                style={{
+                                  border: '1px solid black',
+                                  padding: '3px 5px',
+                                  textAlign: 'right',
+                                  color: 'black',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {formatCOP(valor)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+
+                    {/* Totales */}
+                    <div
+                      style={{
+                        marginTop: '20px',
+                        paddingTop: '12px',
+                        borderTop: '2px solid black',
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: '6px',
+                        fontSize: '13px',
+                        width: '100%',
+                        backgroundColor: 'white',
+                        position: 'relative',
+                        zIndex: 10,
+                        clear: 'both',
+                      }}
+                    >
+                      <p style={{ margin: '3px 0' }}>
+                        <strong>PLAN / VALOR PROGRAMA:</strong>{' '}
+                        {formatCOP(price)}
+                      </p>
+                      <p style={{ margin: '3px 0' }}>
+                        <strong>VALOR PAGADO:</strong>{' '}
+                        {formatCOP(totalesFactura().pagado)}
+                      </p>
+                      <p style={{ margin: '3px 0', gridColumn: '1 / 2' }}>
+                        <strong>DEUDA RESTANTE:</strong>{' '}
+                        <span style={{ fontWeight: 'bold', fontSize: '15px' }}>
+                          {formatCOP(totalesFactura().deuda)}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Pie de página opcional */}
+                    <div
+                      className="
                       mt-8 border-t border-black pt-4 text-center text-xs
                       text-black
                     "
-                  >
-                    <p>
-                      Este documento es un comprobante de los pagos registrados
-                    </p>
-                    <p>
-                      Fecha de impresión: {new Date().toLocaleString('es-CO')}
-                    </p>
+                    >
+                      <p>
+                        Este documento es un comprobante de los pagos
+                        registrados
+                      </p>
+                      <p>
+                        Fecha de impresión: {new Date().toLocaleString('es-CO')}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
               {/* FOOTER / BOTONES */}
-              <div className="sticky bottom-0 grid grid-cols-3 gap-2 border-t border-gray-200 bg-white/95 p-3 backdrop-blur sm:flex sm:justify-end sm:gap-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800/95">
+              <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-gray-200 bg-white/95 p-3 backdrop-blur sm:flex sm:justify-end sm:gap-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800/95">
                 <button
                   onClick={handlePrint}
                   className="
-                    w-full rounded-xl bg-gray-200 px-3 py-2.5 text-sm font-semibold
-                    text-gray-900 transition
-                    hover:bg-gray-300
+                    w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50
                     active:scale-95
                     sm:w-auto
                     dark:bg-gray-700 dark:text-white
