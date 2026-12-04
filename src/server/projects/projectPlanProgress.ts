@@ -16,7 +16,8 @@ const toStatus = (value: string | null): PlanItemStatus | null =>
  * the plan forward (S7, S8): the deliverable is marked approved, the Coach
  * review is saved in the activity chat, the activity is completed, its
  * objective is completed once every activity is, the next objective starts
- * and its first open activity is put in progress. One transaction, so the
+ * and its first open activity is put in progress. Nothing changes when a
+ * newer delivery replaced the reviewed one. One transaction, so the
  * deliverable is never approved without the activity being completed, and
  * two approvals at once cannot leave the plan half advanced.
  */
@@ -25,11 +26,13 @@ export async function approveDeliveryAndAdvance({
   activityId,
   userId,
   feedback,
+  deliveredAt,
 }: {
   projectId: number;
   activityId: number;
   userId: string;
   feedback: string;
+  deliveredAt: Date;
 }): Promise<void> {
   const pool = new Pool({ connectionString: env.POSTGRES_URL });
   const tx = drizzle({ client: pool, schema });
@@ -37,7 +40,7 @@ export async function approveDeliveryAndAdvance({
 
   try {
     await tx.transaction(async (trx) => {
-      await trx
+      const approved = await trx
         .update(schema.projectActivityDeliveries)
         .set({
           reviewStatus: 'aprobada',
@@ -50,9 +53,13 @@ export async function approveDeliveryAndAdvance({
         .where(
           and(
             eq(schema.projectActivityDeliveries.activityId, activityId),
-            eq(schema.projectActivityDeliveries.userId, userId)
+            eq(schema.projectActivityDeliveries.userId, userId),
+            eq(schema.projectActivityDeliveries.entregadoAt, deliveredAt),
+            eq(schema.projectActivityDeliveries.reviewStatus, 'pendiente')
           )
-        );
+        )
+        .returning({ id: schema.projectActivityDeliveries.id });
+      if (approved.length === 0) return;
 
       await trx.insert(schema.projectActivityMessages).values({
         projectId,

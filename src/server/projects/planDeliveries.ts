@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 
 import { db } from '~/server/db';
 import {
@@ -165,13 +165,15 @@ export interface PlanDeliveryRecord {
 /**
  * Saves the deliverable as the activity's single delivery row, replacing
  * the previous one, waiting for the Coach review. Delivering also starts a
- * pending activity.
+ * pending activity. Returns the delivery time, which identifies this
+ * deliverable for its review, or null when an approved delivery is already
+ * there (another delivery completed the activity in the meantime).
  */
 export async function savePlanDelivery(
   activity: PlanActivityForDelivery,
   userId: string,
   record: PlanDeliveryRecord
-): Promise<void> {
+): Promise<Date | null> {
   const now = new Date();
   const fields = {
     entregado: true,
@@ -199,7 +201,7 @@ export async function savePlanDelivery(
     updatedAt: now,
   };
 
-  await db
+  const saved = await db
     .insert(projectActivityDeliveries)
     .values({ activityId: activity.id, userId, ...fields })
     .onConflictDoUpdate({
@@ -208,7 +210,10 @@ export async function savePlanDelivery(
         projectActivityDeliveries.userId,
       ],
       set: fields,
-    });
+      setWhere: sql`${projectActivityDeliveries.reviewStatus} is distinct from 'aprobada'`,
+    })
+    .returning({ id: projectActivityDeliveries.id });
+  if (saved.length === 0) return null;
 
   if (activity.status === 'pendiente') {
     await db
@@ -216,40 +221,46 @@ export async function savePlanDelivery(
       .set({ status: 'en_progreso' })
       .where(eq(projectActivities.id, activity.id));
   }
+  return now;
 }
 
 /**
  * Keeps a deliverable that does not meet the expected result: the activity
- * stays in progress and the Coach says what is missing in its chat.
+ * stays in progress and the Coach says what is missing in its chat. Nothing
+ * is written when a newer delivery replaced the reviewed one.
  */
 export async function rejectPlanDelivery(
   activity: PlanActivityForDelivery,
   userId: string,
-  review: DeliveryReview
+  review: DeliveryReview,
+  deliveredAt: Date
 ): Promise<void> {
   const now = new Date();
-  await db.batch([
-    db
-      .update(projectActivityDeliveries)
-      .set({
-        reviewStatus: 'rechazada',
-        aprobado: false,
-        feedback: review.feedback,
-        reviewedAt: now,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(projectActivityDeliveries.activityId, activity.id),
-          eq(projectActivityDeliveries.userId, userId)
-        )
-      ),
-    db.insert(projectActivityMessages).values({
-      projectId: activity.projectId,
-      activityId: activity.id,
-      userId,
-      kind: 'revision',
-      content: review.feedback,
-    }),
-  ]);
+  const updated = await db
+    .update(projectActivityDeliveries)
+    .set({
+      reviewStatus: 'rechazada',
+      aprobado: false,
+      feedback: review.feedback,
+      reviewedAt: now,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(projectActivityDeliveries.activityId, activity.id),
+        eq(projectActivityDeliveries.userId, userId),
+        eq(projectActivityDeliveries.entregadoAt, deliveredAt),
+        eq(projectActivityDeliveries.reviewStatus, 'pendiente')
+      )
+    )
+    .returning({ id: projectActivityDeliveries.id });
+  if (updated.length === 0) return;
+
+  await db.insert(projectActivityMessages).values({
+    projectId: activity.projectId,
+    activityId: activity.id,
+    userId,
+    kind: 'revision',
+    content: review.feedback,
+  });
 }

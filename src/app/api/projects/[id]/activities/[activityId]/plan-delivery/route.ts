@@ -218,8 +218,9 @@ export async function POST(request: NextRequest, context: RouteParams) {
     }
   }
 
+  let deliveredAt: Date | null;
   try {
-    await savePlanDelivery(activity, userId, {
+    deliveredAt = await savePlanDelivery(activity, userId, {
       source: check.source,
       text: check.text,
       url: check.url,
@@ -234,6 +235,11 @@ export async function POST(request: NextRequest, context: RouteParams) {
       'No se pudo guardar la entrega. Intenta de nuevo.',
       500
     );
+  }
+
+  if (!deliveredAt) {
+    if (upload) await deletePlanDeliveryFile(upload.key);
+    return respondWithError('Esta actividad ya está completada.', 409);
   }
 
   if (activity.previousFileKey && activity.previousFileKey !== upload?.key) {
@@ -276,9 +282,10 @@ export async function POST(request: NextRequest, context: RouteParams) {
         activityId,
         userId,
         feedback: review.feedback,
+        deliveredAt,
       });
     } else {
-      await rejectPlanDelivery(activity, userId, review);
+      await rejectPlanDelivery(activity, userId, review, deliveredAt);
     }
   } catch (error) {
     console.error('[plan-delivery] review_save_failed', {
