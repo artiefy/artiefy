@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { useAuth } from '@clerk/nextjs';
 import {
   Archive,
   ArrowLeft,
@@ -121,6 +122,33 @@ const MARCA: Record<Estado, { letra: string; clase: string }> = {
   // Falta con excusa (justificada).
   excusa: { letra: 'E', clase: 'text-sky-300' },
 };
+
+// Si el servidor responde 401, la sesión se cerró (venció por inactividad o se
+// cerró en otra pestaña). Se avisa a la planilla para que lo muestre y bloquee
+// la edición, en vez de dejar celdas que parecen guardadas y no lo están.
+const EVENTO_SESION_VENCIDA = 'planilla:sesion-vencida';
+async function fetchPlanilla(
+  input: string,
+  init?: RequestInit
+): Promise<Response> {
+  const res = await fetch(input, init);
+  if (res.status === 401 && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(EVENTO_SESION_VENCIDA));
+  }
+  return res;
+}
+
+// Celda editada que no se pudo guardar: vuelve a su valor y se marca en rojo
+// unos segundos para que se note.
+type CeldaEditada = { input: HTMLInputElement; original: string };
+function revertirCelda(celda?: CeldaEditada) {
+  if (!celda) return;
+  celda.input.value = celda.original;
+  celda.input.style.borderColor = '#ef4444';
+  setTimeout(() => {
+    celda.input.style.borderColor = '';
+  }, 4000);
+}
 
 // Escapa texto para insertarlo en el HTML de la ventana de impresión.
 function esc(v: string | null | undefined): string {
@@ -531,6 +559,15 @@ export default function GrupoDetallePage({
   const attendanceEmbed = useContext(GrupoAttendanceEmbedContext);
   const { id } = use(params);
   const router = useRouter();
+  // Sesión cerrada: Clerk ya no la reconoce o el servidor respondió 401.
+  const { isLoaded: authCargado, isSignedIn } = useAuth();
+  const [sesionVencida, setSesionVencida] = useState(false);
+  useEffect(() => {
+    const alVencer = () => setSesionVencida(true);
+    window.addEventListener(EVENTO_SESION_VENCIDA, alVencer);
+    return () => window.removeEventListener(EVENTO_SESION_VENCIDA, alVencer);
+  }, []);
+  const sesionCerrada = sesionVencida || (authCargado && !isSignedIn);
   // La hoja activa se guarda en la URL (?hoja=) para conservarla al recargar.
   // Cambiar de pestaña sigue siendo inmediato (sin navegación de Next).
   const [activeId, setActiveId] = useState<number>(() => {
@@ -551,7 +588,7 @@ export default function GrupoDetallePage({
       attendanceEmbed.enabled ? `?courseId=${attendanceEmbed.courseId}` : ''
     }`,
     (url: string) =>
-      fetch(url, { cache: 'no-store' }).then((r) => {
+      fetchPlanilla(url, { cache: 'no-store' }).then((r) => {
         if (!r.ok) throw new Error('No se pudo cargar el grupo');
         return r.json() as Promise<GrupoDetalle>;
       })
@@ -659,7 +696,7 @@ export default function GrupoDetallePage({
   const [modalidades, setModalidades] = useState<string[]>([]);
 
   useEffect(() => {
-    void fetch('/api/modalidades')
+    void fetchPlanilla('/api/modalidades')
       .then((r) => (r.ok ? r.json() : []))
       .then((d: { name: string }[]) =>
         setModalidades(d.map((x) => x.name).filter(Boolean))
@@ -704,7 +741,7 @@ export default function GrupoDetallePage({
       return;
     }
     const t = setTimeout(() => {
-      void fetch(
+      void fetchPlanilla(
         `/api/super-admin/grupos/${activeId}/miembros?q=${encodeURIComponent(q)}`
       )
         .then((r) => (r.ok ? r.json() : null))
@@ -857,7 +894,7 @@ export default function GrupoDetallePage({
     if (miembroActual?.pendingId != null) {
       setGuardandoCorreo(userId);
       try {
-        const res = await fetch(
+        const res = await fetchPlanilla(
           `/api/super-admin/grupos/${activeId}/alta-estudiante`,
           {
             method: 'POST',
@@ -902,11 +939,14 @@ export default function GrupoDetallePage({
 
     setGuardandoCorreo(userId);
     try {
-      const res = await fetch('/api/super-admin/udateUser/updateEmail', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, email: nuevo }),
-      });
+      const res = await fetchPlanilla(
+        '/api/super-admin/udateUser/updateEmail',
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, email: nuevo }),
+        }
+      );
       const j = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         setAvisoFila(j.error ?? 'No se pudo actualizar el correo');
@@ -944,14 +984,15 @@ export default function GrupoDetallePage({
   const guardarCampoUsuario = async (
     userId: string,
     field: 'name' | 'phone' | 'identificacionNumero' | 'enrollmentStatus',
-    value: string
+    value: string,
+    celda?: CeldaEditada
   ) => {
     try {
       const miembroActual = data?.hojas
         .find((hojaActual) => hojaActual.id === activeId)
         ?.miembros.find((miembro) => miembro.id === userId);
       if (miembroActual?.pendingId != null) {
-        const res = await fetch(
+        const res = await fetchPlanilla(
           `/api/super-admin/grupos/${activeId}/miembros`,
           {
             method: 'PATCH',
@@ -967,6 +1008,7 @@ export default function GrupoDetallePage({
         };
         if (!res.ok) {
           setAvisoFila(response.error ?? 'No se pudo guardar el cambio');
+          revertirCelda(celda);
           return;
         }
         void mutateGrupo(
@@ -990,14 +1032,18 @@ export default function GrupoDetallePage({
         return;
       }
 
-      const res = await fetch('/api/super-admin/udateUser/updateCampo', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, field, value }),
-      });
+      const res = await fetchPlanilla(
+        '/api/super-admin/udateUser/updateCampo',
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, field, value }),
+        }
+      );
       const j = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         setAvisoFila(j.error ?? 'No se pudo guardar el cambio');
+        revertirCelda(celda);
         return;
       }
       // Optimista: refleja el cambio del miembro en todas las hojas.
@@ -1019,6 +1065,7 @@ export default function GrupoDetallePage({
       setAvisoFila('✓ Dato actualizado');
     } catch {
       setAvisoFila('Error al guardar el cambio');
+      revertirCelda(celda);
     }
   };
 
@@ -1028,9 +1075,9 @@ export default function GrupoDetallePage({
     void (async () => {
       try {
         const [edRes, hoRes, esRes] = await Promise.all([
-          fetch('/api/super-admin/changeEducators'),
-          fetch('/api/super-admin/schedule-options'),
-          fetch('/api/super-admin/space-options'),
+          fetchPlanilla('/api/super-admin/changeEducators'),
+          fetchPlanilla('/api/super-admin/schedule-options'),
+          fetchPlanilla('/api/super-admin/space-options'),
         ]);
         if (edRes.ok) {
           const ed = (await edRes.json()) as { id: string; name: string }[];
@@ -1070,7 +1117,7 @@ export default function GrupoDetallePage({
     }
   ) => {
     try {
-      const res = await fetch(
+      const res = await fetchPlanilla(
         `/api/super-admin/grupos/${activeId}/curso-datos`,
         {
           method: 'PATCH',
@@ -1094,7 +1141,9 @@ export default function GrupoDetallePage({
   const verEnlaces = async () => {
     setCargandoEnlaces(true);
     try {
-      const res = await fetch(`/api/super-admin/grupos/${activeId}/clases`);
+      const res = await fetchPlanilla(
+        `/api/super-admin/grupos/${activeId}/clases`
+      );
       const j = (await res.json().catch(() => null)) as {
         clases?: ClaseVirtual[];
         error?: string;
@@ -1109,11 +1158,14 @@ export default function GrupoDetallePage({
   };
 
   const agregarCurso = async (courseId: number) => {
-    const res = await fetch(`/api/super-admin/grupos/${activeId}/hojas`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ courseId }),
-    });
+    const res = await fetchPlanilla(
+      `/api/super-admin/grupos/${activeId}/hojas`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId }),
+      }
+    );
     if (res.ok) {
       const j = (await res.json().catch(() => null)) as {
         matriculados?: number;
@@ -1161,7 +1213,7 @@ export default function GrupoDetallePage({
     );
     setActiveId(tempId);
     try {
-      const res = await fetch('/api/super-admin/grupos', {
+      const res = await fetchPlanilla('/api/super-admin/grupos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ parentId: raiz.id, copiarFechasDe: raiz.id }),
@@ -1210,7 +1262,7 @@ export default function GrupoDetallePage({
     const parentId =
       data?.hojas.find((h) => h.id === activeId)?.parentId ?? null;
     try {
-      const res = await fetch(`/api/super-admin/grupos/${activeId}`, {
+      const res = await fetchPlanilla(`/api/super-admin/grupos/${activeId}`, {
         method: 'DELETE',
       });
       if (!res.ok) throw new Error('No se pudo eliminar');
@@ -1243,7 +1295,7 @@ export default function GrupoDetallePage({
     // La raíz también es la tarjeta del grupo: su pestaña se renombra aparte
     // (nombreHoja) para no cambiar el nombre del grupo.
     const esRaiz = data?.hojas.find((h) => h.id === activeId)?.parentId == null;
-    await fetch(`/api/super-admin/grupos/${activeId}`, {
+    await fetchPlanilla(`/api/super-admin/grupos/${activeId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(
@@ -1257,7 +1309,7 @@ export default function GrupoDetallePage({
   const archivarYDuplicar = async () => {
     setArchivando(true);
     try {
-      const res = await fetch(
+      const res = await fetchPlanilla(
         `/api/super-admin/grupos/${activeId}/archivar-duplicar`,
         { method: 'POST' }
       );
@@ -1285,7 +1337,7 @@ export default function GrupoDetallePage({
   const limpiarAsistencia = async () => {
     setLimpiando(true);
     try {
-      const res = await fetch(
+      const res = await fetchPlanilla(
         `/api/super-admin/grupos/${activeId}/limpiar-asistencia`,
         { method: 'POST' }
       );
@@ -1309,7 +1361,7 @@ export default function GrupoDetallePage({
       miembro.pendingId != null
         ? `pendingId=${miembro.pendingId}`
         : `userId=${encodeURIComponent(miembro.id)}`;
-    const res = await fetch(
+    const res = await fetchPlanilla(
       `/api/super-admin/grupos/${activeId}/miembros?${query}`,
       { method: 'DELETE' }
     );
@@ -1326,16 +1378,19 @@ export default function GrupoDetallePage({
   // Guarda la fecha de la columna nueva: recién ahí se crea la clase.
   const crearSesion = async (fecha: string) => {
     setFechaNuevaEn(null);
-    const res = await fetch(`/api/super-admin/grupos/${activeId}/asistencia`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fecha,
-        courseId: attendanceEmbed.enabled
-          ? (attendanceEmbed.courseId ?? undefined)
-          : (cursoHoja?.courseId ?? undefined),
-      }),
-    });
+    const res = await fetchPlanilla(
+      `/api/super-admin/grupos/${activeId}/asistencia`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fecha,
+          courseId: attendanceEmbed.enabled
+            ? (attendanceEmbed.courseId ?? undefined)
+            : (cursoHoja?.courseId ?? undefined),
+        }),
+      }
+    );
     if (!res.ok) setAvisoFila('No se pudo agregar la fecha');
     cargar(activeId);
   };
@@ -1347,11 +1402,14 @@ export default function GrupoDetallePage({
         .map((s) => (s.id === sesionId ? { ...s, fecha } : s))
         .sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? '')),
     }));
-    const res = await fetch(`/api/super-admin/grupos/${activeId}/asistencia`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sesionId, fecha }),
-    });
+    const res = await fetchPlanilla(
+      `/api/super-admin/grupos/${activeId}/asistencia`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sesionId, fecha }),
+      }
+    );
     if (!res.ok) {
       setAvisoFila('No se pudo cambiar la fecha');
       cargar(activeId);
@@ -1359,7 +1417,7 @@ export default function GrupoDetallePage({
   };
 
   const quitarSesion = async (sesionId: number) => {
-    const res = await fetch(
+    const res = await fetchPlanilla(
       `/api/super-admin/grupos/${activeId}/asistencia?sesionId=${sesionId}`,
       { method: 'DELETE' }
     );
@@ -1389,20 +1447,31 @@ export default function GrupoDetallePage({
         },
       };
     });
-    await fetch(`/api/super-admin/grupos/${activeId}/asistencia`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sesionId, marcas: [{ userId, estado }] }),
-    });
+    const res = await fetchPlanilla(
+      `/api/super-admin/grupos/${activeId}/asistencia`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sesionId, marcas: [{ userId, estado }] }),
+      }
+    ).catch(() => null);
+    if (!res?.ok) {
+      setAvisoFila('No se pudo guardar la asistencia');
+      cargar(activeId);
+    }
   };
 
   const guardarEmpresa = async (valor: string) => {
     patchHoja(activeId, (h) => ({ ...h, empresa: valor }));
-    await fetch(`/api/super-admin/grupos/${activeId}`, {
+    const res = await fetchPlanilla(`/api/super-admin/grupos/${activeId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ empresa: valor }),
-    });
+    }).catch(() => null);
+    if (!res?.ok) {
+      setAvisoFila('No se pudo guardar la empresa');
+      cargar(activeId);
+    }
   };
 
   // Reemplaza la lista de programas de la hoja (muchos-a-muchos). El primero es
@@ -1427,7 +1496,7 @@ export default function GrupoDetallePage({
     // Guardados en cola: dos cambios seguidos no se pisan entre sí.
     guardadoProgramas.current = guardadoProgramas.current
       .then(() =>
-        fetch(`/api/super-admin/grupos/${hojaId}/programas`, {
+        fetchPlanilla(`/api/super-admin/grupos/${hojaId}/programas`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ programaIds: ids }),
@@ -1448,7 +1517,8 @@ export default function GrupoDetallePage({
   const guardarNota = async (
     userId: string,
     campo: 'modalidad' | 'observaciones',
-    valor: string
+    valor: string,
+    celda?: CeldaEditada
   ) => {
     const miembroActual = data?.hojas
       .find((hojaActual) => hojaActual.id === activeId)
@@ -1459,18 +1529,22 @@ export default function GrupoDetallePage({
         m.id === userId ? { ...m, [campo]: valor } : m
       ),
     }));
-    const res = await fetch(`/api/super-admin/grupos/${activeId}/miembros`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(miembroActual?.pendingId != null
-          ? { pendingId: miembroActual.pendingId }
-          : { userId }),
-        [campo]: valor,
-      }),
-    });
-    if (!res.ok) {
+    const res = await fetchPlanilla(
+      `/api/super-admin/grupos/${activeId}/miembros`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...(miembroActual?.pendingId != null
+            ? { pendingId: miembroActual.pendingId }
+            : { userId }),
+          [campo]: valor,
+        }),
+      }
+    ).catch(() => null);
+    if (!res?.ok) {
       setAvisoFila('No se pudo guardar el cambio');
+      revertirCelda(celda);
       void cargar(activeId);
     }
   };
@@ -1498,7 +1572,7 @@ export default function GrupoDetallePage({
       progs.length === 1 ? progs[0] : (hojaAct?.programa ?? null);
     const esExistente = Boolean(draft.existingId);
     try {
-      const res = await fetch(
+      const res = await fetchPlanilla(
         `/api/super-admin/grupos/${activeId}/alta-estudiante`,
         {
           method: 'POST',
@@ -1806,7 +1880,7 @@ export default function GrupoDetallePage({
     setPegandoDesdeExcel(true);
     setAvisoFila(null);
     try {
-      const response = await fetch(
+      const response = await fetchPlanilla(
         `/api/super-admin/grupos/${activeId}/alta-masiva`,
         {
           method: 'POST',
@@ -1857,11 +1931,14 @@ export default function GrupoDetallePage({
 
   // Matricula en el curso de la hoja a un miembro que quedó sin matrícula.
   const matricularSinCurso = async (userId: string, courseId: number) => {
-    const res = await fetch(`/api/super-admin/grupos/${activeId}/curso`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, courseId }),
-    });
+    const res = await fetchPlanilla(
+      `/api/super-admin/grupos/${activeId}/curso`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, courseId }),
+      }
+    );
     setAvisoFila(
       res.ok ? '✓ Estudiante matriculado en el curso' : 'No se pudo matricular'
     );
@@ -1875,11 +1952,14 @@ export default function GrupoDetallePage({
     setMatriculandoSinCurso(true);
     let ok = 0;
     for (const m of sinMatricula) {
-      const res = await fetch(`/api/super-admin/grupos/${activeId}/curso`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: m.id, courseId: cursoHoja.courseId }),
-      }).catch(() => null);
+      const res = await fetchPlanilla(
+        `/api/super-admin/grupos/${activeId}/curso`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: m.id, courseId: cursoHoja.courseId }),
+        }
+      ).catch(() => null);
       if (res?.ok) ok++;
     }
     setMatriculandoSinCurso(false);
@@ -2109,6 +2189,28 @@ export default function GrupoDetallePage({
           </div>
         )}
 
+        {/* Sesión cerrada: nada se guarda hasta volver a iniciar sesión. */}
+        {sesionCerrada &&
+          createPortal(
+            <div
+              role="alert"
+              className="fixed inset-x-0 top-0 z-[300] flex flex-wrap items-center justify-center gap-3 bg-red-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-lg"
+            >
+              <span>
+                Tu sesión se cerró. Los cambios ya no se están guardando:
+                recarga la página e inicia sesión de nuevo.
+              </span>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="rounded-full bg-white px-4 py-1 text-red-700 hover:bg-red-50"
+              >
+                Recargar
+              </button>
+            </div>,
+            document.body
+          )}
+
         {/* Aviso del alta en fila */}
         {avisoFila && (
           <div
@@ -2131,7 +2233,7 @@ export default function GrupoDetallePage({
         >
           {/* Hoja archivada: el fieldset deshabilita todo control de la tabla
               (celdas, asistencia, selects, botones). */}
-          <fieldset disabled={archivada} className="contents">
+          <fieldset disabled={archivada || sesionCerrada} className="contents">
             <table className="w-full min-w-[1320px] border-collapse text-sm">
               <thead className="bg-[#10213b] text-xs text-white/90">
                 {/* Cabecera de la planilla: datos de la hoja a la izquierda y
@@ -2424,7 +2526,11 @@ export default function GrupoDetallePage({
                               void guardarCampoUsuario(
                                 m.id,
                                 'identificacionNumero',
-                                e.target.value
+                                e.target.value,
+                                {
+                                  input: e.target,
+                                  original: m.identificacionNumero ?? '',
+                                }
                               );
                           }}
                           onKeyDown={(e) => {
@@ -2448,7 +2554,8 @@ export default function GrupoDetallePage({
                               void guardarCampoUsuario(
                                 m.id,
                                 'name',
-                                `${nv} ${apellidos}`.trim()
+                                `${nv} ${apellidos}`.trim(),
+                                { input: e.target, original: nombres }
                               );
                           }}
                           onKeyDown={(e) => {
@@ -2486,7 +2593,8 @@ export default function GrupoDetallePage({
                               void guardarCampoUsuario(
                                 m.id,
                                 'name',
-                                `${nombres} ${nv}`.trim()
+                                `${nombres} ${nv}`.trim(),
+                                { input: e.target, original: apellidos }
                               );
                           }}
                           onKeyDown={(e) => {
@@ -2527,7 +2635,8 @@ export default function GrupoDetallePage({
                               void guardarCampoUsuario(
                                 m.id,
                                 'phone',
-                                e.target.value
+                                e.target.value,
+                                { input: e.target, original: m.phone ?? '' }
                               );
                           }}
                           onKeyDown={(e) => {
@@ -2658,7 +2767,11 @@ export default function GrupoDetallePage({
                               void guardarNota(
                                 m.id,
                                 'observaciones',
-                                e.target.value
+                                e.target.value,
+                                {
+                                  input: e.target,
+                                  original: m.observaciones ?? '',
+                                }
                               );
                             }
                           }}
@@ -3628,7 +3741,7 @@ function ModalClasesVirtuales({
 
   // Fechas que ya tienen una clase del curso ese día (para marcarlas).
   useEffect(() => {
-    void fetch(`/api/super-admin/grupos/${grupoId}/clases`)
+    void fetchPlanilla(`/api/super-admin/grupos/${grupoId}/clases`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { clases?: { startDateTime: string }[] } | null) => {
         const dias = (j?.clases ?? []).map((m) =>
@@ -3666,7 +3779,7 @@ function ModalClasesVirtuales({
     for (const [i, f] of lista.entries()) {
       setProgreso(`Creando ${i + 1} de ${lista.length}…`);
       try {
-        const res = await fetch('/api/super-admin/teams', {
+        const res = await fetchPlanilla('/api/super-admin/teams', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -4113,7 +4226,7 @@ function ModalAgregar({
     }
     const t = setTimeout(() => {
       setBuscando(true);
-      void fetch(
+      void fetchPlanilla(
         `/api/super-admin/grupos/${grupoId}/miembros?q=${encodeURIComponent(q.trim())}`
       )
         .then((r) => (r.ok ? r.json() : null))
@@ -4127,7 +4240,7 @@ function ModalAgregar({
   }, [q, grupoId, modo]);
 
   const agregar = async (userId: string) => {
-    await fetch(`/api/super-admin/grupos/${grupoId}/miembros`, {
+    await fetchPlanilla(`/api/super-admin/grupos/${grupoId}/miembros`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
@@ -4149,7 +4262,7 @@ function ModalAgregar({
 
   useEffect(() => {
     if (modo !== 'filtros' || opciones) return;
-    void fetch('/api/super-admin/grupos/opciones')
+    void fetchPlanilla('/api/super-admin/grupos/opciones')
       .then((r) => (r.ok ? r.json() : null))
       .then((d: OpcionesFiltro | null) => d && setOpciones(d))
       .catch(() => undefined);
@@ -4159,7 +4272,7 @@ function ModalAgregar({
     setCargandoPrev(true);
     setErr(null);
     try {
-      const res = await fetch('/api/super-admin/grupos/preview', {
+      const res = await fetchPlanilla('/api/super-admin/grupos/preview', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -4193,11 +4306,14 @@ function ModalAgregar({
     setGuardando(true);
     setErr(null);
     try {
-      const res = await fetch(`/api/super-admin/grupos/${grupoId}/miembros`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userIds: [...seleccion] }),
-      });
+      const res = await fetchPlanilla(
+        `/api/super-admin/grupos/${grupoId}/miembros`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userIds: [...seleccion] }),
+        }
+      );
       if (!res.ok) throw new Error('No se pudieron agregar');
       onAgregado();
       onCerrar();
