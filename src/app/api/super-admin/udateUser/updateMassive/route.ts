@@ -438,6 +438,8 @@ export async function PATCH(req: Request) {
               planType: 'Premium',
               subscriptionStatus: 'active',
               subscriptionEndDate: endDateIso,
+              // A granted plan is no longer the signup trial.
+              isTrial: false,
             },
           });
           console.log(`    ✅ Metadata actualizada en Clerk`);

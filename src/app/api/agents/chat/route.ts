@@ -510,8 +510,9 @@ export async function POST(request: NextRequest) {
   }
 
   // Plan metadata is not in the session token yet, so it is read from Clerk.
+  const clerkUser = userId ? await currentUser() : null;
   const tier = userId
-    ? resolveAgentQuotaTier((await currentUser())?.publicMetadata)
+    ? resolveAgentQuotaTier(clerkUser?.publicMetadata, clerkUser?.createdAt)
     : 'anon';
 
   const quota = await consumeAgentQuota(tier, userId ?? anonId!);
