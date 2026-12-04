@@ -401,7 +401,7 @@ export function GuidedObjectivesAccordion({
                                     data-icon="inline-start"
                                     aria-hidden="true"
                                   />
-                                  Instrucción
+                                  Cómo hacerlo
                                 </Button>
                               ) : (
                                 <Button asChild variant="outline" size="sm">
@@ -412,7 +412,7 @@ export function GuidedObjectivesAccordion({
                                       data-icon="inline-start"
                                       aria-hidden="true"
                                     />
-                                    Instrucción
+                                    Cómo hacerlo
                                   </Link>
                                 </Button>
                               )}

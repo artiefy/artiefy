@@ -1,5 +1,6 @@
 'use server';
 
+import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
 
 import { db } from '~/server/db';
@@ -10,6 +11,9 @@ import {
   projectSchedule,
   specificObjectives,
 } from '~/server/db/schema';
+import { getProjectPlan } from '~/server/projects/getProjectPlan';
+
+import type { ProjectPlanView } from '~/lib/projects/projectPlanView';
 
 export interface ProjectDetail {
   publicComment: boolean;
@@ -73,6 +77,26 @@ export interface ProjectDetail {
   tipo_visualizacion?: 'meses' | 'dias';
   dias_necesarios?: number; // <-- Añadido
   dias_estimados?: number; // <-- Añadido
+  /**
+   * Objectives and activities with achievement, expected result, dates and
+   * status, for projects created by Artie; null for wizard projects.
+   */
+  plan?: ProjectPlanView | null;
+}
+
+/**
+ * Deliverables of a project created by Artie hold the owner's work and the
+ * Coach review: only the owner gets them, even on a public project. This
+ * runs as a server action too, so the viewer comes from the session, never
+ * from an argument.
+ */
+async function viewerOwnsProject(ownerId: string): Promise<boolean> {
+  try {
+    const { userId } = await auth();
+    return userId === ownerId;
+  } catch {
+    return false;
+  }
 }
 
 // Obtener un proyecto específico por ID, incluyendo objetivos y actividades
@@ -122,7 +146,9 @@ export async function getProjectById(
       .filter((a) => a.objectiveId === o.id)
       .map((a) => ({
         id: a.id,
-        descripcion: a.description,
+        // Activities created by Artie keep their name in `title` and the
+        // longer how-to in `description`.
+        descripcion: a.title ?? a.description,
         meses: a.meses,
         startDate: a.startDate
           ? new Date(a.startDate).toISOString()
@@ -148,7 +174,7 @@ export async function getProjectById(
   // Todas las actividades (para compatibilidad)
   const actividadesSimple = actividadesConMeses.map((a) => ({
     id: a.id,
-    descripcion: a.description,
+    descripcion: a.title ?? a.description,
     meses: a.meses,
     startDate: a.startDate ? new Date(a.startDate).toISOString() : undefined,
     endDate: a.endDate ? new Date(a.endDate).toISOString() : undefined,
@@ -198,6 +224,9 @@ export async function getProjectById(
     publicComment: false,
     dias_necesarios: project.dias_necesarios ?? undefined, // <-- Añadido
     dias_estimados: project.dias_estimados ?? undefined, // <-- Añadido
+    plan: await getProjectPlan(project.id, project.userId, () =>
+      viewerOwnsProject(project.userId)
+    ),
   };
 
   const hasBasicInfo = Boolean(
@@ -238,8 +267,6 @@ export async function getProjectById(
   ].filter(Boolean).length;
 
   projectDetail.progressPercentage = Math.round((completedSections / 7) * 100);
-
-  console.info(`[getProjectById] Returning project:`, projectDetail);
 
   return projectDetail;
 }

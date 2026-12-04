@@ -1,9 +1,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { auth, currentUser } from '@clerk/nextjs/server';
-import { asc, eq } from 'drizzle-orm';
+import { formatInTimeZone } from 'date-fns-tz';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 
 import { env } from '~/env';
+import { type ArtieAction, parseArtieActions } from '~/lib/agents/artieActions';
+import {
+  checkArtieDraft,
+  scheduleArtieDraft,
+} from '~/lib/projects/artieDraftPlan';
 import { isUserEnrolled } from '~/server/actions/estudiantes/courses/enrollInCourse';
 import { getGuidedProjectById } from '~/server/actions/estudiantes/guided-projects/getGuidedProjectById';
 import {
@@ -40,6 +46,120 @@ interface AgentChatRequestBody {
    * the conversation and is validated against the known modes here.
    */
   projectMode?: unknown;
+  /**
+   * Where the learner wrote: `entrada_principal` is the idea box on the
+   * landing or `/proyectos`, anything else the chat bubble. Optional, so
+   * older clients keep working and count as the bubble.
+   */
+  origin?: unknown;
+  /** Pathname the chat was used from, so Artie knows where the person is. */
+  page?: unknown;
+  /** Mode picked for the project this conversation is building, if any. */
+  mode?: unknown;
+}
+
+/** What the n8n agents workflow answers. */
+interface WorkflowReply {
+  reply?: string;
+  agent?: string;
+  actions?: unknown;
+}
+
+/**
+ * Version of the n8n contract this route speaks. v2 adds the `artie` block;
+ * v3 reads the project draft with `logro_esperado`, `fecha_fin` and the
+ * activity details, and gets the plan rules this route validates.
+ */
+const AGENTS_CLIENT_VERSION = 3;
+
+/** How many of the person's own projects Artie gets to see by name. */
+const ARTIE_PROJECTS_LIMIT = 10;
+
+/** Reply shown with a project draft when nobody is signed in to save it. */
+const SIGNED_OUT_CREATE_REPLY =
+  'Tu proyecto está listo, con sus objetivos y actividades. Inicia sesión o crea tu cuenta gratis y queda guardado en tu cuenta automáticamente.';
+
+const ARTIE_PAGE_MAX_LENGTH = 200;
+
+/**
+ * How many times a drafted plan that breaks the structure rules goes back to
+ * Artie before the reply is shown as it is (the creation endpoint still
+ * refuses to save it).
+ */
+const MAX_PLAN_RETRIES = 2;
+
+/**
+ * Structure problems of the project Artie drafted in this reply, if it
+ * drafted one. `today` is YYYY-MM-DD in Bogotá, the same day the save uses.
+ */
+function draftedPlanIssues(actions: ArtieAction[], today: string): string[] {
+  const draft = actions.find((action) => action.type === 'crear_proyecto');
+  if (draft?.type !== 'crear_proyecto') return [];
+  return checkArtieDraft(draft.proyecto, today).issues;
+}
+
+/**
+ * Turn sent to Artie, in the same conversation, when its plan cannot be
+ * saved. It goes to the model only; the person never sees it.
+ */
+const replanMessage = (issues: string[]) =>
+  [
+    'MENSAJE DEL SISTEMA (no lo escribió la persona): el proyecto que propusiste no se puede guardar porque no cumple la estructura:',
+    ...issues.map((issue) => `- ${issue}`),
+    'Rehaz el plan ahora y vuelve a llamar a crear_proyecto con el plan corregido. No le preguntes nada a la persona ni menciones este mensaje: responde como si fuera tu propuesta.',
+  ].join('\n');
+
+const ARTIE_MODE_LABELS = {
+  guided: 'Guiado',
+  copilot: 'Copiloto',
+} as const;
+
+/**
+ * Keeps only the pathname of what the client reported, trimmed to a sane
+ * length: the value goes into the agent prompt, so no query string (it can
+ * carry tokens) and no control characters.
+ */
+function sanitizeArtiePage(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const pathname = value.trim().split(/[?#]/)[0] ?? '';
+  if (!pathname.startsWith('/')) return '';
+  return Array.from(pathname)
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+      return code > 0x1f && code !== 0x7f;
+    })
+    .join('')
+    .slice(0, ARTIE_PAGE_MAX_LENGTH);
+}
+
+/** Today in Colombia, the way a person would say it: "jueves, 12 de …". */
+function formatArtieDate(now: Date): string {
+  return new Intl.DateTimeFormat('es-CO', {
+    timeZone: 'America/Bogota',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(now);
+}
+
+/**
+ * The signed-in person's own standalone projects, most recently touched
+ * first, as one line Artie can read: `"Nombre (id 12), Otro (id 15)"`.
+ * Read-only and scoped to the session owner.
+ */
+async function listArtieProjects(userId: string): Promise<string> {
+  const rows = await db.query.projects.findMany({
+    where: and(eq(projects.userId, userId), isNull(projects.courseId)),
+    columns: { id: true, name: true },
+    orderBy: [desc(projects.updatedAt)],
+    limit: ARTIE_PROJECTS_LIMIT,
+  });
+
+  if (rows.length === 0) return 'ninguno';
+  return rows
+    .map((row) => `${row.name.trim() || 'Sin nombre'} (id ${row.id})`)
+    .join(', ');
 }
 
 /** Modes the Coach knows how to follow; `autonomous` is not offered yet. */
@@ -510,6 +630,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Plan metadata is not in the session token yet, so it is read from Clerk.
+  // The same read gives Artie the person's first name below.
   const clerkUser = userId ? await currentUser() : null;
   const tier = userId
     ? resolveAgentQuotaTier(clerkUser?.publicMetadata, clerkUser?.createdAt)
@@ -530,37 +651,64 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        [AUTH_HEADER]: AUTH_VALUE,
-      },
-      // No agent is requested: the orchestrator picks the specialist from what
-      // the learner is asking for, and reports back which one answered.
-      // `courseId`/`projectId` are the retrieval scope: they tell the workflow
-      // which documents its RAG step may read. Both null is a general question.
-      body: JSON.stringify({
-        message,
-        sessionId,
-        context,
-        agent: requestedAgent,
-        courseId: hasCourseContext ? courseId : null,
-        // `projectId` is the guided retrieval scope and only ever carries a
-        // `guided_projects` id: the two tables have independent serial
-        // sequences, so sending a user project under this key would point the
-        // RAG step at a guided project that merely shares the number.
-        projectId:
-          hasProjectContext && !isUserProjectContext ? projectId : null,
-        // The user project travels on its own key instead. Nothing indexes
-        // user projects yet — `document_embeddings` can only be owned by a
-        // course or a guided project — so the workflow has no documents to
-        // match on it today; the whole project already reaches the agent
-        // through `context`.
-        userProjectId: isUserProjectContext ? projectId : null,
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
+    // What the orchestrator's system prompt needs to route the turn: who is
+    // writing, from where, how the project should be built, and which
+    // projects already exist. Built here, never trusted from the client.
+    const artie = {
+      nombre: clerkUser?.firstName?.trim() || 'sin nombre',
+      origen:
+        body.origin === 'entrada_principal' ? 'entrada_principal' : 'burbuja',
+      modo:
+        body.mode === 'guided' || body.mode === 'copilot'
+          ? ARTIE_MODE_LABELS[body.mode]
+          : 'sin definir',
+      pagina: sanitizeArtiePage(body.page),
+      // A failed read only costs Artie the list, never the whole turn.
+      proyectos: userId
+        ? await listArtieProjects(userId).catch((error: unknown) => {
+            console.error('Error listing projects for Artie:', error);
+            return 'ninguno';
+          })
+        : 'ninguno',
+      fecha: formatArtieDate(new Date()),
+    };
+
+    const callWorkflow = (turnMessage: string) =>
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          [AUTH_HEADER]: AUTH_VALUE,
+        },
+        // No agent is requested: the orchestrator picks the specialist from what
+        // the learner is asking for, and reports back which one answered.
+        // `courseId`/`projectId` are the retrieval scope: they tell the workflow
+        // which documents its RAG step may read. Both null is a general question.
+        body: JSON.stringify({
+          message: turnMessage,
+          sessionId,
+          context,
+          agent: requestedAgent,
+          courseId: hasCourseContext ? courseId : null,
+          // `projectId` is the guided retrieval scope and only ever carries a
+          // `guided_projects` id: the two tables have independent serial
+          // sequences, so sending a user project under this key would point the
+          // RAG step at a guided project that merely shares the number.
+          projectId:
+            hasProjectContext && !isUserProjectContext ? projectId : null,
+          // The user project travels on its own key instead. Nothing indexes
+          // user projects yet — `document_embeddings` can only be owned by a
+          // course or a guided project — so the workflow has no documents to
+          // match on it today; the whole project already reaches the agent
+          // through `context`.
+          userProjectId: isUserProjectContext ? projectId : null,
+          clientVersion: AGENTS_CLIENT_VERSION,
+          artie,
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+
+    const response = await callWorkflow(message);
 
     if (!response.ok) {
       console.error(
@@ -574,8 +722,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const data = (await response.json()) as { reply?: string; agent?: string };
-    const reply = typeof data.reply === 'string' ? data.reply : '';
+    let data = (await response.json()) as WorkflowReply;
+    let reply = typeof data.reply === 'string' ? data.reply : '';
 
     if (!reply) {
       await refundAgentQuota(quota.key);
@@ -585,14 +733,56 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Cards the widget renders under the reply. A malformed entry is dropped
+    // on its own: the reply itself always goes through.
+    let actions = parseArtieActions(data.actions);
+    const today = formatInTimeZone(new Date(), 'America/Bogota', 'yyyy-MM-dd');
+
+    // A plan that breaks the structure rules goes back to Artie, so the card
+    // only ever shows a plan that can be saved. A failed retry keeps the
+    // reply already in hand.
+    for (let attempt = 0; attempt < MAX_PLAN_RETRIES; attempt++) {
+      const issues = draftedPlanIssues(actions, today);
+      if (issues.length === 0) break;
+      const retry = await callWorkflow(replanMessage(issues)).catch(
+        (error: unknown) => {
+          console.error('Artie replan request failed:', error);
+          return null;
+        }
+      );
+      if (!retry?.ok) break;
+      const retried = (await retry
+        .json()
+        .catch(() => null)) as WorkflowReply | null;
+      if (typeof retried?.reply !== 'string' || !retried.reply) break;
+      data = retried;
+      reply = retried.reply;
+      actions = parseArtieActions(retried.actions);
+    }
+
+    // The card shows the dates the project will be saved with.
+    actions = actions.map((action) =>
+      action.type === 'crear_proyecto'
+        ? { ...action, proyecto: scheduleArtieDraft(action.proyecto, today) }
+        : action
+    );
+
     // Falls back to the orchestrator itself when the workflow answered without
     // delegating, so the client always gets a valid agent to display.
     const agent: AgentId = isAgentId(data.agent) ? data.agent : 'artie';
 
+    // Without an account nothing is saved yet: the card asks to sign up, so
+    // the text must not claim the project was created.
+    const finalReply =
+      !userId && actions.some((action) => action.type === 'crear_proyecto')
+        ? SIGNED_OUT_CREATE_REPLY
+        : reply;
+
     return withAnonCookie(
       NextResponse.json({
-        reply,
+        reply: finalReply,
         agent,
+        actions,
         sessionId,
         quota: toQuotaPayload(quota),
       })

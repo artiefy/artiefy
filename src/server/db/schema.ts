@@ -23,6 +23,36 @@ import {
 import type { GuidedActivitySubmissionFile } from '~/lib/guidedActivitySubmissions';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
+/** Stored state of a plan objective or activity ("atrasado" is computed). */
+export const PLAN_ITEM_STATUSES = [
+  'pendiente',
+  'en_progreso',
+  'completado',
+] as const;
+
+/** How a deliverable of a project activity was handed in. */
+export const DELIVERY_SOURCES = [
+  'texto',
+  'archivo',
+  'enlace',
+  'coach',
+] as const;
+
+/** Coach review of a deliverable against the activity's expected result. */
+export const DELIVERY_REVIEW_STATUSES = [
+  'pendiente',
+  'aprobada',
+  'rechazada',
+] as const;
+
+/** Messages the Coach leaves in an activity chat outside a live reply. */
+export const ACTIVITY_MESSAGE_KINDS = [
+  'revision',
+  'checkin',
+  'recordatorio',
+  'coach',
+] as const;
+
 export const users = pgTable(
   'users',
   {
@@ -534,6 +564,17 @@ export const projects = pgTable('projects', {
   // GitHub repository linked by the owner; shown in the project's
   // Repositorio tab through /api/github/repo.
   repositoryUrl: text('repository_url'),
+  // Project definition Artie saves when it creates the project.
+  client: text('client'),
+  clientType: text('client_type'),
+  assumptions: text('assumptions'), // JSON array of strings
+  projectKind: text('project_kind'),
+  startingPoint: text('starting_point'),
+  workMode: text('work_mode', { enum: ['guided', 'copilot'] }),
+  hoursPerWeek: integer('hours_per_week'),
+  // Running summary of the Coach conversation, kept apart from the RAG.
+  coachSummary: text('coach_summary'),
+  coachSummaryUpdatedAt: timestamp('coach_summary_updated_at'),
 });
 
 // Tabla de publicaciones de la comunidad (feed /proyectos)
@@ -613,6 +654,15 @@ export const specificObjectives = pgTable('specific_objectives', {
     .notNull(),
   description: text('description').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+  // Structured plan (projects created by Artie). Older rows keep only
+  // `description`; readers fall back to it.
+  title: text('title'),
+  expectedAchievement: text('expected_achievement'),
+  startDate: date('start_date'),
+  endDate: date('end_date'),
+  status: text('status', { enum: PLAN_ITEM_STATUSES }),
+  position: integer('position'),
+  isFirstCharge: boolean('is_first_charge').default(false).notNull(),
 });
 
 export const specificObjectivesRelations = relations(
@@ -644,6 +694,13 @@ export const projectActivities = pgTable('project_activities', {
   // IMPORTANTE: El nombre en la BD es 'responsible_user_id', en el frontend mapea como 'responsibleUserId'
   responsibleUserId: text('responsible_user_id').references(() => users.id), // Usuario responsable (puede ser null)
   hoursPerDay: integer('hours_per_day'), // Horas al día dedicadas a la actividad
+  // Structured plan (projects created by Artie). "Atrasado" is never stored:
+  // it is computed from `endDate` when the activity is not completed.
+  title: text('title'),
+  expectedResult: text('expected_result'),
+  status: text('status', { enum: PLAN_ITEM_STATUSES }),
+  position: integer('position'),
+  completedAt: timestamp('completed_at'),
 });
 
 //Tabla de cronograma
@@ -1747,8 +1804,73 @@ export const projectActivityDeliveries = pgTable(
     entregadoAt: timestamp('entregado_at').defaultNow(),
     aprobadoAt: timestamp('aprobado_at'),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    // Evidence for projects created by Artie: written text, a link or a
+    // file the Coach generated, and the Coach review against the expected
+    // result. A replaced deliverable updates this same row.
+    contentText: text('content_text'),
+    linkUrl: text('link_url'),
+    source: text('source', { enum: DELIVERY_SOURCES }),
+    reviewStatus: text('review_status', { enum: DELIVERY_REVIEW_STATUSES }),
+    reviewedAt: timestamp('reviewed_at'),
   },
   (table) => [unique('unique_activity_user').on(table.activityId, table.userId)]
+);
+
+// Coach messages saved in an activity chat (reviews, weekly check-ins,
+// reminders). `dedupeKey` keeps a scheduled message from being sent twice.
+export const projectActivityMessages = pgTable(
+  'project_activity_messages',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .references(() => projects.id, { onDelete: 'cascade' })
+      .notNull(),
+    activityId: integer('activity_id')
+      .references(() => projectActivities.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    kind: text('kind', { enum: ACTIVITY_MESSAGE_KINDS }).notNull(),
+    content: text('content').notNull(),
+    dedupeKey: text('dedupe_key'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    readAt: timestamp('read_at'),
+  },
+  (table) => [
+    uniqueIndex('project_activity_messages_dedupe_idx').on(table.dedupeKey),
+    index('project_activity_messages_activity_idx').on(
+      table.activityId,
+      table.createdAt
+    ),
+  ]
+);
+
+// Weekly check-in answers kept as commitments; the latest one is current.
+export const projectCommitments = pgTable(
+  'project_commitments',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .references(() => projects.id, { onDelete: 'cascade' })
+      .notNull(),
+    activityId: integer('activity_id').references(() => projectActivities.id, {
+      onDelete: 'set null',
+    }),
+    userId: text('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    progress: text('progress'),
+    blockers: text('blockers'),
+    commitment: text('commitment').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('project_commitments_project_idx').on(
+      table.projectId,
+      table.createdAt
+    ),
+  ]
 );
 
 // Relaciones para projectActivityDeliveries

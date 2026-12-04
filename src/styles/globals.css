@@ -413,8 +413,8 @@ body.no-chrome {
    shadow plus a light top edge), and the active one is a solid cyan pill with
    dark text. Values mirror the workspace design tokens. */
 /* Height of the fixed site header (h-16, md:h-14) plus the subscription
-   banner. Routes without the header (e.g. /estudiantes/proyectos/**) keep 0,
-   so the section menu sticks right at the top of the viewport. */
+   banner. Routes without the header (e.g. /estudiantes/proyectos/**) fall
+   back to the banner alone, so the section menu sticks right below it. */
 :root:has([data-site-header]) {
   --site-header-offset: calc(var(--subscription-banner-height, 0px) + 4rem);
 }
@@ -426,7 +426,94 @@ body.no-chrome {
 }
 
 .workspace-section-navigation {
-  top: calc(var(--site-header-offset, 0px) + 12px);
+  /* The subscription banner is fixed on every route, header or not. */
+  top: calc(
+    var(--site-header-offset, var(--subscription-banner-height, 0px)) + 12px
+  );
+}
+
+/* User project workspace (/estudiantes/proyectos/<id>/trabajar, desktop with
+   hover): the site header stays out of view until the mouse touches the top
+   edge or focus moves into it (WorkspaceAutoHideHeader). It then slides in
+   over the page while a veil blurs everything below it, the section menu
+   included. The hidden header is moved off-screen rather than hidden, so
+   keyboard users can still tab into it and reveal it. */
+
+/* The header overlays the page instead of reserving space, so the section
+   menu keeps sticking right below the subscription banner. Placed after the
+   [data-site-header] rules so it wins at equal specificity. */
+:root:has([data-workspace-auto-header]) {
+  --site-header-offset: var(--subscription-banner-height, 0px);
+}
+
+.workspace-auto-header [data-site-header] {
+  transform: translateY(calc(-100% - var(--subscription-banner-height, 0px)));
+  opacity: 0;
+  background: var(--color-surface-deep);
+  border-bottom-color: rgb(255 255 255 / 0.08);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s,
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.workspace-auto-header:is([data-revealed='true'], :focus-within)
+  [data-site-header] {
+  /* `none`, not translateY(0): a transform would trap the header's fixed
+     descendants. */
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s,
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+/* Above the section menu (z-30), below the header (z-100) and the Artie chat
+   launcher (z-60). */
+.workspace-header-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-primary) 16%, transparent),
+      color-mix(in oklab, var(--color-primary) 5%, transparent) 42%,
+      transparent 72%
+    ),
+    rgb(7 18 34 / 0.28);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  /* Stays visible until the fade-out ends, then leaves the render tree. */
+  transition:
+    opacity 0.32s,
+    visibility 0s linear 0.32s;
+}
+
+.workspace-auto-header:is([data-revealed='true'], :focus-within)
+  .workspace-header-veil {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.32s,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-auto-header [data-site-header],
+  .workspace-auto-header:is([data-revealed='true'], :focus-within)
+    [data-site-header],
+  .workspace-header-veil,
+  .workspace-auto-header:is([data-revealed='true'], :focus-within)
+    .workspace-header-veil {
+    transition: none;
+  }
 }
 
 .workspace-back-button {
