@@ -2,14 +2,12 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { formatInTimeZone } from 'date-fns-tz';
 import { eq } from 'drizzle-orm';
 
+import { SIGNUP_TRIAL_DAYS } from '~/lib/subscriptions/signupTrial';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const TIME_ZONE = 'America/Bogota';
-
-/** Free Premium days granted once, when the account is created. */
-export const SIGNUP_TRIAL_DAYS = 10;
 
 const TRIAL_PLAN_TYPE = 'Premium';
 

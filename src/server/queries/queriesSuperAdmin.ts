@@ -1161,6 +1161,8 @@ export async function updateFullUser(
           planType: 'Premium',
           subscriptionStatus: 'active',
           subscriptionEndDate: formattedEndDateStr,
+          // A granted plan is no longer the signup trial.
+          isTrial: false,
         },
       });
     }

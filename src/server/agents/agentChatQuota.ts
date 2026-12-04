@@ -1,5 +1,7 @@
 import { Redis } from '@upstash/redis';
 
+import { isOnSignupTrial } from '~/lib/subscriptions/signupTrial';
+
 /**
  * Usage tiers for the agent chat (Artie / Tutor / Coach).
  *
@@ -56,17 +58,19 @@ function buildKey(tier: AgentQuotaTier, identifier: string): string {
 /**
  * Maps Clerk public metadata to a quota tier. A paid, non-expired plan gets the
  * daily premium allowance; the signup trial and every inactive plan stay on the
- * free lifetime allowance.
+ * free lifetime allowance. `accountCreatedAt` (Clerk `createdAt`) tells the
+ * trial apart from a later plan that left a stale `isTrial` flag.
  */
 export function resolveAgentQuotaTier(
-  publicMetadata: Readonly<Record<string, unknown>> | null | undefined
+  publicMetadata: Readonly<Record<string, unknown>> | null | undefined,
+  accountCreatedAt?: number | null
 ): Exclude<AgentQuotaTier, 'anon'> {
   if (!publicMetadata) return 'free';
 
   const metadata = publicMetadata;
 
   // The signup trial is stored as Premium, so it must be excluded explicitly.
-  if (metadata.isTrial === true) return 'free';
+  if (isOnSignupTrial(metadata, accountCreatedAt)) return 'free';
 
   const planType =
     typeof metadata.planType === 'string' ? metadata.planType : '';

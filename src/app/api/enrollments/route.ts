@@ -93,6 +93,8 @@ export async function POST(request: Request) {
         planType: planFinal,
         subscriptionStatus: 'active',
         subscriptionEndDate: formatDateToClerk(nuevaFecha),
+        // A granted plan is no longer the signup trial.
+        isTrial: false,
       });
     }
 

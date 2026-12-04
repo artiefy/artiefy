@@ -528,6 +528,8 @@ export async function POST(req: Request) {
           planType: normalizedPlanType,
           subscriptionStatus: 'active',
           subscriptionEndDate: formatDateToClerk(subscriptionEndDate),
+          // A granted plan is no longer the signup trial.
+          isTrial: false,
         },
       });
       console.log('LOG PARA SOSA SOBRE FECHA FIN: Clerk actualizado OK', {

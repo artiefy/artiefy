@@ -1,6 +1,10 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { count, eq } from 'drizzle-orm';
 
+import {
+  isOnSignupTrial,
+  parseSubscriptionEndDate,
+} from '~/lib/subscriptions/signupTrial';
 import { db } from '~/server/db';
 import { projects, users } from '~/server/db/schema';
 
@@ -38,9 +42,9 @@ const deny = (reason: ProjectCreationDenial): ProjectCreationAccess => ({
  * - Students need an active plan whose end date has not passed. The 5-day
  *   renewal window after expiry (see `checkSubscriptionStatus`) does NOT
  *   count: it only keeps the banner nagging.
- * - The signup trial (`isTrial` in Clerk metadata, see `grantSignupTrial`)
- *   is capped at `TRIAL_PROJECT_LIMIT` projects. A recorded purchase always
- *   wins over a stale `isTrial` flag, so a trial user who paid is not capped.
+ * - The signup trial (see `isOnSignupTrial`) is capped at
+ *   `TRIAL_PROJECT_LIMIT` projects. A recorded purchase, or a plan granted by
+ *   staff that ends past the trial window, wins over a stale `isTrial` flag.
  *
  * Clerk metadata is what the rest of the app gates on; the database only adds
  * the purchase record and the project count.
@@ -68,20 +72,10 @@ export async function getProjectCreationAccess(
   if (!status && !endDateValue) return deny('no-subscription');
   if (status !== 'active') return deny('expired');
 
-  if (endDateValue) {
-    // Stored both as ISO and as "yyyy-MM-dd HH:mm:ss" in Bogotá time (see
-    // `grantSignupTrial`); the latter carries no offset, so add Bogotá's.
-    const endDate = new Date(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(endDateValue)
-        ? `${endDateValue.replace(' ', 'T')}-05:00`
-        : endDateValue
-    );
-    if (!Number.isNaN(endDate.getTime()) && endDate.getTime() < Date.now()) {
-      return deny('expired');
-    }
-  }
+  const endDate = parseSubscriptionEndDate(endDateValue);
+  if (endDate && endDate.getTime() < Date.now()) return deny('expired');
 
-  if (metadata.isTrial === true) {
+  if (isOnSignupTrial(metadata, clerkUser.createdAt)) {
     const dbUser = await db.query.users.findFirst({
       where: eq(users.id, userId),
       columns: { purchaseDate: true },
