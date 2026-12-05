@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 
+import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 
 import { Button } from '~/components/educators/ui/button';
@@ -25,6 +26,34 @@ interface RespuestaArchivo {
 }
 
 const ITEMS_PER_PAGE = 6;
+
+// Entrega por enlace (URL externa) en vez de archivo subido a S3.
+const esEnlace = (r: RespuestaArchivo) =>
+  Boolean(
+    r.fileContent?.startsWith('http') &&
+    !r.fileContent.includes('amazonaws.com')
+  );
+
+// El archivo está en S3 (otro dominio, donde `download` no funciona): la ruta
+// lo entrega firmado como descarga o para verlo en el modal.
+const urlArchivo = (r: RespuestaArchivo, modo: 'ver' | 'descargar') =>
+  `/api/educadores/archivo-respuesta?${new URLSearchParams({
+    url: r.fileContent,
+    modo,
+    nombre: r.fileName,
+  }).toString()}`;
+
+const tipoVista = (r: RespuestaArchivo) => {
+  if (esEnlace(r)) return 'enlace';
+  const ext = (r.fileName || r.fileContent).split('?')[0]?.split('.').pop();
+  const e = (ext ?? '').toLowerCase();
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'].includes(e))
+    return 'imagen';
+  if (e === 'pdf') return 'pdf';
+  if (['mp4', 'webm', 'mov', 'm4v', 'ogg'].includes(e)) return 'video';
+  if (['mp3', 'wav', 'm4a', 'aac'].includes(e)) return 'audio';
+  return 'otro';
+};
 
 type PaginatedGridProps = {
   items: [string, RespuestaArchivo][];
@@ -115,6 +144,9 @@ export default function VerRespuestasArchivos({
   const [grades, setGrades] = useState<Record<string, string>>({});
   const [comments, setComments] = useState<Record<string, string>>({});
   const [searchFilter, setSearchFilter] = useState('');
+  // Respuesta abierta en el modal "Ver y calificar".
+  const [viendo, setViendo] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
 
   /**
    * Función para obtener las respuestas de los estudiantes desde la API.
@@ -260,9 +292,9 @@ export default function VerRespuestasArchivos({
    *
    * @param {string} key - La clave de la respuesta.
    */
-  const handleSubmitGrade = async (key: string) => {
+  const handleSubmitGrade = async (key: string): Promise<boolean> => {
     const grade = Number(grades[key]);
-    if (!isNaN(grade) && grade >= 0 && grade <= 5) {
+    if ((grades[key] ?? '').trim() !== '' && grade >= 0 && grade <= 5) {
       try {
         const keyParts = key.split(':');
         const questionId = keyParts[2];
@@ -281,6 +313,7 @@ export default function VerRespuestasArchivos({
           grade,
           key
         );
+        return true;
       } catch (error) {
         console.error('Error en handleSubmitGrade:', error);
         await fetchRespuestas();
@@ -288,11 +321,22 @@ export default function VerRespuestasArchivos({
           description:
             'No se pudo guardar la calificación. Intentando recargar los datos.',
         });
+        return false;
       }
     } else {
       toast('Error', {
         description: 'La calificación debe estar entre 0 y 5',
       });
+      return false;
+    }
+  };
+
+  const calificarDesdeModal = async (key: string) => {
+    setGuardando(true);
+    try {
+      if (await handleSubmitGrade(key)) setViendo(null);
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -302,22 +346,16 @@ export default function VerRespuestasArchivos({
    * @param {string} key - La clave de la respuesta.
    */
   const descargarArchivo = (key: string) => {
-    const fileUrl = respuestas[key]?.fileContent;
-    if (!fileUrl) {
+    const respuesta = respuestas[key];
+    if (!respuesta?.fileContent) {
       toast('Error', {
         description: 'No se encontró el archivo para esta respuesta.',
       });
       return;
     }
-
-    // Abrir directamente en una nueva pestaña o forzar descarga
-    const a = document.createElement('a');
-    a.href = fileUrl;
-    a.download = respuestas[key].fileName;
-    a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    // La ruta responde con Content-Disposition: attachment, así que el
+    // navegador descarga sin salir de la página.
+    window.location.href = urlArchivo(respuesta, 'descargar');
   };
 
   if (loading) return <div>Cargando respuestas...</div>;
@@ -385,31 +423,26 @@ export default function VerRespuestasArchivos({
             rounded-lg border border-slate-700/40 bg-slate-800/60 px-3 py-2
           "
         >
-          {respuesta.fileContent?.startsWith('http') &&
-          !respuesta.fileContent.includes('amazonaws.com') ? (
-            <p className="truncate text-sm">
-              <span className="text-slate-400">URL: </span>
-              <a
-                href={respuesta.fileContent}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  text-blue-400 underline decoration-blue-400/30
-                  underline-offset-2
-                  hover:text-blue-300 hover:decoration-blue-300
-                "
-              >
-                {respuesta.fileContent}
-              </a>
-            </p>
-          ) : (
-            <p className="truncate text-sm text-slate-300">
-              <span className="text-slate-400">Archivo: </span>
-              <span className="font-medium text-white">
-                {respuesta.fileName}
-              </span>
-            </p>
-          )}
+          {/* Al pulsar el archivo o el enlace se abre el modal de calificar. */}
+          <button
+            type="button"
+            onClick={() => setViendo(key)}
+            title="Ver y calificar"
+            className="block w-full truncate text-left text-sm"
+          >
+            <span className="text-slate-400">
+              {esEnlace(respuesta) ? 'URL: ' : 'Archivo: '}
+            </span>
+            <span
+              className="
+                font-medium text-blue-400 underline decoration-blue-400/30
+                underline-offset-2
+                hover:text-blue-300 hover:decoration-blue-300
+              "
+            >
+              {esEnlace(respuesta) ? respuesta.fileContent : respuesta.fileName}
+            </span>
+          </button>
         </div>
 
         {/* Comentario del docente */}
@@ -442,7 +475,7 @@ export default function VerRespuestasArchivos({
         <div
           className="
             flex flex-col gap-2
-            md:flex-row md:items-end
+            md:flex-row md:flex-wrap md:items-end
           "
         >
           <div className="flex-1">
@@ -481,8 +514,17 @@ export default function VerRespuestasArchivos({
           >
             {respuesta.status === 'calificado' ? 'Actualizar' : 'Calificar'}
           </Button>
-          {respuesta.fileContent?.startsWith('http') &&
-          !respuesta.fileContent.includes('amazonaws.com') ? (
+          <Button
+            type="button"
+            onClick={() => setViendo(key)}
+            className="
+              h-9 rounded-lg bg-cyan-600 px-4 text-sm text-white
+              hover:bg-cyan-700
+            "
+          >
+            Ver y calificar
+          </Button>
+          {esEnlace(respuesta) ? (
             <a
               href={respuesta.fileContent}
               target="_blank"
@@ -514,8 +556,205 @@ export default function VerRespuestasArchivos({
     </Card>
   );
 
+  const abierta = viendo ? respuestas[viendo] : undefined;
+  const vista = abierta ? tipoVista(abierta) : null;
+  const srcVista =
+    abierta && vista !== 'enlace' ? urlArchivo(abierta, 'ver') : '';
+
   return (
     <div>
+      {viendo &&
+        abierta &&
+        createPortal(
+          // En portal (body) para quedar sobre la barra y el menú del panel.
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Ver y calificar entrega"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm sm:p-8"
+            onClick={() => setViendo(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-900 shadow-2xl sm:h-[min(80dvh,720px)] sm:max-w-4xl sm:rounded-2xl sm:border sm:border-slate-700/60"
+            >
+              {/* Cabecera */}
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-700/60 px-4 py-3">
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-semibold text-white sm:text-lg">
+                    {abierta.userName && abierta.userName !== 'user'
+                      ? abierta.userName
+                      : `ID: ${abierta.userId}`}
+                  </h3>
+                  <p className="truncate text-xs text-slate-400">
+                    {new Date(abierta.submittedAt).toLocaleString()}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViendo(null)}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-2xl leading-none text-slate-300 hover:bg-slate-700 hover:text-white"
+                  aria-label="Cerrar"
+                >
+                  ×
+                </button>
+              </div>
+
+              {/* Vista previa + calificación: apiladas en celular, lado a
+                  lado desde tablet. La vista previa siempre cabe completa. */}
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+                <div className="relative h-[55dvh] shrink-0 bg-black/50 md:h-auto md:min-h-0 md:flex-1">
+                  {vista === 'imagen' && (
+                    <a
+                      href={srcVista}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Abrir en tamaño completo"
+                      className="absolute inset-2 flex items-center justify-center"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={srcVista}
+                        alt={abierta.fileName}
+                        className="size-full rounded-lg object-contain"
+                      />
+                    </a>
+                  )}
+                  {vista === 'pdf' && (
+                    <iframe
+                      src={srcVista}
+                      title={abierta.fileName}
+                      className="absolute inset-2 size-[calc(100%-1rem)] rounded-lg bg-white"
+                    />
+                  )}
+                  {vista === 'video' && (
+                    <video
+                      src={srcVista}
+                      controls
+                      className="absolute inset-2 size-[calc(100%-1rem)] rounded-lg object-contain"
+                    />
+                  )}
+                  {vista === 'audio' && (
+                    <div className="absolute inset-0 flex items-center justify-center p-6">
+                      <audio src={srcVista} controls className="w-full" />
+                    </div>
+                  )}
+                  {vista === 'enlace' && (
+                    <iframe
+                      src={abierta.fileContent}
+                      title="Enlace entregado"
+                      className="absolute inset-2 size-[calc(100%-1rem)] rounded-lg bg-white"
+                    />
+                  )}
+                  {vista === 'otro' && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                      <p className="text-sm text-slate-300">
+                        Este tipo de archivo no se puede mostrar aquí.
+                      </p>
+                      <Button
+                        type="button"
+                        onClick={() => descargarArchivo(viendo)}
+                        className="h-10 rounded-lg bg-slate-600 px-4 text-sm text-white hover:bg-slate-700"
+                      >
+                        Descargar para revisarlo
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Panel compacto: todo cabe sin scroll. */}
+                <div className="flex w-full shrink-0 flex-col gap-2.5 border-t border-slate-700/60 p-3 md:w-72 md:border-t-0 md:border-l">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-xs text-slate-400">
+                      {esEnlace(abierta) ? (
+                        <a
+                          href={abierta.fileContent}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={abierta.fileContent}
+                          className="text-blue-400 underline underline-offset-2 hover:text-blue-300"
+                        >
+                          Abrir enlace en otra pestaña
+                        </a>
+                      ) : (
+                        <span title={abierta.fileName}>{abierta.fileName}</span>
+                      )}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        abierta.grade !== null && abierta.grade > 0
+                          ? 'bg-green-500/20 text-green-400'
+                          : 'bg-yellow-500/20 text-yellow-400'
+                      }`}
+                    >
+                      {abierta.grade !== null && abierta.grade > 0
+                        ? `Actual: ${abierta.grade}/5`
+                        : 'Pendiente'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-300">
+                      Nota (0-5)
+                    </label>
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0-5"
+                      className="h-10 w-full rounded-lg border-slate-700/40 bg-slate-800/60 text-center text-lg font-semibold text-white placeholder:text-slate-500"
+                      value={grades[viendo] ?? ''}
+                      onChange={(e) =>
+                        handleGradeChange(viendo, e.target.value)
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void calificarDesdeModal(viendo);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-300">
+                      Comentario para el estudiante
+                    </label>
+                    <textarea
+                      rows={3}
+                      className="w-full resize-none rounded-lg border border-slate-700/40 bg-slate-800/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 focus:outline-none"
+                      value={comments[viendo] ?? ''}
+                      onChange={(e) =>
+                        handleCommentChange(viendo, e.target.value)
+                      }
+                      placeholder="Escribe un comentario..."
+                    />
+                  </div>
+
+                  <div className="mt-auto flex gap-2">
+                    <Button
+                      type="button"
+                      disabled={guardando}
+                      onClick={() => void calificarDesdeModal(viendo)}
+                      className="h-10 flex-1 rounded-lg bg-green-500 text-sm font-semibold text-white hover:bg-green-600"
+                    >
+                      {guardando
+                        ? 'Guardando…'
+                        : abierta.status === 'calificado'
+                          ? 'Actualizar nota'
+                          : 'Guardar nota'}
+                    </Button>
+                    {!esEnlace(abierta) && (
+                      <Button
+                        type="button"
+                        onClick={() => descargarArchivo(viendo)}
+                        className="h-10 rounded-lg bg-slate-700 px-3 text-sm text-white hover:bg-slate-600"
+                      >
+                        Descargar
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
       <h2 className="my-2 ml-4 text-xl font-semibold text-blue-600">
         Respuestas de los Estudiantes
       </h2>
