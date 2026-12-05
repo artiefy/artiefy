@@ -1437,9 +1437,12 @@ export default function EnrolledUsersPage() {
     [daysInMonthUTC]
   );
 
+  // El input muestra el valor en pesos ("$ 1.200.000"): los puntos son de
+  // miles, no decimales, así que solo se toman los dígitos. Antes "1.0000" se
+  // leía como 1 y el valor volvía a empezar al escribir.
   function fromCurrencyInput(v: string) {
-    const n = Number(v.replace(/[^\d.-]/g, ''));
-    return Number.isFinite(n) ? n : 0;
+    const digitos = v.replace(/\D/g, '');
+    return digitos ? parseInt(digitos, 10) : 0;
   }
 
   function handleCuotaChange(index: number, field: keyof Pago, value: string) {
