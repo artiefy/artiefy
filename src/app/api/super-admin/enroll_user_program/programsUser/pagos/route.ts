@@ -6,6 +6,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { db } from '~/server/db';
 import { pagos, users } from '~/server/db/schema';
+import { authorizeRole } from '~/server/utils/apiAuth';
 
 export const planPrices: Record<string, number> = {
   Pro: 20000,
@@ -138,6 +139,13 @@ const parseProgramId = (v: unknown): number | null => {
 
 // GET /api/super-admin/enroll_user_program/programsUser/pagos?userId=...&programId=...
 export async function GET(req: Request) {
+  const acceso = await authorizeRole(['admin', 'super-admin']);
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: 'No autorizado' },
+      { status: acceso.status }
+    );
+  }
   const url = new URL(req.url);
   const userId = url.searchParams.get('userId');
   const programId = parseProgramId(url.searchParams.get('programId'));
@@ -207,6 +215,13 @@ export async function GET(req: Request) {
 // POST /api/super-admin/enroll_user_program/programsUser/pagos
 // Body: { userId, programId, index, concepto, nro_pago, fecha, metodo, valor }
 export async function POST(req: Request) {
+  const acceso = await authorizeRole(['admin', 'super-admin']);
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: 'No autorizado' },
+      { status: acceso.status }
+    );
+  }
   try {
     const contentType = req.headers.get('content-type') ?? '';
 

@@ -853,6 +853,34 @@ function CustomFieldForm({
   );
 }
 
+// Fecha de una cuota ('YYYY-MM-DD') en formato colombiano. `new Date('2026-03-06')`
+// es medianoche UTC, que en Colombia (UTC-5) cae el día anterior: la factura
+// mostraba un día menos que lo guardado.
+function fechaColombia(
+  valor: string | number | Date | null | undefined,
+  opciones?: Intl.DateTimeFormatOptions
+): string {
+  if (!valor) return '';
+  let d: Date;
+  if (typeof valor === 'number') {
+    d = new Date(valor);
+  } else if (valor instanceof Date) {
+    d = new Date(
+      valor.getUTCFullYear(),
+      valor.getUTCMonth(),
+      valor.getUTCDate()
+    );
+  } else {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+    d = m
+      ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+      : new Date(valor);
+  }
+  return Number.isNaN(d.getTime())
+    ? ''
+    : d.toLocaleDateString('es-CO', opciones);
+}
+
 export default function EnrolledUsersPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [availableCourses, setAvailableCourses] = useState<Course[]>([]);
@@ -877,6 +905,10 @@ export default function EnrolledUsersPage() {
   const [isLoading, setIsLoading] = useState(true);
   // PASO 2: set de índices de filas de cuota que están guardando (por índice de cuota)
   const [savingRows, setSavingRows] = useState<Set<number>>(new Set());
+  // Cuotas tal como están guardadas: lo que difiera en editablePagos son
+  // cambios sin guardar (fechas, método, valor).
+  const [pagosBase, setPagosBase] = useState<Pago[]>([]);
+  const [guardandoTodo, setGuardandoTodo] = useState(false);
 
   // ✅ Estados para WhatsApp separado (como en super-admin/page.tsx)
   const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
@@ -1181,18 +1213,10 @@ export default function EnrolledUsersPage() {
         <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">${row.concepto ?? `Cuota ${cuotaNum}`}</td>
         <td style="border:1px solid black; padding:6px; color:black; text-align:center; overflow:hidden; word-break:break-word;">${row.nro_pago ?? row.nroPago ?? cuotaNum}</td>
         <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">
-          ${
-            row.fechaPrograma
-              ? new Date(row.fechaPrograma).toLocaleDateString('es-CO')
-              : '-'
-          }
+          ${row.fechaPrograma ? fechaColombia(row.fechaPrograma) : '-'}
         </td>
         <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">
-          ${
-            row.fechaRealPago
-              ? new Date(row.fechaRealPago).toLocaleDateString('es-CO')
-              : '-'
-          }
+          ${row.fechaRealPago ? fechaColombia(row.fechaRealPago) : '-'}
         </td>
         <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">${row.metodo ?? '-'}</td>
         <td style="border:1px solid black; padding:6px; color:black; text-align:right; overflow:hidden; word-break:break-word;">${formatCOP(valor)}</td>
@@ -1217,18 +1241,10 @@ export default function EnrolledUsersPage() {
         <td style="border:1px solid black; padding:6px; font-weight:bold; color:black; overflow:hidden; word-break:break-word;">${row.concepto ?? label}</td>
         <td style="border:1px solid black; padding:6px; color:black; text-align:center; overflow:hidden; word-break:break-word;">${idxBase + 1}</td>
           <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">
-            ${
-              row.fechaPrograma
-                ? new Date(row.fechaPrograma).toLocaleDateString('es-CO')
-                : '-'
-            }
+            ${row.fechaPrograma ? fechaColombia(row.fechaPrograma) : '-'}
           </td>
           <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">
-            ${
-              row.fechaRealPago
-                ? new Date(row.fechaRealPago).toLocaleDateString('es-CO')
-                : '-'
-            }
+            ${row.fechaRealPago ? fechaColombia(row.fechaRealPago) : '-'}
           </td>
           <td style="border:1px solid black; padding:6px; color:black; overflow:hidden; word-break:break-word;">${row.metodo ?? '-'}</td>
           <td style="border:1px solid black; padding:6px; color:black; text-align:right; overflow:hidden; word-break:break-word;">${formatCOP(valor)}</td>
@@ -1518,27 +1534,35 @@ export default function EnrolledUsersPage() {
     });
   }
 
-  async function savePagoRow(index: number) {
+  // silencioso: lo usa "Guardar todo" (sin alertas ni recarga por fila).
+  async function savePagoRow(
+    index: number,
+    silencioso = false
+  ): Promise<boolean> {
     if (!carteraUserId) {
-      alert('Falta userId');
-      return;
+      if (!silencioso) alert('Falta userId');
+      return false;
     }
-
-    // PASO 2: marcar la fila como guardando
-    setSavingRows((prev) => new Set(prev).add(index));
 
     const row = editablePagos[index] ?? {};
     const fechaStr = toISODateLike(row.fechaPrograma);
     const fechaRealPagoStr = toISODateLike(row.fechaRealPago);
 
     if (!fechaStr) {
-      alert('La fecha es obligatoria para guardar.');
-      return;
+      // Antes la fila quedaba en "Guardando…" para siempre.
+      if (!silencioso)
+        alert('La fecha programada es obligatoria para guardar.');
+      return false;
     }
 
+    // PASO 2: marcar la fila como guardando
+    setSavingRows((prev) => new Set(prev).add(index));
+
     const especial = isEspecialIndex(index);
+    // `||`: un concepto vacío también usa el nombre por defecto (con `??` se
+    // guardaba vacío).
     const concepto =
-      (row.concepto && String(row.concepto).trim()) ??
+      (row.concepto && String(row.concepto).trim()) ||
       (especial ? labelForIndex(index) : `Cuota ${index + 1}`);
     const nro_pago = Number(
       row.nro_pago ??
@@ -1571,8 +1595,8 @@ export default function EnrolledUsersPage() {
       if (!res.ok) {
         const data: unknown = await res.json().catch(() => ({}));
         const msg = isErrorResponse(data) ? data.error : 'No se pudo guardar.';
-        alert(msg);
-        return;
+        if (!silencioso) alert(msg);
+        return false;
       }
 
       const saveData: unknown = await res.json().catch(() => ({}));
@@ -1594,6 +1618,8 @@ export default function EnrolledUsersPage() {
         )
       );
 
+      if (silencioso) return true;
+
       // 👇 CAMBIO: Guardar el estado actual de fechas autocompletadas
       const currentFechas = editablePagos.map((p) => p.fechaPrograma);
 
@@ -1613,11 +1639,21 @@ export default function EnrolledUsersPage() {
         return p;
       });
 
-      setEditablePagos(pagosMerged);
+      // Solo esta fila pasa a "guardada"; las demás conservan sus cambios.
+      setPagosBase((prev) => {
+        const next = [...prev];
+        next[index] = pagosMerged[index] ?? {};
+        return next;
+      });
+      setEditablePagos((prev) =>
+        prev.map((p, i) => (i === index ? (pagosMerged[i] ?? p) : p))
+      );
       alert('✅ Guardado');
+      return true;
     } catch (e) {
       console.error(e);
-      alert('Error de red al guardar.');
+      if (!silencioso) alert('Error de red al guardar.');
+      return false;
     } finally {
       // PASO 2: quitar la fila del set de guardando
       setSavingRows((prev) => {
@@ -1627,14 +1663,36 @@ export default function EnrolledUsersPage() {
       });
     }
   }
+  // Guarda la cuota (crea o actualiza) antes de subirle un comprobante.
+  const asegurarCuotaGuardada = async (index: number) => {
+    if (!toISODateLike(editablePagos[index]?.fechaPrograma)) {
+      alert(
+        'Pon la fecha programada de la cuota antes de subir el comprobante.'
+      );
+      return false;
+    }
+    const ok = await savePagoRow(index, true);
+    if (!ok)
+      alert('No se pudo guardar la cuota antes de subir el comprobante.');
+    return ok;
+  };
   const onReceiptChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
-    if (
-      !f ||
-      pendingRowForReceipt === null ||
-      !carteraUserId ||
-      !currentProgramId
-    ) {
+    if (!f || pendingRowForReceipt === null || !carteraUserId) {
+      e.target.value = '';
+      return;
+    }
+    if (!currentProgramId) {
+      // Antes se cancelaba sin decir nada.
+      alert(
+        'Este estudiante no tiene programa: no se puede subir el comprobante.'
+      );
+      e.target.value = '';
+      return;
+    }
+    // El comprobante va a una cuota que exista: se guarda antes (si no, el
+    // servidor respondía "No existe esa cuota").
+    if (!(await asegurarCuotaGuardada(pendingRowForReceipt))) {
       e.target.value = '';
       return;
     }
@@ -1665,7 +1723,11 @@ export default function EnrolledUsersPage() {
         carteraUserId,
         String(currentProgramId)
       );
-      setEditablePagos(mapPagosToEditable(pagosRefrescados));
+      {
+        const base = mapPagosToEditable(pagosRefrescados);
+        setPagosBase(base);
+        setEditablePagos(base);
+      }
       alert('✅ Comprobante subido');
     } catch (err) {
       console.error(err);
@@ -2028,6 +2090,24 @@ export default function EnrolledUsersPage() {
   const cuotasPagadasCartera = editablePagos
     .slice(0, 12)
     .filter((p) => Number(p?.valor ?? 0) > 0).length;
+  // Valor a pagar por cuota (programa ÷ 12) y la próxima cuota con saldo.
+  const valorCuotaCartera = price > 0 ? Math.round(price / 12) : 0;
+  const restanteCartera = Math.max(price - pagadoCuotasCartera, 0);
+  const proximaCuotaCartera = (() => {
+    if (valorCuotaCartera <= 0 || restanteCartera <= 0) return null;
+    for (let i = 0; i < 12; i++) {
+      const p = editablePagos[i];
+      const pagado = Number(p?.valor ?? 0) || 0;
+      if (pagado < valorCuotaCartera) {
+        return {
+          numero: i + 1,
+          fecha: p?.fechaPrograma as string | Date | null | undefined,
+          valor: Math.min(valorCuotaCartera - pagado, restanteCartera),
+        };
+      }
+    }
+    return null;
+  })();
   const avanceCartera =
     price > 0
       ? Math.min(100, Math.round((pagadoCuotasCartera / price) * 100))
@@ -2455,8 +2535,6 @@ export default function EnrolledUsersPage() {
   const [carteraReceiptUploadDragOver, setCarteraReceiptUploadDragOver] =
     useState(false);
   const fileInputPagoRef = useRef<HTMLInputElement>(null);
-  const existingRecord = Boolean(carteraInfo?.programaPrice); // true si ya hay precio guardado
-  const userId = currentUser?.id; // o currentUser?.document si prefieres
   // El programa que se está viendo en la cartera (o el primero).
   const programaId = currentProgramId ?? userPrograms?.[0]?.id;
   const tituloPrograma = (id: string | null | undefined) =>
@@ -2500,13 +2578,90 @@ export default function EnrolledUsersPage() {
     setBulkSelectOpen(false);
   };
 
+  // Cuotas con cambios sin guardar (comparadas con lo guardado).
+  const claveCuota = (p?: Pago) =>
+    [
+      toISODateLike(p?.fechaPrograma),
+      toISODateLike(p?.fechaRealPago),
+      p?.metodo ?? '',
+      Number(p?.valor ?? 0) || 0,
+    ].join('|');
+  const cuotasSinGuardar = editablePagos
+    .map((p, i) => (claveCuota(p) !== claveCuota(pagosBase[i]) ? i : -1))
+    .filter((i) => i >= 0);
+  const nombreCuota = (i: number) =>
+    isEspecialIndex(i) ? labelForIndex(i) : `Cuota ${i + 1}`;
+
+  // Guarda de una vez todas las cuotas cambiadas (antes había que pulsar el
+  // "Guardar" de cada fila, que queda escondido a la derecha de la tabla).
+  const guardarTodasLasCuotas = async () => {
+    if (!carteraUserId || cuotasSinGuardar.length === 0) return;
+    setGuardandoTodo(true);
+    const fallidas: number[] = [];
+    try {
+      for (const i of cuotasSinGuardar) {
+        if (!(await savePagoRow(i, true))) fallidas.push(i);
+      }
+      const refrescados = mapPagosToEditable(
+        await fetchPagosUsuarioPrograma(carteraUserId, String(currentProgramId))
+      );
+      const guardadas = new Set(
+        cuotasSinGuardar.filter((i) => !fallidas.includes(i))
+      );
+      // Las guardadas toman lo del servidor; el resto queda como estaba.
+      setPagosBase((prev) =>
+        prev.map((p, i) => (guardadas.has(i) ? (refrescados[i] ?? p) : p))
+      );
+      setEditablePagos((prev) =>
+        prev.map((p, i) => (guardadas.has(i) ? (refrescados[i] ?? p) : p))
+      );
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setGuardandoTodo(false);
+    }
+    if (fallidas.length > 0) {
+      alert(
+        `No se pudieron guardar: ${fallidas.map(nombreCuota).join(', ')}. Revisa que tengan fecha programada.`
+      );
+    } else {
+      alert('✅ Cambios guardados');
+    }
+  };
+
+  const cerrarCartera = () => {
+    if (
+      cuotasSinGuardar.length > 0 &&
+      !confirm(
+        `Hay ${cuotasSinGuardar.length} cuota(s) con cambios sin guardar. ¿Cerrar sin guardar?`
+      )
+    ) {
+      return;
+    }
+    setShowCarteraModal(false);
+  };
+
   const handleSavePrice = async () => {
-    // Guardamos en backend
-    await fetch('/api/super-admin/teams/price_program', {
-      method: existingRecord ? 'PUT' : 'POST',
+    // Valor del programa del estudiante de la cartera. Antes fallaba en
+    // silencio (sin programa, o error del servidor) y el "Restante" seguía
+    // calculándose contra 1.800.000 sin que nadie lo notara.
+    if (!carteraUserId) return;
+    if (!programaId) {
+      alert(
+        'Este estudiante no tiene programa: no se puede guardar el valor del programa.'
+      );
+      return;
+    }
+    const res = await fetch('/api/super-admin/teams/price_program', {
+      method: 'PUT', // crea o actualiza
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, programaId, price }),
-    });
+      body: JSON.stringify({
+        userId: carteraUserId,
+        programaId: Number(programaId),
+        price,
+      }),
+    }).catch(() => null);
+    if (!res?.ok) alert('No se pudo guardar el valor del programa.');
   };
 
   async function fetchUserPrograms(userId: string) {
@@ -2631,7 +2786,11 @@ export default function EnrolledUsersPage() {
         });
 
         // Mapea y muestra las cuotas reales
-        setEditablePagos(mapPagosToEditable(pagosUsuarioPrograma));
+        {
+          const base = mapPagosToEditable(pagosUsuarioPrograma);
+          setPagosBase(base);
+          setEditablePagos(base);
+        }
         // 👇 NUEVO: actualizar el chip en la lista también cuando NO hay programa
         setStudents((prev) =>
           prev.map((s) =>
@@ -2773,7 +2932,7 @@ export default function EnrolledUsersPage() {
         planType: undefined, // opcional
       });
 
-      setEditablePagos(() => {
+      {
         const norm = mapPagosToEditable(pagosUsuarioPrograma);
 
         let baseIndex = norm.findIndex(
@@ -2801,8 +2960,11 @@ export default function EnrolledUsersPage() {
           return r; // especiales intactos
         });
 
-        return next;
-      });
+        // La base incluye las fechas autocompletadas al abrir: solo cuenta
+        // como "sin guardar" lo que la persona cambie.
+        setPagosBase(next);
+        setEditablePagos(next);
+      }
 
       // Abrir modal
       setShowCarteraModal(true);
@@ -7136,7 +7298,7 @@ export default function EnrolledUsersPage() {
                       Detalle de pagos
                     </h4>
                     <div className="w-full space-y-2 sm:w-auto sm:min-w-[440px]">
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         <div className="rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                           <p className="text-[10px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
                             Programa
@@ -7153,12 +7315,20 @@ export default function EnrolledUsersPage() {
                             {formatCOP(pagadoCuotasCartera)}
                           </p>
                         </div>
+                        <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 dark:border-cyan-800/60 dark:bg-cyan-900/20">
+                          <p className="text-[10px] font-medium tracking-wide text-cyan-700 uppercase dark:text-cyan-400">
+                            Valor cuota
+                          </p>
+                          <p className="text-sm font-bold text-cyan-700 tabular-nums dark:text-cyan-300">
+                            {formatCOP(valorCuotaCartera)}
+                          </p>
+                        </div>
                         <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 dark:border-red-800/60 dark:bg-red-900/20">
                           <p className="text-[10px] font-medium tracking-wide text-red-600 uppercase dark:text-red-400">
                             Restante
                           </p>
                           <p className="text-sm font-bold text-red-600 tabular-nums dark:text-red-400">
-                            {formatCOP(price - pagadoCuotasCartera)}
+                            {formatCOP(restanteCartera)}
                           </p>
                         </div>
                       </div>
@@ -7173,6 +7343,24 @@ export default function EnrolledUsersPage() {
                           {cuotasPagadasCartera} de 12 cuotas · {avanceCartera}%
                         </span>
                       </div>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">
+                        {proximaCuotaCartera ? (
+                          <>
+                            Por pagar ahora:{' '}
+                            <strong className="text-gray-900 tabular-nums dark:text-white">
+                              Cuota {proximaCuotaCartera.numero} ·{' '}
+                              {formatCOP(proximaCuotaCartera.valor)}
+                            </strong>
+                            {proximaCuotaCartera.fecha
+                              ? ` · vence ${fechaColombia(proximaCuotaCartera.fecha)}`
+                              : ''}
+                          </>
+                        ) : price > 0 && restanteCartera <= 0 ? (
+                          <strong className="text-emerald-600 dark:text-emerald-400">
+                            Programa pagado completo
+                          </strong>
+                        ) : null}
+                      </p>
                     </div>
                   </div>
                   <div className="scroll-cartera -mx-3 overflow-x-auto bg-white px-3 sm:mx-0 sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-gray-200 sm:px-0 sm:shadow-sm dark:bg-gray-800 dark:sm:border-gray-700">
@@ -7343,8 +7531,8 @@ export default function EnrolledUsersPage() {
                               <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
                                 <div
                                   className="
-                                  flex flex-col items-end gap-1
-                                  sm:flex-row sm:items-center sm:justify-end
+                                  flex flex-col items-end
+                                  gap-1
                                 "
                                 >
                                   <input
@@ -7360,6 +7548,14 @@ export default function EnrolledUsersPage() {
                                     }
                                     className="h-8 w-24 rounded-lg border border-transparent bg-transparent px-2 text-right text-xs text-gray-900 tabular-nums [color-scheme:light] transition outline-none hover:border-gray-200 hover:bg-white focus:border-cyan-500 focus:bg-white focus:ring-2 focus:ring-cyan-500/20 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-gray-600 dark:hover:bg-gray-900 dark:focus:bg-gray-900"
                                   />
+                                  {valorCuotaCartera > 0 && (
+                                    <span
+                                      className="text-[10px] whitespace-nowrap text-gray-400 tabular-nums dark:text-gray-500"
+                                      title="Valor a pagar en esta cuota (programa ÷ 12)"
+                                    >
+                                      de {formatCOP(valorCuotaCartera)}
+                                    </span>
+                                  )}
                                 </div>
                               </td>
 
@@ -7647,9 +7843,14 @@ export default function EnrolledUsersPage() {
                                             carteraUserId!,
                                             String(currentProgramId)
                                           );
-                                        setEditablePagos(
-                                          mapPagosToEditable(pagosRefrescados)
-                                        );
+                                        {
+                                          const base =
+                                            mapPagosToEditable(
+                                              pagosRefrescados
+                                            );
+                                          setPagosBase(base);
+                                          setEditablePagos(base);
+                                        }
                                         alert('✅ Comprobante verificado');
                                       }}
                                       className="inline-flex h-7 items-center gap-1 rounded-lg bg-amber-500 px-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600 focus:ring-2 focus:ring-amber-400/60 focus:outline-none"
@@ -8398,9 +8599,7 @@ export default function EnrolledUsersPage() {
                                 }}
                               >
                                 {row.fechaPrograma
-                                  ? new Date(
-                                      row.fechaPrograma
-                                    ).toLocaleDateString('es-CO')
+                                  ? fechaColombia(row.fechaPrograma)
                                   : '-'}
                               </td>
                               <td
@@ -8412,9 +8611,9 @@ export default function EnrolledUsersPage() {
                                 }}
                               >
                                 {row.fechaRealPago
-                                  ? new Date(
+                                  ? fechaColombia(
                                       row.fechaRealPago as string | Date
-                                    ).toLocaleDateString('es-CO')
+                                    )
                                   : '-'}
                               </td>
                               <td
@@ -8490,9 +8689,9 @@ export default function EnrolledUsersPage() {
                                 }}
                               >
                                 {row.fechaPrograma
-                                  ? new Date(
+                                  ? fechaColombia(
                                       row.fechaPrograma as string | Date
-                                    ).toLocaleDateString('es-CO')
+                                    )
                                   : '-'}
                               </td>
                               <td
@@ -8504,9 +8703,9 @@ export default function EnrolledUsersPage() {
                                 }}
                               >
                                 {row.fechaRealPago
-                                  ? new Date(
+                                  ? fechaColombia(
                                       row.fechaRealPago as string | Date
-                                    ).toLocaleDateString('es-CO')
+                                    )
                                   : '-'}
                               </td>
                               <td
@@ -8587,6 +8786,24 @@ export default function EnrolledUsersPage() {
                   </div>
                 </div>
               </div>
+              {/* Cambios sin guardar: siempre visible encima de los botones. */}
+              {cuotasSinGuardar.length > 0 && (
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-amber-200 bg-amber-50 px-3 py-2 sm:px-6 dark:border-amber-800 dark:bg-amber-950/40">
+                  <p className="text-xs font-medium text-amber-800 sm:text-sm dark:text-amber-200">
+                    Cambios sin guardar en:{' '}
+                    {cuotasSinGuardar.map(nombreCuota).join(', ')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void guardarTodasLasCuotas()}
+                    disabled={guardandoTodo}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-60"
+                  >
+                    {guardandoTodo ? 'Guardando…' : '💾 Guardar cambios'}
+                  </button>
+                </div>
+              )}
+
               {/* FOOTER / BOTONES */}
               <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-gray-200 bg-white/95 p-3 backdrop-blur sm:flex sm:justify-end sm:gap-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800/95">
                 <button
@@ -8850,7 +9067,7 @@ export default function EnrolledUsersPage() {
                 </button>
 
                 <button
-                  onClick={() => setShowCarteraModal(false)}
+                  onClick={cerrarCartera}
                   className="
                     w-full rounded-xl bg-gray-900 px-3 py-2.5 text-sm font-semibold
                     text-white transition
@@ -8996,14 +9213,15 @@ export default function EnrolledUsersPage() {
                           "
                         >
                           {editablePagos[pendingRowForReceipt].fechaPrograma
-                            ? new Date(
+                            ? fechaColombia(
                                 editablePagos[pendingRowForReceipt]
-                                  .fechaPrograma as string | Date
-                              ).toLocaleDateString('es-CO', {
-                                year: 'numeric',
-                                month: '2-digit',
-                                day: '2-digit',
-                              })
+                                  .fechaPrograma as string | Date,
+                                {
+                                  year: 'numeric',
+                                  month: '2-digit',
+                                  day: '2-digit',
+                                }
+                              )
                             : '—'}
                         </p>
                       </div>
@@ -9203,6 +9421,9 @@ export default function EnrolledUsersPage() {
                   onClick={async () => {
                     if (!receiptUploadFile || pendingRowForReceipt === null)
                       return;
+                    // La cuota debe existir antes de subirle el comprobante.
+                    if (!(await asegurarCuotaGuardada(pendingRowForReceipt)))
+                      return;
 
                     try {
                       const fd = new FormData();
@@ -9233,7 +9454,11 @@ export default function EnrolledUsersPage() {
                         carteraUserId ?? '',
                         String(currentProgramId ?? '')
                       );
-                      setEditablePagos(mapPagosToEditable(pagosRefrescados));
+                      {
+                        const base = mapPagosToEditable(pagosRefrescados);
+                        setPagosBase(base);
+                        setEditablePagos(base);
+                      }
                       alert('✅ ¡Comprobante subido exitosamente!');
 
                       setShowReceiptUploadModal(false);
