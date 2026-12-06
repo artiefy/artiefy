@@ -24,7 +24,11 @@ import {
   useEstudiantesAcademia,
 } from './seccion/comun';
 import { SelectorCuentas } from './seccion/GruposAcademia';
-import { FormularioPrograma } from './seccion/ProgramasAcademia';
+import {
+  type EstadoPrograma,
+  FormularioPrograma,
+  type TipoPrograma,
+} from './seccion/ProgramasAcademia';
 
 import type { Route } from 'next';
 
@@ -39,6 +43,12 @@ interface Detalle {
     title: string;
     description: string | null;
     isActive: boolean;
+    nombreCertificado: string | null;
+    tipo: TipoPrograma;
+    horas: number | null;
+    registroEtdh: string | null;
+    tipoCertificado: string | null;
+    estado: EstadoPrograma;
     createdAt: string;
   };
   materias: {
@@ -47,6 +57,7 @@ interface Detalle {
     coverImageKey: string | null;
     isActive: boolean;
     educador: string | null;
+    horas: number | null;
     clases: number;
     estudiantes: number;
   }[];
@@ -290,11 +301,12 @@ export function ProgramaDetalleAcademia({
         <FormularioPrograma
           api={`/api/academia/${slug}/programas`}
           programa={{
-            id: programa.id,
-            title: programa.title,
-            description: programa.description,
-            isActive: programa.isActive,
-            cursos: materias.map((m) => ({ id: m.id, title: m.title })),
+            ...programa,
+            cursos: materias.map((m) => ({
+              id: m.id,
+              title: m.title,
+              horas: m.horas,
+            })),
           }}
           cursos={cursos}
           onClose={() => setEditando(false)}

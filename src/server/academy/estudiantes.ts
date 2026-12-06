@@ -17,6 +17,7 @@ import {
 import { withRetry } from '~/server/db/withRetry';
 
 import { ErrorAcademia } from './academias';
+import { verificarCupos } from './grupos';
 
 import 'server-only';
 
@@ -384,11 +385,17 @@ export async function cambiarGruposDeEstudiante(
   const [valido] = await estudiantesValidos(academyId, [userId]);
   if (!valido) throw new ErrorAcademia('El estudiante no es de esta academia.');
   const propios = await db
-    .select({ id: academyGrupos.id, courseId: academyGrupos.courseId })
+    .select({
+      id: academyGrupos.id,
+      nombre: academyGrupos.nombre,
+      courseId: academyGrupos.courseId,
+      cupo: academyGrupos.cupo,
+    })
     .from(academyGrupos)
     .where(eq(academyGrupos.academyId, academyId));
   const idsAcademia = propios.map((g) => g.id);
   const elegidos = propios.filter((g) => grupoIds.includes(g.id));
+  await verificarCupos(elegidos, userId);
 
   if (idsAcademia.length > 0) {
     await db

@@ -259,6 +259,21 @@ export function useEstudiantesAcademia(slug: string) {
     .map((u) => ({ id: u.userId, name: u.name ?? u.email, email: u.email }));
 }
 
+/** Educadores de la academia (para asignarlos a grupos). */
+export function useEducadoresAcademia(slug: string) {
+  const { data } = useDatosAcademia<{
+    usuarios: {
+      userId: string;
+      name: string | null;
+      email: string;
+      role: string;
+    }[];
+  }>(`/api/academia/${slug}/usuarios`);
+  return (data?.usuarios ?? [])
+    .filter((u) => u.role === 'educador')
+    .map((u) => ({ id: u.userId, name: u.name ?? u.email, email: u.email }));
+}
+
 /**
  * Encabezado con borde en degradado, el mismo de las pantallas de super-admin
  * de Artiefy ("Tickets de Soporte", "Gestión de Cursos"…), con la marca.

@@ -26,21 +26,45 @@ import {
   Modal,
   useCursosAcademia,
   useDatosAcademia,
+  useEducadoresAcademia,
   useEstudiantesAcademia,
 } from './comun';
 
 import type { Route } from 'next';
 
 // Grupos de la academia: tarjetas con su curso y estudiantes; crear/editar en
-// un modal (nombre, curso y selección de estudiantes).
+// un modal (nombre, curso, educador, modalidad, horario, salón o enlace,
+// periodo, cupo y selección de estudiantes).
 
 interface Grupo {
   id: number;
   nombre: string;
   courseId: number | null;
   curso: string | null;
+  educadorId: string | null;
+  modalidad: 'presencial' | 'virtual' | 'mixta' | null;
+  horario: string | null;
+  lugar: string | null;
+  cupo: number | null;
+  fechaInicio: string | null;
+  fechaFin: string | null;
   estudiantes: { userId: string; name: string | null; email: string | null }[];
 }
+
+const MODALIDADES = [
+  ['presencial', 'Presencial'],
+  ['virtual', 'Virtual'],
+  ['mixta', 'Mixta'],
+] as const;
+
+const fechaCorta = (f: string) => {
+  const [a, m, d] = f.split('-').map(Number);
+  return new Date(a!, (m ?? 1) - 1, d ?? 1).toLocaleDateString('es-CO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+};
 
 export function GruposAcademia({ slug }: { slug: string }) {
   const api = `/api/academia/${slug}/grupos`;
@@ -49,6 +73,7 @@ export function GruposAcademia({ slug }: { slug: string }) {
   }>(api);
   const cursos = useCursosAcademia(slug);
   const estudiantes = useEstudiantesAcademia(slug);
+  const educadores = useEducadoresAcademia(slug);
   const [editando, setEditando] = useState<Grupo | null>();
   const [borrando, setBorrando] = useState<Grupo | null>(null);
   const [busqueda, setBusqueda] = useState('');
@@ -208,12 +233,38 @@ export function GruposAcademia({ slug }: { slug: string }) {
                 </h3>
                 <p className="mt-0.5 text-xs text-white/45">
                   {g.curso ?? 'Sin curso'}
+                  {g.educadorId &&
+                    ` · ${educadores.find((e) => e.id === g.educadorId)?.name ?? 'Educador'}`}
                 </p>
+                {(g.horario ?? g.fechaInicio) && (
+                  <p className="mt-0.5 text-xs text-white/45">
+                    {[
+                      g.horario,
+                      g.fechaInicio &&
+                        `${fechaCorta(g.fechaInicio)}${g.fechaFin ? ` – ${fechaCorta(g.fechaFin)}` : ''}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 text-xs text-white/50">
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs ${
+                      g.cupo != null && g.estudiantes.length >= g.cupo
+                        ? 'text-amber-300'
+                        : 'text-white/50'
+                    }`}
+                    title={g.cupo != null ? 'Estudiantes / cupo' : undefined}
+                  >
                     <Users className="size-3.5" />
                     {g.estudiantes.length}
+                    {g.cupo != null && ` / ${g.cupo}`}
                   </span>
+                  {g.modalidad && (
+                    <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] text-white/60">
+                      {MODALIDADES.find(([v]) => v === g.modalidad)?.[1]}
+                    </span>
+                  )}
                   {g.curso && (
                     <span className="rounded-full border border-[var(--ac-primario)]/30 bg-[var(--ac-primario)]/10 px-2 py-0.5 text-[11px] text-[var(--ac-primario)]">
                       {g.curso}
@@ -238,6 +289,7 @@ export function GruposAcademia({ slug }: { slug: string }) {
           grupo={editando}
           cursos={cursos}
           estudiantes={estudiantes}
+          educadores={educadores}
           onClose={() => setEditando(undefined)}
           onSaved={async () => {
             setEditando(undefined);
@@ -343,6 +395,7 @@ function FormularioGrupo({
   grupo,
   cursos,
   estudiantes,
+  educadores,
   onClose,
   onSaved,
 }: {
@@ -350,9 +403,19 @@ function FormularioGrupo({
   grupo: Grupo | null;
   cursos: { id: number; title: string }[];
   estudiantes: { id: string; name: string; email: string }[];
+  educadores: { id: string; name: string; email: string }[];
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
+  const [educadorId, setEducadorId] = useState(grupo?.educadorId ?? '');
+  const [modalidad, setModalidad] = useState<string>(grupo?.modalidad ?? '');
+  const [horario, setHorario] = useState(grupo?.horario ?? '');
+  const [lugar, setLugar] = useState(grupo?.lugar ?? '');
+  const [cupo, setCupo] = useState(
+    grupo?.cupo != null ? String(grupo.cupo) : ''
+  );
+  const [fechaInicio, setFechaInicio] = useState(grupo?.fechaInicio ?? '');
+  const [fechaFin, setFechaFin] = useState(grupo?.fechaFin ?? '');
   const [nombre, setNombre] = useState(grupo?.nombre ?? '');
   const [courseId, setCourseId] = useState<string>(
     grupo?.courseId != null ? String(grupo.courseId) : ''
@@ -368,7 +431,18 @@ function FormularioGrupo({
       await enviar(
         grupo ? `${api}/${grupo.id}` : api,
         grupo ? 'PATCH' : 'POST',
-        { nombre, courseId: courseId || null, userIds }
+        {
+          nombre,
+          courseId: courseId || null,
+          educadorId: educadorId || null,
+          modalidad: modalidad || null,
+          horario,
+          lugar,
+          cupo: cupo || null,
+          fechaInicio: fechaInicio || null,
+          fechaFin: fechaFin || null,
+          userIds,
+        }
       );
       toast.success(grupo ? 'Grupo actualizado' : 'Grupo creado');
       await onSaved();
@@ -412,8 +486,113 @@ function FormularioGrupo({
             </span>
           )}
         </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className={estilos.etiqueta}>Educador</span>
+            <select
+              value={educadorId}
+              onChange={(e) => setEducadorId(e.target.value)}
+              className={estilos.campo}
+            >
+              <option value="" className="bg-[var(--ac-fondo)]">
+                Sin educador
+              </option>
+              {educadores.map((e) => (
+                <option
+                  key={e.id}
+                  value={e.id}
+                  className="bg-[var(--ac-fondo)]"
+                >
+                  {e.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className={estilos.etiqueta}>Modalidad</span>
+            <select
+              value={modalidad}
+              onChange={(e) => setModalidad(e.target.value)}
+              className={estilos.campo}
+            >
+              <option value="" className="bg-[var(--ac-fondo)]">
+                Sin definir
+              </option>
+              {MODALIDADES.map(([v, t]) => (
+                <option key={v} value={v} className="bg-[var(--ac-fondo)]">
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className={estilos.etiqueta}>Horario</span>
+            <input
+              value={horario}
+              onChange={(e) => setHorario(e.target.value)}
+              placeholder="Sábados 7:30 a. m. – 1:00 p. m."
+              className={estilos.campo}
+            />
+          </label>
+          <label className="block">
+            <span className={estilos.etiqueta}>
+              {modalidad === 'virtual' ? 'Enlace de clase' : 'Salón o enlace'}
+            </span>
+            <input
+              value={lugar}
+              onChange={(e) => setLugar(e.target.value)}
+              placeholder={
+                modalidad === 'virtual' ? 'https://meet…' : 'Salón 204'
+              }
+              className={estilos.campo}
+            />
+          </label>
+          <label className="block">
+            <span className={estilos.etiqueta}>Inicio</span>
+            <input
+              type="date"
+              value={fechaInicio}
+              onChange={(e) => setFechaInicio(e.target.value)}
+              className={estilos.campo}
+            />
+          </label>
+          <label className="block">
+            <span className={estilos.etiqueta}>Fin</span>
+            <input
+              type="date"
+              value={fechaFin}
+              min={fechaInicio || undefined}
+              onChange={(e) => setFechaFin(e.target.value)}
+              className={estilos.campo}
+            />
+          </label>
+          <label className="block">
+            <span className={estilos.etiqueta}>Cupo máximo</span>
+            <input
+              type="number"
+              min={1}
+              value={cupo}
+              onChange={(e) => setCupo(e.target.value)}
+              placeholder="Sin límite"
+              className={estilos.campo}
+            />
+          </label>
+        </div>
         <div>
-          <span className={estilos.etiqueta}>Estudiantes</span>
+          <span className={estilos.etiqueta}>
+            Estudiantes
+            {cupo && (
+              <span
+                className={
+                  userIds.length > Number(cupo)
+                    ? 'ml-1 text-red-300'
+                    : 'ml-1 text-white/50'
+                }
+              >
+                ({userIds.length} de {cupo})
+              </span>
+            )}
+          </span>
           <SelectorCuentas
             cuentas={estudiantes}
             seleccion={userIds}
@@ -428,7 +607,11 @@ function FormularioGrupo({
           <button
             type="button"
             onClick={() => void guardar()}
-            disabled={guardando || !nombre.trim()}
+            disabled={
+              guardando ||
+              !nombre.trim() ||
+              (!!cupo && userIds.length > Number(cupo))
+            }
             className={estilos.boton}
           >
             {guardando && <Loader2 className="size-4 animate-spin" />}

@@ -3266,6 +3266,23 @@ export const grupoAsistencia = pgTable(
 export const ACADEMY_ROLES = ['super-admin', 'educador', 'estudiante'] as const;
 export type AcademyRole = (typeof ACADEMY_ROLES)[number];
 
+export const TIPOS_PROGRAMA_ACADEMIA = [
+  'formacion_laboral',
+  'formacion_academica',
+  'curso_libre',
+  'diplomado',
+] as const;
+export const ESTADOS_PROGRAMA_ACADEMIA = [
+  'borrador',
+  'activo',
+  'archivado',
+] as const;
+export const MODALIDADES_GRUPO_ACADEMIA = [
+  'presencial',
+  'virtual',
+  'mixta',
+] as const;
+
 export const academies = pgTable('academies', {
   id: serial('id').primaryKey(),
   // Subdominio: ponao → ponao.artiefy.com
@@ -3501,7 +3518,19 @@ export const academyProgramas = pgTable(
       .notNull(),
     title: text('title').notNull(),
     description: text('description'),
+    // Sigue a `estado` (activo ↔ true) para lo que ya filtraba por él.
     isActive: boolean('is_active').default(true).notNull(),
+    // SQL: scripts/academy_programas_grupos_detalle.sql
+    nombreCertificado: text('nombre_certificado'),
+    tipo: text('tipo', { enum: TIPOS_PROGRAMA_ACADEMIA })
+      .default('curso_libre')
+      .notNull(),
+    horas: integer('horas'),
+    registroEtdh: text('registro_etdh'),
+    tipoCertificado: text('tipo_certificado'),
+    estado: text('estado', { enum: ESTADOS_PROGRAMA_ACADEMIA })
+      .default('activo')
+      .notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -3519,6 +3548,8 @@ export const academyProgramaCursos = pgTable(
     courseId: integer('course_id')
       .references(() => academyCourses.id, { onDelete: 'cascade' })
       .notNull(),
+    orden: integer('orden').default(0).notNull(),
+    horas: integer('horas'),
   },
   (t) => [unique('academy_programa_cursos_unico').on(t.programaId, t.courseId)]
 );
@@ -3535,6 +3566,15 @@ export const academyGrupos = pgTable(
     courseId: integer('course_id').references(() => academyCourses.id, {
       onDelete: 'set null',
     }),
+    // SQL: scripts/academy_programas_grupos_detalle.sql
+    educadorId: text('educador_id'),
+    modalidad: text('modalidad', { enum: MODALIDADES_GRUPO_ACADEMIA }),
+    horario: text('horario'),
+    // Salón (presencial) o enlace de clase (virtual).
+    lugar: text('lugar'),
+    cupo: integer('cupo'),
+    fechaInicio: date('fecha_inicio'),
+    fechaFin: date('fecha_fin'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
