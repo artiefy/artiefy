@@ -319,6 +319,9 @@ export interface NuevoUsuario {
   email: string;
   nombre: string;
   rol: AcademyRole;
+  // false: no se envía correo (importación masiva); el acceso se manda
+  // después con "Reenviar acceso", que genera una contraseña nueva.
+  enviarCorreo?: boolean;
 }
 
 /**
@@ -330,7 +333,7 @@ export interface NuevoUsuario {
  */
 export async function agregarUsuario(
   academia: Academia,
-  { email, nombre, rol }: NuevoUsuario
+  { email, nombre, rol, enviarCorreo = true }: NuevoUsuario
 ): Promise<{ creado: boolean; vinculado: boolean; correoEnviado: boolean }> {
   const correo = email.trim().toLowerCase();
   const nombreLimpio = nombre.trim();
@@ -364,9 +367,11 @@ export async function agregarUsuario(
       role: rol,
       cuentaPropia: false,
     });
-    const correoEnviado = await intentarCorreo(
-      enviarAvisoDeAcceso(academia, correo, nombreLimpio, rol)
-    );
+    const correoEnviado = enviarCorreo
+      ? await intentarCorreo(
+          enviarAvisoDeAcceso(academia, correo, nombreLimpio, rol)
+        )
+      : false;
     return { creado: false, vinculado: true, correoEnviado };
   }
 
@@ -406,12 +411,14 @@ export async function agregarUsuario(
     throw error;
   }
 
-  let correoEnviado = true;
-  try {
-    await enviarCredenciales(academia, correo, nombreLimpio, password);
-  } catch (error) {
-    console.error('[ACADEMIAS] no se pudo enviar credenciales:', error);
-    correoEnviado = false;
+  let correoEnviado = enviarCorreo;
+  if (enviarCorreo) {
+    try {
+      await enviarCredenciales(academia, correo, nombreLimpio, password);
+    } catch (error) {
+      console.error('[ACADEMIAS] no se pudo enviar credenciales:', error);
+      correoEnviado = false;
+    }
   }
   return { creado: true, vinculado: false, correoEnviado };
 }

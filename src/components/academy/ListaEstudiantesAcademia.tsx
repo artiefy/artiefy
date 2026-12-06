@@ -9,6 +9,7 @@ import {
   Columns3,
   Copy,
   Download,
+  FileUp,
   GraduationCap,
   Loader2,
   Mail,
@@ -35,6 +36,7 @@ import {
   useDatosAcademia,
 } from './seccion/comun';
 import { CarteraEstudianteAcademia } from './CarteraEstudianteAcademia';
+import { ImportarUsuariosAcademia } from './ImportarUsuariosAcademia';
 
 // "Gestión de Estudiantes" de una academia: la misma pantalla que "Gestión de
 // Builders" de Artiefy (programs/enrolled_users): barra de acciones, chips de
@@ -321,6 +323,7 @@ export function ListaEstudiantesAcademia({
   const [cantidad, setCantidad] = useState(POR_TANDA);
   const [modal, setModal] = useState<
     | 'crear'
+    | 'importar'
     | 'correo'
     | 'masivo'
     | 'matricular'
@@ -577,6 +580,12 @@ export function ListaEstudiantesAcademia({
                   setPrellenado(null);
                   setModal('crear');
                 },
+              },
+              {
+                label: 'Importar',
+                icon: <FileUp />,
+                tono: tonoBase,
+                onClick: () => setModal('importar'),
               },
               {
                 label: 'Correo',
@@ -1091,6 +1100,14 @@ export function ListaEstudiantesAcademia({
               await guardar([creado.userId], 'telefono', telefono);
             }
           }}
+        />
+      )}
+
+      {modal === 'importar' && (
+        <ImportarUsuariosAcademia
+          slug={slug}
+          onClose={() => setModal(null)}
+          onImportado={() => mutate()}
         />
       )}
 
