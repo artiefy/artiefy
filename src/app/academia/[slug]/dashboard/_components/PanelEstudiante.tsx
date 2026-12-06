@@ -123,7 +123,8 @@ function AvisoMora({ mora }: { mora: MoraEstudiante }) {
 function BloqueoPorMora() {
   const enlaces: [string, string][] = [
     ['/dashboard/student/estado-de-cuenta', 'Estado de cuenta'],
-    ['/dashboard/student/perfil', 'Mis notas y constancias'],
+    ['/dashboard/student/historial', 'Historial académico'],
+    ['/dashboard/student/perfil', 'Mis constancias'],
   ];
   return (
     <main className="mx-auto max-w-xl px-4 py-20 text-center">

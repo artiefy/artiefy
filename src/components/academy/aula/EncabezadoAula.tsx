@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { UserButton } from '@clerk/nextjs';
-import { BookOpen, Home, UserRound, Wallet } from 'lucide-react';
+import { BookOpen, FileText, Home, UserRound, Wallet } from 'lucide-react';
 
 import { CambiarVistaAcademia } from '~/components/academy/CambiarVistaAcademia';
 import { useMarca } from '~/components/marca/MarcaProvider';
@@ -23,6 +23,11 @@ const NAV: { href: string; label: string; icon: typeof Home }[] = [
     href: '/dashboard/student/mi-aprendizaje',
     label: 'Mis cursos',
     icon: BookOpen,
+  },
+  {
+    href: '/dashboard/student/historial',
+    label: 'Historial',
+    icon: FileText,
   },
   {
     href: '/dashboard/student/estado-de-cuenta',
