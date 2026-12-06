@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation';
 
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
+import { AvisoPoliticaDatos } from '~/components/academy/aula/AvisoPoliticaDatos';
 import { EncabezadoAula } from '~/components/academy/aula/EncabezadoAula';
 import { FondoAula } from '~/components/academy/aula/FondoAula';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { GRISES_MODO_OSCURO } from '~/lib/academy/marca';
 import { type Academia } from '~/server/academy/academias';
+import { politicaPendiente } from '~/server/academy/autorizaciones';
 import { type MoraEstudiante, moraEstudiante } from '~/server/academy/mora';
 import {
   RUTA_DASHBOARD,
@@ -47,7 +49,12 @@ export async function PanelEstudiante({
   // Como en Artiefy, el personal puede ver el área del estudiante: en vista
   // previa (todo abierto, sin guardar avance ni entregas).
   const previa = cuenta.role !== 'estudiante';
-  const mora = await moraEstudiante(academia.id, cuenta);
+  const [mora, politica] = await Promise.all([
+    moraEstudiante(academia.id, cuenta),
+    previa
+      ? Promise.resolve(null)
+      : politicaPendiente(academia.id, cuenta.userId),
+  ]);
   const bloqueada = mora.estado === 'suspendido' && !permitirSuspendido;
   return (
     <div className="min-h-dvh bg-background text-white">
@@ -66,6 +73,9 @@ export async function PanelEstudiante({
               Volver a mi panel
             </Link>
           </div>
+        )}
+        {politica && (
+          <AvisoPoliticaDatos slug={academia.slug} version={politica.version} />
         )}
         <AvisoMora mora={mora} />
         {bloqueada ? <BloqueoPorMora /> : render({ academia, cuenta, previa })}

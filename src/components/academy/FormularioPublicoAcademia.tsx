@@ -89,6 +89,7 @@ export function FormularioPublicoAcademia({
         isOpen={abierto}
         onClose={() => setAbierto(false)}
         destino={{ nombre, url: '/' }}
+        politicaDatosUrl="/politica-de-datos"
         apis={{
           opciones: base,
           programas: `${base}/programas`,

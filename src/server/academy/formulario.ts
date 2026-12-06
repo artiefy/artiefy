@@ -3,12 +3,14 @@ import { and, eq, sql } from 'drizzle-orm';
 
 import { db } from '~/server/db';
 import {
+  academyAutorizaciones,
   academyEstudianteDatos,
   academyProgramaCursos,
   academyProgramas,
 } from '~/server/db/schema';
 
 import { type Academia, ErrorAcademia } from './academias';
+import { obtenerConfiguracion } from './configuracion';
 import { matricularEstudiantes } from './estudiantes';
 import { registrarLog } from './logs';
 import { agregarUsuario, membresia } from './usuarios';
@@ -66,9 +68,21 @@ const SIGLAS_DOCUMENTO: [RegExp, string][] = [
 const siglaDocumento = (v: string) =>
   SIGLAS_DOCUMENTO.find(([re]) => re.test(v))?.[1] ?? v;
 
+/** true si la fecha de nacimiento (AAAA-MM-DD) es de alguien con < 18. */
+function esMenorDeEdad(nacimiento: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(nacimiento);
+  if (!m) return false;
+  const hoy = new Date();
+  let edad = hoy.getFullYear() - Number(m[1]);
+  const mes = hoy.getMonth() + 1 - Number(m[2]);
+  if (mes < 0 || (mes === 0 && hoy.getDate() < Number(m[3]))) edad--;
+  return edad < 18;
+}
+
 export async function inscribirDesdeFormulario(
   academia: Academia,
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  ip?: string
 ) {
   const nombre = [
     body.primerNombre,
@@ -90,6 +104,25 @@ export async function inscribirDesdeFormulario(
     throw new ErrorAcademia('Escribe tu número de identificación.');
   }
 
+  // Autorización de datos (2.5 / 7.2): obligatoria. Un menor de 18 años
+  // necesita acudiente y la autorización la da el acudiente.
+  if (body.autorizaDatos !== 'si' && body.autorizaDatos !== true) {
+    throw new ErrorAcademia(
+      'Debes autorizar el tratamiento de tus datos personales.'
+    );
+  }
+  const menor = esMenorDeEdad(texto(body.birthDate, 10));
+  const acudienteNombre = texto(body.acudienteNombre, 120);
+  if (
+    menor &&
+    (!acudienteNombre ||
+      (!texto(body.acudienteContacto) && !texto(body.acudienteEmail)))
+  ) {
+    throw new ErrorAcademia(
+      'Para inscribir a un menor de edad escribe el nombre y el contacto de su acudiente.'
+    );
+  }
+
   // Cuenta: se crea o se vincula como estudiante. Si ya estaba en la
   // academia (con cualquier rol) no se toca su rol.
   const resultado = await agregarUsuarioSiFalta(academia, email, nombre);
@@ -105,6 +138,13 @@ export async function inscribirDesdeFormulario(
     datos.tipo_documento = siglaDocumento(datos.tipo_documento);
   }
   datos.fecha_compra = new Date().toISOString().slice(0, 10);
+  const config = await obtenerConfiguracion(academia.id);
+  const otorgadaPor = menor ? 'acudiente' : 'estudiante';
+  // Copia legible en la hoja de estudiantes (por si el SQL de
+  // autorizaciones aún no está ejecutado).
+  datos.autorizacion_datos = `${datos.fecha_compra} · v${config.politicaVersion} · ${
+    menor ? `acudiente ${acudienteNombre}` : 'estudiante'
+  }`;
   await db
     .insert(academyEstudianteDatos)
     .values({
@@ -119,6 +159,23 @@ export async function inscribirDesdeFormulario(
         updatedAt: new Date(),
       },
     });
+
+  await db
+    .insert(academyAutorizaciones)
+    .values({
+      academyId: academia.id,
+      userId: cuenta.userId,
+      version: config.politicaVersion,
+      otorgadaPor,
+      nombreOtorgante: menor ? acudienteNombre : nombre,
+      documentoOtorgante: menor
+        ? null
+        : texto(body.identificacionNumero, 40) || null,
+      ip: ip ?? null,
+    })
+    .catch((error: unknown) =>
+      console.error('[ACADEMIAS] autorización de datos sin registrar:', error)
+    );
 
   // Programa elegido: matrícula en sus cursos.
   const advertencias: string[] = [];

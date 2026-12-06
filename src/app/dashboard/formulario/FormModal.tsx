@@ -300,6 +300,9 @@ interface Props {
   apis?: ApisFormulario;
   // Sitio al que lleva la pantalla de gracias ("Ir a …"). Por defecto Artiefy.
   destino?: { nombre: string; url: string };
+  // Academias (Ley 1581, 7.2): enlace a su política de datos; muestra la
+  // casilla de autorización, obligatoria para enviar.
+  politicaDatosUrl?: string;
 }
 
 const DESTINO_ARTIEFY = { nombre: 'Artiefy', url: 'https://artiefy.com/' };
@@ -423,7 +426,9 @@ export default function FormModal({
   onClose,
   apis = APIS_ARTIEFY,
   destino = DESTINO_ARTIEFY,
+  politicaDatosUrl,
 }: Props) {
+  const [autorizaDatos, setAutorizaDatos] = useState(false);
   const handleClose = () => {
     if (isFn(onClose)) onClose(); // ejecuta si realmente es función
   };
@@ -740,6 +745,16 @@ export default function FormModal({
     setSubmitMessage('');
     setUploadingFiles(true);
 
+    if (politicaDatosUrl && !autorizaDatos) {
+      setSubmitting(false);
+      setUploadingFiles(false);
+      setSubmittedOK(false);
+      setSubmitMessage(
+        'Debes autorizar el tratamiento de tus datos personales para enviar la inscripción.'
+      );
+      return;
+    }
+
     // ✅ Validación aquí, no en render
     const v = validate(fields);
     if (Object.keys(v).length > 0) {
@@ -858,6 +873,9 @@ export default function FormModal({
         data.reciboServicioKey = recibo.key;
         data.reciboServicioUrl = recibo.url;
       }
+
+      // Constancia de la autorización (academias): el servidor la registra.
+      if (politicaDatosUrl && autorizaDatos) data.autorizaDatos = 'si';
 
       const acta = fileUploads.actaGrado;
       if (acta) {
@@ -1402,6 +1420,30 @@ export default function FormModal({
                     />
                   </div>
                 </Section>
+
+                {politicaDatosUrl && (
+                  <label className="mt-6 flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={autorizaDatos}
+                      onChange={(e) => setAutorizaDatos(e.target.checked)}
+                      className="mt-1 size-4"
+                    />
+                    <span>
+                      Autorizo el tratamiento de mis datos personales (o los del
+                      menor que inscribo, como su acudiente) según la{' '}
+                      <a
+                        href={politicaDatosUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-cyan-400 underline"
+                      >
+                        política de tratamiento de datos
+                      </a>
+                      .
+                    </span>
+                  </label>
+                )}
 
                 {/* Acciones */}
                 <div

@@ -74,7 +74,9 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       string,
       unknown
     >;
-    return NextResponse.json(await inscribirDesdeFormulario(academia, body));
+    return NextResponse.json(
+      await inscribirDesdeFormulario(academia, body, ip)
+    );
   } catch (error) {
     return respuestaDeError(error, 'formulario: inscribir');
   }
