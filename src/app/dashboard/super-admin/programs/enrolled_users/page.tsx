@@ -1470,23 +1470,14 @@ export default function EnrolledUsersPage() {
         current.fechaPrograma = value || null;
         next[index] = current;
 
-        // Autocompletar fechas siguientes en cascada
-        if (value) {
-          let base = value;
+        // Las cuotas siguientes se recalculan en cascada: una por mes, el
+        // mismo día (o el último del mes si no lo tiene). Solo cuotas 1–12.
+        if (value && index < 12) {
           for (let i = index + 1; i < 12; i++) {
-            const r: Pago = { ...(next[i] ?? {}) };
-            // Solo autocompleta si la fecha está vacía
-            const hasFecha =
-              typeof r.fechaPrograma === 'string' &&
-              r.fechaPrograma.trim().length > 0;
-            if (!hasFecha) {
-              r.fechaPrograma = addMonthsKeepingDay(base, 1);
-              next[i] = r;
-              base = r.fechaPrograma; // La nueva base es la recién asignada
-            } else {
-              // Si ya hay una fecha, la usamos como base para la siguiente
-              base = r.fechaPrograma as string;
-            }
+            next[i] = {
+              ...(next[i] ?? {}),
+              fechaPrograma: addMonthsKeepingDay(value, i - index),
+            };
           }
         }
         return next;

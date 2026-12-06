@@ -2,36 +2,119 @@
 
 import { useState } from 'react';
 
-import { FileText, Loader2, Plus, X } from 'lucide-react';
+import { CheckCircle2, FileText, Loader2, Save, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
 
 import { useMarca } from '~/components/marca/MarcaProvider';
+import { subirArchivo } from '~/lib/academy/subir-logo';
 import { type CarteraEstudiante } from '~/server/academy/cartera';
 
 import { enviar } from './seccion/comun';
 
-// Cartera de un estudiante de la academia, como la de Builders en Artiefy:
-// valor del programa y número de cuotas, tabla de cuotas (programada, fecha
-// real, método, valor), conceptos especiales, valor pagado y deuda, registrar
-// pago de una cuota y la "Factura pago de matrícula" para imprimir.
+// Cartera de un estudiante de la academia, igual que la de Builders en
+// Artiefy (programs/enrolled_users): valor del programa y número de cuotas,
+// resumen (pagado, valor de cuota, restante y lo que toca pagar ahora), tabla
+// de cuotas editable (fecha programada, fecha real, método y valor) con barra
+// de "Cambios sin guardar", comprobante y verificación por cuota, y la
+// "Factura pago de matrícula" para imprimir.
 
 const ESPECIALES = ['PÓLIZA Y CARNET', 'UNIFORME', 'DERECHOS DE GRADO'];
-const METODOS = ['Efectivo', 'Transferencia', 'Tarjeta', 'Nequi', 'Daviplata'];
+const METODOS = [
+  'Efectivo',
+  'Transferencia',
+  'Tarjeta',
+  'Nequi',
+  'Daviplata',
+  'PSE',
+];
 
 const cop = (n: number) =>
   `$ ${Math.round(n).toLocaleString('es-CO', { maximumFractionDigits: 0 })}`;
-const fechaCol = (f: string | null) =>
+// Fechas AAAA-MM-DD como fecha local (sin el desfase de un día por UTC).
+const fechaCol = (f: string | null | undefined) =>
   f ? new Date(`${f.slice(0, 10)}T12:00:00`).toLocaleDateString('es-CO') : '-';
-const hoy = () => new Date().toISOString().slice(0, 10);
-
-/** Fecha programada de la cuota n (mensual desde la fecha de inicio). */
-const programada = (inicio: string | null, n: number) => {
-  if (!inicio || !/^\d{4}-\d{2}-\d{2}/.test(inicio)) return null;
-  const d = new Date(`${inicio.slice(0, 10)}T12:00:00`);
-  d.setMonth(d.getMonth() + n - 1);
-  return d.toISOString().slice(0, 10);
+const hoy = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+// Solo dígitos: "1.200.000" → 1200000 (es-CO usa punto de miles).
+const soloDigitos = (v: string) => v.replace(/\D/g, '');
+const conMiles = (digitos: string) =>
+  digitos ? Number(digitos).toLocaleString('es-CO') : '';
+
+/**
+ * Suma meses a una fecha AAAA-MM-DD conservando el día (31 ene + 1 mes →
+ * 28 o 29 feb), igual que la cartera de Artiefy.
+ */
+function sumarMeses(iso: string, meses: number): string {
+  const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+  if (!a || !m || !d) return '';
+  const mes0 = m - 1 + meses;
+  const anio = a + Math.floor(mes0 / 12);
+  const mes = ((mes0 % 12) + 12) % 12;
+  const ultimo = new Date(anio, mes + 1, 0).getDate();
+  return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(Math.min(d, ultimo)).padStart(2, '0')}`;
+}
+
+const FECHA_RE = /^\d{4}-\d{2}-\d{2}/;
+
+interface FilaEditable {
+  programada: string;
+  fechaReal: string;
+  metodo: string;
+  valor: string; // solo dígitos
+}
+
+type Pago = CarteraEstudiante['pagos'][number];
+
+const clave = (f: FilaEditable) =>
+  `${f.programada}|${f.fechaReal}|${f.metodo}|${f.valor}`;
+
+function filasDe(data: CarteraEstudiante) {
+  const pagoDe = (concepto: string) =>
+    data.pagos
+      .filter((p) => p.concepto.toUpperCase() === concepto.toUpperCase())
+      .at(-1);
+  const conceptos = [
+    ...Array.from(
+      { length: data.numeroCuotas },
+      (_, i) => [`Cuota ${i + 1}`, true] as const
+    ),
+    ...ESPECIALES.map((c) => [c, false] as const),
+  ];
+  // Fechas programadas de las cuotas: las guardadas, y las que faltan se
+  // calculan mes a mes desde la cuota anterior con fecha (o, si ninguna
+  // antes, desde la primera con fecha o la fecha de inicio).
+  const guardadas = conceptos.map(([c]) => data.programadas[c] ?? '');
+  const primera = guardadas.findIndex((f, i) => conceptos[i]![1] && f);
+  const inicio =
+    data.estudiante.fechaInicio && FECHA_RE.test(data.estudiante.fechaInicio)
+      ? data.estudiante.fechaInicio.slice(0, 10)
+      : '';
+  let ultima: { fecha: string; i: number } | null = null;
+  const programadas = conceptos.map(([, esCuota], i) => {
+    if (!esCuota) return guardadas[i]!;
+    if (guardadas[i]) {
+      ultima = { fecha: guardadas[i]!, i };
+      return guardadas[i]!;
+    }
+    if (ultima) return sumarMeses(ultima.fecha, i - ultima.i);
+    if (primera >= 0) return sumarMeses(guardadas[primera]!, i - primera);
+    return inicio ? sumarMeses(inicio, i) : '';
+  });
+
+  return conceptos.map(([concepto, esCuota], i) => {
+    const pago = pagoDe(concepto);
+    const editable: FilaEditable = {
+      programada: programadas[i]!,
+      fechaReal: pago?.fecha?.slice(0, 10) ?? '',
+      metodo: pago?.metodo ?? '',
+      valor: pago ? String(pago.monto) : '',
+    };
+    return { concepto, nro: i + 1, esCuota, pago, editable };
+  });
+}
 
 export function CarteraEstudianteAcademia({
   slug,
@@ -54,10 +137,21 @@ export function CarteraEstudianteAcademia({
     if (!res.ok) throw new Error(j.error ?? 'No se pudo cargar la cartera');
     return j;
   });
-  const [pagando, setPagando] = useState<string | null>(null);
-  const [form, setForm] = useState({ monto: '', fecha: hoy(), metodo: '' });
+
+  // Copia editable de las filas; se reinicia cada vez que llega la cartera
+  // del servidor (al abrir y después de guardar).
+  const [deDatos, setDeDatos] = useState<CarteraEstudiante | null>(null);
+  const [edit, setEdit] = useState<Record<string, FilaEditable>>({});
   const [guardando, setGuardando] = useState(false);
+  const [subiendo, setSubiendo] = useState<string | null>(null);
   const [factura, setFactura] = useState(false);
+
+  if (data && data !== deDatos) {
+    setDeDatos(data);
+    setEdit(
+      Object.fromEntries(filasDe(data).map((f) => [f.concepto, f.editable]))
+    );
+  }
 
   if (!data) {
     return (
@@ -68,36 +162,74 @@ export function CarteraEstudianteAcademia({
   }
 
   const { estudiante, valorPrograma, numeroCuotas, pagos } = data;
-  const valorCuota = numeroCuotas > 0 ? valorPrograma / numeroCuotas : 0;
-  const pagoDe = (concepto: string) =>
-    pagos.find((p) => p.concepto.toUpperCase() === concepto.toUpperCase());
-  const cuotas = Array.from({ length: numeroCuotas }, (_, i) => {
-    const concepto = `Cuota ${i + 1}`;
-    return {
-      concepto,
-      nro: i + 1,
-      programada: programada(estudiante.fechaInicio, i + 1),
-      pago: pagoDe(concepto),
-    };
-  });
-  const especiales = ESPECIALES.map((concepto, i) => ({
-    concepto,
-    nro: numeroCuotas + i + 1,
-    programada: null as string | null,
-    pago: pagoDe(concepto),
-  }));
-  const pagadoCuotas = cuotas.reduce(
-    (t, c) => t + (c.pago?.estado === 'pagado' ? c.pago.monto : 0),
-    0
+  const base = filasDe(data);
+  const filaEdit = (concepto: string) =>
+    edit[concepto] ?? base.find((f) => f.concepto === concepto)!.editable;
+  const sinGuardar = base.filter(
+    (f) => clave(filaEdit(f.concepto)) !== clave(f.editable)
   );
+
+  const valorCuota =
+    numeroCuotas > 0 ? Math.round(valorPrograma / numeroCuotas) : 0;
+  const hoyIso = hoy();
+  const cuotas = base.filter((f) => f.esCuota);
+  const pagadoDe = (p: Pago | undefined) =>
+    p?.estado === 'pagado' ? p.monto : 0;
+  const pagadoCuotas = cuotas.reduce((t, c) => t + pagadoDe(c.pago), 0);
   const pagadoTotal = pagos
     .filter((p) => p.estado === 'pagado')
     .reduce((t, p) => t + p.monto, 0);
   const deuda = Math.max(valorPrograma - pagadoCuotas, 0);
-  const hoyIso = hoy();
-  const enMora = cuotas.some(
-    (c) => !c.pago && c.programada != null && c.programada < hoyIso
-  );
+  // Cuota que toca pagar: la primera que no alcanza el valor de la cuota.
+  const proxima = valorCuota
+    ? cuotas.find((c) => pagadoDe(c.pago) < valorCuota)
+    : undefined;
+  const faltaProxima = proxima
+    ? Math.min(valorCuota - pagadoDe(proxima.pago), deuda)
+    : 0;
+  const vencida = (f: (typeof base)[number]) =>
+    f.esCuota &&
+    !!f.editable.programada &&
+    f.editable.programada < hoyIso &&
+    (!valorCuota || pagadoDe(f.pago) < valorCuota);
+  const enMora = cuotas.some(vencida);
+
+  // Las filas como quedaron guardadas (para la factura).
+  const filas = base.map((f) => ({
+    concepto: f.concepto,
+    nro: f.nro,
+    programada: f.editable.programada || null,
+    pago: f.pago,
+  }));
+
+  const cambiar = (concepto: string, cambio: Partial<FilaEditable>) =>
+    setEdit((e) => ({
+      ...e,
+      [concepto]: { ...filaEdit(concepto), ...cambio },
+    }));
+
+  // Fecha programada de una cuota: las cuotas siguientes se recalculan en
+  // cascada (una por mes, el mismo día), como en Artiefy.
+  const cambiarProgramada = (concepto: string, fecha: string) => {
+    const desde = base.findIndex((f) => f.concepto === concepto);
+    setEdit((e) => {
+      const next = {
+        ...e,
+        [concepto]: { ...filaEdit(concepto), programada: fecha },
+      };
+      if (fecha && base[desde]?.esCuota) {
+        for (let k = desde + 1; k < base.length; k++) {
+          const f = base[k]!;
+          if (!f.esCuota) break;
+          next[f.concepto] = {
+            ...(e[f.concepto] ?? f.editable),
+            programada: sumarMeses(fecha, k - desde),
+          };
+        }
+      }
+      return next;
+    });
+  };
 
   const guardarDato = async (campo: string, valor: string) => {
     try {
@@ -113,22 +245,36 @@ export function CarteraEstudianteAcademia({
     }
   };
 
-  const registrar = async () => {
-    if (!pagando) return;
+  /** Guarda las filas indicadas; devuelve los ids de pago por concepto. */
+  const guardarFilas = async (conceptos: string[]) => {
+    const r = (await enviar(
+      `/api/academia/${slug}/estudiantes/cartera`,
+      'POST',
+      {
+        userId,
+        cuotas: conceptos.map((concepto) => {
+          const f = filaEdit(concepto);
+          return {
+            concepto,
+            programada: f.programada || null,
+            fechaReal: f.fechaReal || null,
+            metodo: f.metodo || null,
+            valor: f.valor ? Number(f.valor) : null,
+          };
+        }),
+      }
+    )) as { ids?: Record<string, number | null>; cartera?: CarteraEstudiante };
+    if (r.cartera) await mutate(r.cartera, { revalidate: false });
+    onCambio();
+    return r.ids ?? {};
+  };
+
+  const guardarCambios = async () => {
+    if (sinGuardar.length === 0) return;
     setGuardando(true);
     try {
-      await enviar(`/api/academia/${slug}/finanzas`, 'POST', {
-        userId,
-        concepto: pagando,
-        monto: Number(form.monto),
-        fecha: form.fecha,
-        metodo: form.metodo,
-        estado: 'pagado',
-      });
-      toast.success(`Pago de ${pagando} registrado`);
-      setPagando(null);
-      await mutate();
-      onCambio();
+      await guardarFilas(sinGuardar.map((f) => f.concepto));
+      toast.success('✅ Cambios guardados');
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -136,22 +282,89 @@ export function CarteraEstudianteAcademia({
     }
   };
 
-  const filas = [...cuotas, ...especiales];
+  const cerrar = () => {
+    if (
+      sinGuardar.length > 0 &&
+      !confirm(
+        `Hay cambios sin guardar en: ${sinGuardar.map((f) => f.concepto).join(', ')}.\n\n¿Cerrar sin guardar?`
+      )
+    ) {
+      return;
+    }
+    onClose();
+  };
+
+  // Comprobante: la cuota debe tener su pago guardado (se guarda antes si
+  // hace falta) y luego se sube el archivo y se asocia al pago.
+  const subirComprobante = async (concepto: string, file: File | undefined) => {
+    if (!file) return;
+    const f = filaEdit(concepto);
+    if (!f.valor || !f.fechaReal) {
+      toast.error(
+        `${concepto}: escribe el valor y la fecha real de pago antes de subir el comprobante.`
+      );
+      return;
+    }
+    setSubiendo(concepto);
+    try {
+      const fila = base.find((b) => b.concepto === concepto);
+      let pagoId = fila?.pago?.id ?? null;
+      if (!pagoId || clave(f) !== clave(fila!.editable)) {
+        pagoId = (await guardarFilas([concepto]))[concepto] ?? null;
+      }
+      if (!pagoId) throw new Error('No se pudo guardar la cuota.');
+      const key = await subirArchivo(file);
+      await enviar(
+        `/api/academia/${slug}/finanzas/${pagoId}/verificacion`,
+        'PATCH',
+        { comprobanteKey: key, comprobanteNombre: file.name }
+      );
+      await mutate();
+      toast.success(`Comprobante de ${concepto} subido`);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSubiendo(null);
+    }
+  };
+
+  const verificar = async (pago: Pago, verificado: boolean) => {
+    try {
+      await enviar(
+        `/api/academia/${slug}/finanzas/${pago.id}/verificacion`,
+        'PATCH',
+        { verificado }
+      );
+      await mutate();
+      toast.success(verificado ? 'Pago verificado' : 'Verificación quitada');
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const celda =
+    'h-8 w-full rounded-md border border-white/15 bg-[var(--ac-fondo)] px-2 text-xs text-white focus:border-[var(--ac-primario)] focus:outline-none';
 
   return (
-    <Marco onClose={onClose} titulo={`Cartera · ${estudiante.nombre}`}>
+    <Marco onClose={cerrar} titulo={`Cartera · ${estudiante.nombre}`}>
       <div className="space-y-4 p-5">
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-xs text-white/60">
             Valor del programa
             <input
-              type="number"
-              min={0}
-              defaultValue={valorPrograma || ''}
-              onBlur={(e) =>
-                Number(e.target.value) !== valorPrograma &&
-                void guardarDato('valor_programa', e.target.value)
-              }
+              type="text"
+              inputMode="numeric"
+              key={`vp-${valorPrograma}`}
+              defaultValue={conMiles(String(valorPrograma || ''))}
+              onChange={(e) => {
+                e.target.value = conMiles(soloDigitos(e.target.value));
+              }}
+              onBlur={(e) => {
+                const v = soloDigitos(e.target.value);
+                if (Number(v || 0) !== valorPrograma) {
+                  void guardarDato('valor_programa', v);
+                }
+              }}
               className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-3 text-sm text-white"
             />
           </label>
@@ -161,11 +374,19 @@ export function CarteraEstudianteAcademia({
               type="number"
               min={1}
               max={36}
+              key={`nc-${numeroCuotas}`}
               defaultValue={numeroCuotas}
-              onBlur={(e) =>
-                Number(e.target.value) !== numeroCuotas &&
-                void guardarDato('numero_cuotas', e.target.value)
-              }
+              onBlur={(e) => {
+                const n = Number(e.target.value);
+                if (!Number.isInteger(n) || n < 1 || n > 36) {
+                  toast.error('El número de cuotas va de 1 a 36.');
+                  e.target.value = String(numeroCuotas);
+                  return;
+                }
+                if (n !== numeroCuotas) {
+                  void guardarDato('numero_cuotas', String(n));
+                }
+              }}
               className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-3 text-sm text-white"
             />
           </label>
@@ -200,67 +421,190 @@ export function CarteraEstudianteAcademia({
           </div>
         </div>
 
+        {/* Resumen, como en Artiefy */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Total etiqueta="Programa" valor={cop(valorPrograma)} />
+          <Total
+            etiqueta="Pagado"
+            valor={cop(pagadoCuotas)}
+            clase="text-emerald-400"
+          />
+          <Total
+            etiqueta="Valor cuota"
+            valor={cop(valorCuota)}
+            clase="text-cyan-400"
+          />
+          <Total etiqueta="Restante" valor={cop(deuda)} clase="text-red-400" />
+        </div>
+        <p className="rounded-xl border border-white/10 bg-[var(--ac-superficie)] px-4 py-2.5 text-sm text-white/80">
+          {!valorPrograma ? (
+            'Escribe el valor del programa para calcular las cuotas.'
+          ) : proxima && deuda > 0 ? (
+            <>
+              <strong className="text-white">Por pagar ahora:</strong>{' '}
+              {proxima.concepto} · {cop(faltaProxima)}
+              {proxima.editable.programada &&
+                ` · vence ${fechaCol(proxima.editable.programada)}`}
+            </>
+          ) : (
+            <strong className="text-emerald-400">
+              Programa pagado completo
+            </strong>
+          )}
+        </p>
+
         <div className="overflow-x-auto rounded-xl border border-white/10">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[860px] text-xs">
             <thead className="bg-[var(--ac-superficie)] text-left text-white/60 uppercase">
               <tr>
                 <th className="px-3 py-2">Producto</th>
-                <th className="px-3 py-2 text-center">N° pago</th>
-                <th className="px-3 py-2">Fecha programada</th>
-                <th className="px-3 py-2">Fecha real de pago</th>
-                <th className="px-3 py-2">Método</th>
-                <th className="px-3 py-2 text-right">Valor</th>
-                <th className="px-3 py-2" />
+                <th className="p-2 text-center">N°</th>
+                <th className="p-2">Fecha programada</th>
+                <th className="p-2">Fecha real de pago</th>
+                <th className="p-2">Método</th>
+                <th className="p-2 text-right">Valor</th>
+                <th className="p-2">Comprobante</th>
               </tr>
             </thead>
             <tbody>
-              {filas.map((f) => {
-                const vencida =
-                  !f.pago && f.programada != null && f.programada < hoyIso;
+              {base.map((f) => {
+                const e = filaEdit(f.concepto);
+                const cambiada = clave(e) !== clave(f.editable);
+                const esVencida = vencida(f);
                 return (
-                  <tr key={f.concepto} className="border-t border-white/5">
+                  <tr
+                    key={f.concepto}
+                    className={`border-t border-white/5 ${cambiada ? 'bg-amber-500/10' : ''}`}
+                  >
                     <td
-                      className={`px-3 py-2 ${f.nro > numeroCuotas ? 'font-semibold' : ''} text-white`}
+                      className={`px-3 py-1.5 text-white ${f.esCuota ? '' : 'font-semibold'}`}
                     >
                       {f.concepto}
                     </td>
-                    <td className="px-3 py-2 text-center text-white/70">
+                    <td className="px-2 py-1.5 text-center text-white/70">
                       {f.nro}
                     </td>
-                    <td
-                      className={`px-3 py-2 ${vencida ? 'font-semibold text-red-400' : 'text-white/70'}`}
-                    >
-                      {fechaCol(f.programada)}
+                    <td className="px-2 py-1.5">
+                      <input
+                        type="date"
+                        value={e.programada}
+                        onChange={(ev) =>
+                          cambiarProgramada(f.concepto, ev.target.value)
+                        }
+                        className={`${celda} [color-scheme:inherit] ${esVencida ? 'border-red-500/60 text-red-400' : ''}`}
+                      />
                     </td>
-                    <td className="px-3 py-2 text-white/70">
-                      {fechaCol(f.pago?.fecha ?? null)}
+                    <td className="px-2 py-1.5">
+                      <input
+                        type="date"
+                        value={e.fechaReal}
+                        onChange={(ev) =>
+                          cambiar(f.concepto, { fechaReal: ev.target.value })
+                        }
+                        className={`${celda} [color-scheme:inherit]`}
+                      />
                     </td>
-                    <td className="px-3 py-2 text-white/70">
-                      {f.pago?.metodo ?? '-'}
+                    <td className="px-2 py-1.5">
+                      <select
+                        value={e.metodo}
+                        onChange={(ev) =>
+                          cambiar(f.concepto, { metodo: ev.target.value })
+                        }
+                        className={celda}
+                      >
+                        <option value="">-</option>
+                        {[
+                          ...METODOS,
+                          ...(e.metodo && !METODOS.includes(e.metodo)
+                            ? [e.metodo]
+                            : []),
+                        ].map((m) => (
+                          <option key={m}>{m}</option>
+                        ))}
+                      </select>
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-white">
-                      {f.pago ? cop(f.pago.monto) : '-'}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {!f.pago && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPagando(f.concepto);
-                            setForm({
-                              monto:
-                                f.nro <= numeroCuotas && valorCuota
-                                  ? String(Math.round(valorCuota))
-                                  : '',
-                              fecha: hoy(),
-                              metodo: '',
-                            });
-                          }}
-                          className="inline-flex items-center gap-1 rounded-full bg-[var(--ac-primario)]/15 px-2.5 py-1 font-semibold text-[var(--ac-primario)] hover:bg-[var(--ac-primario)]/25"
-                        >
-                          <Plus className="size-3" /> Pagar
-                        </button>
+                    <td className="px-2 py-1.5 text-right">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="$ 0"
+                        value={conMiles(e.valor)}
+                        onChange={(ev) => {
+                          const valor = soloDigitos(ev.target.value);
+                          cambiar(f.concepto, {
+                            valor,
+                            // Al escribir un valor sin fecha real, hoy.
+                            ...(valor && !e.fechaReal
+                              ? { fechaReal: hoyIso }
+                              : {}),
+                          });
+                        }}
+                        className={`${celda} w-28 text-right font-semibold`}
+                      />
+                      {f.esCuota && valorCuota > 0 && (
+                        <span className="mt-0.5 block text-[10px] text-white/40">
+                          de {cop(valorCuota)}
+                        </span>
                       )}
+                    </td>
+                    <td className="px-2 py-1.5">
+                      <div className="flex items-center gap-1.5">
+                        {f.pago?.comprobanteUrl && (
+                          <a
+                            href={f.pago.comprobanteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={f.pago.comprobanteNombre ?? 'Comprobante'}
+                            className="font-semibold text-[var(--ac-primario)] hover:underline"
+                          >
+                            Ver
+                          </a>
+                        )}
+                        <label
+                          title="Subir comprobante"
+                          className="inline-flex cursor-pointer items-center rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
+                        >
+                          {subiendo === f.concepto ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="size-3.5" />
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*,application/pdf"
+                            className="hidden"
+                            disabled={subiendo !== null}
+                            onChange={(ev) => {
+                              void subirComprobante(
+                                f.concepto,
+                                ev.target.files?.[0]
+                              );
+                              ev.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {f.pago && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void verificar(f.pago!, !f.pago!.verificado)
+                            }
+                            title={
+                              f.pago.verificado
+                                ? 'Verificado (clic para quitar)'
+                                : 'Marcar como verificado'
+                            }
+                            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                              f.pago.verificado
+                                ? 'bg-emerald-500/15 text-emerald-400'
+                                : 'text-white/40 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <CheckCircle2 className="size-3.5" />
+                            {f.pago.verificado ? 'Verificado' : 'Verificar'}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -269,72 +613,54 @@ export function CarteraEstudianteAcademia({
           </table>
         </div>
 
-        {pagando && (
-          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-[var(--ac-primario)]/30 bg-[var(--ac-primario)]/5 p-3">
-            <span className="w-full text-sm font-semibold text-white">
-              Registrar pago: {pagando}
+        {sinGuardar.length > 0 && (
+          <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/50 bg-amber-100/90 px-4 py-2.5 text-sm font-medium text-amber-800 shadow-lg backdrop-blur">
+            <span>
+              Cambios sin guardar en:{' '}
+              <strong>{sinGuardar.map((f) => f.concepto).join(', ')}</strong>
             </span>
-            <input
-              type="number"
-              min={0}
-              placeholder="Valor"
-              value={form.monto}
-              onChange={(e) => setForm({ ...form, monto: e.target.value })}
-              className="h-9 w-32 rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-2 text-sm text-white"
-            />
-            <input
-              type="date"
-              value={form.fecha}
-              onChange={(e) => setForm({ ...form, fecha: e.target.value })}
-              className="h-9 rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-2 text-sm text-white [color-scheme:inherit]"
-            />
-            <select
-              value={form.metodo}
-              onChange={(e) => setForm({ ...form, metodo: e.target.value })}
-              className="h-9 rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-2 text-sm text-white"
-            >
-              <option value="">Método</option>
-              {METODOS.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-            <button
-              type="button"
-              disabled={!form.monto || guardando}
-              onClick={() => void registrar()}
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-[var(--ac-primario)] px-4 text-sm font-semibold text-[var(--ac-primario-texto)] disabled:opacity-40"
-            >
-              {guardando && <Loader2 className="size-4 animate-spin" />}
-              Guardar
-            </button>
-            <button
-              type="button"
-              onClick={() => setPagando(null)}
-              className="h-9 px-2 text-sm text-white/60"
-            >
-              Cancelar
-            </button>
+            <span className="flex gap-2">
+              <button
+                type="button"
+                disabled={guardando}
+                onClick={() =>
+                  setEdit(
+                    Object.fromEntries(
+                      base.map((f) => [f.concepto, f.editable])
+                    )
+                  )
+                }
+                className="h-9 rounded-full px-3 text-sm text-amber-800 hover:bg-amber-500/20"
+              >
+                Descartar
+              </button>
+              <button
+                type="button"
+                disabled={guardando}
+                onClick={() => void guardarCambios()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--ac-primario)] px-4 text-sm font-semibold text-[var(--ac-primario-texto)] disabled:opacity-50"
+              >
+                {guardando ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Save className="size-4" />
+                )}
+                Guardar cambios
+              </button>
+            </span>
           </div>
         )}
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Total etiqueta="Valor del programa" valor={cop(valorPrograma)} />
-          <Total
-            etiqueta="Valor pagado (cuotas)"
-            valor={cop(pagadoCuotas)}
-            clase="text-emerald-400"
-          />
-          <Total
-            etiqueta="Deuda restante"
-            valor={cop(deuda)}
-            clase="text-red-400"
-          />
-        </div>
 
         <div className="flex justify-end">
           <button
             type="button"
-            onClick={() => setFactura(true)}
+            onClick={() => {
+              if (sinGuardar.length > 0) {
+                toast.error('Guarda los cambios antes de generar la factura.');
+                return;
+              }
+              setFactura(true);
+            }}
             className="inline-flex items-center gap-2 rounded-full bg-[var(--ac-primario)] px-4 py-2 text-sm font-semibold text-[var(--ac-primario-texto)]"
           >
             <FileText className="size-4" /> Factura pago

@@ -1,8 +1,12 @@
 /**
- * GET /api/academia/[slug]/estudiantes/cartera?userId=  (super-admin)
- * Cartera del estudiante: valor del programa, cuotas y pagos registrados.
- * Los pagos se registran con POST /finanzas y el valor del programa y las
- * cuotas con PATCH /estudiantes (valor_programa, numero_cuotas, cartera).
+ * GET  /api/academia/[slug]/estudiantes/cartera?userId=  (super-admin)
+ *   Cartera del estudiante: valor del programa, cuotas, fechas programadas y
+ *   pagos con comprobante y verificación.
+ * POST { userId, cuotas[] } guarda las filas cambiadas ("Guardar cambios"):
+ *   fecha programada, fecha real, método y valor de cada cuota.
+ * El valor del programa y las cuotas van con PATCH /estudiantes
+ * (valor_programa, numero_cuotas, cartera); comprobantes y verificación con
+ * PATCH /finanzas/[id]/verificacion.
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
@@ -12,7 +16,8 @@ import {
   cuentaDeAcademia,
   respuestaDeError,
 } from '~/server/academy/autorizacion';
-import { carteraEstudiante } from '~/server/academy/cartera';
+import { carteraEstudiante, guardarCuotas } from '~/server/academy/cartera';
+import { registrarLog } from '~/server/academy/logs';
 
 type Ctx = { params: Promise<{ slug: string }> };
 
@@ -26,5 +31,36 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     return NextResponse.json(await carteraEstudiante(academia.id, userId));
   } catch (error) {
     return respuestaDeError(error, 'estudiantes: cartera');
+  }
+}
+
+export async function POST(request: NextRequest, { params }: Ctx) {
+  try {
+    const { academia, cuenta } = await cuentaDeAcademia((await params).slug, [
+      'super-admin',
+    ]);
+    const body = (await request.json().catch(() => ({}))) as {
+      userId?: unknown;
+      cuotas?: unknown;
+    };
+    const userId = typeof body.userId === 'string' ? body.userId : '';
+    if (!userId) throw new ErrorAcademia('Datos inválidos.');
+    const ids = await guardarCuotas(
+      academia.id,
+      userId,
+      cuenta.userId,
+      body.cuotas
+    );
+    await registrarLog(
+      academia.id,
+      'Cartera actualizada',
+      `${userId}: ${Object.keys(ids).join(', ')}`
+    );
+    return NextResponse.json({
+      ids,
+      cartera: await carteraEstudiante(academia.id, userId),
+    });
+  } catch (error) {
+    return respuestaDeError(error, 'estudiantes: guardar cartera');
   }
 }
