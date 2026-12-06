@@ -140,11 +140,17 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
       link: '/dashboard/super-admin/programas',
     },
     {
-      kind: 'link',
+      kind: 'group',
       id: 'finanzas',
       icon: <FiCreditCard size={18} />,
       title: 'Finanzas',
-      link: '/dashboard/super-admin/finanzas',
+      items: [
+        { title: 'Transacciones', link: '/dashboard/super-admin/finanzas' },
+        {
+          title: 'Reporte de cartera',
+          link: '/dashboard/super-admin/finanzas/cartera',
+        },
+      ],
     },
     {
       kind: 'link',

@@ -4,7 +4,9 @@ import {
   type EstadisticasAcademia,
   InicioSuperAdminAcademia,
 } from '~/components/academy/InicioSuperAdminAcademia';
+import { TableroAcademia } from '~/components/academy/TableroAcademia';
 import { type Academia } from '~/server/academy/academias';
+import { tableroAcademia } from '~/server/academy/tablero';
 import { ETIQUETA_ROL, listarUsuarios } from '~/server/academy/usuarios';
 
 import { PanelDeRol } from '../_components/PanelDeRol';
@@ -33,7 +35,13 @@ export default function SuperAdminAcademiaPage({ params }: Props) {
 }
 
 async function Inicio({ academia }: { academia: Academia }) {
-  const usuarios = await listarUsuarios(academia.id);
+  const [usuarios, tablero] = await Promise.all([
+    listarUsuarios(academia.id),
+    tableroAcademia(academia.id).catch((error: unknown) => {
+      console.error('[ACADEMIAS] tablero:', error);
+      return null;
+    }),
+  ]);
   const desde = haceUnaSemana();
   const nuevos = usuarios
     .filter((u) => u.createdAt.getTime() >= desde)
@@ -53,19 +61,22 @@ async function Inicio({ academia }: { academia: Academia }) {
   };
 
   return (
-    <InicioSuperAdminAcademia
-      academia={{
-        slug: academia.slug,
-        nombre: academia.nombre,
-        acronimo: academia.acronimo,
-        tipo: academia.tipo,
-        documentoTipo: academia.documentoTipo,
-        documentoNumero: academia.documentoNumero,
-        esArtiefy: academia.esArtiefy,
-        colorPrimario: academia.colorPrimario,
-        colorFondo: academia.colorFondo,
-      }}
-      estadisticas={estadisticas}
-    />
+    <>
+      {tablero && <TableroAcademia datos={tablero} />}
+      <InicioSuperAdminAcademia
+        academia={{
+          slug: academia.slug,
+          nombre: academia.nombre,
+          acronimo: academia.acronimo,
+          tipo: academia.tipo,
+          documentoTipo: academia.documentoTipo,
+          documentoNumero: academia.documentoNumero,
+          esArtiefy: academia.esArtiefy,
+          colorPrimario: academia.colorPrimario,
+          colorFondo: academia.colorFondo,
+        }}
+        estadisticas={estadisticas}
+      />
+    </>
   );
 }
