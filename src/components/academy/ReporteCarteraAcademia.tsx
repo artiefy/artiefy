@@ -121,13 +121,23 @@ export function ReporteCarteraAcademia({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-4 text-white">
-      <div>
-        <h1 className="text-2xl font-bold text-[var(--ac-primario)]">
-          Reporte de cartera
-        </h1>
-        <p className="text-sm text-white/60">
-          Estudiantes con plan de pagos: saldo, cuotas vencidas y días de mora.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--ac-primario)]">
+            Reporte de cartera
+          </h1>
+          <p className="text-sm text-white/60">
+            Estudiantes con plan de pagos: saldo, cuotas vencidas y días de
+            mora.
+          </p>
+        </div>
+        {/* 7.7: todos los datos de la academia en un ZIP de CSV. */}
+        <a
+          href={`/api/academia/${slug}/exportar`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ac-borde)] px-4 text-sm font-medium text-white hover:bg-white/10"
+        >
+          <Download className="size-4" /> Exportar todos los datos (ZIP)
+        </a>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
