@@ -266,6 +266,10 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
           link: '/dashboard/super-admin/credentials-logs',
         },
         {
+          title: 'Correos a Secretaría',
+          link: '/dashboard/super-admin/correos-secretaria',
+        },
+        {
           title: 'Control de Accesos',
           link: '/dashboard/super-admin/subscription',
         },
