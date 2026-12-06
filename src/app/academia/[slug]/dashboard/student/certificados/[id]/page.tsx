@@ -23,6 +23,7 @@ export default function CertificadoPage({ params }: Props) {
     <Suspense>
       <PanelEstudiante
         params={params}
+        permitirSuspendido
         render={({ academia, cuenta, previa }) => (
           <Certificado
             academyId={academia.id}

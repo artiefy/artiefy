@@ -12,10 +12,8 @@ import { Redis } from '@upstash/redis';
 import { env } from '~/env';
 import { ErrorAcademia } from '~/server/academy/academias';
 import { entregarActividad } from '~/server/academy/aula';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
+import { cuentaDelAula } from '~/server/academy/mora';
 
 type Ctx = { params: Promise<{ slug: string }> };
 
@@ -30,7 +28,7 @@ const limite = new Ratelimit({
 
 export async function POST(request: NextRequest, { params }: Ctx) {
   try {
-    const { academia, cuenta } = await cuentaDeAcademia((await params).slug, [
+    const { academia, cuenta } = await cuentaDelAula((await params).slug, [
       'estudiante',
     ]);
     const { success } = await limite.limit(cuenta.userId);

@@ -174,3 +174,21 @@ export function calcularCartera(
     diasMora: Math.max(0, ...cuotas.map((c) => c.diasVencida)),
   };
 }
+
+// ------------------------------------------------------------- Mora ---
+
+export type EstadoMora = 'al_dia' | 'gracia' | 'restringido' | 'suspendido';
+
+// Valores por defecto (requisito 5): con una cuota que vence el 1 de marzo,
+// del 2 al 5 está en gracia, el 6 pasa a restringido y el 31 a suspendido.
+export const MORA_POR_DEFECTO = { restringidoDesde: 5, suspendidoDesde: 30 };
+
+export function estadoMoraPorDias(
+  dias: number,
+  config = MORA_POR_DEFECTO
+): EstadoMora {
+  if (dias <= 0) return 'al_dia';
+  if (dias >= config.suspendidoDesde) return 'suspendido';
+  if (dias >= config.restringidoDesde) return 'restringido';
+  return 'gracia';
+}

@@ -149,6 +149,11 @@ export async function carteraEstudiante(academyId: number, userId: string) {
     valorPrograma: Number(dato('valor_programa') ?? 0) || 0,
     numeroCuotas: Number(dato('numero_cuotas') ?? 12) || 12,
     programadas: programadasDe(datos),
+    // Prórroga de Finanzas (5.8): al día hasta esa fecha.
+    prorrogaHasta:
+      dato('prorroga_hasta') && FECHA_RE.test(dato('prorroga_hasta')!)
+        ? dato('prorroga_hasta')!.slice(0, 10)
+        : null,
     pagos: pagos.map((p) => ({
       id: p.id,
       concepto: p.concepto,

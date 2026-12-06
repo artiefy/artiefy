@@ -16,6 +16,7 @@ export default function EstadoDeCuentaPage({ params }: Props) {
     <Suspense>
       <PanelEstudiante
         params={params}
+        permitirSuspendido
         render={({ academia, cuenta }) => (
           <EstadoDeCuenta
             academyId={academia.id}

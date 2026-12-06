@@ -118,6 +118,13 @@ const COLUMNAS_BASE: Columna[] = [
     opciones: CARTERA,
     porDefecto: true,
   },
+  // Prórroga de pago (5.8): el estudiante queda al día hasta esa fecha.
+  {
+    id: 'prorroga_hasta',
+    label: 'Prórroga hasta',
+    tipo: 'fecha',
+    porDefecto: false,
+  },
   { id: 'origen', label: 'Origen', tipo: 'texto', porDefecto: true },
   { id: 'programa', label: 'Programa', tipo: 'derivada', porDefecto: true },
   {

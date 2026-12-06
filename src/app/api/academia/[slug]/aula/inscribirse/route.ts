@@ -12,18 +12,18 @@ import {
   inscribirseCurso,
   inscribirsePrograma,
 } from '~/server/academy/aula-inscripcion';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
+import { cuentaDelAula } from '~/server/academy/mora';
 
 type Ctx = { params: Promise<{ slug: string }> };
 
 export async function POST(request: NextRequest, { params }: Ctx) {
   try {
-    const { academia, cuenta } = await cuentaDeAcademia((await params).slug, [
-      'estudiante',
-    ]);
+    const { academia, cuenta } = await cuentaDelAula(
+      (await params).slug,
+      ['estudiante'],
+      'restringido'
+    );
     const body = (await request.json().catch(() => ({}))) as {
       courseId?: unknown;
       programaId?: unknown;

@@ -14,15 +14,13 @@ import { Redis } from '@upstash/redis';
 
 import { env } from '~/env';
 import { ErrorAcademia } from '~/server/academy/academias';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
 import {
   borrarComentarioClase,
   comentarClase,
   listarComentariosClase,
 } from '~/server/academy/comentarios-aula';
+import { cuentaDelAula } from '~/server/academy/mora';
 import { ACADEMY_ROLES } from '~/server/db/schema';
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -37,7 +35,7 @@ const limite = new Ratelimit({
 });
 
 const resolver = async (params: Ctx['params']) =>
-  cuentaDeAcademia((await params).slug, ACADEMY_ROLES);
+  cuentaDelAula((await params).slug, ACADEMY_ROLES);
 
 export async function GET(request: NextRequest, { params }: Ctx) {
   try {

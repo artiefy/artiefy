@@ -9,6 +9,7 @@ import { SinAcceso } from '~/components/academy/SinAcceso';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { GRISES_MODO_OSCURO } from '~/lib/academy/marca';
 import { type Academia } from '~/server/academy/academias';
+import { type MoraEstudiante, moraEstudiante } from '~/server/academy/mora';
 import {
   RUTA_DASHBOARD,
   type UsuarioAcademia,
@@ -24,8 +25,12 @@ import type { Route } from 'next';
 export async function PanelEstudiante({
   params,
   render,
+  permitirSuspendido = false,
 }: {
   params: Promise<{ slug: string }>;
+  // true: página que sigue disponible aunque el estudiante esté suspendido
+  // por mora (estado de cuenta, perfil con notas, certificados).
+  permitirSuspendido?: boolean;
   render: (s: {
     academia: Academia;
     cuenta: UsuarioAcademia;
@@ -42,6 +47,8 @@ export async function PanelEstudiante({
   // Como en Artiefy, el personal puede ver el área del estudiante: en vista
   // previa (todo abierto, sin guardar avance ni entregas).
   const previa = cuenta.role !== 'estudiante';
+  const mora = await moraEstudiante(academia.id, cuenta);
+  const bloqueada = mora.estado === 'suspendido' && !permitirSuspendido;
   return (
     <div className="min-h-dvh bg-background text-white">
       {/* Constelación de fondo (fixed, z-0); el contenido va encima. */}
@@ -60,7 +67,8 @@ export async function PanelEstudiante({
             </Link>
           </div>
         )}
-        {render({ academia, cuenta, previa })}
+        <AvisoMora mora={mora} />
+        {bloqueada ? <BloqueoPorMora /> : render({ academia, cuenta, previa })}
       </div>
       <AsistenteAula slug={academia.slug} />
       {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
@@ -77,5 +85,67 @@ export async function PanelEstudiante({
         <Footer />
       </div>
     </div>
+  );
+}
+
+const cop = (n: number) =>
+  `$ ${Math.round(n).toLocaleString('es-CO', { maximumFractionDigits: 0 })}`;
+
+/** Aviso fijo de mora (5.4): en gracia, restringido o suspendido. */
+function AvisoMora({ mora }: { mora: MoraEstudiante }) {
+  if (mora.estado === 'al_dia') return null;
+  const texto =
+    mora.estado === 'gracia'
+      ? `Tienes una cuota vencida (${cop(mora.vencido)}). Ponte al día para evitar restricciones.`
+      : mora.estado === 'restringido'
+        ? `Tienes ${cop(mora.vencido)} en cuotas vencidas: mientras tanto no puedes inscribirte en cursos nuevos.`
+        : `Tu acceso a las clases está suspendido por ${cop(mora.vencido)} en cuotas vencidas. Tus notas y certificados siguen disponibles.`;
+  return (
+    <div
+      className={`border-b px-4 py-2 text-center text-sm font-medium ${
+        mora.estado === 'gracia'
+          ? 'border-amber-500/30 bg-amber-500/15 text-amber-600'
+          : 'border-red-500/30 bg-red-500/15 text-red-600'
+      }`}
+    >
+      {texto}{' '}
+      <Link
+        href={'/dashboard/student/estado-de-cuenta' as Route}
+        className="font-semibold underline"
+      >
+        Ver estado de cuenta
+      </Link>
+    </div>
+  );
+}
+
+/** Pantalla de las páginas que no están disponibles en suspensión (5.5). */
+function BloqueoPorMora() {
+  const enlaces: [string, string][] = [
+    ['/dashboard/student/estado-de-cuenta', 'Estado de cuenta'],
+    ['/dashboard/student/perfil', 'Mis notas y constancias'],
+  ];
+  return (
+    <main className="mx-auto max-w-xl px-4 py-20 text-center">
+      <h1 className="text-2xl font-bold text-foreground">
+        Acceso suspendido por mora
+      </h1>
+      <p className="mt-3 text-muted-foreground">
+        Las clases, contenidos y tareas se habilitan de nuevo en cuanto te
+        pongas al día. Comunícate con la academia para pagar o acordar un plan
+        de pago.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        {enlaces.map(([href, texto]) => (
+          <Link
+            key={href}
+            href={href as Route}
+            className="rounded-full border border-border/60 bg-card/40 px-4 py-2 text-sm font-semibold text-foreground hover:border-primary/50"
+          >
+            {texto}
+          </Link>
+        ))}
+      </div>
+    </main>
   );
 }

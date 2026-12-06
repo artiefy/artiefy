@@ -8,16 +8,14 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { ErrorAcademia } from '~/server/academy/academias';
 import { guardarProgreso } from '~/server/academy/aula';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
+import { cuentaDelAula } from '~/server/academy/mora';
 
 type Ctx = { params: Promise<{ slug: string }> };
 
 export async function POST(request: NextRequest, { params }: Ctx) {
   try {
-    const { academia, cuenta } = await cuentaDeAcademia((await params).slug, [
+    const { academia, cuenta } = await cuentaDelAula((await params).slug, [
       'estudiante',
     ]);
     const body = (await request.json().catch(() => ({}))) as {

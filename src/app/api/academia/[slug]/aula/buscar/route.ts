@@ -6,17 +6,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { buscarAula } from '~/server/academy/aula-barra';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
+import { cuentaDelAula } from '~/server/academy/mora';
 import { ACADEMY_ROLES } from '~/server/db/schema';
 
 type Ctx = { params: Promise<{ slug: string }> };
 
 export async function GET(request: NextRequest, { params }: Ctx) {
   try {
-    const { academia, cuenta } = await cuentaDeAcademia(
+    const { academia, cuenta } = await cuentaDelAula(
       (await params).slug,
       ACADEMY_ROLES
     );
