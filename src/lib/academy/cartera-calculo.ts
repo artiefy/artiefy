@@ -129,15 +129,23 @@ export function calcularCartera(
       )
       .at(-1);
 
+  // Abonos (4.6): todo lo pagado en cuotas se aplica en orden, primero a la
+  // cuota más antigua; lo que sobra de una cuota pasa a la siguiente.
+  let bolsa = fechas.reduce(
+    (t, _f, i) => t + (pagoDe(`Cuota ${i + 1}`)?.monto ?? 0),
+    0
+  );
+
   const cuotas: CuotaCalculada[] = fechas.map((programada, i) => {
     const concepto = `Cuota ${i + 1}`;
     const pago = pagoDe(concepto);
-    const pagado = pago?.monto ?? 0;
     // La última cuota absorbe el redondeo para sumar el valor exacto.
     const valor =
       i === d.numeroCuotas - 1
         ? Math.max(d.valorPrograma - valorCuota * (d.numeroCuotas - 1), 0)
         : valorCuota;
+    const pagado = i === fechas.length - 1 ? bolsa : Math.min(bolsa, valor);
+    bolsa -= pagado;
     const saldo = Math.max(valor - pagado, 0);
     const vence = programada && saldo > 0 && programada < hoy;
     return {

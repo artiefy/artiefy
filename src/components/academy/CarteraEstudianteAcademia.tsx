@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import useSWR from 'swr';
 
 import { useMarca } from '~/components/marca/MarcaProvider';
+import { calcularCartera } from '~/lib/academy/cartera-calculo';
 import { subirArchivo } from '~/lib/academy/subir-logo';
 import { type CarteraEstudiante } from '~/server/academy/cartera';
 
@@ -169,30 +170,33 @@ export function CarteraEstudianteAcademia({
     (f) => clave(filaEdit(f.concepto)) !== clave(f.editable)
   );
 
-  const valorCuota =
-    numeroCuotas > 0 ? Math.round(valorPrograma / numeroCuotas) : 0;
   const hoyIso = hoy();
-  const cuotas = base.filter((f) => f.esCuota);
-  const pagadoDe = (p: Pago | undefined) =>
-    p?.estado === 'pagado' ? p.monto : 0;
-  const pagadoCuotas = cuotas.reduce((t, c) => t + pagadoDe(c.pago), 0);
+  // Resumen con el mismo cálculo del estado de cuenta del estudiante y del
+  // reporte de cartera (abonos aplicados a la cuota más antigua).
+  const resumen = calcularCartera(
+    {
+      valorPrograma,
+      numeroCuotas,
+      fechaInicio: estudiante.fechaInicio,
+      programadas: Object.fromEntries(
+        base
+          .filter((f) => f.esCuota && f.editable.programada)
+          .map((f) => [f.concepto, f.editable.programada])
+      ),
+      pagos,
+    },
+    hoyIso
+  );
+  const valorCuota = resumen.valorCuota;
+  const pagadoCuotas = resumen.pagado;
   const pagadoTotal = pagos
     .filter((p) => p.estado === 'pagado')
     .reduce((t, p) => t + p.monto, 0);
-  const deuda = Math.max(valorPrograma - pagadoCuotas, 0);
-  // Cuota que toca pagar: la primera que no alcanza el valor de la cuota.
-  const proxima = valorCuota
-    ? cuotas.find((c) => pagadoDe(c.pago) < valorCuota)
-    : undefined;
-  const faltaProxima = proxima
-    ? Math.min(valorCuota - pagadoDe(proxima.pago), deuda)
-    : 0;
+  const deuda = resumen.saldo;
+  const proxima = resumen.proxima;
   const vencida = (f: (typeof base)[number]) =>
-    f.esCuota &&
-    !!f.editable.programada &&
-    f.editable.programada < hoyIso &&
-    (!valorCuota || pagadoDe(f.pago) < valorCuota);
-  const enMora = cuotas.some(vencida);
+    resumen.cuotas.find((c) => c.concepto === f.concepto)?.estado === 'vencida';
+  const enMora = resumen.vencido > 0;
 
   // Las filas como quedaron guardadas (para la factura).
   const filas = base.map((f) => ({
@@ -442,9 +446,8 @@ export function CarteraEstudianteAcademia({
           ) : proxima && deuda > 0 ? (
             <>
               <strong className="text-white">Por pagar ahora:</strong>{' '}
-              {proxima.concepto} · {cop(faltaProxima)}
-              {proxima.editable.programada &&
-                ` · vence ${fechaCol(proxima.editable.programada)}`}
+              {proxima.concepto} · {cop(proxima.saldo)}
+              {proxima.programada && ` · vence ${fechaCol(proxima.programada)}`}
             </>
           ) : (
             <strong className="text-emerald-400">
