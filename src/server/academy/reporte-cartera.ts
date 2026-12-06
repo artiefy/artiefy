@@ -31,6 +31,9 @@ export interface FilaReporteCartera {
   programa: string;
   responsable: string;
   contactoResponsable: string;
+  // Correo para cobros: el del acudiente si tiene uno válido, si no el del
+  // estudiante.
+  emailResponsable: string;
   valorPrograma: number;
   pagado: number;
   saldo: number;
@@ -42,6 +45,8 @@ export interface FilaReporteCartera {
   activo: boolean;
   // Vencimiento y valor de cada cuota (para el recaudo esperado del mes).
   cuotas: { programada: string; valor: number }[];
+  // Saldo de cada cuota después de aplicar los abonos (mismo orden).
+  saldosCuotas: number[];
 }
 
 const FECHA_RE = /^\d{4}-\d{2}-\d{2}/;
@@ -151,6 +156,11 @@ export async function reporteCartera(
             .filter(Boolean)
             .join(' · ')
         : [dato('telefono'), e.email].filter(Boolean).join(' · '),
+      emailResponsable:
+        tieneAcudiente &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dato('acudiente_email'))
+          ? dato('acudiente_email')
+          : e.email,
       valorPrograma,
       pagado: r.pagado,
       saldo: r.saldo,
@@ -164,6 +174,7 @@ export async function reporteCartera(
         programada: c.programada,
         valor: c.valor,
       })),
+      saldosCuotas: r.cuotas.map((c) => c.saldo),
     });
   }
   return filas.sort((a, b) => b.diasMora - a.diasMora || b.vencido - a.vencido);

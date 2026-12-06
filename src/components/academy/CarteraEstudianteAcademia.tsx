@@ -654,6 +654,37 @@ export function CarteraEstudianteAcademia({
           </div>
         )}
 
+        {data.recordatorios.length > 0 && (
+          <details className="rounded-xl border border-white/10 px-4 py-2 text-xs text-white/70">
+            <summary className="cursor-pointer font-semibold text-white">
+              Recordatorios de cobro ({data.recordatorios.length})
+            </summary>
+            <ul className="mt-2 space-y-1">
+              {data.recordatorios.map((r) => (
+                <li key={`${r.concepto}-${r.hito}-${r.canal}`}>
+                  {new Date(r.createdAt).toLocaleString('es-CO')} · {r.concepto}{' '}
+                  ·{' '}
+                  {r.hito < 0
+                    ? `${-r.hito} días antes`
+                    : r.hito === 0
+                      ? 'día del vencimiento'
+                      : `${r.hito} días de mora`}{' '}
+                  · {r.canal} a {r.destino ?? '—'} ·{' '}
+                  <span
+                    className={
+                      r.estado === 'enviado'
+                        ? 'text-emerald-400'
+                        : 'text-red-400'
+                    }
+                  >
+                    {r.estado}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         <div className="flex justify-end">
           <button
             type="button"

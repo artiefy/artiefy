@@ -10,6 +10,7 @@ import {
 } from '~/server/db/schema';
 
 import { ErrorAcademia } from './academias';
+import { recordatoriosDe } from './recordatorios';
 
 import 'server-only';
 
@@ -71,7 +72,10 @@ const programadasDe = (datos: Record<string, unknown>) => {
 };
 
 export async function carteraEstudiante(academyId: number, userId: string) {
-  const cuenta = await cuentaEstudiante(academyId, userId);
+  const [cuenta, recordatorios] = await Promise.all([
+    cuentaEstudiante(academyId, userId),
+    recordatoriosDe(academyId, userId),
+  ]);
 
   const pagos = await db
     .select({
@@ -154,6 +158,10 @@ export async function carteraEstudiante(academyId: number, userId: string) {
       dato('prorroga_hasta') && FECHA_RE.test(dato('prorroga_hasta')!)
         ? dato('prorroga_hasta')!.slice(0, 10)
         : null,
+    recordatorios: recordatorios.map((r) => ({
+      ...r,
+      createdAt: r.createdAt.toISOString(),
+    })),
     pagos: pagos.map((p) => ({
       id: p.id,
       concepto: p.concepto,
