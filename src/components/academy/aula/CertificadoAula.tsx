@@ -21,18 +21,24 @@ export function CertificadoAula({
   curso,
   educador,
   fecha,
+  horas,
+  codigo,
 }: {
   nombre: string;
   curso: { id: number; title: string };
   educador: string | null;
   fecha: string;
+  horas: number | null;
+  codigo: string | null;
 }) {
   const marca = useMarca();
-  const url = useSyncExternalStore(
+  // Página pública de verificación de la academia (3.9).
+  const origen = useSyncExternalStore(
     sinSuscripcion,
-    () => window.location.href,
+    () => window.location.origin,
     () => ''
   );
+  const url = codigo && origen ? `${origen}/verificar/${codigo}` : '';
   const finalizado = new Date(fecha).toLocaleDateString('es-CO', {
     day: 'numeric',
     month: 'long',
@@ -114,12 +120,20 @@ export function CertificadoAula({
                     <p className="text-lg text-[#0B1726]">
                       Finalizado el {finalizado}
                     </p>
-                    <p className="text-sm text-gray-600">
-                      CC. {curso.id.toString().padStart(6, '0')}
-                    </p>
+                    {horas != null && (
+                      <p className="text-sm text-gray-600">
+                        Intensidad: {horas} horas
+                      </p>
+                    )}
+                    {codigo && (
+                      <p className="text-sm text-gray-600">
+                        Código de verificación:{' '}
+                        <strong className="font-mono">{codigo}</strong>
+                      </p>
+                    )}
                     {url && (
                       <div className="mt-4 pt-2">
-                        <p className="text-sm text-gray-600">Verificado en:</p>
+                        <p className="text-sm text-gray-600">Verifícalo en:</p>
                         <span className="inline-block max-w-full truncate text-sm text-blue-500">
                           {url}
                         </span>
