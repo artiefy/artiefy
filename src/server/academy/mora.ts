@@ -9,6 +9,7 @@ import { type AcademyRole } from '~/server/db/schema';
 import { type Academia, ErrorAcademia } from './academias';
 import { cuentaDeAcademia } from './autorizacion';
 import { carteraEstudiante } from './cartera';
+import { configuracionMora } from './configuracion';
 import { type UsuarioAcademia } from './usuarios';
 
 import 'server-only';
@@ -43,7 +44,10 @@ export async function moraEstudiante(
 ): Promise<MoraEstudiante> {
   if (cuenta.role !== 'estudiante') return AL_DIA;
   try {
-    const c = await carteraEstudiante(academyId, cuenta.userId);
+    const [c, config] = await Promise.all([
+      carteraEstudiante(academyId, cuenta.userId),
+      configuracionMora(academyId),
+    ]);
     if (!c.valorPrograma) return AL_DIA;
     const hoy = hoyBogota();
     const r = calcularCartera(
@@ -61,7 +65,7 @@ export async function moraEstudiante(
       return { ...AL_DIA, vencido: r.vencido, prorrogaHasta: prorroga };
     }
     return {
-      estado: estadoMoraPorDias(r.diasMora),
+      estado: estadoMoraPorDias(r.diasMora, config),
       diasMora: r.diasMora,
       vencido: r.vencido,
       prorrogaHasta: null,

@@ -4165,6 +4165,96 @@ export const academyCorreo = pgTable('academy_correo', {
 // inscripción (logos de "Organiza", fechas de inicio y comerciales). Las
 // sedes y horarios del formulario salen de sus catálogos (espacios y
 // horarios). SQL: scripts/academy_ajustes.sql.
+// Configuración institucional de una academia (1.6). SQL:
+// scripts/academy_configuracion.sql. Sin fila, valores por defecto.
+export const academyConfiguracion = pgTable('academy_configuracion', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  notaMinima: real('nota_minima').default(3).notNull(),
+  notaMaxima: real('nota_maxima').default(5).notNull(),
+  moraRestringidoDesde: integer('mora_restringido_desde').default(5).notNull(),
+  moraSuspendidoDesde: integer('mora_suspendido_desde').default(30).notNull(),
+  periodos: jsonb('periodos')
+    .$type<{ nombre: string; inicio: string; fin: string }[]>()
+    .default(sql`'[]'::jsonb`)
+    .notNull(),
+  politicaDatos: text('politica_datos'),
+  politicaVersion: text('politica_version').default('1').notNull(),
+  textosLegales: text('textos_legales'),
+  contactoEmail: text('contacto_email'),
+  contactoTelefono: text('contacto_telefono'),
+  contactoDireccion: text('contacto_direccion'),
+  recordatoriosActivos: boolean('recordatorios_activos')
+    .default(false)
+    .notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Recordatorios de cobro enviados (5.3): uno por cuota, hito y canal.
+export const academyRecordatorios = pgTable(
+  'academy_recordatorios',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    concepto: text('concepto').notNull(),
+    hito: integer('hito').notNull(),
+    canal: text('canal').default('correo').notNull(),
+    destino: text('destino'),
+    estado: text('estado', { enum: ['enviado', 'fallido'] }).notNull(),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('academy_recordatorios_unico').on(
+      t.academyId,
+      t.userId,
+      t.concepto,
+      t.hito,
+      t.canal
+    ),
+    index('academy_recordatorios_usuario_idx').on(t.academyId, t.userId),
+  ]
+);
+
+// Autorizaciones de tratamiento de datos (2.5 / 7.2): fecha, versión de la
+// política y quién la otorgó (el estudiante o su acudiente).
+export const academyAutorizaciones = pgTable(
+  'academy_autorizaciones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    version: text('version').notNull(),
+    otorgadaPor: text('otorgada_por', {
+      enum: ['estudiante', 'acudiente'],
+    }).notNull(),
+    nombreOtorgante: text('nombre_otorgante').notNull(),
+    documentoOtorgante: text('documento_otorgante'),
+    ip: text('ip'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_autorizaciones_usuario_idx').on(
+      t.academyId,
+      t.userId,
+      t.createdAt
+    ),
+  ]
+);
+
 export const academyAjustes = pgTable('academy_ajustes', {
   id: serial('id').primaryKey(),
   academyId: integer('academy_id')

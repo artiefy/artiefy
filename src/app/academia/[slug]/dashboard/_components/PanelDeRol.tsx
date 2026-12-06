@@ -11,6 +11,7 @@ import {
   FiHome,
   FiLayers,
   FiMessageSquare,
+  FiSettings,
   FiUsers,
 } from 'react-icons/fi';
 
@@ -151,6 +152,13 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/finanzas/cartera',
         },
       ],
+    },
+    {
+      kind: 'link',
+      id: 'configuracion',
+      icon: <FiSettings size={18} />,
+      title: 'Configuración académica',
+      link: '/dashboard/super-admin/configuracion',
     },
     {
       kind: 'link',

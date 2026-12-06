@@ -14,6 +14,8 @@ import {
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 
+import { configuracionMora } from './configuracion';
+
 import 'server-only';
 
 // Reporte de cartera de una academia (requisitos 8.1 y 8.2): una fila por
@@ -65,7 +67,7 @@ function leerProgramadas(v: unknown): Record<string, string> {
 export async function reporteCartera(
   academyId: number
 ): Promise<FilaReporteCartera[]> {
-  const [estudiantes, pagos] = await Promise.all([
+  const [estudiantes, pagos, config] = await Promise.all([
     withRetry(() =>
       db
         .select({
@@ -108,6 +110,7 @@ export async function reporteCartera(
           )
         )
     ),
+    configuracionMora(academyId),
   ]);
 
   const hoy = hoyBogota();
@@ -153,7 +156,7 @@ export async function reporteCartera(
       saldo: r.saldo,
       vencido: r.vencido,
       diasMora: r.diasMora,
-      estado: conProrroga ? 'al_dia' : estadoMoraPorDias(r.diasMora),
+      estado: conProrroga ? 'al_dia' : estadoMoraPorDias(r.diasMora, config),
       proximoVencimiento: r.proxima?.programada || null,
       prorrogaHasta: conProrroga ? prorroga : null,
       activo: e.activo,
