@@ -26,9 +26,10 @@ export async function generateMetadata({
   const academia = await academiaDeLaPagina((await params).slug);
   // absolute: sin el " | Artiefy" que agrega el layout raíz.
   if (!academia) return { title: { absolute: 'Academia no encontrada' } };
-  // Favicon: el de Configuraciones o, si no hay, el logo.
-  const { faviconKey } = await obtenerAjustes(academia.id);
-  const icono = urlLogo(faviconKey) ?? urlLogo(academia.logoKey);
+  // Favicon: el de Configuraciones o, si no hay, el isotipo o el logo.
+  const { faviconKey, isotipoKey } = await obtenerAjustes(academia.id);
+  const icono =
+    urlLogo(faviconKey) ?? urlLogo(isotipoKey) ?? urlLogo(academia.logoKey);
   return {
     title: { absolute: academia.nombre, template: `%s · ${academia.nombre}` },
     description: academia.nombre,
@@ -57,18 +58,20 @@ async function Marco({ children, params }: Props) {
   await connection();
   const academia = await academiaDeLaPagina((await params).slug);
   if (!academia) notFound();
-  // Sin logo principal se usa el primero de "Organiza" o el favicon
-  // (Estudiantes › Formulario), para que el sidebar y el header lo muestren.
-  const ajustes = academia.logoKey ? null : await obtenerAjustes(academia.id);
+  // Sin logo principal se usa el primero de "Organiza", el isotipo o el
+  // favicon, para que el sidebar y el header lo muestren.
+  const ajustes = await obtenerAjustes(academia.id);
+  const isotipoUrl = urlLogo(ajustes.isotipoKey) ?? urlLogo(ajustes.faviconKey);
   const logoUrl =
     urlLogo(academia.logoKey) ??
-    urlLogo(ajustes?.formularioLogos[0] ?? null) ??
-    urlLogo(ajustes?.faviconKey ?? null);
+    urlLogo(ajustes.formularioLogos[0] ?? null) ??
+    isotipoUrl;
   return (
     <MarcaProvider
       marca={{
         nombre: academia.nombre,
         logoUrl,
+        isotipoUrl,
         esAcademia: true,
         colorPrimario: academia.colorPrimario,
         modoClaro: modoDeFondo(academia.colorFondo) === 'claro',

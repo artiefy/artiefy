@@ -6,7 +6,6 @@ import {
   ClipboardList,
   Copy,
   ExternalLink,
-  ImagePlus,
   Loader2,
   Plus,
   X,
@@ -20,8 +19,8 @@ import { subirLogo } from '~/lib/academy/subir-logo';
 
 import { enviar } from './seccion/comun';
 
-// Configuraciones › "Formulario de inscripción y favicon": favicon de la
-// academia, logos de "Organiza" del formulario público, fechas de inicio y
+// Configuraciones › "Formulario de inscripción": logos de "Organiza" del
+// formulario público, fechas de inicio y
 // comerciales. Las sedes y horarios salen de sus catálogos (Espacios y
 // Horarios). Cada cambio se guarda al instante.
 
@@ -67,10 +66,9 @@ export function AjustesFormularioAcademia({
       return j;
     }
   );
-  const [subiendo, setSubiendo] = useState<'favicon' | 'logo' | null>(null);
+  const [subiendo, setSubiendo] = useState<'logo' | null>(null);
   const [fecha, setFecha] = useState('');
   const [comercial, setComercial] = useState('');
-  const faviconRef = useRef<HTMLInputElement>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const enlace =
     typeof window === 'undefined'
@@ -87,16 +85,14 @@ export function AjustesFormularioAcademia({
     }
   };
 
-  const subir = async (tipo: 'favicon' | 'logo', file: File | undefined) => {
+  const subir = async (tipo: 'logo', file: File | undefined) => {
     if (!file || !data) return;
     setSubiendo(tipo);
     try {
       const key = await subirLogo(file);
       await guardar(
-        tipo === 'favicon'
-          ? { faviconKey: key }
-          : { formularioLogos: [...data.formularioLogos, key] },
-        tipo === 'favicon' ? 'Favicon actualizado' : 'Logo agregado'
+        { formularioLogos: [...data.formularioLogos, key] },
+        'Logo agregado'
       );
     } catch (error) {
       toast.error((error as Error).message);
@@ -113,14 +109,12 @@ export function AjustesFormularioAcademia({
     );
   }
 
-  const favicon = urlLogo(data.faviconKey);
-
   return (
     <section className={`space-y-6 ${separador}`}>
       <div>
         <h2 className="flex items-center gap-2 text-xl font-bold text-white">
           <ClipboardList className="size-5 text-[var(--ac-primario)]" />
-          Formulario de inscripción y favicon
+          Formulario de inscripción
         </h2>
         <p className="text-sm text-white/60">
           Las inscripciones del formulario llegan a tu lista de estudiantes. Las
@@ -156,62 +150,6 @@ export function AjustesFormularioAcademia({
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Favicon */}
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-white/80">Favicon</p>
-          <div className="flex items-center gap-3">
-            <div className="flex size-14 items-center justify-center rounded-xl border border-[var(--ac-borde)] bg-[var(--ac-superficie)]">
-              {favicon ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={favicon}
-                  alt="Favicon"
-                  className="size-8 object-contain"
-                />
-              ) : (
-                <span className="text-[10px] text-white/40">Logo</span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => faviconRef.current?.click()}
-              disabled={subiendo !== null}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--ac-borde)] px-4 text-sm text-white hover:bg-white/5 disabled:opacity-50"
-            >
-              {subiendo === 'favicon' ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <ImagePlus className="size-4" />
-              )}
-              {favicon ? 'Cambiar' : 'Subir favicon'}
-            </button>
-            {favicon && (
-              <button
-                type="button"
-                onClick={() =>
-                  void guardar({ faviconKey: null }, 'Favicon quitado')
-                }
-                className="text-sm text-red-400 hover:underline"
-              >
-                Quitar
-              </button>
-            )}
-            <input
-              ref={faviconRef}
-              type="file"
-              accept="image/png,image/svg+xml,image/webp,image/jpeg"
-              className="hidden"
-              onChange={(e) => {
-                void subir('favicon', e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-          </div>
-          <p className="text-xs text-white/50">
-            Cuadrado, PNG o SVG. Sin favicon se usa el logo de la academia.
-          </p>
-        </div>
-
         {/* Logos del formulario */}
         <div className="space-y-2">
           <p className="text-sm font-medium text-white/80">

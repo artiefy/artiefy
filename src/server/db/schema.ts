@@ -4265,6 +4265,8 @@ export const academyAjustes = pgTable('academy_ajustes', {
     .notNull()
     .unique(),
   faviconKey: text('favicon_key'),
+  // Isotipo (ícono sin texto). SQL: scripts/academy_isotipo.sql
+  isotipoKey: text('isotipo_key'),
   formularioLogos: text('formulario_logos')
     .array()
     .default(sql`'{}'::text[]`)

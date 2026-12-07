@@ -13,12 +13,13 @@ import { ErrorAcademia } from './academias';
 
 import 'server-only';
 
-// Ajustes de una academia: favicon y formulario de inscripción (logos,
+// Ajustes de una academia: favicon, isotipo y formulario de inscripción (logos,
 // fechas de inicio y comerciales). Sin el SQL (academy_ajustes.sql) se leen
 // vacíos y la academia sigue funcionando.
 
 export interface AjustesAcademia {
   faviconKey: string | null;
+  isotipoKey: string | null;
   formularioLogos: string[];
   formularioFechas: string[];
   formularioComerciales: string[];
@@ -26,6 +27,7 @@ export interface AjustesAcademia {
 
 const VACIOS: AjustesAcademia = {
   faviconKey: null,
+  isotipoKey: null,
   formularioLogos: [],
   formularioFechas: [],
   formularioComerciales: [],
@@ -34,23 +36,33 @@ const VACIOS: AjustesAcademia = {
 export async function obtenerAjustes(
   academyId: number
 ): Promise<AjustesAcademia> {
-  const [fila] = await withRetry(() =>
+  const [[fila], [isotipo]] = await Promise.all([
+    withRetry(() =>
+      db
+        .select({
+          faviconKey: academyAjustes.faviconKey,
+          formularioLogos: academyAjustes.formularioLogos,
+          formularioFechas: academyAjustes.formularioFechas,
+          formularioComerciales: academyAjustes.formularioComerciales,
+        })
+        .from(academyAjustes)
+        .where(eq(academyAjustes.academyId, academyId))
+        .limit(1)
+    ).catch(() => []),
+    // Aparte: sin scripts/academy_isotipo.sql la columna no existe y no debe
+    // perderse el resto de los ajustes.
     db
-      .select({
-        faviconKey: academyAjustes.faviconKey,
-        formularioLogos: academyAjustes.formularioLogos,
-        formularioFechas: academyAjustes.formularioFechas,
-        formularioComerciales: academyAjustes.formularioComerciales,
-      })
+      .select({ isotipoKey: academyAjustes.isotipoKey })
       .from(academyAjustes)
       .where(eq(academyAjustes.academyId, academyId))
       .limit(1)
-  ).catch(() => []);
-  return fila ?? VACIOS;
+      .catch(() => []),
+  ]);
+  return fila ? { ...fila, isotipoKey: isotipo?.isotipoKey ?? null } : VACIOS;
 }
 
 // Keys de S3 subidas con /api/upload (uploads/…).
-const esKey = (v: unknown): v is string =>
+export const esKey = (v: unknown): v is string =>
   typeof v === 'string' && /^uploads\/[\w./-]{1,300}$/.test(v);
 
 const lista = (v: unknown, max: number, valido: (s: string) => boolean) =>
@@ -75,6 +87,12 @@ export async function guardarAjustes(
       throw new ErrorAcademia('El favicon no es válido.');
     }
     datos.faviconKey = body.faviconKey;
+  }
+  if (body.isotipoKey !== undefined) {
+    if (body.isotipoKey !== null && !esKey(body.isotipoKey)) {
+      throw new ErrorAcademia('El isotipo no es válido.');
+    }
+    datos.isotipoKey = body.isotipoKey;
   }
   const logos = lista(body.formularioLogos, 6, esKey);
   if (logos) datos.formularioLogos = logos;
@@ -114,6 +132,7 @@ export async function guardarAjustes(
 
 const COLUMNA: Record<keyof AjustesAcademia, string> = {
   faviconKey: 'favicon_key',
+  isotipoKey: 'isotipo_key',
   formularioLogos: 'formulario_logos',
   formularioFechas: 'formulario_fechas',
   formularioComerciales: 'formulario_comerciales',

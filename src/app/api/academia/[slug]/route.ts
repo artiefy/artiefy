@@ -10,8 +10,10 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import {
   actualizarAcademia,
+  ErrorAcademia,
   validarDatosAcademia,
 } from '~/server/academy/academias';
+import { esKey } from '~/server/academy/ajustes';
 import {
   cuentaDeAcademia,
   respuestaDeError,
@@ -29,6 +31,9 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       string,
       unknown
     >;
+    if (body.logoKey != null && !esKey(body.logoKey)) {
+      throw new ErrorAcademia('El logo no es válido.');
+    }
     const { esArtiefy: _esArtiefy, ...datos } = validarDatosAcademia(
       body,
       true

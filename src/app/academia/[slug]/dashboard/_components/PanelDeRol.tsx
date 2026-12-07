@@ -176,7 +176,11 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/configuracion/correo',
         },
         {
-          title: 'Formulario y favicon',
+          title: 'Logo, favicon e isotipo',
+          link: '/dashboard/super-admin/configuracion/logos',
+        },
+        {
+          title: 'Formulario de inscripción',
           link: '/dashboard/super-admin/configuracion/formulario',
         },
         {
