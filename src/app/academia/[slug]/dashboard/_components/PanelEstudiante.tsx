@@ -1,6 +1,6 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
 import { EncabezadoAula } from '~/components/academy/aula/EncabezadoAula';
@@ -13,8 +13,6 @@ import {
   RUTA_DASHBOARD,
   type UsuarioAcademia,
 } from '~/server/academy/usuarios';
-
-import type { Route } from 'next';
 
 /**
  * Marco del estudiante de una academia: como el área /estudiantes de Artiefy

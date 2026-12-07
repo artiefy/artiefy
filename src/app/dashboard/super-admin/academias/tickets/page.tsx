@@ -1,9 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-
 import { ArrowLeft } from 'lucide-react';
-
+import Link from 'next/link';
 import { TicketsAcademia } from '~/components/academy/seccion/TicketsAcademia';
 import { COLORES_POR_DEFECTO, variablesDeMarca } from '~/lib/academy/marca';
 

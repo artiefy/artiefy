@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-
 import {
   FiAward,
   FiClock,
@@ -10,12 +9,10 @@ import {
   FiTag,
   FiTrendingUp,
 } from 'react-icons/fi';
-
 import { cn } from '~/lib/utils';
-
+import CertificationTypesPage from '../../(inicio)/cursos/certification-types/page';
 import ScheduleOptionsPage from '../../../subscription/schedule-options/page';
 import SpaceOptionsPage from '../../../subscription/space-options/page';
-import CertificationTypesPage from '../../(inicio)/cursos/certification-types/page';
 import CategoriesPage from '../../categories/page';
 import DifficultiesPage from '../../difficulties/page';
 import ModalitiesPage from '../../modalities/page';
@@ -67,19 +64,9 @@ export default function ConfiguracionesPage() {
     TABS.find((tab) => tab.id === activeTab)?.Component ?? TABS[0].Component;
 
   return (
-    <div
-      className="
-        p-4
-        sm:p-6
-      "
-    >
+    <div className="p-4 sm:p-6">
       <div>
-        <h1
-          className="
-            text-2xl font-bold text-white
-            sm:text-3xl
-          "
-        >
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">
           Configuraciones
         </h1>
         <p className="mt-1 text-sm text-gray-400">
@@ -87,12 +74,7 @@ export default function ConfiguracionesPage() {
         </p>
       </div>
 
-      <div
-        className="
-          mt-6 flex flex-wrap gap-2 rounded-2xl border border-white/10
-          bg-gray-900/30 p-2
-        "
-      >
+      <div className="mt-6 flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-gray-900/30 p-2">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.id === activeTab;

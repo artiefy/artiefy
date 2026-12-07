@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
 import { ArtiefyMark } from '~/components/agents/ArtiefyMark';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { getCollaboratorPublicDetails } from '~/components/estudiantes/proyectos/projectSocialData';
@@ -24,21 +23,11 @@ export default async function ColaboradorDetallePage({
 
   return (
     <>
-      <main
-        className="
-          min-h-screen bg-background px-4 pt-10 pb-20
-          sm:px-6
-        "
-      >
+      <main className="min-h-screen bg-background px-4 pt-10 pb-20 sm:px-6">
         <div className="mx-auto max-w-5xl">
           <Link
             href="/explorar"
-            className={`
-              inline-flex items-center gap-2 rounded-lg border border-border/50
-              bg-card/60 px-3 py-2 text-sm text-muted-foreground
-              transition-colors
-              hover:text-foreground
-            `}
+            className={`inline-flex items-center gap-2 rounded-lg border border-border/50 bg-card/60 px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground`}
           >
             <svg
               className="size-4"
@@ -70,11 +59,7 @@ export default async function ColaboradorDetallePage({
               ) : (
                 <span
                   aria-hidden="true"
-                  className="
-                    flex size-14 shrink-0 items-center justify-center
-                    rounded-full bg-primary/15 text-lg font-semibold
-                    text-primary ring-2 ring-primary/30
-                  "
+                  className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/15 text-lg font-semibold text-primary ring-2 ring-primary/30"
                 >
                   {details.collaborator.name.trim().charAt(0).toUpperCase() ||
                     'U'}
@@ -96,19 +81,10 @@ export default async function ColaboradorDetallePage({
               details.projects.map((project) => (
                 <article
                   key={project.id}
-                  className={`
-                    rounded-2xl border border-border bg-card/60 p-4
-                    transition-colors
-                    hover:border-primary/30
-                  `}
+                  className={`rounded-2xl border border-border bg-card/60 p-4 transition-colors hover:border-primary/30`}
                 >
                   <div className="flex gap-4">
-                    <div
-                      className="
-                        size-20 shrink-0 overflow-hidden rounded-xl
-                        sm:size-24
-                      "
-                    >
+                    <div className="size-20 shrink-0 overflow-hidden rounded-xl sm:size-24">
                       {project.coverImageUrl ? (
                         <Image
                           src={project.coverImageUrl}
@@ -118,13 +94,7 @@ export default async function ColaboradorDetallePage({
                           className="size-full object-cover"
                         />
                       ) : (
-                        <div
-                          className="
-                            flex size-full items-center justify-center
-                            bg-gradient-to-br from-primary/20 via-[#0b2433]
-                            to-[#061a28]
-                          "
-                        >
+                        <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/20 via-[#0b2433] to-[#061a28]">
                           <ArtiefyMark className="size-2/5 text-primary drop-shadow-[0_0_10px_rgb(34_196_211/0.45)]" />
                           <span className="sr-only">Sin portada</span>
                         </div>
@@ -136,19 +106,12 @@ export default async function ColaboradorDetallePage({
                           <h2 className="truncate font-semibold text-foreground">
                             {project.title}
                           </h2>
-                          <p
-                            className="
-                              line-clamp-2 text-sm text-muted-foreground
-                            "
-                          >
+                          <p className="line-clamp-2 text-sm text-muted-foreground">
                             {project.description}
                           </p>
                         </div>
                         <span
-                          className={`
-                            rounded-md border border-primary/30 bg-primary/15
-                            px-2 py-0.5 text-[10px] font-medium text-primary
-                          `}
+                          className={`rounded-md border border-primary/30 bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary`}
                         >
                           {project.stage}
                         </span>
@@ -159,12 +122,7 @@ export default async function ColaboradorDetallePage({
                         </span>
                         <Link
                           href={`/proyectos/${project.id}`}
-                          className={`
-                            inline-flex items-center gap-1 rounded-md
-                            bg-[#1A2333] px-2.5 py-1 text-xs text-foreground
-                            transition-colors
-                            hover:bg-[#1A2333]/80
-                          `}
+                          className={`inline-flex items-center gap-1 rounded-md bg-[#1A2333] px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-[#1A2333]/80`}
                         >
                           Ver detalle
                           <svg
@@ -189,12 +147,7 @@ export default async function ColaboradorDetallePage({
                 </article>
               ))
             ) : (
-              <div
-                className="
-                  rounded-2xl border border-border/50 bg-card/60 p-8 text-center
-                  text-sm text-muted-foreground
-                "
-              >
+              <div className="rounded-2xl border border-border/50 bg-card/60 p-8 text-center text-sm text-muted-foreground">
                 Este colaborador todavía no tiene proyectos públicos.
               </div>
             )}

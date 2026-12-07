@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { RolesSecundariosAcademia } from '~/components/academy/seccion/RolesSecundariosAcademia';
-
 import { SeccionAcademia } from '../../_components/SeccionAcademia';
 
 // <slug>.artiefy.com/dashboard/super-admin/roles-secundarios

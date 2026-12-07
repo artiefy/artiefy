@@ -1,14 +1,11 @@
-import { type Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { format, isValid } from 'date-fns';
 import { es } from 'date-fns/locale';
-
+import { type Metadata } from 'next';
+import { notFound, redirect } from 'next/navigation';
 import { GuidedActivityDetails } from '~/components/estudiantes/proyectos/GuidedActivityDetails';
 import { coverKeyToUrl, storageKeyToUrl } from '~/lib/profileCover';
 import { getGuidedProjectById } from '~/server/actions/estudiantes/guided-projects/getGuidedProjectById';
-
 import type {
   GuidedObjective,
   GuidedObjectiveActivity,
@@ -149,7 +146,9 @@ export default async function GuidedActivityPage({ params }: PageProps) {
   const planType = String(user?.publicMetadata?.planType ?? '').toLowerCase();
   const subscriptionStatus = user?.publicMetadata?.subscriptionStatus;
   const subscriptionEndDate = user?.publicMetadata?.subscriptionEndDate as
-    string | null | undefined;
+    | string
+    | null
+    | undefined;
   const hasValidPlan = ['pro', 'premium', 'enterprise'].includes(planType);
   const isSubscriptionValid =
     subscriptionStatus === 'active' &&

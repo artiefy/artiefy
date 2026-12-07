@@ -1,6 +1,5 @@
-import { pageMetadata } from '~/lib/metadata/config';
-
 import type { Metadata } from 'next';
+import { pageMetadata } from '~/lib/metadata/config';
 
 // The page is a Client Component, so its metadata lives in this layout.
 export const metadata: Metadata = pageMetadata({

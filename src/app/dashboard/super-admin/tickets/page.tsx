@@ -1,9 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import Image from 'next/image';
-
 import {
   FileText,
   Hand,
@@ -14,14 +10,13 @@ import {
   Send,
   Trash2,
 } from 'lucide-react';
+import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import { z } from 'zod';
-
 import ChatList from '~/app/dashboard/admin/chat/ChatList';
 import { formatDateColombiaShort } from '~/lib/formatDate';
-
 import TicketModal from './TicketModal';
-
 import 'react-toastify/dist/ReactToastify.css';
 
 // Schema definitions
@@ -669,37 +664,12 @@ export default function TicketsPage() {
 
   return (
     <>
-      <div
-        className="
-          relative min-h-screen overflow-visible p-4
-          sm:p-6
-        "
-      >
+      <div className="relative min-h-screen overflow-visible p-4 sm:p-6">
         {/* Header with gradient effect */}
         <header className="group relative overflow-hidden rounded-lg p-[1px]">
-          <div
-            className="
-              absolute -inset-0.5 animate-gradient bg-gradient-to-r
-              from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-75 blur
-              transition duration-500
-            "
-          />
-          <div
-            className="
-              relative flex flex-col items-start justify-between rounded-lg
-              bg-gray-800 p-4 text-white shadow-lg transition-all duration-300
-              group-hover:bg-gray-800/95
-              sm:flex-row sm:items-center sm:p-6
-            "
-          >
-            <h1
-              className="
-                flex items-center gap-3 text-xl font-extrabold tracking-tight
-                text-primary
-                sm:text-2xl
-                lg:text-3xl
-              "
-            >
+          <div className="absolute -inset-0.5 animate-gradient bg-gradient-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-75 blur transition duration-500" />
+          <div className="relative flex flex-col items-start justify-between rounded-lg bg-gray-800 p-4 text-white shadow-lg transition-all duration-300 group-hover:bg-gray-800/95 sm:flex-row sm:items-center sm:p-6">
+            <h1 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-primary sm:text-2xl lg:text-3xl">
               Tickets de Soporte
             </h1>
           </div>
@@ -708,81 +678,45 @@ export default function TicketsPage() {
         {/* Tabs */}
         <div className="mt-6 border-b border-gray-700">
           <div
-            className={`
-              -mb-px flex gap-1 overflow-x-auto
-              ${modernHorizontalScrollbarClass}
-              sm:gap-6
-            `}
+            className={`-mb-px flex gap-1 overflow-x-auto ${modernHorizontalScrollbarClass} sm:gap-6`}
           >
             <button
               onClick={() => setActiveTab('created')}
-              className={`
-                border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap
-                transition-colors
-                sm:pb-4 sm:text-sm
-                ${
-                  activeTab === 'created'
-                    ? 'border-blue-500 text-blue-500'
-                    : `
-                      border-transparent text-gray-400
-                      hover:border-gray-400 hover:text-gray-300
-                    `
-                }
-              `}
+              className={`border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap transition-colors sm:pb-4 sm:text-sm ${
+                activeTab === 'created'
+                  ? 'border-blue-500 text-blue-500'
+                  : `border-transparent text-gray-400 hover:border-gray-400 hover:text-gray-300`
+              } `}
             >
               Tickets Creados
             </button>
             <button
               onClick={() => setActiveTab('assigned')}
-              className={`
-                border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap
-                transition-colors
-                sm:pb-4 sm:text-sm
-                ${
-                  activeTab === 'assigned'
-                    ? 'border-blue-500 text-blue-500'
-                    : `
-                      border-transparent text-gray-400
-                      hover:border-gray-400 hover:text-gray-300
-                    `
-                }
-              `}
+              className={`border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap transition-colors sm:pb-4 sm:text-sm ${
+                activeTab === 'assigned'
+                  ? 'border-blue-500 text-blue-500'
+                  : `border-transparent text-gray-400 hover:border-gray-400 hover:text-gray-300`
+              } `}
             >
               Tickets Asignados
             </button>
             <button
               onClick={() => setActiveTab('logs')}
-              className={`
-                border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap
-                transition-colors
-                sm:pb-4 sm:text-sm
-                ${
-                  activeTab === 'logs'
-                    ? 'border-blue-500 text-blue-500'
-                    : `
-                      border-transparent text-gray-400
-                      hover:border-gray-400 hover:text-gray-300
-                    `
-                }
-              `}
+              className={`border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap transition-colors sm:pb-4 sm:text-sm ${
+                activeTab === 'logs'
+                  ? 'border-blue-500 text-blue-500'
+                  : `border-transparent text-gray-400 hover:border-gray-400 hover:text-gray-300`
+              } `}
             >
               Logs
             </button>
             <button
               onClick={() => setActiveTab('chats')}
-              className={`
-                border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap
-                transition-colors
-                sm:pb-4 sm:text-sm
-                ${
-                  activeTab === 'chats'
-                    ? 'border-blue-500 text-blue-500'
-                    : `
-                      border-transparent text-gray-400
-                      hover:border-gray-400 hover:text-gray-300
-                    `
-                }
-              `}
+              className={`border-b-2 px-3 pb-3 text-xs font-medium whitespace-nowrap transition-colors sm:pb-4 sm:text-sm ${
+                activeTab === 'chats'
+                  ? 'border-blue-500 text-blue-500'
+                  : `border-transparent text-gray-400 hover:border-gray-400 hover:text-gray-300`
+              } `}
             >
               Chats
             </button>
@@ -796,32 +730,13 @@ export default function TicketsPage() {
           <div className="flex flex-wrap items-center gap-4">
             <button
               onClick={handleOpenCreateModal}
-              className="
-                group/button relative inline-flex items-center justify-center
-                gap-1 overflow-hidden rounded-md border border-white/20
-                bg-background px-2 py-1.5 text-xs text-primary transition-all
-                hover:bg-primary/10
-                sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              "
+              className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             >
               <span className="relative z-10 font-medium">
                 Crear Nuevo Ticket
               </span>
-              <Plus
-                className="
-                  relative z-10 size-3.5
-                  sm:size-4
-                "
-              />
-              <div
-                className="
-                  absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                  via-white/10 to-transparent opacity-0 transition-all
-                  duration-500
-                  group-hover/button:[transform:translateX(100%)]
-                  group-hover/button:opacity-100
-                "
-              />
+              <Plus className="relative z-10 size-3.5 sm:size-4" />
+              <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
             </button>
 
             <button
@@ -855,17 +770,11 @@ export default function TicketsPage() {
                 }
               }}
               disabled={selectedIds.length === 0}
-              className={`
-                rounded-md border px-4 py-2 text-sm transition
-                ${
-                  selectedIds.length === 0
-                    ? 'cursor-not-allowed bg-gray-700 text-gray-400'
-                    : `
-                      bg-red-600 text-white
-                      hover:bg-red-700
-                    `
-                }
-              `}
+              className={`rounded-md border px-4 py-2 text-sm transition ${
+                selectedIds.length === 0
+                  ? 'cursor-not-allowed bg-gray-700 text-gray-400'
+                  : `bg-red-600 text-white hover:bg-red-700`
+              } `}
             >
               Eliminar Seleccionados
             </button>
@@ -873,14 +782,7 @@ export default function TicketsPage() {
 
           {/* Filtros y contador a la derecha */}
           <div className="flex flex-wrap items-center gap-4">
-            <div
-              className="
-                flex flex-col gap-4 rounded-xl border border-white/10
-                bg-gradient-to-br from-gray-800/50 to-gray-900/50 p-4 shadow-md
-                backdrop-blur-lg
-                sm:flex-row sm:items-center
-              "
-            >
+            <div className="flex flex-col gap-4 rounded-xl border border-white/10 bg-gradient-to-br from-gray-800/50 to-gray-900/50 p-4 shadow-md backdrop-blur-lg sm:flex-row sm:items-center">
               <div className="flex flex-col">
                 <label className="mb-1 text-sm font-medium text-blue-300">
                   Desde
@@ -889,13 +791,7 @@ export default function TicketsPage() {
                   type="date"
                   value={filterStartDate}
                   onChange={(e) => setFilterStartDate(e.target.value)}
-                  className="
-                    rounded-lg border border-gray-700 bg-gray-800 px-3 py-2
-                    text-sm text-white placeholder-gray-400 shadow-inner
-                    transition
-                    focus:border-blue-500 focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white placeholder-gray-400 shadow-inner transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
               <div className="flex flex-col">
@@ -906,32 +802,13 @@ export default function TicketsPage() {
                   type="date"
                   value={filterEndDate}
                   onChange={(e) => setFilterEndDate(e.target.value)}
-                  className="
-                    rounded-lg border border-gray-700 bg-gray-800 px-3 py-2
-                    text-sm text-white placeholder-gray-400 shadow-inner
-                    transition
-                    focus:border-blue-500 focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white placeholder-gray-400 shadow-inner transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div
-              className="
-                inline-flex items-center gap-2 rounded-lg border
-                border-blue-400/30 bg-gradient-to-r from-blue-900 via-blue-800
-                to-blue-900 px-3 py-2 text-sm font-semibold text-blue-100
-                shadow-lg backdrop-blur-sm
-                sm:gap-3 sm:px-6 sm:py-4 sm:text-lg
-              "
-            >
-              <FileText
-                className="
-                  size-4 animate-pulse text-blue-300 drop-shadow-md
-                  sm:size-6
-                "
-              />
+            <div className="inline-flex items-center gap-2 rounded-lg border border-blue-400/30 bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 px-3 py-2 text-sm font-semibold text-blue-100 shadow-lg backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-4 sm:text-lg">
+              <FileText className="size-4 animate-pulse text-blue-300 drop-shadow-md sm:size-6" />
               <span className="tracking-wide">
                 {filteredTickets.length} ticket(s) encontrado(s)
               </span>
@@ -952,13 +829,7 @@ export default function TicketsPage() {
         ) : (
           <>
             {/* Filter bar */}
-            <div
-              className="
-                mt-6 flex flex-wrap items-end gap-2 rounded-xl border
-                border-gray-700/50 bg-gray-800/30 p-3
-                sm:gap-3 sm:p-4
-              "
-            >
+            <div className="mt-6 flex flex-wrap items-end gap-2 rounded-xl border border-gray-700/50 bg-gray-800/30 p-3 sm:gap-3 sm:p-4">
               <div className="flex flex-col">
                 <label className="mb-1 text-xs font-medium text-gray-400">
                   Por página
@@ -969,10 +840,7 @@ export default function TicketsPage() {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="
-                    rounded-md border border-gray-600 bg-background p-1.5
-                    text-xs text-white
-                  "
+                  className="rounded-md border border-gray-600 bg-background p-1.5 text-xs text-white"
                 >
                   <option value={10}>10</option>
                   <option value={50}>50</option>
@@ -989,12 +857,7 @@ export default function TicketsPage() {
                   placeholder="Buscar ID"
                   value={filterId}
                   onChange={(e) => setFilterId(e.target.value)}
-                  className="
-                    w-20 rounded border border-gray-700 bg-background px-2
-                    py-1.5 text-xs text-gray-300 placeholder-gray-500
-                    focus:text-white focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="w-20 rounded border border-gray-700 bg-background px-2 py-1.5 text-xs text-gray-300 placeholder-gray-500 focus:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 />
               </div>
               <div className="flex flex-col">
@@ -1004,12 +867,7 @@ export default function TicketsPage() {
                 <select
                   value={filterEmail}
                   onChange={(e) => setFilterEmail(e.target.value)}
-                  className="
-                    w-40 rounded border border-gray-700 bg-background px-2
-                    py-1.5 text-xs text-gray-300
-                    focus:text-white focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="w-40 rounded border border-gray-700 bg-background px-2 py-1.5 text-xs text-gray-300 focus:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 >
                   <option value="">Todos</option>
                   {uniqueUsers.map((user) => (
@@ -1026,12 +884,7 @@ export default function TicketsPage() {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="
-                    rounded border border-gray-700 bg-background px-2 py-1.5
-                    text-xs text-gray-300
-                    focus:text-white focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="rounded border border-gray-700 bg-background px-2 py-1.5 text-xs text-gray-300 focus:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 >
                   <option value="all">Todos</option>
                   <option value="bug">Bug</option>
@@ -1047,12 +900,7 @@ export default function TicketsPage() {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="
-                    rounded border border-gray-700 bg-background px-2 py-1.5
-                    text-xs text-gray-300
-                    focus:text-white focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="rounded border border-gray-700 bg-background px-2 py-1.5 text-xs text-gray-300 focus:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 >
                   <option value="all">Todos</option>
                   <option value="abierto">Abierto</option>
@@ -1069,12 +917,7 @@ export default function TicketsPage() {
                 <select
                   value={filterAssignedTo}
                   onChange={(e) => setFilterAssignedTo(e.target.value)}
-                  className="
-                    rounded border border-gray-700 bg-background px-2 py-1.5
-                    text-xs text-gray-300
-                    focus:text-white focus:ring-1 focus:ring-blue-500
-                    focus:outline-none
-                  "
+                  className="rounded border border-gray-700 bg-background px-2 py-1.5 text-xs text-gray-300 focus:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none"
                 >
                   <option value="">Todos</option>
                   {uniqueAssignedTo.map((name) => (
@@ -1087,21 +930,13 @@ export default function TicketsPage() {
               <div className="flex items-end gap-2">
                 <button
                   onClick={() => setSortByIdAsc((prev) => !prev)}
-                  className="
-                    rounded border border-gray-600 bg-gray-800 px-2 py-1.5
-                    text-xs text-gray-300
-                    hover:text-white
-                  "
+                  className="rounded border border-gray-600 bg-gray-800 px-2 py-1.5 text-xs text-gray-300 hover:text-white"
                 >
                   ID {sortByIdAsc ? '↑' : '↓'}
                 </button>
                 <button
                   onClick={() => setSortByUpdatedAtDesc((prev) => !prev)}
-                  className="
-                    rounded border border-gray-600 bg-gray-800 px-2 py-1.5
-                    text-xs text-gray-300
-                    hover:text-white
-                  "
+                  className="rounded border border-gray-600 bg-gray-800 px-2 py-1.5 text-xs text-gray-300 hover:text-white"
                 >
                   Actualización {sortByUpdatedAtDesc ? '↓' : '↑'}
                 </button>
@@ -1120,23 +955,13 @@ export default function TicketsPage() {
             ) : (
               <>
                 {mobileMoveTicketId && (
-                  <div
-                    className="
-                      mt-4 rounded-xl border border-primary/30 bg-primary/10
-                      px-3 py-2 text-xs text-primary
-                      sm:hidden
-                    "
-                  >
+                  <div className="mt-4 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary sm:hidden">
                     Toca la columna destino para mover el ticket #
                     {mobileMoveTicketId}.
                   </div>
                 )}
                 <div
-                  className={`
-                    mt-4 flex snap-x gap-3 overflow-x-auto pb-4
-                    ${modernHorizontalScrollbarClass}
-                    sm:gap-4
-                  `}
+                  className={`mt-4 flex snap-x gap-3 overflow-x-auto pb-4 ${modernHorizontalScrollbarClass} sm:gap-4`}
                 >
                   {(
                     [
@@ -1158,16 +983,11 @@ export default function TicketsPage() {
                     return (
                       <div
                         key={estado}
-                        className={`
-                          min-w-[240px] flex-shrink-0 snap-start rounded-xl
-                          border bg-gray-800/30 transition-colors
-                          sm:min-w-[280px]
-                          ${
-                            dragOverEstado === estado || isMobileTargetColumn
-                              ? 'border-primary/60 bg-primary/5'
-                              : 'border-gray-700/50'
-                          }
-                        `}
+                        className={`min-w-[240px] flex-shrink-0 snap-start rounded-xl border bg-gray-800/30 transition-colors sm:min-w-[280px] ${
+                          dragOverEstado === estado || isMobileTargetColumn
+                            ? 'border-primary/60 bg-primary/5'
+                            : 'border-gray-700/50'
+                        } `}
                         onDragOver={(e) => {
                           e.preventDefault();
                           setDragOverEstado(estado);
@@ -1185,18 +1005,10 @@ export default function TicketsPage() {
                           setDraggedTicketId(null);
                         }}
                       >
-                        <div
-                          className="
-                            flex items-center justify-between border-b
-                            border-gray-700/50 p-3
-                          "
-                        >
+                        <div className="flex items-center justify-between border-b border-gray-700/50 p-3">
                           <div className="flex items-center gap-2">
                             <span
-                              className={`
-                                rounded-full px-2 py-0.5 text-xs font-medium
-                                ${config.className}
-                              `}
+                              className={`rounded-full px-2 py-0.5 text-xs font-medium ${config.className} `}
                             >
                               {config.label}
                             </span>
@@ -1208,23 +1020,14 @@ export default function TicketsPage() {
                             <button
                               type="button"
                               onClick={() => handleMobileColumnSelect(estado)}
-                              className="
-                                rounded-full border border-primary/30
-                                bg-primary/10 px-2 py-1 text-[10px] font-medium
-                                text-primary transition
-                                hover:bg-primary/20
-                                sm:hidden
-                              "
+                              className="rounded-full border border-primary/30 bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary transition hover:bg-primary/20 sm:hidden"
                             >
                               Soltar aquí
                             </button>
                           )}
                         </div>
                         <div
-                          className={`
-                            max-h-[65vh] space-y-2 overflow-y-auto p-2
-                            ${modernVerticalScrollbarClass}
-                          `}
+                          className={`max-h-[65vh] space-y-2 overflow-y-auto p-2 ${modernVerticalScrollbarClass} `}
                         >
                           {columnTickets.length === 0 ? (
                             <p className="py-8 text-center text-xs text-gray-500">
@@ -1265,20 +1068,9 @@ export default function TicketsPage() {
                                     setDraggedTicketId(null);
                                     setDragOverEstado(null);
                                   }}
-                                  className={`
-                                    cursor-grab space-y-2 rounded-lg border
-                                    border-gray-700/50 bg-gray-800/50 p-3
-                                    transition-colors
-                                    hover:bg-gray-700/50
-                                    active:cursor-grabbing
-                                    ${ticketCardStateClass}
-                                  `}
+                                  className={`cursor-grab space-y-2 rounded-lg border border-gray-700/50 bg-gray-800/50 p-3 transition-colors hover:bg-gray-700/50 active:cursor-grabbing ${ticketCardStateClass} `}
                                 >
-                                  <div
-                                    className="
-                                      flex items-center justify-between
-                                    "
-                                  >
+                                  <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                       <input
                                         type="checkbox"
@@ -1293,15 +1085,10 @@ export default function TicketsPage() {
                                         #{ticket.id}
                                       </span>
                                       <span
-                                        className={`
-                                          rounded-full px-1.5 py-0.5 text-[10px]
-                                          font-medium
-                                          ${
-                                            tipoConfig[ticket.tipo]
-                                              ?.className ??
-                                            `bg-gray-500/10 text-gray-500`
-                                          }
-                                        `}
+                                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                                          tipoConfig[ticket.tipo]?.className ??
+                                          `bg-gray-500/10 text-gray-500`
+                                        } `}
                                       >
                                         {tipoConfig[ticket.tipo]?.label ??
                                           ticket.tipo}
@@ -1313,13 +1100,7 @@ export default function TicketsPage() {
                                         onClick={() =>
                                           handleMobileMoveToggle(ticket.id)
                                         }
-                                        className={`
-                                          inline-flex items-center
-                                          justify-center rounded-full border
-                                          p-1.5 text-sky-200 transition
-                                          sm:hidden
-                                          ${mobileHandleClass}
-                                        `}
+                                        className={`inline-flex items-center justify-center rounded-full border p-1.5 text-sky-200 transition sm:hidden ${mobileHandleClass} `}
                                         title="Mover ticket"
                                         aria-label={`Mover ticket ${ticket.id}`}
                                       >
@@ -1327,23 +1108,14 @@ export default function TicketsPage() {
                                       </button>
                                       {ticket.unreadCount &&
                                         ticket.unreadCount > 0 && (
-                                          <span
-                                            className="
-                                              inline-flex items-center
-                                              rounded-full bg-red-500 px-2
-                                              py-0.5 text-[10px] font-semibold
-                                              text-white
-                                            "
-                                          >
+                                          <span className="inline-flex items-center rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-semibold text-white">
                                             Nuevo
                                           </span>
                                         )}
                                     </div>
                                   </div>
                                   <p
-                                    className="
-                                      max-w-full truncate text-xs text-gray-300
-                                    "
+                                    className="max-w-full truncate text-xs text-gray-300"
                                     title={ticket.email}
                                   >
                                     {ticket.email}
@@ -1356,12 +1128,7 @@ export default function TicketsPage() {
                                           .join(', ')
                                       : 'Sin asignar'}
                                   </p>
-                                  <div
-                                    className="
-                                      flex items-center justify-between
-                                      text-[10px] text-gray-500
-                                    "
-                                  >
+                                  <div className="flex items-center justify-between text-[10px] text-gray-500">
                                     <span>
                                       {formatDateColombiaShort(
                                         ticket.createdAt
@@ -1371,21 +1138,13 @@ export default function TicketsPage() {
                                       {formatElapsedTime(ticket.timeElapsedMs)}
                                     </span>
                                   </div>
-                                  <div
-                                    className="
-                                      flex items-center justify-end gap-1
-                                      border-t border-gray-700/30 pt-2
-                                    "
-                                  >
+                                  <div className="flex items-center justify-end gap-1 border-t border-gray-700/30 pt-2">
                                     <button
                                       onClick={() => {
                                         void markTicketAsRead(ticket.id);
                                         setViewTicket(ticket);
                                       }}
-                                      className="
-                                        rounded-md p-1
-                                        hover:bg-blue-500/10 hover:text-blue-500
-                                      "
+                                      className="rounded-md p-1 hover:bg-blue-500/10 hover:text-blue-500"
                                       title="Ver detalles"
                                     >
                                       <Info className="size-3.5" />
@@ -1396,10 +1155,7 @@ export default function TicketsPage() {
                                         setSelectedTicket(ticket);
                                         setIsModalOpen(true);
                                       }}
-                                      className="
-                                        rounded-md p-1
-                                        hover:bg-gray-700
-                                      "
+                                      className="rounded-md p-1 hover:bg-gray-700"
                                       title="Editar"
                                     >
                                       <Pencil className="size-3.5" />
@@ -1408,10 +1164,7 @@ export default function TicketsPage() {
                                       onClick={() =>
                                         void handleDelete(ticket.id)
                                       }
-                                      className="
-                                        rounded-md p-1
-                                        hover:bg-red-500/10 hover:text-red-500
-                                      "
+                                      className="rounded-md p-1 hover:bg-red-500/10 hover:text-red-500"
                                       title="Eliminar"
                                     >
                                       <Trash2 className="size-3.5" />
@@ -1431,21 +1184,13 @@ export default function TicketsPage() {
 
             {/* Pagination */}
             {itemsPerPage !== -1 && (
-              <div
-                className="
-                  mt-4 mb-6 flex items-center justify-center gap-2 text-sm
-                  text-white
-                "
-              >
+              <div className="mt-4 mb-6 flex items-center justify-center gap-2 text-sm text-white">
                 <button
                   onClick={() =>
                     setCurrentPage((prev) => Math.max(prev - 1, 1))
                   }
                   disabled={currentPage === 1}
-                  className="
-                    rounded-md border border-gray-600 bg-gray-800 px-3 py-1
-                    disabled:opacity-50
-                  "
+                  className="rounded-md border border-gray-600 bg-gray-800 px-3 py-1 disabled:opacity-50"
                 >
                   Anterior
                 </button>
@@ -1465,10 +1210,7 @@ export default function TicketsPage() {
                     currentPage >=
                     Math.ceil(filteredTickets.length / itemsPerPage)
                   }
-                  className="
-                    rounded-md border border-gray-600 bg-gray-800 px-3 py-1
-                    disabled:opacity-50
-                  "
+                  className="rounded-md border border-gray-600 bg-gray-800 px-3 py-1 disabled:opacity-50"
                 >
                   Siguiente
                 </button>
@@ -1478,27 +1220,12 @@ export default function TicketsPage() {
         )}
 
         {viewTicket && (
-          <div
-            className="
-              fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0
-              sm:items-center sm:p-4
-            "
-          >
-            <div
-              className="
-                relative flex h-[95vh] w-full flex-col overflow-hidden
-                rounded-t-2xl border border-gray-700 bg-gray-900 shadow-2xl
-                sm:h-[85vh] sm:max-w-5xl sm:flex-row sm:rounded-2xl
-              "
-            >
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
+            <div className="relative flex h-[95vh] w-full flex-col overflow-hidden rounded-t-2xl border border-gray-700 bg-gray-900 shadow-2xl sm:h-[85vh] sm:max-w-5xl sm:flex-row sm:rounded-2xl">
               {/* Close button */}
               <button
                 onClick={() => setViewTicket(null)}
-                className="
-                  absolute top-3 right-3 z-10 rounded-full p-2 text-gray-400
-                  transition-colors
-                  hover:bg-gray-800 hover:text-white
-                "
+                className="absolute top-3 right-3 z-10 rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-800 hover:text-white"
                 aria-label="Close modal"
               >
                 ✕
@@ -1506,94 +1233,45 @@ export default function TicketsPage() {
 
               {/* Left panel - Info */}
               <div
-                className={`
-                  flex max-h-[40vh] w-full flex-shrink-0 flex-col
-                  overflow-y-auto
-                  ${modernVerticalScrollbarClass}
-                  border-b border-gray-700 p-4
-                  sm:max-h-none sm:w-80 sm:border-r sm:border-b-0
-                `}
+                className={`flex max-h-[40vh] w-full flex-shrink-0 flex-col overflow-y-auto ${modernVerticalScrollbarClass} border-b border-gray-700 p-4 sm:max-h-none sm:w-80 sm:border-r sm:border-b-0`}
               >
-                <h2
-                  className="
-                    mb-4 text-lg font-extrabold tracking-tight text-white
-                    sm:text-xl
-                  "
-                >
+                <h2 className="mb-4 text-lg font-extrabold tracking-tight text-white sm:text-xl">
                   Ticket #{viewTicket.id}
                 </h2>
 
                 <div className="flex-1 space-y-3">
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Email
                     </h3>
                     <p className="text-sm text-white">{viewTicket.email}</p>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Estado
                     </h3>
                     <span
-                      className={`
-                        inline-block rounded-full px-2 py-0.5 text-xs
-                        font-medium capitalize
-                        ${estadoConfig[viewTicket.estado]?.className ?? 'bg-gray-500/10 text-gray-500'}`}
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium capitalize ${estadoConfig[viewTicket.estado]?.className ?? 'bg-gray-500/10 text-gray-500'}`}
                     >
                       {estadoConfig[viewTicket.estado]?.label ??
                         viewTicket.estado}
                     </span>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Tipo
                     </h3>
                     <span
-                      className={`
-                        inline-block rounded-full px-2 py-0.5 text-xs
-                        font-medium capitalize
-                        ${tipoConfig[viewTicket.tipo]?.className ?? 'bg-gray-500/10 text-gray-500'}`}
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium capitalize ${tipoConfig[viewTicket.tipo]?.className ?? 'bg-gray-500/10 text-gray-500'}`}
                     >
                       {tipoConfig[viewTicket.tipo]?.label ?? viewTicket.tipo}
                     </span>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Asignado a
                     </h3>
                     <p className="text-sm text-white">
@@ -1604,16 +1282,8 @@ export default function TicketsPage() {
                     </p>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Fecha creación
                     </h3>
                     <p className="text-sm text-white">
@@ -1621,16 +1291,8 @@ export default function TicketsPage() {
                     </p>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Tiempo transcurrido
                     </h3>
                     <p className="text-sm text-white">
@@ -1638,16 +1300,8 @@ export default function TicketsPage() {
                     </p>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Descripción
                     </h3>
                     <p className="text-sm whitespace-pre-wrap text-white">
@@ -1655,16 +1309,8 @@ export default function TicketsPage() {
                     </p>
                   </div>
 
-                  <div
-                    className="
-                      rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-1 text-xs font-semibold text-gray-400 uppercase
-                      "
-                    >
+                  <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                    <h3 className="mb-1 text-xs font-semibold text-gray-400 uppercase">
                       Comentario principal
                     </h3>
                     <p className="text-sm whitespace-pre-wrap text-white">
@@ -1676,26 +1322,13 @@ export default function TicketsPage() {
                   {(viewTicket.coverImageKey ||
                     viewTicket.videoKey ||
                     viewTicket.documentKey) && (
-                    <div
-                      className="
-                        rounded-lg border border-gray-800 bg-gray-800/50 p-3
-                      "
-                    >
-                      <h3
-                        className="
-                          mb-2 text-xs font-semibold text-gray-400 uppercase
-                        "
-                      >
+                    <div className="rounded-lg border border-gray-800 bg-gray-800/50 p-3">
+                      <h3 className="mb-2 text-xs font-semibold text-gray-400 uppercase">
                         Archivos adjuntos
                       </h3>
                       <div className="space-y-2">
                         {viewTicket.coverImageKey && (
-                          <div
-                            className="
-                              relative h-24 overflow-hidden rounded-lg border
-                              border-gray-600
-                            "
-                          >
+                          <div className="relative h-24 overflow-hidden rounded-lg border border-gray-600">
                             <Image
                               src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${viewTicket.coverImageKey}`}
                               alt="Imagen de soporte"
@@ -1705,12 +1338,7 @@ export default function TicketsPage() {
                           </div>
                         )}
                         {viewTicket.videoKey && (
-                          <div
-                            className="
-                              relative h-24 overflow-hidden rounded-lg border
-                              border-gray-600
-                            "
-                          >
+                          <div className="relative h-24 overflow-hidden rounded-lg border border-gray-600">
                             <video
                               controls
                               className="size-full object-contain"
@@ -1727,11 +1355,7 @@ export default function TicketsPage() {
                             href={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${viewTicket.documentKey}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="
-                              inline-block rounded-lg bg-blue-500/10 px-3 py-2
-                              text-sm font-medium text-blue-400
-                              hover:bg-blue-500/20
-                            "
+                            className="inline-block rounded-lg bg-blue-500/10 px-3 py-2 text-sm font-medium text-blue-400 hover:bg-blue-500/20"
                           >
                             📄 Ver Documento
                           </a>
@@ -1786,11 +1410,7 @@ export default function TicketsPage() {
 
                 <button
                   onClick={() => void handleCloseConversation()}
-                  className="
-    mt-2 w-full rounded-lg border border-gray-600 px-4 py-2
-    text-sm text-gray-300 transition
-    hover:bg-gray-800 hover:text-white
-  "
+                  className="mt-2 w-full rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-300 transition hover:bg-gray-800 hover:text-white"
                 >
                   Cerrar conversación
                 </button>
@@ -1805,10 +1425,7 @@ export default function TicketsPage() {
                   <p className="text-sm text-gray-400">{viewTicket.email}</p>
                 </div>
                 <div
-                  className={`
-                    flex-1 space-y-3 overflow-y-auto p-4
-                    ${modernVerticalScrollbarClass}
-                  `}
+                  className={`flex-1 space-y-3 overflow-y-auto p-4 ${modernVerticalScrollbarClass} `}
                 >
                   {isLoadingComments ? (
                     <div className="flex items-center justify-center py-4">
@@ -1826,40 +1443,24 @@ export default function TicketsPage() {
                         return (
                           <div
                             key={comment.id}
-                            className={`
-                              flex
-                              ${isUser ? 'justify-start' : 'justify-end'}
-                            `}
+                            className={`flex ${isUser ? 'justify-start' : 'justify-end'} `}
                           >
                             <div
-                              className={`
-                                max-w-[75%] px-3 py-2 text-sm
-                                ${
-                                  isUser
-                                    ? `
-                                      rounded-tr-xl rounded-b-xl bg-gray-700
-                                      text-white
-                                    `
-                                    : `
-                                      rounded-tl-xl rounded-b-xl bg-blue-600
-                                      text-white
-                                    `
-                                }
-                              `}
+                              className={`max-w-[75%] px-3 py-2 text-sm ${
+                                isUser
+                                  ? `rounded-tr-xl rounded-b-xl bg-gray-700 text-white`
+                                  : `rounded-tl-xl rounded-b-xl bg-blue-600 text-white`
+                              } `}
                             >
                               <div className="mb-1 flex items-center gap-2">
                                 <span
-                                  className={`
-                                    rounded-full px-1.5 py-0.5 text-[10px]
-                                    font-medium
-                                    ${
-                                      isUser
-                                        ? 'bg-sky-500/10 text-sky-400'
-                                        : isAdmin
-                                          ? 'bg-amber-500/10 text-amber-400'
-                                          : 'bg-purple-500/10 text-purple-400'
-                                    }
-                                  `}
+                                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                                    isUser
+                                      ? 'bg-sky-500/10 text-sky-400'
+                                      : isAdmin
+                                        ? 'bg-amber-500/10 text-amber-400'
+                                        : 'bg-purple-500/10 text-purple-400'
+                                  } `}
                                 >
                                   {isUser
                                     ? 'Estudiante'
@@ -1899,21 +1500,12 @@ export default function TicketsPage() {
                         }
                       }}
                       placeholder="Escribe una respuesta..."
-                      className="
-                        flex-1 rounded-lg border border-gray-600 bg-gray-800
-                        px-3 py-2 text-sm text-white placeholder-gray-400
-                        focus:border-blue-500 focus:ring-1 focus:ring-blue-500
-                        focus:outline-none
-                      "
+                      className="flex-1 rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                     />
                     <button
                       onClick={() => void handleSendReply()}
                       disabled={!replyText.trim() || isSendingReply}
-                      className="
-                        rounded-lg bg-blue-600 p-2 text-white transition
-                        hover:bg-blue-700
-                        disabled:opacity-50
-                      "
+                      className="rounded-lg bg-blue-600 p-2 text-white transition hover:bg-blue-700 disabled:opacity-50"
                       title="Enviar"
                     >
                       {isSendingReply ? (

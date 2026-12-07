@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { ProgramasAcademia } from '~/components/academy/seccion/ProgramasAcademia';
-
 import { SeccionAcademia } from '../../_components/SeccionAcademia';
 
 // <slug>.artiefy.com/dashboard/super-admin/programas

@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { DestacadosAcademia } from '~/components/academy/DestacadosAcademia';
-
 import { PanelDeRol } from '../../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/cursos/destacados

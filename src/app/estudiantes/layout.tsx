@@ -1,9 +1,7 @@
 import React from 'react';
-
 import { STUDENT_CONTENT_ID } from '~/components/estudiantes/layout/SkipToContentLink';
 import TicketSupportChatbot from '~/components/estudiantes/layout/TicketSupportChatbot';
 import { TourComponent } from '~/components/estudiantes/layout/TourComponent';
-
 import '~/styles/ticketSupportButton.css';
 
 // Partial Prefetching, scoped to the student area while the rest of the app

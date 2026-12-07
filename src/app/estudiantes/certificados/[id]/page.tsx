@@ -1,10 +1,7 @@
-import { Suspense } from 'react';
-
-import { notFound, redirect } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq, sql } from 'drizzle-orm';
-
+import { notFound, redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { CertificationStudent } from '~/components/estudiantes/layout/certification/CertificationStudent';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { isUserEnrolled } from '~/server/actions/estudiantes/courses/enrollInCourse';

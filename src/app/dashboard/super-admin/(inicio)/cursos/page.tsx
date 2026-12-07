@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
+import { useEffect, useState } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import { toast } from 'sonner';
-
 import { SkeletonCard } from '~/components/super-admin/layout/SkeletonCard';
 import ModalFormCourse from '~/components/super-admin/modals/ModalFormCourse';
 import { normalizeSearch } from '~/lib/utils';
@@ -14,7 +12,6 @@ import {
   getCourses,
   updateCourse,
 } from '~/server/queries/queries';
-
 import CourseListAdmin from './../../components/CourseListAdmin';
 
 type ExtendedCourseData = CourseData & {
@@ -54,13 +51,7 @@ export interface CourseModel {
 // Define el modelo de datos de los parámetros de evaluación
 export function LoadingCourses() {
   return (
-    <div
-      className="
-        mt-10 grid grid-cols-1 gap-4
-        md:grid-cols-2
-        lg:grid-cols-3
-      "
-    >
+    <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 9 }).map((_, index) => (
         <SkeletonCard key={index} />
       ))}
@@ -592,117 +583,41 @@ export default function Page() {
 
   // Renderizado de la vista
   return (
-    <div
-      className="
-        p-4
-        sm:p-6
-      "
-    >
+    <div className="p-4 sm:p-6">
       {/* Header with gradient effect */}
       <header className="group relative overflow-hidden rounded-lg p-[1px]">
-        <div
-          className="
-            absolute -inset-0.5 animate-gradient bg-gradient-to-r from-[#3AF4EF]
-            via-[#00BDD8] to-[#01142B] opacity-75 blur transition duration-500
-          "
-        />
-        <div
-          className="
-            relative flex flex-col items-start justify-between rounded-lg
-            border border-[#1d283a] bg-[#061c37] p-4 text-white shadow-lg
-            transition-all duration-300
-            group-hover:bg-[#061c37]/95
-            sm:flex-row sm:items-center sm:p-6
-          "
-        >
-          <h1
-            className="
-              flex items-center gap-3 text-xl font-extrabold tracking-tight
-              text-[#22C4D3]
-              sm:text-2xl
-              lg:text-3xl
-            "
-          >
+        <div className="absolute -inset-0.5 animate-gradient bg-gradient-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-75 blur transition duration-500" />
+        <div className="relative flex flex-col items-start justify-between rounded-lg border border-[#1d283a] bg-[#061c37] p-4 text-white shadow-lg transition-all duration-300 group-hover:bg-[#061c37]/95 sm:flex-row sm:items-center sm:p-6">
+          <h1 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-[#22C4D3] sm:text-2xl lg:text-3xl">
             Gestión de Cursos
           </h1>
         </div>
       </header>
 
       {/* Stats Cards */}
-      <div
-        className="
-          my-4 grid grid-cols-1 gap-4
-          sm:grid-cols-2
-          lg:grid-cols-3
-        "
-      >
-        <div
-          className="
-            rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg
-            sm:p-6
-          "
-        >
-          <h2
-            className="
-              text-base font-semibold text-[#94A3B8]
-              sm:text-lg
-            "
-          >
+      <div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg sm:p-6">
+          <h2 className="text-base font-semibold text-[#94A3B8] sm:text-lg">
             Total de Cursos
           </h2>
-          <p
-            className="
-              mt-2 text-2xl font-bold text-white
-              sm:text-3xl
-            "
-          >
+          <p className="mt-2 text-2xl font-bold text-white sm:text-3xl">
             {totalCourses}
           </p>
         </div>
-        <div
-          className="
-            rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg
-            sm:p-6
-          "
-        >
-          <h2
-            className="
-              text-base font-semibold text-[#94A3B8]
-              sm:text-lg
-            "
-          >
+        <div className="rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg sm:p-6">
+          <h2 className="text-base font-semibold text-[#94A3B8] sm:text-lg">
             Estudiantes Inscritos
           </h2>
-          <p
-            className="
-              mt-2 text-2xl font-bold text-white
-              sm:text-3xl
-            "
-          >
+          <p className="mt-2 text-2xl font-bold text-white sm:text-3xl">
             {totalStudents}
           </p>
         </div>
-        <div
-          className="
-            rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg
-            sm:p-6
-          "
-        >
-          <h2
-            className="
-              text-base font-semibold text-[#94A3B8]
-              sm:text-lg
-            "
-          >
+        <div className="rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg sm:p-6">
+          <h2 className="text-base font-semibold text-[#94A3B8] sm:text-lg">
             Filtrar por Categoría
           </h2>
           <select
-            className="
-              mt-2 w-full rounded-md border border-[#22C4D3]/30 bg-[#0d2a4d]
-              px-3 py-1.5 text-white outline-none
-              focus:border-[#22C4D3]
-              sm:px-4 sm:py-2
-            "
+            className="mt-2 w-full rounded-md border border-[#22C4D3]/30 bg-[#0d2a4d] px-3 py-1.5 text-white outline-none focus:border-[#22C4D3] sm:px-4 sm:py-2"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
@@ -717,61 +632,24 @@ export default function Page() {
       </div>
 
       {/* Search and Add Button */}
-      <div
-        className="
-          mb-6 grid grid-cols-1 gap-4
-          sm:grid-cols-2
-          lg:grid-cols-4
-        "
-      >
-        <div
-          className="
-            col-span-1 rounded-lg border border-[#1d283a] bg-[#061c37] p-4
-            shadow-lg
-            lg:col-span-3
-          "
-        >
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="col-span-1 rounded-lg border border-[#1d283a] bg-[#061c37] p-4 shadow-lg lg:col-span-3">
           <input
             type="text"
             placeholder="Buscar cursos..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="
-              w-full rounded-md border border-[#22C4D3]/30 bg-[#0d2a4d] px-4
-              py-2 text-white outline-none
-              placeholder:text-[#94A3B8]
-              focus:border-[#22C4D3]
-            "
+            className="w-full rounded-md border border-[#22C4D3]/30 bg-[#0d2a4d] px-4 py-2 text-white outline-none placeholder:text-[#94A3B8] focus:border-[#22C4D3]"
           />
         </div>
         <div className="col-span-1">
           <button
             onClick={handleCreateCourse}
-            className="
-              group/button relative inline-flex size-full items-center
-              justify-center gap-1 overflow-hidden rounded-md border
-              border-[#22C4D3]/40 bg-[#22C4D3]/10 px-2 py-1.5 text-xs
-              text-[#22C4D3] transition-all
-              hover:bg-[#22C4D3]/20
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex size-full items-center justify-center gap-1 overflow-hidden rounded-md border border-[#22C4D3]/40 bg-[#22C4D3]/10 px-2 py-1.5 text-xs text-[#22C4D3] transition-all hover:bg-[#22C4D3]/20 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">Crear Curso</span>
-            <FiPlus
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <FiPlus className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
         </div>
       </div>
@@ -783,14 +661,11 @@ export default function Page() {
             setShowProgramCourses(false);
             setCurrentPage(1);
           }}
-          className={`
-            rounded-md border px-4 py-2 transition-colors
-            ${
-              !showProgramCourses
-                ? 'border-[#22C4D3] bg-[#22C4D3]/10 text-[#22C4D3]'
-                : 'border-[#1d283a] bg-[#061c37] text-[#94A3B8] hover:text-white'
-            }
-          `}
+          className={`rounded-md border px-4 py-2 transition-colors ${
+            !showProgramCourses
+              ? 'border-[#22C4D3] bg-[#22C4D3]/10 text-[#22C4D3]'
+              : 'border-[#1d283a] bg-[#061c37] text-[#94A3B8] hover:text-white'
+          } `}
         >
           Cursos Independientes
         </button>
@@ -799,14 +674,11 @@ export default function Page() {
             setShowProgramCourses(true);
             setCurrentPage(1);
           }}
-          className={`
-            rounded-md border px-4 py-2 transition-colors
-            ${
-              showProgramCourses
-                ? 'border-[#22C4D3] bg-[#22C4D3]/10 text-[#22C4D3]'
-                : 'border-[#1d283a] bg-[#061c37] text-[#94A3B8] hover:text-white'
-            }
-          `}
+          className={`rounded-md border px-4 py-2 transition-colors ${
+            showProgramCourses
+              ? 'border-[#22C4D3] bg-[#22C4D3]/10 text-[#22C4D3]'
+              : 'border-[#1d283a] bg-[#061c37] text-[#94A3B8] hover:text-white'
+          } `}
         >
           Cursos en Programas
         </button>
@@ -885,12 +757,7 @@ export default function Page() {
         <button
           onClick={handlePrevPage}
           disabled={currentPage === 1 || isLoadingMore}
-          className="
-            rounded-md border border-[#1d283a] bg-[#061c37] px-4 py-2
-            text-white transition-colors
-            hover:bg-[#0d2a4d]
-            disabled:opacity-50
-          "
+          className="rounded-md border border-[#1d283a] bg-[#061c37] px-4 py-2 text-white transition-colors hover:bg-[#0d2a4d] disabled:opacity-50"
         >
           Anterior
         </button>
@@ -901,12 +768,7 @@ export default function Page() {
         <button
           onClick={handleNextPage}
           disabled={currentPage === totalPages || isLoadingMore}
-          className="
-            rounded-md border border-[#1d283a] bg-[#061c37] px-4 py-2
-            text-white transition-colors
-            hover:bg-[#0d2a4d]
-            disabled:opacity-50
-          "
+          className="rounded-md border border-[#1d283a] bg-[#061c37] px-4 py-2 text-white transition-colors hover:bg-[#0d2a4d] disabled:opacity-50"
         >
           Siguiente
         </button>

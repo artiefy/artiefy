@@ -1,7 +1,5 @@
-import { redirect } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { redirect } from 'next/navigation';
 import { ProfileView } from '~/components/estudiantes/profile/ProfileView';
 import {
   countCommunityPostsByAuthor,

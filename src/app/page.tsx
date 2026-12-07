@@ -1,21 +1,17 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-
+import { useAuth, useUser } from '@clerk/nextjs';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
-
-import { useAuth, useUser } from '@clerk/nextjs';
-
+import { Suspense, useEffect, useState } from 'react';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { HowItWorksSection } from '~/components/landing/HowItWorksSection';
 import { LandingHero } from '~/components/landing/LandingHero';
 import { takePendingLandingSeed } from '~/components/landing/pendingLandingSeed';
 import { useMarca } from '~/components/marca/MarcaProvider';
+import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
 import { openAgentChatWithIdea } from '~/lib/agents/agentChatBus';
 import { getPrivilegedDashboardRoute, getUserRole } from '~/utils/roles';
-
-import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
 
 // Non-critical components: loaded lazily (code-splitting) so they don't block
 // the initial hero render. Decorative/floating pieces are client-only (ssr:false).
@@ -229,22 +225,9 @@ export default function HomePage() {
       <div className="relative z-10">
         <Footer />
       </div>
-      <div
-        className="
-          fixed right-35 bottom-10 z-10 translate-x-1/2
-          sm:right-32 sm:bottom-20 sm:translate-x-0
-        "
-      >
+      <div className="fixed right-35 bottom-10 z-10 translate-x-1/2 sm:right-32 sm:bottom-20 sm:translate-x-0">
         {/* Triangulo tipo burbuja */}
-        <span
-          className="
-            absolute bottom-[63px] left-1/2 inline size-0 translate-x-[75px]
-            rotate-[360deg] transform border-t-[8px] border-r-[6px]
-            border-l-[6px] border-t-blue-500 border-r-transparent
-            border-l-transparent
-            sm:bottom-[63px] sm:translate-x-[250px]
-          "
-        />
+        <span className="absolute bottom-[63px] left-1/2 inline size-0 translate-x-[75px] rotate-[360deg] transform border-t-[8px] border-r-[6px] border-l-[6px] border-t-blue-500 border-r-transparent border-l-transparent sm:bottom-[63px] sm:translate-x-[250px]" />
       </div>
 
       <TourComponent />

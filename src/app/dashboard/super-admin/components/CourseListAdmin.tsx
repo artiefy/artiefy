@@ -1,14 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import { ArrowRightIcon, StarIcon } from '@heroicons/react/24/solid';
 import { Building2, Copy, Loader2, MoreVertical } from 'lucide-react';
+import type { Route } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { AspectRatio } from '~/components/educators/ui/aspect-ratio';
 import {
   Card,
@@ -24,8 +22,6 @@ import {
   ModalEnviarAcademia,
 } from '~/components/super-admin/modals/ModalEnviarAcademia';
 import { type CourseData } from '~/server/queries/queries';
-
-import type { Route } from 'next';
 
 interface Course {
   id?: number;
@@ -127,13 +123,7 @@ export default function CourseListAdmin({
   }, [urlModalidades]);
 
   return (
-    <div
-      className="
-      grid grid-cols-1 gap-4 px-8
-      sm:grid-cols-2
-      lg:grid-cols-3 lg:px-5
-    "
-    >
+    <div className="grid grid-cols-1 gap-4 px-8 sm:grid-cols-2 lg:grid-cols-3 lg:px-5">
       {courses.map((course) => {
         return (
           <div key={course.id} className="group relative">
@@ -260,13 +250,7 @@ export default function CourseListAdmin({
                   </div>
                 </CardTitle>
                 {modalidades[course.modalidadesid] && (
-                  <span
-                    className="
-                      w-fit rounded-full border border-violet-400/30
-                      bg-violet-400/10 px-2.5 py-0.5 text-xs font-medium
-                      text-violet-300
-                    "
-                  >
+                  <span className="w-fit rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-0.5 text-xs font-medium text-violet-300">
                     {modalidades[course.modalidadesid]}
                   </span>
                 )}

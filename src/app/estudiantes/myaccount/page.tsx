@@ -1,7 +1,5 @@
-import { Suspense } from 'react';
-
 import { RedirectToSignIn, Show } from '@clerk/nextjs';
-
+import { Suspense } from 'react';
 import { CourseCardSkeleton } from '~/components/estudiantes/layout/CourseCardSkeleton';
 import Footer from '~/components/estudiantes/layout/Footer';
 import MyCoursesStudent from '~/components/estudiantes/layout/MyCoursesStudent';
@@ -33,12 +31,7 @@ export default function MisCoursesPage() {
                   {/* Programs Section Skeleton */}
                   <section className="mb-12">
                     <Skeleton className="mb-6 h-8 w-64" />
-                    <div
-                      className="
-                        grid grid-cols-1 gap-4
-                        md:grid-cols-2
-                      "
-                    >
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {[1, 2].map((i) => (
                         <CourseCardSkeleton key={`program-${i}`} />
                       ))}
@@ -48,12 +41,7 @@ export default function MisCoursesPage() {
                   {/* Courses Section Skeleton */}
                   <section className="mb-12">
                     <Skeleton className="mb-6 h-8 w-64" />
-                    <div
-                      className="
-                        grid grid-cols-1 gap-4
-                        md:grid-cols-2
-                      "
-                    >
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {[1, 2].map((i) => (
                         <CourseCardSkeleton key={`course-${i}`} />
                       ))}

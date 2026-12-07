@@ -1,7 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
 import {
   Download,
   ExternalLink,
@@ -15,6 +13,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 
 interface DocumentosInscrito {
@@ -205,13 +204,7 @@ export default function DocumentosInscripcionPage() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre, correo o documento…"
-          className="
-            w-full rounded-xl border border-white/10 bg-black/25 py-3 pr-4 pl-10
-            text-sm text-white transition-all
-            placeholder:text-white/30
-            focus:border-[#22C4D3]/60 focus:ring-2 focus:ring-[#22C4D3]/25
-            focus:outline-none
-          "
+          className="w-full rounded-xl border border-white/10 bg-black/25 py-3 pr-4 pl-10 text-sm text-white transition-all placeholder:text-white/30 focus:border-[#22C4D3]/60 focus:ring-2 focus:ring-[#22C4D3]/25 focus:outline-none"
         />
       </div>
 
@@ -220,13 +213,7 @@ export default function DocumentosInscripcionPage() {
         <select
           value={filtroPrograma}
           onChange={(e) => setFiltroPrograma(e.target.value)}
-          className="
-            min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b1a2f] px-3
-            py-2.5 text-sm text-white transition-all
-            focus:border-[#22C4D3]/60 focus:outline-none
-            sm:min-w-[200px] sm:flex-none
-            [&>option]:bg-[#061c37] [&>option]:text-white
-          "
+          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b1a2f] px-3 py-2.5 text-sm text-white transition-all focus:border-[#22C4D3]/60 focus:outline-none sm:min-w-[200px] sm:flex-none [&>option]:bg-[#061c37] [&>option]:text-white"
         >
           <option value="">Todos los programas</option>
           {programasOpciones.map((p) => (
@@ -239,13 +226,7 @@ export default function DocumentosInscripcionPage() {
         <select
           value={filtroSede}
           onChange={(e) => setFiltroSede(e.target.value)}
-          className="
-            min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b1a2f] px-3
-            py-2.5 text-sm text-white transition-all
-            focus:border-[#22C4D3]/60 focus:outline-none
-            sm:min-w-[180px] sm:flex-none
-            [&>option]:bg-[#061c37] [&>option]:text-white
-          "
+          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b1a2f] px-3 py-2.5 text-sm text-white transition-all focus:border-[#22C4D3]/60 focus:outline-none sm:min-w-[180px] sm:flex-none [&>option]:bg-[#061c37] [&>option]:text-white"
         >
           <option value="">Todas las sedes</option>
           {sedesOpciones.map((s) => (
@@ -263,11 +244,7 @@ export default function DocumentosInscripcionPage() {
               setFiltroSede('');
               setBusqueda('');
             }}
-            className="
-              rounded-xl border border-white/15 px-3 py-2.5 text-sm text-white/60
-              transition-colors
-              hover:bg-white/5 hover:text-white
-            "
+            className="rounded-xl border border-white/15 px-3 py-2.5 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white"
           >
             Limpiar
           </button>
@@ -277,12 +254,7 @@ export default function DocumentosInscripcionPage() {
           type="button"
           onClick={() => void exportar()}
           disabled={exportando || inscritos.length === 0}
-          className="
-            ml-auto inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/90
-            px-4 py-2.5 text-sm font-semibold text-black transition-colors
-            hover:bg-emerald-400
-            disabled:cursor-not-allowed disabled:opacity-50
-          "
+          className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/90 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {exportando ? (
             <Loader2 className="size-4 animate-spin" />
@@ -314,12 +286,7 @@ export default function DocumentosInscripcionPage() {
           {inscritos.map((inscrito) => (
             <div
               key={inscrito.id}
-              className="
-                rounded-xl border border-white/10 bg-white/[0.03] p-4
-                transition-colors
-                hover:border-white/20
-                sm:p-5
-              "
+              className="rounded-xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-white/20 sm:p-5"
             >
               <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
@@ -376,12 +343,7 @@ export default function DocumentosInscripcionPage() {
                           titulo: `${label} — ${inscrito.name}`,
                         })
                       }
-                      className="
-                        inline-flex items-center gap-1.5 rounded-lg border
-                        border-[#22C4D3]/40 bg-[#22C4D3]/10 px-3 py-1.5 text-xs
-                        font-medium text-[#22C4D3] transition-colors
-                        hover:bg-[#22C4D3]/20
-                      "
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#22C4D3]/40 bg-[#22C4D3]/10 px-3 py-1.5 text-xs font-medium text-[#22C4D3] transition-colors hover:bg-[#22C4D3]/20"
                     >
                       <Icono className="size-3.5" />
                       {label}
@@ -389,11 +351,7 @@ export default function DocumentosInscripcionPage() {
                   ) : (
                     <span
                       key={clave}
-                      className="
-                        inline-flex items-center gap-1.5 rounded-lg border
-                        border-white/10 px-3 py-1.5 text-xs font-medium
-                        text-white/25
-                      "
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/25"
                       title="No subió este documento"
                     >
                       <Icono className="size-3.5" />
@@ -414,12 +372,7 @@ export default function DocumentosInscripcionPage() {
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1 || cargando}
-            className="
-              rounded-lg border border-white/15 px-3 py-1.5 text-white/70
-              transition-colors
-              hover:bg-white/5
-              disabled:cursor-not-allowed disabled:opacity-40
-            "
+            className="rounded-lg border border-white/15 px-3 py-1.5 text-white/70 transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Anterior
           </button>
@@ -430,12 +383,7 @@ export default function DocumentosInscripcionPage() {
             type="button"
             onClick={() => setPage((p) => Math.min(datos.totalPages, p + 1))}
             disabled={page >= datos.totalPages || cargando}
-            className="
-              rounded-lg border border-white/15 px-3 py-1.5 text-white/70
-              transition-colors
-              hover:bg-white/5
-              disabled:cursor-not-allowed disabled:opacity-40
-            "
+            className="rounded-lg border border-white/15 px-3 py-1.5 text-white/70 transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Siguiente
           </button>
@@ -445,17 +393,11 @@ export default function DocumentosInscripcionPage() {
       {/* Visor del documento en modal */}
       {docActivo && (
         <div
-          className="
-            fixed inset-0 z-50 flex flex-col bg-black/70 p-3 backdrop-blur-sm
-            sm:p-6
-          "
+          className="fixed inset-0 z-50 flex flex-col bg-black/70 p-3 backdrop-blur-sm sm:p-6"
           onClick={() => setDocActivo(null)}
         >
           <div
-            className="
-              mx-auto flex size-full max-w-5xl flex-col overflow-hidden
-              rounded-2xl border border-[#22C4D3]/30 bg-[#061c37] shadow-2xl
-            "
+            className="mx-auto flex size-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#22C4D3]/30 bg-[#061c37] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
@@ -467,12 +409,7 @@ export default function DocumentosInscripcionPage() {
                   href={docActivo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="
-                    inline-flex items-center gap-1.5 rounded-lg border
-                    border-white/15 px-2.5 py-1.5 text-xs font-medium
-                    text-white/70 transition-colors
-                    hover:bg-white/10 hover:text-white
-                  "
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   <ExternalLink className="size-3.5" />
                   Abrir
@@ -480,12 +417,7 @@ export default function DocumentosInscripcionPage() {
                 <a
                   href={docActivo.url}
                   download
-                  className="
-                    inline-flex items-center gap-1.5 rounded-lg border
-                    border-white/15 px-2.5 py-1.5 text-xs font-medium
-                    text-white/70 transition-colors
-                    hover:bg-white/10 hover:text-white
-                  "
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   <Download className="size-3.5" />
                   Descargar
@@ -494,10 +426,7 @@ export default function DocumentosInscripcionPage() {
                   type="button"
                   onClick={() => setDocActivo(null)}
                   aria-label="Cerrar"
-                  className="
-                    rounded-lg p-1.5 text-white/60 transition-colors
-                    hover:bg-white/10 hover:text-white
-                  "
+                  className="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   <X className="size-5" />
                 </button>

@@ -1,8 +1,6 @@
-import { Suspense } from 'react';
-
 import { type Metadata, type ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
-
+import { Suspense } from 'react';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { ProgramDetailsSkeleton } from '~/components/estudiantes/layout/programdetail/ProgramDetailsSkeleton';
 import {
@@ -11,9 +9,7 @@ import {
   noIndexRobots,
   toMetaDescription,
 } from '~/lib/metadata/config';
-
 import { getCachedProgramById } from '../../_cache/programs';
-
 import ProgramDetails from './ProgramDetails';
 
 interface PageProps {

@@ -1,12 +1,9 @@
 'use client';
 
-import { use, useState } from 'react';
-
-import Link from 'next/link';
-
 import { ArrowLeft, ExternalLink, ImageUp, Loader2, Save } from 'lucide-react';
+import Link from 'next/link';
+import { use, useState } from 'react';
 import useSWR from 'swr';
-
 import { GestorUsuarios } from '~/components/academy/GestorUsuarios';
 import { urlAcademia } from '~/lib/academy/host';
 import { urlLogo, variablesDeMarca } from '~/lib/academy/marca';

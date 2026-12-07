@@ -1,5 +1,5 @@
+import type { Metadata } from 'next';
 import { type ComponentProps, Suspense } from 'react';
-
 import {
   CategoriesSkeleton,
   CourseGridSkeleton,
@@ -9,6 +9,7 @@ import { ScrollRestoration } from '~/app/estudiantes/ScrollRestoration';
 import StudentDetails from '~/app/estudiantes/StudentDetails';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { CourseListWrapper } from '~/components/estudiantes/layout/studentdashboard/CourseListWrapper';
+import type { CourseSortValue } from '~/components/estudiantes/layout/studentdashboard/CourseSortControl';
 import StudentCategories from '~/components/estudiantes/layout/studentdashboard/StudentCategories';
 import StudentListCourses from '~/components/estudiantes/layout/studentdashboard/StudentListCourses';
 import { Reveal } from '~/components/estudiantes/ui/Reveal';
@@ -17,9 +18,6 @@ import { getAllCategories } from '~/server/actions/estudiantes/categories/getAll
 import { getFeaturedCategories } from '~/server/actions/estudiantes/categories/getFeaturedCategories';
 import { getAllLearningItems } from '~/server/actions/estudiantes/getAllLearningItems';
 import { getAllPrograms } from '~/server/actions/estudiantes/programs/getAllPrograms';
-
-import type { CourseSortValue } from '~/components/estudiantes/layout/studentdashboard/CourseSortControl';
-import type { Metadata } from 'next';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components

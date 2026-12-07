@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { Loader2, Search, X } from 'lucide-react';
-
+import { useEffect, useState } from 'react';
 import { CampoFechaLarga } from '~/components/shared/CampoFechaLarga';
 import { formatFechaLarga } from '~/lib/formatDate';
 

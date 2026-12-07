@@ -1,7 +1,6 @@
 import { type Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
-
 import SmoothGradient from '~/components/estudiantes/layout/Gradient';
 import { Educators } from '~/components/v2/Educators';
 import { Features } from '~/components/v2/Features';

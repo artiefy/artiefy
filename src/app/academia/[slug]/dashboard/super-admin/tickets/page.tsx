@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { TicketsAcademia } from '~/components/academy/seccion/TicketsAcademia';
-
 import { PanelDeRol } from '../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/tickets — tablero de tickets de la

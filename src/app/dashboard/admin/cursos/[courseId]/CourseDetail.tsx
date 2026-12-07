@@ -1,13 +1,10 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-
+import { Portal } from '@radix-ui/react-portal';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-
-import { Portal } from '@radix-ui/react-portal';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { LoadingCourses } from '~/app/dashboard/educadores/(inicio)/cursos/page';
 import DashboardEstudiantes from '~/components/educators/layout/DashboardEstudiantes';
 import {
@@ -151,12 +148,7 @@ if (typeof document !== 'undefined') {
 const FullscreenLoader = () => {
   return (
     <Portal>
-      <div
-        className="
-          fixed inset-0 z-50 flex items-center justify-center bg-background/20
-          backdrop-blur-sm
-        "
-      >
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/20 backdrop-blur-sm">
         <TechLoader />
       </div>
     </Portal>
@@ -750,10 +742,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
         <BreadcrumbList className="flex flex-wrap gap-2">
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
+              className="text-primary hover:text-gray-300"
               href="/dashboard/admin"
             >
               Inicio
@@ -762,10 +751,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
+              className="text-primary hover:text-gray-300"
               href="/dashboard/admin/cursos"
             >
               Lista de cursos
@@ -773,50 +759,23 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
-            >
+            <BreadcrumbLink className="text-primary hover:text-gray-300">
               Detalles del curso
             </BreadcrumbLink>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
       <div className="group relative h-auto w-full">
-        <div
-          className="
-            absolute -inset-0.5 animate-gradient rounded-xl bg-linear-to-r
-            from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur-sm
-            transition duration-500
-            group-hover:opacity-100
-          "
-        />
+        <div className="absolute -inset-0.5 animate-gradient rounded-xl bg-linear-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur-sm transition duration-500 group-hover:opacity-100" />
         <Card
-          className={`
-            relative mt-3 h-auto overflow-hidden border-none p-4 transition-transform
-            duration-300 ease-in-out zoom-in
-            sm:p-6
-          `}
+          className={`relative mt-3 h-auto overflow-hidden border-none p-4 transition-transform duration-300 ease-in-out zoom-in sm:p-6`}
           style={{
             backgroundColor: selectedColor,
             color: getContrastYIQ(selectedColor),
           }}
         >
-          <CardHeader
-            className="
-              grid w-full grid-cols-1 gap-4
-              md:grid-cols-2 md:gap-8
-              lg:gap-16
-            "
-          >
-            <CardTitle
-              className="
-                text-xl font-bold text-primary
-                sm:text-2xl
-              "
-            >
+          <CardHeader className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 md:gap-8 lg:gap-16">
+            <CardTitle className="text-xl font-bold text-primary sm:text-2xl">
               Curso: {course.title}
             </CardTitle>
             <div className="flex flex-col">
@@ -832,26 +791,18 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                   <Button
                     key={color}
                     style={{ backgroundColor: color }}
-                    className={`
-                      size-8 border
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'border-black'
-                          : 'border-white'
-                      }
-                    `}
+                    className={`size-8 border ${
+                      selectedColor === '#FFFFFF'
+                        ? 'border-black'
+                        : 'border-white'
+                    } `}
                     onClick={() => handlePredefinedColorChange(color)}
                   />
                 ))}
               </div>
             </div>
           </CardHeader>
-          <div
-            className="
-              grid gap-6
-              md:grid-cols-2
-            "
-          >
+          <div className="grid gap-6 md:grid-cols-2">
             {/* Left Column - Image */}
             <div className="flex w-full flex-col space-y-4">
               <div className="relative aspect-video w-full">
@@ -865,28 +816,14 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                   quality={75}
                 />
               </div>
-              <div
-                className="
-                  grid grid-cols-1 gap-2
-                  sm:grid-cols-2 sm:gap-4
-                  lg:grid-cols-3
-                "
-              >
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 <Button
                   onClick={handleEditCourse}
-                  className={`
-                    border-yellow-500 bg-yellow-500 text-white
-                    hover:bg-yellow-600
-                  `}
+                  className={`border-yellow-500 bg-yellow-500 text-white hover:bg-yellow-600`}
                 >
                   Editar curso
                 </Button>
-                <Button
-                  className="
-                    border-primary bg-primary text-white
-                    hover:bg-primary/90
-                  "
-                >
+                <Button className="border-primary bg-primary text-white hover:bg-primary/90">
                   <Link href={`/dashboard/admin/detailsDashboard/${course.id}`}>
                     Estadisticas
                   </Link>
@@ -909,11 +846,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => handleDelete()}
-                        className="
-                          border-red-600 bg-red-600 text-white
-                          hover:border-red-700 hover:bg-transparent
-                          hover:text-red-700
-                        "
+                        className="border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-transparent hover:text-red-700"
                       >
                         Eliminar
                       </AlertDialogAction>
@@ -924,63 +857,33 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
             </div>
             {/* Right Column - Information */}
             <div className="space-y-6">
-              <h2
-                className="
-                  text-xl font-bold text-primary
-                  sm:text-2xl
-                "
-              >
+              <h2 className="text-xl font-bold text-primary sm:text-2xl">
                 Información del curso
               </h2>
-              <div
-                className="
-                  grid grid-cols-1 gap-4
-                  sm:grid-cols-2
-                "
-              >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Curso:
                   </h2>
-                  <h1
-                    className="
-                      text-xl font-bold text-primary
-                      sm:text-2xl
-                    "
-                  >
+                  <h1 className="text-xl font-bold text-primary sm:text-2xl">
                     {course.title}
                   </h1>
                 </div>
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Categoría:
                   </h2>
                   <Badge
                     variant="outline"
-                    className="
-                      ml-1 w-fit border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {course.categoryid}
                   </Badge>
@@ -988,40 +891,25 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
               </div>
               <div className="space-y-2">
                 <h2
-                  className={`
-                    text-base font-semibold
-                    sm:text-lg
-                    ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-                  `}
+                  className={`text-base font-semibold sm:text-lg ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                 >
                   Descripción:
                 </h2>
                 <p
-                  className={`
-                    text-justify text-sm
-                    sm:text-base
-                    ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-                  `}
+                  className={`text-justify text-sm sm:text-base ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                 >
                   {course.description}
                 </p>
               </div>
               <div className="space-y-2">
                 <h2
-                  className={`
-                    text-base font-semibold
-                    sm:text-lg
-                    ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-                  `}
+                  className={`text-base font-semibold sm:text-lg ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                 >
                   Precio Individual:
                 </h2>
                 <Badge
                   variant="outline"
-                  className="
-                    ml-1 w-fit border-primary bg-background text-primary
-                    hover:bg-black/70
-                  "
+                  className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                 >
                   {individualPrice !== null
                     ? `$${individualPrice}`
@@ -1032,15 +920,9 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Educador:
                   </h2>
@@ -1048,10 +930,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                     <select
                       value={selectedInstructor || course.instructor} // Use current instructor as fallback
                       onChange={(e) => setSelectedInstructor(e.target.value)}
-                      className="
-                        w-full rounded-md border border-primary bg-background
-                        p-2 text-sm text-primary
-                      "
+                      className="w-full rounded-md border border-primary bg-background p-2 text-sm text-primary"
                     >
                       <option value={course.instructor}>
                         {course.instructorName ??
@@ -1074,10 +953,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                           variant="outline"
                           size="sm"
                           onClick={handleChangeInstructor}
-                          className="
-                            relative w-full border-primary text-primary
-                            hover:bg-primary hover:text-white
-                          "
+                          className="relative w-full border-primary text-primary hover:bg-primary hover:text-white"
                           disabled={isUpdating}
                         >
                           Guardar cambio
@@ -1087,63 +963,39 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                 </div>
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Nivel:
                   </h2>
                   <Badge
                     variant="outline"
-                    className="
-                      ml-1 w-fit border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {course.nivelid}
                   </Badge>
                 </div>
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Modalidad:
                   </h2>
                   <Badge
                     variant="outline"
-                    className="
-                      ml-1 w-fit border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {course.modalidadesid}
                   </Badge>
                 </div>
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Tipos de curso:
                   </h2>
@@ -1153,10 +1005,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                         <Badge
                           key={type.id}
                           variant="outline"
-                          className="
-                            ml-1 w-fit border-primary bg-background text-primary
-                            hover:bg-black/70
-                          "
+                          className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                         >
                           {type.name}
                         </Badge>
@@ -1165,10 +1014,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                   ) : (
                     <Badge
                       variant="outline"
-                      className="
-                        ml-1 w-fit border-primary bg-background text-primary
-                        hover:bg-black/70
-                      "
+                      className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                     >
                       No especificado
                     </Badge>
@@ -1178,46 +1024,25 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Estado:
                   </h2>
                   <Badge
                     variant="outline"
-                    className={`
-                      ml-1 w-fit border
-                      ${
-                        course.isActive
-                          ? 'border-green-500 text-green-500'
-                          : 'border-red-500 text-red-500'
-                      }
-                      bg-background
-                      hover:bg-black/70
-                    `}
+                    className={`ml-1 w-fit border ${
+                      course.isActive
+                        ? 'border-green-500 text-green-500'
+                        : 'border-red-500 text-red-500'
+                    } bg-background hover:bg-black/70`}
                   >
                     {course.isActive ? 'Activo' : 'Inactivo'}
                   </Badge>
                 </div>
-                <div
-                  className="
-                    materias-container col-span-1
-                    sm:col-span-2
-                  "
-                >
-                  <h3
-                    className="
-                      mb-2 text-base font-semibold
-                      sm:text-lg
-                    "
-                  >
+                <div className="materias-container col-span-1 sm:col-span-2">
+                  <h3 className="mb-2 text-base font-semibold sm:text-lg">
                     Materias:
                   </h3>
                   {materias.length > 0 ? (
@@ -1228,12 +1053,7 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
                         <Badge
                           key={materia.id}
                           variant="secondary"
-                          className={`
-                            bg-gradient-to-r
-                            ${getBadgeGradient(String(materia.id))}
-                            text-white transition-all duration-300
-                            hover:scale-105 hover:shadow-lg
-                          `}
+                          className={`bg-gradient-to-r ${getBadgeGradient(String(materia.id))} text-white transition-all duration-300 hover:scale-105 hover:shadow-lg`}
                         >
                           {materia.title}
                         </Badge>
@@ -1247,72 +1067,45 @@ const CourseDetail: React.FC<CourseDetailProps> = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Tipo de Certificación:
                   </h2>
                   <Badge
                     variant="outline"
-                    className="
-                      ml-1 w-fit border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {certificationTypeName ?? 'No asignado'}
                   </Badge>
                 </div>
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Opción de Horario:
                   </h2>
                   <Badge
                     variant="outline"
-                    className="
-                      ml-1 w-fit border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {scheduleOptionName ?? 'No asignado'}
                   </Badge>
                 </div>
                 <div className="space-y-2">
                   <h2
-                    className={`
-                      text-base font-semibold
-                      sm:text-lg
-                      ${
-                        selectedColor === '#FFFFFF'
-                          ? 'text-black'
-                          : 'text-white'
-                      }
-                    `}
+                    className={`text-base font-semibold sm:text-lg ${
+                      selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'
+                    } `}
                   >
                     Opción de Espacio:
                   </h2>
                   <Badge
                     variant="outline"
-                    className="
-                      ml-1 w-fit border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="ml-1 w-fit border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {spaceOptionName ?? 'No asignado'}
                   </Badge>

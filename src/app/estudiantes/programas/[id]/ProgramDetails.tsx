@@ -1,13 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
-import { usePathname, useRouter } from 'next/navigation';
-
 import { useAuth, useUser } from '@clerk/nextjs';
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 import { FaCheckCircle } from 'react-icons/fa';
 import { toast } from 'sonner';
-
 import { ProgramHeader } from '~/components/estudiantes/layout/programdetail/ProgramHeader';
 import { ProgramsBreadcrumbs } from '~/components/estudiantes/layout/programdetail/ProgramsBreadcrumbs';
 import {
@@ -15,7 +12,6 @@ import {
   isUserEnrolledInProgram,
 } from '~/server/actions/estudiantes/programs/enrollInProgram';
 import { unenrollFromProgram } from '~/server/actions/estudiantes/programs/unenrollFromProgram';
-
 import type { Program } from '~/types';
 
 interface ProgramDetailsProps {
@@ -193,17 +189,8 @@ export default function ProgramDetails({
     <div className="min-h-screen bg-background">
       {/* Modal de requisito de 10 meses */}
       {showRequirementModal && (
-        <div
-          className="
-          fixed inset-0 z-[2000] flex items-center justify-center bg-black/60
-        "
-        >
-          <div
-            className="
-            relative flex w-full max-w-md flex-col items-center rounded-lg
-            bg-white p-8 shadow-xl
-          "
-          >
+        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60">
+          <div className="relative flex w-full max-w-md flex-col items-center rounded-lg bg-white p-8 shadow-xl">
             <FaCheckCircle className="mb-4 text-green-500" size={48} />
             <h2 className="mb-2 text-center text-xl font-bold text-background">
               Requisito de Inscripción
@@ -214,24 +201,14 @@ export default function ProgramDetails({
             </p>
             <button
               onClick={confirmEnroll}
-              className="
-                mt-2 rounded bg-primary px-6 py-2 font-semibold text-background
-                hover:bg-primary/90
-                active:scale-95
-              "
+              className="mt-2 rounded bg-primary px-6 py-2 font-semibold text-background hover:bg-primary/90 active:scale-95"
             >
               Aceptar y continuar
             </button>
           </div>
         </div>
       )}
-      <main
-        className="
-        mx-auto max-w-7xl px-4 pt-16 pb-8
-        md:px-6 md:pt-8
-        lg:px-8 lg:pt-24
-      "
-      >
+      <main className="mx-auto max-w-7xl px-4 pt-16 pb-8 md:px-6 md:pt-8 lg:px-8 lg:pt-24">
         <ProgramsBreadcrumbs title={program.title} />
         <ProgramHeader
           program={program}

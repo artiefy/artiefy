@@ -1,10 +1,4 @@
 'use client';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import {
   BookOpen,
   Brain,
@@ -23,10 +17,13 @@ import {
   Workflow,
   Zap,
 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FaArrowTrendUp } from 'react-icons/fa6';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import { IoLibrarySharp } from 'react-icons/io5';
-
 import { ArtieSearchDropdown } from '~/components/estudiantes/layout/search/ArtieSearchDropdown';
 import { useArtieSearch } from '~/components/estudiantes/layout/search/useArtieSearch';
 import MyCoursesPreview from '~/components/estudiantes/layout/studentdashboard/MyCoursesPreview';
@@ -44,10 +41,8 @@ import {
 } from '~/components/estudiantes/ui/carousel';
 import { blurDataURL } from '~/lib/blurDataUrl';
 import { requestCreateEntry } from '~/lib/creation/createEntryBus';
-
 import type { CatalogSearchResult } from '~/server/actions/estudiantes/search/searchCatalogPreview';
 import type { Course, Program } from '~/types';
-
 import '~/styles/filter-button-loader.css';
 import '~/styles/filter-loader.css';
 import '~/styles/headerSearchBar.css';
@@ -89,7 +84,8 @@ const CATEGORY_FILTER_PREFIX = 'category:' as const;
 type CategoryStudentContentFilter = `${typeof CATEGORY_FILTER_PREFIX}${number}`;
 
 type StudentContentFilter =
-  StaticStudentContentFilter | CategoryStudentContentFilter;
+  | StaticStudentContentFilter
+  | CategoryStudentContentFilter;
 
 type StudentContentFilterItem = {
   icon: React.ComponentType<{ className?: string }>;
@@ -605,58 +601,26 @@ export default function StudentDetails({
 
   return (
     <div
-      className={`
-        -mb-8 flex min-h-screen w-full max-w-full flex-col overflow-x-hidden
-        sm:mb-0
-        ${
-          activeFilter !== 'todos'
-            ? `
-              pb-28
-              sm:pb-40
-            `
-            : ''
-        }
-      `}
+      className={`-mb-8 flex min-h-screen w-full max-w-full flex-col overflow-x-hidden sm:mb-0 ${
+        activeFilter !== 'todos' ? `pb-28 sm:pb-40` : ''
+      } `}
     >
       <main className="w-full max-w-full grow overflow-x-hidden">
-        <div
-          className="
-            flex flex-col space-y-12
-            sm:space-y-16
-          "
-        >
-          <div
-            className="
-              mt-16 flex animate-zoom-in flex-col items-center space-y-4 px-2
-              sm:mt-8 sm:px-0
-              lg:mt-24
-            "
-          >
-            <div
-              className="
-                header-search-wrapper relative flex w-full flex-col items-center
-                justify-center gap-4
-              "
-            >
+        <div className="flex flex-col space-y-12 sm:space-y-16">
+          <div className="mt-16 flex animate-zoom-in flex-col items-center space-y-4 px-2 sm:mt-8 sm:px-0 lg:mt-24">
+            <div className="header-search-wrapper relative flex w-full flex-col items-center justify-center gap-4">
               <div className="flex flex-col items-center text-center">
                 <div
                   role="heading"
                   aria-level={1}
-                  className="
-                    flex items-center justify-center text-center
-                  "
+                  className="flex items-center justify-center text-center"
                 >
                   <div className="inline-block">
                     <StudentArtieIa />
                   </div>
                 </div>
 
-                <p
-                  className="
-                    mt-2 px-4 text-sm text-muted-foreground
-                    sm:mt-3 sm:px-0 sm:text-lg
-                  "
-                >
+                <p className="mt-2 px-4 text-sm text-muted-foreground sm:mt-3 sm:px-0 sm:text-lg">
                   Tu asistente de IA para encontrar el curso perfecto y comenzar
                   a crear proyectos increíbles.
                 </p>
@@ -671,10 +635,7 @@ export default function StudentDetails({
               <div className="header-search-container relative">
                 <input
                   required
-                  className={`
-                    header-input pl-6
-                    ${searchBarDisabled ? 'cursor-not-allowed opacity-70' : ''}
-                  `}
+                  className={`header-input pl-6 ${searchBarDisabled ? 'cursor-not-allowed opacity-70' : ''} `}
                   name="search"
                   aria-label="Buscar cursos"
                   placeholder={
@@ -716,12 +677,7 @@ export default function StudentDetails({
               </div>
 
               {/* Text with sparkles icon below search bar */}
-              <p
-                className="
-                  mt-3 flex items-center justify-center gap-2 text-center
-                  text-sm text-muted-foreground
-                "
-              >
+              <p className="mt-3 flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
                 <span className="text-gray-400">
                   Aprende con{' '}
                   <span className="font-medium text-primary">IA</span> y
@@ -737,29 +693,16 @@ export default function StudentDetails({
             className="animation-delay-200 relative animate-zoom-in"
           >
             <div className="border-y border-border/30 py-4">
-              <div
-                className="
-                  px-4
-                  sm:px-24
-                "
-              >
+              <div className="px-4 sm:px-24">
                 <div className="group relative">
                   <button
                     type="button"
                     onClick={() => scrollFilters('left')}
-                    className={`
-                      absolute top-1/2 left-0 z-20 flex size-8 -translate-y-1/2
-                      items-center justify-center rounded-full border
-                      border-border/50 bg-background/90 text-foreground
-                      shadow-lg backdrop-blur-sm transition-all duration-200
-                      hover:bg-card
-                      sm:z-10
-                      ${
-                        canScrollPrevFilters
-                          ? 'opacity-100'
-                          : 'pointer-events-none opacity-0'
-                      }
-                    `}
+                    className={`absolute top-1/2 left-0 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-border/50 bg-background/90 text-foreground shadow-lg backdrop-blur-sm transition-all duration-200 hover:bg-card sm:z-10 ${
+                      canScrollPrevFilters
+                        ? 'opacity-100'
+                        : 'pointer-events-none opacity-0'
+                    } `}
                     aria-label="Ver filtros anteriores"
                   >
                     <ChevronLeft className="size-4" />
@@ -767,12 +710,7 @@ export default function StudentDetails({
 
                   <div
                     ref={filterMenuRef}
-                    className="
-                      flex [scrollbar-width:none] items-center gap-2 overflow-x-auto py-2 pr-10
-                      pl-0
-                      sm:px-10
-                      [&::-webkit-scrollbar]:hidden
-                    "
+                    className="flex [scrollbar-width:none] items-center gap-2 overflow-x-auto py-2 pr-10 pl-0 sm:px-10 [&::-webkit-scrollbar]:hidden"
                   >
                     {studentContentFilters.map((filter) => {
                       const Icon = filter.icon;
@@ -783,24 +721,11 @@ export default function StudentDetails({
                           key={filter.key}
                           type="button"
                           onClick={() => handleFilterClick(filter.key)}
-                          className={`
-                            flex items-center gap-2 rounded-full border px-4
-                            py-2 text-sm font-medium whitespace-nowrap
-                            transition-all duration-200
-                            ${
-                              isActive
-                                ? `
-                                  border-primary/30 bg-primary/15 text-primary
-                                  shadow-sm shadow-primary/10
-                                `
-                                : `
-                                  border-border/30 bg-card/50
-                                  text-muted-foreground
-                                  hover:border-border/50 hover:bg-card
-                                  hover:text-foreground
-                                `
-                            }
-                          `}
+                          className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                            isActive
+                              ? `border-primary/30 bg-primary/15 text-primary shadow-sm shadow-primary/10`
+                              : `border-border/30 bg-card/50 text-muted-foreground hover:border-border/50 hover:bg-card hover:text-foreground`
+                          } `}
                         >
                           <Icon className="size-4" />
                           {filter.label}
@@ -812,19 +737,11 @@ export default function StudentDetails({
                   <button
                     type="button"
                     onClick={() => scrollFilters('right')}
-                    className={`
-                      absolute top-1/2 right-0 z-20 flex size-8 -translate-y-1/2
-                      items-center justify-center rounded-full border
-                      border-border/50 bg-background/90 text-foreground
-                      shadow-lg backdrop-blur-sm transition-all duration-200
-                      hover:bg-card
-                      sm:z-10
-                      ${
-                        canScrollNextFilters
-                          ? 'opacity-100'
-                          : 'pointer-events-none opacity-0'
-                      }
-                    `}
+                    className={`absolute top-1/2 right-0 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-border/50 bg-background/90 text-foreground shadow-lg backdrop-blur-sm transition-all duration-200 hover:bg-card sm:z-10 ${
+                      canScrollNextFilters
+                        ? 'opacity-100'
+                        : 'pointer-events-none opacity-0'
+                    } `}
                     aria-label="Ver más filtros"
                   >
                     <ChevronRight className="size-4" />
@@ -973,26 +890,11 @@ export default function StudentDetails({
 
           {/* Top Cursos section */}
           {activeFilter === 'todos' && (
-            <div
-              className="
-                animation-delay-200 relative animate-zoom-in pr-0 pl-4
-                sm:px-24
-              "
-            >
-              <div
-                className="
-                  mb-4 flex justify-start pr-4
-                  sm:pr-0
-                "
-              >
+            <div className="animation-delay-200 relative animate-zoom-in pr-0 pl-4 sm:px-24">
+              <div className="mb-4 flex justify-start pr-4 sm:pr-0">
                 <div className="flex items-center gap-2">
                   <FaArrowTrendUp className="text-xl text-white" />
-                  <StudentGradientText
-                    className="
-                      text-2xl
-                      sm:text-3xl
-                    "
-                  >
+                  <StudentGradientText className="text-2xl sm:text-3xl">
                     Top Cursos
                   </StudentGradientText>
                 </div>
@@ -1024,80 +926,38 @@ export default function StudentDetails({
                         return (
                           <CarouselItem
                             key={course.id}
-                            className="
-                              basis-[85%]
-                              sm:basis-[60%]
-                              md:basis-1/3
-                              lg:basis-[28%]
-                            "
+                            className="basis-[85%] sm:basis-[60%] md:basis-1/3 lg:basis-[28%]"
                           >
                             <Link
                               href={`/estudiantes/cursos/${course.id}`}
-                              className="
-                                group/card relative block overflow-hidden
-                                rounded-2xl
-                                focus-visible:outline
-                                focus-visible:outline-offset-2
-                                focus-visible:outline-primary
-                              "
+                              className="group/card relative block overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary"
                             >
                               <div className="relative h-56 w-full">
                                 <Image
                                   src={getImageUrl(course.coverImageKey)}
                                   alt={course.title}
                                   fill
-                                  className="
-                                    size-full rounded-2xl object-cover
-                                    transition-transform duration-300
-                                    group-hover/card:scale-105
-                                  "
+                                  className="size-full rounded-2xl object-cover transition-transform duration-300 group-hover/card:scale-105"
                                   sizes="(max-width: 768px) 100vw, 420px"
                                   quality={85}
                                   placeholder="blur"
                                   blurDataURL={blurDataURL}
                                 />
                                 {/* Number badge top-left */}
-                                <div
-                                  className="
-                                    absolute top-3 left-3 flex size-8
-                                    items-center justify-center rounded-full
-                                    bg-primary
-                                  "
-                                >
+                                <div className="absolute top-3 left-3 flex size-8 items-center justify-center rounded-full bg-primary">
                                   <span className="text-xs font-bold text-black">
                                     {idx + 1}
                                   </span>
                                 </div>
 
                                 {/* Bottom gradient overlay: subtle fade from bottom to top */}
-                                <div
-                                  className="
-                                    absolute right-0 bottom-0 left-0 h-28
-                                    bg-gradient-to-t from-black/85 via-black/50
-                                    to-transparent
-                                  "
-                                />
+                                <div className="absolute right-0 bottom-0 left-0 h-28 bg-gradient-to-t from-black/85 via-black/50 to-transparent" />
 
                                 {/* Bottom overlay: full-width content area */}
-                                <div
-                                  className="
-                                    absolute right-0 bottom-0 left-0 pb-0
-                                  "
-                                >
-                                  <div
-                                    className="
-                                      relative z-10 w-full rounded-b-2xl px-4
-                                      py-3
-                                    "
-                                  >
+                                <div className="absolute right-0 bottom-0 left-0 pb-0">
+                                  <div className="relative z-10 w-full rounded-b-2xl px-4 py-3">
                                     <h2
-                                      className={`
-                                        line-clamp-2 text-[13px] font-semibold
-                                        text-foreground
-                                        sm:text-[15px]
-                                        ${titleSpacingClass}
-                                        ${titleLineHeightClass}
-                                      `}
+                                      className={`line-clamp-2 text-[13px] font-semibold text-foreground sm:text-[15px] ${titleSpacingClass} ${titleLineHeightClass} `}
                                       title={course.title}
                                       style={{
                                         display: 'flex',
@@ -1107,11 +967,7 @@ export default function StudentDetails({
                                       {course.title}
                                     </h2>
                                     <p
-                                      className={`
-                                        ${instructorSpacingClass}
-                                        text-[13px] text-gray-200
-                                        sm:text-[13px]
-                                      `}
+                                      className={` ${instructorSpacingClass} text-[13px] text-gray-200 sm:text-[13px]`}
                                     >
                                       {course.instructorName}
                                     </p>
@@ -1144,40 +1000,20 @@ export default function StudentDetails({
                     {canScrollPrevTop && (
                       <button
                         onClick={() => topCoursesApi?.scrollPrev()}
-                        className="
-                          pointer-events-auto absolute top-1/2 left-2
-                          -translate-y-1/2
-                          sm:hidden
-                        "
+                        className="pointer-events-auto absolute top-1/2 left-2 -translate-y-1/2 sm:hidden"
                         aria-label="Anterior"
                       >
-                        <div
-                          className="
-                            carousel-mobile-arrow flex size-10 items-center
-                            justify-center rounded-full bg-black/40
-                            backdrop-blur-sm
-                          "
-                        >
+                        <div className="carousel-mobile-arrow flex size-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
                           <IoIosArrowBack className="text-2xl text-white" />
                         </div>
                       </button>
                     )}
                     <button
                       onClick={() => topCoursesApi?.scrollNext()}
-                      className="
-                        pointer-events-auto absolute top-1/2 right-2
-                        -translate-y-1/2
-                        sm:hidden
-                      "
+                      className="pointer-events-auto absolute top-1/2 right-2 -translate-y-1/2 sm:hidden"
                       aria-label="Siguiente"
                     >
-                      <div
-                        className="
-                          carousel-mobile-arrow flex size-10 items-center
-                          justify-center rounded-full bg-black/40
-                          backdrop-blur-sm
-                        "
-                      >
+                      <div className="carousel-mobile-arrow flex size-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
                         <IoIosArrowForward className="text-2xl text-white" />
                       </div>
                     </button>
@@ -1214,37 +1050,16 @@ export default function StudentDetails({
           {(activeFilter === 'todos' || activeFilter === 'programas') && (
             <div
               id="programas-section"
-              className={`
-                animation-delay-300 relative animate-zoom-in
-                ${
-                  activeFilter === 'programas'
-                    ? `
-                      -mt-2
-                      sm:-mt-4
-                    `
-                    : `
-                      -mt-8
-                      sm:-mt-10
-                    `
-                }
-                pr-0 pl-4
-                sm:px-24
-              `}
+              className={`animation-delay-300 relative animate-zoom-in ${
+                activeFilter === 'programas'
+                  ? `-mt-2 sm:-mt-4`
+                  : `-mt-8 sm:-mt-10`
+              } pr-0 pl-4 sm:px-24`}
             >
-              <div
-                className="
-                  flex justify-start pr-4
-                  sm:pr-0
-                "
-              >
+              <div className="flex justify-start pr-4 sm:pr-0">
                 <div className="-mb-5 flex items-center gap-2">
                   <IoLibrarySharp className="text-xl text-white" />
-                  <StudentGradientText
-                    className="
-                      text-2xl
-                      sm:text-3xl
-                    "
-                  >
+                  <StudentGradientText className="text-2xl sm:text-3xl">
                     Programas
                   </StudentGradientText>
                 </div>
@@ -1257,11 +1072,7 @@ export default function StudentDetails({
                       {sortedPrograms.map((program) => (
                         <CarouselItem
                           key={program.id}
-                          className="
-                            basis-[85%]
-                            sm:basis-1/2
-                            lg:basis-[30%]
-                          "
+                          className="basis-[85%] sm:basis-1/2 lg:basis-[30%]"
                         >
                           <StudentProgram program={program} />
                         </CarouselItem>
@@ -1277,40 +1088,20 @@ export default function StudentDetails({
                       {canScrollPrevPrograms && (
                         <button
                           onClick={() => programsApi?.scrollPrev()}
-                          className="
-                            pointer-events-auto absolute top-1/2 left-2
-                            -translate-y-1/2
-                            sm:hidden
-                          "
+                          className="pointer-events-auto absolute top-1/2 left-2 -translate-y-1/2 sm:hidden"
                           aria-label="Anterior"
                         >
-                          <div
-                            className="
-                              carousel-mobile-arrow flex size-10 items-center
-                              justify-center rounded-full bg-black/40
-                              backdrop-blur-sm
-                            "
-                          >
+                          <div className="carousel-mobile-arrow flex size-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
                             <IoIosArrowBack className="text-2xl text-white" />
                           </div>
                         </button>
                       )}
                       <button
                         onClick={() => programsApi?.scrollNext()}
-                        className="
-                          pointer-events-auto absolute top-1/2 right-2
-                          -translate-y-1/2
-                          sm:hidden
-                        "
+                        className="pointer-events-auto absolute top-1/2 right-2 -translate-y-1/2 sm:hidden"
                         aria-label="Siguiente"
                       >
-                        <div
-                          className="
-                            carousel-mobile-arrow flex size-10 items-center
-                            justify-center rounded-full bg-black/40
-                            backdrop-blur-sm
-                          "
-                        >
+                        <div className="carousel-mobile-arrow flex size-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
                           <IoIosArrowForward className="text-2xl text-white" />
                         </div>
                       </button>
@@ -1319,13 +1110,7 @@ export default function StudentDetails({
                 </div>
               ) : (
                 // Grid para vista 'programas' (sin carousel)
-                <div
-                  className="
-                    my-6 grid gap-4 pr-4
-                    sm:grid-cols-2 sm:pr-0
-                    lg:grid-cols-4
-                  "
-                >
+                <div className="my-6 grid gap-4 pr-4 sm:grid-cols-2 sm:pr-0 lg:grid-cols-4">
                   {sortedPrograms.map((program) => (
                     <div key={program.id}>
                       <StudentProgram program={program} />

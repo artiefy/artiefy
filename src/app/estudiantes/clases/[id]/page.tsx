@@ -1,11 +1,8 @@
-import { type ComponentProps, Suspense } from 'react';
-
-import { type Metadata } from 'next';
-import { notFound, redirect, unstable_rethrow } from 'next/navigation';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { type Metadata } from 'next';
+import { notFound, redirect, unstable_rethrow } from 'next/navigation';
+import { type ComponentProps, Suspense } from 'react';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { LessonSkeleton } from '~/components/estudiantes/layout/lessondetail/LessonDetailsSkeleton';
 import { getActivityContent } from '~/server/actions/estudiantes/activities/getActivityContent';
@@ -16,14 +13,12 @@ import { getUserLessonsProgress } from '~/server/actions/estudiantes/progress/ge
 import { db } from '~/server/db';
 import { enrollments } from '~/server/db/schema';
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
-import { sortLessons } from '~/utils/lessonSorting';
-import { getDashboardRouteByRole, getUserRole } from '~/utils/roles';
-
-import LessonDetails from './LessonDetails';
-
 import type { LessonWithProgress } from '~/types';
 import type { CourseType } from '~/types';
 import type { Roles } from '~/types/globals';
+import { sortLessons } from '~/utils/lessonSorting';
+import { getDashboardRouteByRole, getUserRole } from '~/utils/roles';
+import LessonDetails from './LessonDetails';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components

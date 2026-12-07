@@ -1,9 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
-import Link from 'next/link';
-
 import {
   Archive,
   Copy,
@@ -18,8 +14,9 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { ModalCrearGrupo } from './ModalCrearGrupo';
 import { ModalEditarGrupo } from './ModalEditarGrupo';
 

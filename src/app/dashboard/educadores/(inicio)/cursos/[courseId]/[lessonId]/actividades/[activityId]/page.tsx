@@ -1,12 +1,9 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import CalificarPreguntas from '~/components/educators/dashboard/CalificarPreguntas';
 import FormActCompletado from '~/components/educators/layout/FormActCompletado';
 import QuestionSubidaList from '~/components/educators/layout/ListActSubidaFile';
@@ -39,7 +36,6 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from '~/components/super-admin/ui/breadcrumb';
-
 import type {
   Completado,
   Question,
@@ -108,7 +104,10 @@ const Page: React.FC = () => {
   type TipoPregunta = 'OM' | 'FOV' | 'COMPLETADO' | 'ARCHIVO';
 
   type EditableQuestion = (
-    Question | VerdaderoOFlaso | Completado | QuestionFilesSubida
+    | Question
+    | VerdaderoOFlaso
+    | Completado
+    | QuestionFilesSubida
   ) & {
     tipo: TipoPregunta;
   };
@@ -295,11 +294,7 @@ const Page: React.FC = () => {
   if (loading) {
     return (
       <main className="flex h-screen flex-col items-center justify-center">
-        <div
-          className="
-            size-32 animate-spin rounded-full border-y-2 border-primary
-          "
-        >
+        <div className="size-32 animate-spin rounded-full border-y-2 border-primary">
           <span className="sr-only" />
         </div>
         <span className="text-primary">Cargando...</span>
@@ -335,13 +330,7 @@ const Page: React.FC = () => {
   // Imagen de la lección — reutilizada en móvil (bajo el hero) y en desktop
   // (columna lateral sticky), igual que en CourseDetail y en Clase.
   const renderMedia = () => (
-    <div
-      className="
-        relative overflow-hidden rounded-2xl border border-[#1d283a]
-        bg-[#061c37] p-4
-        sm:p-6
-      "
-    >
+    <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 sm:p-6">
       <Image
         src={
           actividad.lesson.coverImageKey
@@ -356,38 +345,21 @@ const Page: React.FC = () => {
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link
           href={`/dashboard/educadores/cursos/${courseIdNumber}/${lessonIdNumber}/actividades/${actividadIdNumber}/verActividad`}
-          className="
-            w-full rounded-lg bg-[#22C4D3] px-2 py-1.5 text-center text-xs
-            text-white
-            transition-colors duration-200
-            hover:bg-cyan-600
-          "
+          className="w-full rounded-lg bg-[#22C4D3] px-2 py-1.5 text-center text-xs text-white transition-colors duration-200 hover:bg-cyan-600"
         >
           Realizar Actividad
         </Link>
 
         <Link
           href={`/dashboard/educadores/cursos/${courseIdNumber}/${lessonIdNumber}/actividades?activityId=${actividadIdNumber}`}
-          className="
-            w-full rounded-lg bg-[#22C4D3] px-2 py-1.5 text-center text-xs
-            text-white
-            transition-colors duration-200
-            hover:bg-cyan-600
-          "
+          className="w-full rounded-lg bg-[#22C4D3] px-2 py-1.5 text-center text-xs text-white transition-colors duration-200 hover:bg-cyan-600"
         >
           Editar Actividad
         </Link>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button
-              className="
-                col-span-2 w-full rounded-lg border border-red-600
-                bg-red-600 px-2 py-1.5 text-xs text-white
-                transition-colors duration-200
-                hover:bg-white hover:text-red-600
-              "
-            >
+            <Button className="col-span-2 w-full rounded-lg border border-red-600 bg-red-600 px-2 py-1.5 text-xs text-white transition-colors duration-200 hover:bg-white hover:text-red-600">
               Eliminar
             </Button>
           </AlertDialogTrigger>
@@ -408,12 +380,7 @@ const Page: React.FC = () => {
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDeleteAct}
-                className="
-                  rounded-lg border border-red-600 bg-red-600 px-4 py-2
-                  text-white transition-colors duration-200
-                  hover:border-red-700 hover:bg-transparent
-                  hover:text-red-700
-                "
+                className="rounded-lg border border-red-600 bg-red-600 px-4 py-2 text-white transition-colors duration-200 hover:border-red-700 hover:bg-transparent hover:text-red-700"
               >
                 Eliminar
               </AlertDialogAction>
@@ -426,10 +393,7 @@ const Page: React.FC = () => {
 
   return (
     <div
-      className="
-        relative min-h-screen w-full overflow-hidden px-1 py-2
-        md:px-3 md:py-4
-      "
+      className="relative min-h-screen w-full overflow-hidden px-1 py-2 md:px-3 md:py-4"
       style={{
         backgroundColor: 'rgb(25, 45, 80)',
         backgroundSize: 'cover',
@@ -437,26 +401,11 @@ const Page: React.FC = () => {
       }}
     >
       {/* Overlay oscuro para mejorar legibilidad */}
-      <div
-        className="
-          pointer-events-none absolute inset-0 bg-gradient-to-br from-black/50
-          via-[#1a2d4a]/30 to-black/50
-        "
-      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/50 via-[#1a2d4a]/30 to-black/50" />
       {/* Fondo decorativo con patrón */}
       <div className="pointer-events-none absolute inset-0 opacity-20">
-        <div
-          className="
-            absolute -top-40 -right-40 size-80 rounded-full bg-green-500
-            blur-3xl
-          "
-        />
-        <div
-          className="
-            absolute -bottom-40 -left-40 size-80 rounded-full bg-purple-500
-            blur-3xl
-          "
-        />
+        <div className="absolute -top-40 -right-40 size-80 rounded-full bg-green-500 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 size-80 rounded-full bg-purple-500 blur-3xl" />
       </div>
 
       <div className="relative z-10">
@@ -464,10 +413,7 @@ const Page: React.FC = () => {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
                 href="/dashboard/super-admin"
               >
                 Cursos
@@ -476,10 +422,7 @@ const Page: React.FC = () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
                 href="/dashboard/super-admin/cursos"
               >
                 Lista de cursos
@@ -488,10 +431,7 @@ const Page: React.FC = () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
                 href={`/dashboard/super-admin/cursos/${courseIdNumber}`}
               >
                 Detalles curso
@@ -501,10 +441,7 @@ const Page: React.FC = () => {
             <BreadcrumbItem>
               <BreadcrumbLink
                 href={`/dashboard/super-admin/cursos/${courseIdNumber}/${lessonIdNumber}`}
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
               >
                 Lección
               </BreadcrumbLink>
@@ -523,13 +460,7 @@ const Page: React.FC = () => {
         </Breadcrumb>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
           <div className="lg:col-span-2">
-            <div
-              className="
-                relative overflow-hidden rounded-2xl border border-[#1d283a]
-                bg-[#061c37] p-4 shadow-2xl
-                sm:p-8
-              "
-            >
+            <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 shadow-2xl sm:p-8">
               <div className="mb-6 space-y-3">
                 <h2 className="font-display text-2xl leading-tight font-bold text-white sm:text-3xl md:text-4xl">
                   Actividad: <b>{actividad.name}</b>
@@ -539,12 +470,7 @@ const Page: React.FC = () => {
                 </p>
               </div>
 
-              <div
-                className="
-                  grid grid-cols-1 gap-4 text-sm
-                  sm:grid-cols-2 sm:text-base
-                "
-              >
+              <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 sm:text-base">
                 <p className="font-semibold text-white">
                   Del docente:{' '}
                   <span className="ml-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#22C4D3]/40 px-3 py-1.5 text-xs font-medium text-white">
@@ -588,13 +514,7 @@ const Page: React.FC = () => {
           </div>
         </div>
 
-        <div
-          className="
-            relative mt-6 overflow-hidden rounded-2xl border
-            border-[#1d283a] bg-[#061c37] p-4 shadow-2xl
-            sm:p-8
-          "
-        >
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 shadow-2xl sm:p-8">
           {/* Zona de actividades, renderiza la creacion de la actividad segun su tipo "las cuales estan en la database" */}
           {actividad?.type.id === 1 ? (
             <div className="mt-8 space-y-6">
@@ -627,11 +547,7 @@ const Page: React.FC = () => {
                           />
                         )}
 
-                      <div
-                        className="
-                          rounded-2xl border border-[#1d283a] bg-[#061c37] p-6
-                        "
-                      >
+                      <div className="rounded-2xl border border-[#1d283a] bg-[#061c37] p-6">
                         <QuestionSubidaList
                           key={`subida-${shouldRefresh}`}
                           activityId={actividadIdNumber}
@@ -683,13 +599,7 @@ const Page: React.FC = () => {
 
               {selectedActivityType && (
                 <Button
-                  className="
-                    mx-auto mb-4 w-full border border-[#22C4D3]/30
-                    bg-transparent text-white
-                    hover:bg-[#22C4D3]/10
-                    sm:w-2/4
-                    md:w-1/4
-                  "
+                  className="mx-auto mb-4 w-full border border-[#22C4D3]/30 bg-transparent text-white hover:bg-[#22C4D3]/10 sm:w-2/4 md:w-1/4"
                   onClick={handleAddQuestion}
                 >
                   Agregar Pregunta

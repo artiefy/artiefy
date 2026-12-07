@@ -1,7 +1,6 @@
 'use client';
 
 import { ProgressProvider } from '@bprogress/next/app';
-
 import { ExtrasProvider } from '~/app/estudiantes/StudentContext';
 
 const Providers = ({ children }: { children: React.ReactNode }) => {

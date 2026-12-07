@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
 import {
   FiEdit2,
   FiFileText,
@@ -9,9 +8,7 @@ import {
   FiSliders,
   FiTrash2,
 } from 'react-icons/fi';
-
 import { cn, normalizeSearch } from '~/lib/utils';
-
 import PlantillasPage from './plantillas/page';
 
 interface Parametro {
@@ -186,19 +183,9 @@ const ParametrosListView = () => {
 
   if (loading)
     return (
-      <div
-        className="
-          flex items-center justify-center rounded-xl border
-          border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400
-        "
-      >
+      <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400">
         <div className="text-center">
-          <div
-            className="
-              loader mb-4 size-12 rounded-full border-4 border-primary
-              border-t-transparent
-            "
-          ></div>
+          <div className="loader mb-4 size-12 rounded-full border-4 border-primary border-t-transparent"></div>
           <p>Cargando parámetros...</p>
         </div>
       </div>
@@ -208,18 +195,8 @@ const ParametrosListView = () => {
     <div>
       <div className="mx-auto max-w-6xl">
         {/* Barra de búsqueda y creación */}
-        <div
-          className="
-            mb-6 flex flex-col gap-4
-            md:flex-row md:items-center md:justify-end
-          "
-        >
-          <div
-            className="
-              flex flex-col gap-2
-              md:flex-row md:items-center
-            "
-          >
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-end">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center">
             <input
               type="text"
               placeholder="Buscar por nombre o descripción..."
@@ -228,124 +205,51 @@ const ParametrosListView = () => {
                 setSearch(e.target.value);
                 setCurrentPage(1);
               }}
-              className="
-                rounded-md border border-gray-700 bg-gray-900/50 px-3 py-2
-                text-sm text-white placeholder:text-gray-400
-                focus:border-primary focus:outline-none
-              "
+              className="rounded-md border border-gray-700 bg-gray-900/50 px-3 py-2 text-sm text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
             />
             <button
               onClick={() => handleOpenModal()}
-              className="
-                group/button relative inline-flex items-center justify-center
-                gap-1 overflow-hidden rounded-md border border-white/20
-                bg-background px-2 py-1.5 text-xs text-primary transition-all
-                hover:bg-primary/10
-                sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              "
+              className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             >
               <span className="relative z-10 font-medium">
                 Crear Nuevo Parámetro
               </span>
-              <FiPlus
-                className="
-                  relative z-10 size-3.5
-                  sm:size-4
-                "
-              />
-              <div
-                className="
-                  absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                  via-white/10 to-transparent opacity-0 transition-all
-                  duration-500
-                  group-hover/button:[transform:translateX(100%)]
-                  group-hover/button:opacity-100
-                "
-              />
+              <FiPlus className="relative z-10 size-3.5 sm:size-4" />
+              <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
             </button>
           </div>
         </div>
 
         {error && (
-          <div
-            className="
-              mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4
-              text-sm text-red-400
-            "
-          >
+          <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
             {error}
           </div>
         )}
 
         {/* Tabla de parámetros con filtro y paginación */}
         {parametros.length === 0 ? (
-          <div
-            className="
-              flex items-center justify-center rounded-xl border
-              border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400
-            "
-          >
+          <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400">
             <p>No hay parámetros creados aún. ¡Crea uno para empezar!</p>
           </div>
         ) : (
-          <div
-            className="
-              overflow-hidden rounded-lg bg-gray-800/50 shadow-xl
-              backdrop-blur-sm
-            "
-          >
+          <div className="overflow-hidden rounded-lg bg-gray-800/50 shadow-xl backdrop-blur-sm">
             <div className="overflow-x-auto">
-              <table
-                className="
-                  min-w-full table-auto border-collapse overflow-hidden
-                  rounded-xl border border-[#1a2a35] bg-[#0a0f14]
-                "
-              >
+              <table className="min-w-full table-auto border-collapse overflow-hidden rounded-xl border border-[#1a2a35] bg-[#0a0f14]">
                 <thead>
                   <tr className="border-b border-[#00BDD8] bg-[#0d1a22]">
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Nombre
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Descripción
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Porcentaje
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Número de Actividades
                     </th>
-                    <th
-                      className="
-                        p-3 text-right text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-right text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Acciones
                     </th>
                   </tr>
@@ -368,78 +272,36 @@ const ParametrosListView = () => {
                     .map((param) => (
                       <tr
                         key={param.id}
-                        className="
-                          border-b border-[#111c24] transition-colors
-                          last:border-0
-                          hover:bg-[#0d1e28]
-                        "
+                        className="border-b border-[#111c24] transition-colors last:border-0 hover:bg-[#0d1e28]"
                       >
-                        <td
-                          className="
-                            p-3
-                            sm:p-4
-                          "
-                        >
-                          <div
-                            className="
-                              text-xs font-medium text-[#e8f4f8]
-                              sm:text-sm
-                            "
-                          >
+                        <td className="p-3 sm:p-4">
+                          <div className="text-xs font-medium text-[#e8f4f8] sm:text-sm">
                             {param.name}
                           </div>
                         </td>
-                        <td
-                          className="
-                            p-3 text-xs text-[#4a7080]
-                            sm:p-4 sm:text-sm
-                          "
-                        >
+                        <td className="p-3 text-xs text-[#4a7080] sm:p-4 sm:text-sm">
                           {param.description}
                         </td>
-                        <td
-                          className="
-                            p-3
-                            sm:p-4
-                          "
-                        >
+                        <td className="p-3 sm:p-4">
                           <span className="text-sm font-bold text-[#00BDD8]">
                             {param.porcentaje}%
                           </span>
                         </td>
-                        <td
-                          className="
-                            p-3 text-xs text-[#4a7080]
-                            sm:p-4 sm:text-sm
-                          "
-                        >
+                        <td className="p-3 text-xs text-[#4a7080] sm:p-4 sm:text-sm">
                           {param.numberOfActivities}
                         </td>
-                        <td
-                          className="
-                            p-3
-                            sm:p-4
-                          "
-                        >
+                        <td className="p-3 sm:p-4">
                           <div className="flex items-center justify-end gap-1">
                             <button
                               onClick={() => handleOpenModal(param)}
-                              className="
-                                rounded-md p-1.5 text-gray-400
-                                transition-colors
-                                hover:bg-white/5 hover:text-primary
-                              "
+                              className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-primary"
                               title="Editar"
                             >
                               <FiEdit2 size={16} />
                             </button>
                             <button
                               onClick={() => handleDelete(param.id)}
-                              className="
-                                rounded-md p-1.5 text-gray-400
-                                transition-colors
-                                hover:bg-white/5 hover:text-red-400
-                              "
+                              className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-red-400"
                               title="Eliminar"
                             >
                               <FiTrash2 size={16} />
@@ -474,12 +336,7 @@ const ParametrosListView = () => {
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="
-                    rounded-md border border-white/20 px-3 py-1 text-xs
-                    text-gray-300
-                    hover:bg-white/5
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="rounded-md border border-white/20 px-3 py-1 text-xs text-gray-300 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Anterior
                 </button>
@@ -499,12 +356,7 @@ const ParametrosListView = () => {
                       ).length / itemsPerPage
                     )
                   }
-                  className="
-                    rounded-md border border-white/20 px-3 py-1 text-xs
-                    text-gray-300
-                    hover:bg-white/5
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="rounded-md border border-white/20 px-3 py-1 text-xs text-gray-300 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Siguiente
                 </button>
@@ -516,19 +368,8 @@ const ParametrosListView = () => {
 
       {/* Modal */}
       {modal.isOpen && (
-        <div
-          className="
-            fixed inset-0 z-[9999] flex items-center justify-center
-            bg-black/50
-          "
-        >
-          <div
-            className="
-              relative m-4 w-full max-w-md rounded-xl bg-[#01142B] p-4
-              text-white shadow-2xl
-              md:p-8
-            "
-          >
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
+          <div className="relative m-4 w-full max-w-md rounded-xl bg-[#01142B] p-4 text-white shadow-2xl md:p-8">
             <h2 className="mb-6 border-b border-white/10 pb-4 text-2xl font-bold text-[#3AF4EF]">
               {modal.isEdit ? 'Editar Parámetro' : 'Crear Nuevo Parámetro'}
             </h2>
@@ -544,12 +385,7 @@ const ParametrosListView = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Ej: Participación en clase"
                   required
                 />
@@ -564,12 +400,7 @@ const ParametrosListView = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Describe este parámetro..."
                   rows={3}
                   required
@@ -586,12 +417,7 @@ const ParametrosListView = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, porcentaje: e.target.value })
                   }
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Ej: 30"
                   min="0"
                   max="100"
@@ -612,12 +438,7 @@ const ParametrosListView = () => {
                       numberOfActivities: e.target.value,
                     })
                   }
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Ej: 4"
                   min="0"
                 />
@@ -631,45 +452,19 @@ const ParametrosListView = () => {
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="
-                    group/button relative flex-1 overflow-hidden rounded-md
-                    border border-white/20 bg-background px-4 py-2 text-sm
-                    text-primary transition-all
-                    hover:bg-primary/10
-                  "
+                  className="group/button relative flex-1 overflow-hidden rounded-md border border-white/20 bg-background px-4 py-2 text-sm text-primary transition-all hover:bg-primary/10"
                 >
                   <span className="relative z-10 font-medium">Cancelar</span>
-                  <div
-                    className="
-                      absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                      via-white/10 to-transparent opacity-0 transition-all
-                      duration-500
-                      group-hover/button:[transform:translateX(100%)]
-                      group-hover/button:opacity-100
-                    "
-                  />
+                  <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
                 </button>
                 <button
                   type="submit"
-                  className="
-                    group/button relative flex-1 overflow-hidden rounded-md
-                    border border-white/20 bg-background px-4 py-2 text-sm
-                    text-primary transition-all
-                    hover:bg-primary/10
-                  "
+                  className="group/button relative flex-1 overflow-hidden rounded-md border border-white/20 bg-background px-4 py-2 text-sm text-primary transition-all hover:bg-primary/10"
                 >
                   <span className="relative z-10 font-medium">
                     {modal.isEdit ? 'Guardar Cambios' : 'Crear Parámetro'}
                   </span>
-                  <div
-                    className="
-                      absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                      via-white/10 to-transparent opacity-0 transition-all
-                      duration-500
-                      group-hover/button:[transform:translateX(100%)]
-                      group-hover/button:opacity-100
-                    "
-                  />
+                  <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
                 </button>
               </div>
             </form>
@@ -703,19 +498,9 @@ export default function ParametrosPage() {
     TABS.find((tab) => tab.id === activeTab)?.Component ?? TABS[0].Component;
 
   return (
-    <div
-      className="
-        p-4
-        sm:p-6
-      "
-    >
+    <div className="p-4 sm:p-6">
       <div>
-        <h1
-          className="
-            text-2xl font-bold text-white
-            sm:text-3xl
-          "
-        >
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">
           Parámetros
         </h1>
         <p className="mt-1 text-sm text-gray-400">
@@ -723,12 +508,7 @@ export default function ParametrosPage() {
         </p>
       </div>
 
-      <div
-        className="
-          mt-6 flex flex-wrap gap-2 rounded-2xl border border-white/10
-          bg-gray-900/30 p-2
-        "
-      >
+      <div className="mt-6 flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-gray-900/30 p-2">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.id === activeTab;

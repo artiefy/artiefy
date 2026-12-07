@@ -1,8 +1,7 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
 import { GraduationCap } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   FaBook,
   FaChalkboardTeacher,
@@ -10,7 +9,6 @@ import {
   FaGraduationCap,
 } from 'react-icons/fa';
 import { toast } from 'sonner';
-
 import CourseListDetails from '~/components/educators/layout/CourseListDetails';
 import {
   Breadcrumb,
@@ -176,21 +174,12 @@ export default function Home() {
   // Render the component with the data of dashboard en general
   return (
     <main className="min-h-screen bg-[#01142B] text-white">
-      <div
-        className="
-          mx-auto max-w-7xl px-2 py-4
-          sm:px-6
-          lg:px-8
-        "
-      >
+      <div className="mx-auto max-w-7xl px-2 py-4 sm:px-6 lg:px-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  font-semibold text-[#22C4D3]
-                  hover:text-[#00BDD8]
-                "
+                className="font-semibold text-[#22C4D3] hover:text-[#00BDD8]"
                 href="../educadores"
               >
                 Inicio
@@ -200,38 +189,17 @@ export default function Home() {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <section
-          className="
-            mb-8 flex flex-col items-center gap-6 rounded-2xl bg-[#1e2939] p-6
-            shadow-xl
-            md:flex-row md:gap-10
-          "
-        >
+        <section className="mb-8 flex flex-col items-center gap-6 rounded-2xl bg-[#1e2939] p-6 shadow-xl md:flex-row md:gap-10">
           <GraduationCap className="size-16 flex-shrink-0 text-[#22C4D3] drop-shadow-lg" />
-          <div
-            className="
-              flex flex-col items-center
-              md:items-start
-            "
-          >
-            <h1
-              className="
-                mb-1 text-3xl font-extrabold text-white
-                md:text-4xl
-              "
-            >
+          <div className="flex flex-col items-center md:items-start">
+            <h1 className="mb-1 text-3xl font-extrabold text-white md:text-4xl">
               Bienvenido,{' '}
               <span className="text-[#22C4D3]">{user?.firstName}</span>
             </h1>
             <p className="text-lg font-medium text-gray-200">
               Este es tu panel de control de{' '}
               <span className="font-bold text-[#00BDD8]">Artiefy</span>.
-              <br
-                className="
-                  hidden
-                  md:block
-                "
-              />
+              <br className="hidden md:block" />
               Aquí puedes ver tus cursos, estadísticas y más.
             </p>
           </div>
@@ -239,12 +207,7 @@ export default function Home() {
 
         <section className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {/* Estadísticas */}
-          <div
-            className="
-              flex flex-col items-center rounded-xl border border-[#1d283a]
-              bg-[#01142B] p-5 shadow-lg
-            "
-          >
+          <div className="flex flex-col items-center rounded-xl border border-[#1d283a] bg-[#01142B] p-5 shadow-lg">
             <FaGraduationCap className="mb-2 size-10 text-[#22C4D3] drop-shadow" />
             <span className="text-lg font-semibold text-white">
               Promedio estudiantes
@@ -253,12 +216,7 @@ export default function Home() {
               {stats.averageEnrollments ?? 0}
             </span>
           </div>
-          <div
-            className="
-              flex flex-col items-center rounded-xl border border-[#1d283a]
-              bg-[#01142B] p-5 shadow-lg
-            "
-          >
+          <div className="flex flex-col items-center rounded-xl border border-[#1d283a] bg-[#01142B] p-5 shadow-lg">
             <FaBook className="mb-2 size-10 text-[#00BDD8] drop-shadow" />
             <span className="text-lg font-semibold text-white">
               Total de Cursos
@@ -267,12 +225,7 @@ export default function Home() {
               {stats.totalCourses ?? 0}
             </span>
           </div>
-          <div
-            className="
-              flex flex-col items-center rounded-xl border border-[#1d283a]
-              bg-[#01142B] p-5 shadow-lg
-            "
-          >
+          <div className="flex flex-col items-center rounded-xl border border-[#1d283a] bg-[#01142B] p-5 shadow-lg">
             <FaChalkboardTeacher className="mb-2 size-10 text-[#2ecc71] drop-shadow" />
             <span className="text-lg font-semibold text-white">
               Total de Clases
@@ -281,12 +234,7 @@ export default function Home() {
               {stats.totalLessons ?? 0}
             </span>
           </div>
-          <div
-            className="
-              flex flex-col items-center rounded-xl border border-[#1d283a]
-              bg-[#01142B] p-5 shadow-lg
-            "
-          >
+          <div className="flex flex-col items-center rounded-xl border border-[#1d283a] bg-[#01142B] p-5 shadow-lg">
             <FaClock className="mb-2 size-10 text-[#22C4D3] drop-shadow" />
             <span className="text-lg font-semibold text-white">
               Duración total

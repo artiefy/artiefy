@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { UsuariosAcademia } from '~/components/academy/UsuariosAcademia';
-
 import { PanelDeRol } from '../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/usuarios — Usuarios y Roles › Todos

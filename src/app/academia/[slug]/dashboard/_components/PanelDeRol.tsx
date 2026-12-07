@@ -1,5 +1,5 @@
+import type { Route } from 'next';
 import { notFound, redirect } from 'next/navigation';
-
 import { FaGraduationCap } from 'react-icons/fa';
 import {
   FiBook,
@@ -13,7 +13,6 @@ import {
   FiMessageSquare,
   FiUsers,
 } from 'react-icons/fi';
-
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { LogoAcademia } from '~/components/academy/LogoAcademia';
 import { SinAcceso } from '~/components/academy/SinAcceso';
@@ -25,8 +24,6 @@ import {
   type UsuarioAcademia,
 } from '~/server/academy/usuarios';
 import { type AcademyRole } from '~/server/db/schema';
-
-import type { Route } from 'next';
 
 // Menú lateral de cada rol (mismo sidebar que el dashboard de Artiefy).
 // Para el super-admin, la misma forma que el menú de super-admin de Artiefy,

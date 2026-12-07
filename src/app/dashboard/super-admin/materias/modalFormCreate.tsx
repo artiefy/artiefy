@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import {
   Dialog,
@@ -14,7 +12,6 @@ import {
   DialogTitle,
 } from '~/components/educators/ui/dialog';
 import { Input } from '~/components/educators/ui/input';
-
 import type { Materia } from '~/models/super-adminModels/materiaModels';
 
 interface ModalFormMateriaProps {
@@ -145,8 +142,8 @@ const ModalFormMateria: React.FC<ModalFormMateriaProps> = ({
               : 'Llena los detalles para crear una nueva materia'}
           </DialogDescription>
         </DialogHeader>
-        <div className="bg-background rounded-lg px-6 text-black shadow-md">
-          <label htmlFor="title" className="text-primary text-lg font-medium">
+        <div className="rounded-lg bg-background px-6 text-black shadow-md">
+          <label htmlFor="title" className="text-lg font-medium text-primary">
             Título
           </label>
           <Input
@@ -154,17 +151,14 @@ const ModalFormMateria: React.FC<ModalFormMateriaProps> = ({
             placeholder="Título"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className={`
-              mb-4 w-full rounded border p-2 text-white outline-none
-              ${errors.title ? 'border-red-500' : 'border-primary'}
-            `}
+            className={`mb-4 w-full rounded border p-2 text-white outline-none ${errors.title ? 'border-red-500' : 'border-primary'} `}
           />
           {errors.title && (
             <p className="text-sm text-red-500">Este campo es obligatorio.</p>
           )}
           <label
             htmlFor="description"
-            className="text-primary text-lg font-medium"
+            className="text-lg font-medium text-primary"
           >
             Descripción
           </label>
@@ -172,10 +166,7 @@ const ModalFormMateria: React.FC<ModalFormMateriaProps> = ({
             placeholder="Descripción"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className={`
-              mb-3 h-auto w-full rounded border p-2 text-white outline-none
-              ${errors.description ? 'border-red-500' : 'border-primary'}
-            `}
+            className={`mb-3 h-auto w-full rounded border p-2 text-white outline-none ${errors.description ? 'border-red-500' : 'border-primary'} `}
           />
           {errors.description && (
             <p className="text-sm text-red-500">Este campo es obligatorio.</p>
@@ -184,19 +175,13 @@ const ModalFormMateria: React.FC<ModalFormMateriaProps> = ({
         <DialogFooter className="mt-4 grid grid-cols-2 gap-4">
           <Button
             onClick={onClose}
-            className="
-              mr-2 w-full border-transparent bg-gray-600 p-3 text-white
-              hover:bg-gray-700
-            "
+            className="mr-2 w-full border-transparent bg-gray-600 p-3 text-white hover:bg-gray-700"
           >
             Cancelar
           </Button>
           <Button
             onClick={editingMateria ? handleUpdate : handleCreate}
-            className="
-              bg-green-400 text-white
-              hover:bg-green-400/70
-            "
+            className="bg-green-400 text-white hover:bg-green-400/70"
           >
             {editingMateria ? 'Actualizar' : 'Crear'}
           </Button>

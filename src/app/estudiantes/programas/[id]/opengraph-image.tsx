@@ -33,32 +33,30 @@ export default async function Image({ params }: { params: { id: string } }) {
   }
 
   return new ImageResponse(
-    (
-      <div
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#01142B',
+        position: 'relative',
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={coverImageUrl}
+        width={1200}
+        height={630}
         style={{
+          objectFit: 'cover',
           width: '100%',
           height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#01142B',
-          position: 'relative',
         }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={coverImageUrl}
-          width={1200}
-          height={630}
-          style={{
-            objectFit: 'cover',
-            width: '100%',
-            height: '100%',
-          }}
-          alt="Portada del programa"
-        />
-      </div>
-    ),
+        alt="Portada del programa"
+      />
+    </div>,
     {
       ...size,
     }

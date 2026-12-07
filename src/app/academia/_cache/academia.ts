@@ -1,9 +1,6 @@
-import { cache } from 'react';
-
-import { cacheLife, cacheTag } from 'next/cache';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { cacheLife, cacheTag } from 'next/cache';
+import { cache } from 'react';
 import { academiaPorSlug } from '~/server/academy/academias';
 import { membresiaConArtiefy } from '~/server/academy/usuarios';
 

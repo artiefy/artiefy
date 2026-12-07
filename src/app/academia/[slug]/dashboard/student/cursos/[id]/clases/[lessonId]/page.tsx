@@ -1,17 +1,12 @@
-import { Suspense } from 'react';
-
+import { Lock } from 'lucide-react';
+import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
-import { Lock } from 'lucide-react';
-
+import { Suspense } from 'react';
 import { ClaseAula } from '~/components/academy/aula/ClaseAula';
 import { ErrorAcademia } from '~/server/academy/academias';
 import { claseEstudiante } from '~/server/academy/aula';
-
 import { PanelEstudiante } from '../../../../../_components/PanelEstudiante';
-
-import type { Route } from 'next';
 
 // <slug>.artiefy.com/dashboard/student/cursos/[id]/clases/[lessonId] — una
 // clase para el estudiante (como /estudiantes/clases/[id] de Artiefy).

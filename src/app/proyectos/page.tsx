@@ -1,7 +1,5 @@
-import { redirect } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { redirect } from 'next/navigation';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { ProjectsHomeView } from '~/components/estudiantes/proyectos/home/ProjectsHomeView';
 import { getViewerProjects } from '~/components/estudiantes/proyectos/projectSocialData';

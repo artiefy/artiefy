@@ -1,10 +1,7 @@
-import { Suspense } from 'react';
-
 import { notFound } from 'next/navigation';
-
+import { Suspense } from 'react';
 import { ProgramaAula } from '~/components/academy/aula/ProgramaAula';
 import { programaEstudiante } from '~/server/academy/aula';
-
 import { PanelEstudiante } from '../../../_components/PanelEstudiante';
 
 // <slug>.artiefy.com/dashboard/student/programas/[id] — detalle de un

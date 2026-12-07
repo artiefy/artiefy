@@ -1,11 +1,8 @@
-import { Suspense } from 'react';
-
-import { type Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { type Metadata } from 'next';
+import { notFound, redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { CertificationStudent } from '~/components/estudiantes/layout/certification/CertificationStudent';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { getEnrolledCourses } from '~/server/actions/estudiantes/courses/getEnrolledCourses';
@@ -13,7 +10,6 @@ import { createNotification } from '~/server/actions/estudiantes/notifications/c
 import { getProgramById } from '~/server/actions/estudiantes/programs/getProgramById';
 import { db } from '~/server/db';
 import { certificates, users } from '~/server/db/schema';
-
 import type { Course } from '~/types';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.

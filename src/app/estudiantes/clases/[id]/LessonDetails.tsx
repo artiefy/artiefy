@@ -1,12 +1,9 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useProgress } from '@bprogress/next';
 import { useUser } from '@clerk/nextjs';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
 import LessonActivities from '~/components/estudiantes/layout/lessondetail/LessonActivities';
 import { LessonActivityModal } from '~/components/estudiantes/layout/lessondetail/LessonActivityModal';
 import LessonCards from '~/components/estudiantes/layout/lessondetail/LessonCards';
@@ -41,7 +38,6 @@ import {
   saveScrollPosition,
 } from '~/utils/scrollPosition';
 import { useMediaQuery } from '~/utils/useMediaQuery';
-
 import '~/styles/arrowactivity.css';
 
 const SUBSCRIPTION_REQUIRED_TOAST_ID = 'lesson-subscription-required';
@@ -658,7 +654,8 @@ export default function LessonDetails({
         // Tipar la respuesta
         interface TranscriptionResponse {
           transcription?:
-            string | { start: number; end: number; text: string }[];
+            | string
+            | { start: number; end: number; text: string }[];
         }
         const data: TranscriptionResponse = await res.json();
         let parsed: { start: number; end: number; text: string }[] = [];
@@ -826,10 +823,7 @@ export default function LessonDetails({
         {/* Left Sidebar - LessonCards */}
         {!isSubscriptionAccessBlocked && !isMobile && isSidebarOpen && (
           <aside
-            className="
-              hide-scrollbar sticky top-[8.5rem] z-[50]
-              h-[calc(100vh-8.5rem)] w-80 flex-shrink-0 overflow-y-auto
-            "
+            className="hide-scrollbar sticky top-[8.5rem] z-[50] h-[calc(100vh-8.5rem)] w-80 flex-shrink-0 overflow-y-auto"
             style={{ backgroundColor: '#061c37cc' }}
           >
             <LessonCards
@@ -847,25 +841,10 @@ export default function LessonDetails({
         )}
 
         {/* Main Content Area */}
-        <main
-          className="
-            flex min-w-0 flex-1 flex-col overflow-y-auto p-0 pt-[5.25rem]
-            md:pt-[4.5rem]
-          "
-        >
+        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-0 pt-[5.25rem] md:pt-[4.5rem]">
           {isSubscriptionAccessBlocked ? (
-            <div
-              className="
-                flex min-h-[calc(100vh-12rem)] items-center justify-center px-4
-                py-10
-              "
-            >
-              <div
-                className="
-                  w-full max-w-2xl rounded-2xl border border-red-500 bg-red-50
-                  p-6 text-red-600 shadow-xl
-                "
-              >
+            <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center px-4 py-10">
+              <div className="w-full max-w-2xl rounded-2xl border border-red-500 bg-red-50 p-6 text-red-600 shadow-xl">
                 <h2 className="mb-3 text-2xl font-bold">
                   ¡Tu suscripción ha expirado!
                 </h2>
@@ -876,11 +855,7 @@ export default function LessonDetails({
                 <button
                   type="button"
                   onClick={() => router.push('/planes')}
-                  className="
-                    rounded-full bg-red-500 px-5 py-2.5 text-sm font-semibold
-                    text-white transition
-                    hover:bg-red-600
-                  "
+                  className="rounded-full bg-red-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600"
                 >
                   Renovar suscripción
                 </button>
@@ -904,18 +879,9 @@ export default function LessonDetails({
                   pestañas y su panel queden alineados con el video y el título
                   en pantallas anchas. */}
               <div
-                className={`
-                  w-full px-4
-                  lg:px-8
-                  ${
-                    lesson.coverVideoKey === 'none'
-                      ? `
-                        mt-12
-                        md:mt-6
-                      `
-                      : ''
-                  }
-                `}
+                className={`w-full px-4 lg:px-8 ${
+                  lesson.coverVideoKey === 'none' ? `mt-12 md:mt-6` : ''
+                } `}
               >
                 <div className="mx-auto max-w-6xl">
                   <LessonContentTabs
@@ -985,12 +951,7 @@ export default function LessonDetails({
               </div>
 
               {/* Comments Section */}
-              <div
-                className="
-                  mt-4 w-full px-4 pb-4
-                  lg:px-8
-                "
-              >
+              <div className="mt-4 w-full px-4 pb-4 lg:px-8">
                 <div className="mx-auto max-w-6xl">
                   <LessonComments lessonId={lesson.id} />
                 </div>
@@ -1010,29 +971,17 @@ export default function LessonDetails({
           />
           {/* Drawer */}
           <aside
-            className="
-              hide-scrollbar fixed top-0 left-0 z-[101] h-full w-80
-              overflow-y-auto shadow-2xl
-            "
+            className="hide-scrollbar fixed top-0 left-0 z-[101] h-full w-80 overflow-y-auto shadow-2xl"
             style={{ backgroundColor: '#061c37' }}
           >
-            <div
-              className="
-                sticky top-0 z-10 flex items-center justify-between border-b
-                border-border/50 bg-[#061c37] px-4 py-3
-              "
-            >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border/50 bg-[#061c37] px-4 py-3">
               <span className="text-sm font-semibold text-foreground">
                 Clases
               </span>
               <button
                 type="button"
                 onClick={() => setIsMobileDrawerOpen(false)}
-                className="
-                  flex size-8 items-center justify-center rounded-full
-                  bg-white/10 text-white
-                  hover:bg-white/20
-                "
+                className="flex size-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

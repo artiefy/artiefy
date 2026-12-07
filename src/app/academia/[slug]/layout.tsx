@@ -1,16 +1,12 @@
-import { Suspense } from 'react';
-
+import { Loader2 } from 'lucide-react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-
-import { Loader2 } from 'lucide-react';
-
+import { Suspense } from 'react';
 import { academiaDeLaPagina } from '~/app/academia/_cache/academia';
 import { MarcaProvider } from '~/components/marca/MarcaProvider';
 import { cssDeMarca, modoDeFondo, urlLogo } from '~/lib/academy/marca';
 import { obtenerAjustes } from '~/server/academy/ajustes';
-
-import type { Metadata } from 'next';
 
 // Raíz de cada academia (<slug>.artiefy.com, reescrito aquí por src/proxy.ts).
 // Aplica la marca: colores como variables CSS (--ac-*) y logo.

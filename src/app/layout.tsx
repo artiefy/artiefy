@@ -1,13 +1,11 @@
-/* eslint-disable @next/next/no-img-element */
-import React from 'react';
-
-import { Merriweather, Montserrat } from 'next/font/google';
-
 import { esMX } from '@clerk/localizations';
 import { ClerkProvider } from '@clerk/nextjs';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-
+import type { Metadata, Viewport } from 'next';
+import { Merriweather, Montserrat } from 'next/font/google';
+/* eslint-disable @next/next/no-img-element */
+import React from 'react';
 import { SoloArtiefy } from '~/components/academy/SoloArtiefy';
 import { GlobalAgentChat } from '~/components/agents/GlobalAgentChat';
 import { SiteHeader } from '~/components/estudiantes/layout/SiteHeader';
@@ -18,11 +16,7 @@ import { ServiceWorkerRegister } from '~/components/pwa/ServiceWorkerRegister';
 import TourManager from '~/components/tour/tourManager';
 import { rootMetadata } from '~/lib/metadata/config';
 import { getSiteSchema } from '~/lib/metadata/structured-data';
-
 import Providers from './providers';
-
-import type { Metadata, Viewport } from 'next';
-
 import '~/styles/globals.css';
 import '~/styles/loading.css';
 
@@ -62,10 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`
-        ${montserrat.variable}
-        ${merriweather.variable}
-      `}
+      className={` ${montserrat.variable} ${merriweather.variable} `}
     >
       {/* Canonical and site verification tags live in `rootMetadata`. */}
       {/* Meta Pixel Code */}

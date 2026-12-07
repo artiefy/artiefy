@@ -1,8 +1,6 @@
-import { notFound } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { notFound } from 'next/navigation';
 import { AgentChatWidget } from '~/components/agents/AgentChatWidget';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { UserProjectWorkspace } from '~/components/estudiantes/proyectos/UserProjectWorkspace';

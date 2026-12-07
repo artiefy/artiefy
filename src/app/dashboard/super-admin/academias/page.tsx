@@ -1,10 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import {
   BadgeCheck,
   Folder,
@@ -13,10 +8,11 @@ import {
   Plus,
   PlusCircle,
 } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import useSWR from 'swr';
-
 import { urlLogo } from '~/lib/academy/marca';
-
 import { ModalCrearAcademia } from './_components/ModalCrearAcademia';
 
 interface AcademiaFila {

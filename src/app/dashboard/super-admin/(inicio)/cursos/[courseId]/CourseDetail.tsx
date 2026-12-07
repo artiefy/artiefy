@@ -1,18 +1,4 @@
 'use client';
-import {
-  type MouseEvent as ReactMouseEvent,
-  type PointerEvent as ReactPointerEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-
-import dynamic from 'next/dynamic';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import { Portal } from '@radix-ui/react-portal';
 import {
@@ -27,8 +13,19 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import {
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
-
 import { LoadingCourses } from '~/app/dashboard/educadores/(inicio)/cursos/page';
 import { ModalFormActivityQuick } from '~/components/educators/modals/ModalFormActivityQuick';
 import {
@@ -60,9 +57,7 @@ import {
 } from '~/components/super-admin/ui/breadcrumb';
 import { esCorreoAutorizado } from '~/lib/permissions/course-deletion';
 import { normalizeSearch } from '~/lib/utils';
-
 import type { Project } from '~/types/project';
-
 import '~/styles/course-detail-system.css';
 
 // Componentes pesados que solo aparecen en pestañas secundarias o en un modal.
@@ -359,12 +354,7 @@ if (typeof document !== 'undefined') {
 const FullscreenLoader = () => {
   return (
     <Portal>
-      <div
-        className="
-          fixed inset-0 z-50 flex items-center justify-center bg-background/20
-          backdrop-blur-sm
-        "
-      >
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/20 backdrop-blur-sm">
         <TechLoader />
       </div>
     </Portal>
@@ -1989,25 +1979,9 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
       <div className="flex flex-col gap-6">
         {/* Mostrar educador actual cuando no hay búsqueda abierta */}
         {!isOpen && (
-          <div
-            className="
-              rounded border border-[#22C4D3]/25 bg-[#22C4D3]/5 px-2 py-1.5
-              sm:px-3 sm:py-2
-            "
-          >
-            <div
-              className="
-                flex flex-col gap-0.5
-                sm:gap-1
-              "
-            >
-              <p
-                className="
-                  text-xs font-semibold tracking-tight text-[#22C4D3]/70
-                  uppercase
-                  sm:tracking-wide
-                "
-              >
+          <div className="rounded border border-[#22C4D3]/25 bg-[#22C4D3]/5 px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="flex flex-col gap-0.5 sm:gap-1">
+              <p className="text-xs font-semibold tracking-tight text-[#22C4D3]/70 uppercase sm:tracking-wide">
                 👨‍🏫{' '}
                 {displayEducator?.name ?? course.instructorName ?? 'Sin nombre'}
               </p>
@@ -2025,22 +1999,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="
-              w-full rounded-md border border-[#22C4D3]/50 bg-[#061c37] p-3
-              text-left text-sm text-[#22C4D3] transition-colors
-              hover:border-[#22C4D3]
-              focus:border-[#22C4D3] focus:ring-2 focus:ring-[#22C4D3]/20
-              focus:outline-none
-            "
+            className="w-full rounded-md border border-[#22C4D3]/50 bg-[#061c37] p-3 text-left text-sm text-[#22C4D3] transition-colors hover:border-[#22C4D3] focus:border-[#22C4D3] focus:ring-2 focus:ring-[#22C4D3]/20 focus:outline-none"
           >
             <div className="flex items-center justify-between">
               <div className="flex-1">
-                <p
-                  className="
-                    text-xs font-semibold tracking-wide text-[#22C4D3]/70
-                    uppercase
-                  "
-                >
+                <p className="text-xs font-semibold tracking-wide text-[#22C4D3]/70 uppercase">
                   {selectedInstructor ? 'Cambiar a' : 'Seleccionar educador'}
                 </p>
                 <p className="mt-1 font-medium">
@@ -2049,11 +2012,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     'Sin nombre'}
                 </p>
                 {displayEducator?.email && (
-                  <p
-                    className="
-                      mt-1 flex items-center gap-1 text-xs text-[#22C4D3]/70
-                    "
-                  >
+                  <p className="mt-1 flex items-center gap-1 text-xs text-[#22C4D3]/70">
                     <span>✉️</span>
                     <span>{displayEducator.email}</span>
                   </p>
@@ -2065,10 +2024,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 )}
               </div>
               <svg
-                className={`
-                  size-5 flex-shrink-0 text-[#22C4D3] transition-transform
-                  ${isOpen ? 'rotate-180' : ''}
-                `}
+                className={`size-5 flex-shrink-0 text-[#22C4D3] transition-transform ${isOpen ? 'rotate-180' : ''} `}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -2093,10 +2049,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
               />
 
               <div
-                className="
-                  fixed z-[9999] overflow-hidden rounded-md border
-                  border-[#22C4D3]/50 bg-[#061c37] shadow-2xl
-                "
+                className="fixed z-[9999] overflow-hidden rounded-md border border-[#22C4D3]/50 bg-[#061c37] shadow-2xl"
                 style={{
                   top: '300px',
                   left: '50%',
@@ -2112,13 +2065,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     placeholder="Buscar por nombre o correo..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="
-                      w-full rounded border border-[#22C4D3]/40 bg-[#061c37] px-3
-                      py-2 text-sm text-[#22C4D3]
-                      placeholder:text-[#22C4D3]/50
-                      focus:border-[#22C4D3] focus:ring-1 focus:ring-[#22C4D3]/20
-                      focus:outline-none
-                    "
+                    className="w-full rounded border border-[#22C4D3]/40 bg-[#061c37] px-3 py-2 text-sm text-[#22C4D3] placeholder:text-[#22C4D3]/50 focus:border-[#22C4D3] focus:ring-1 focus:ring-[#22C4D3]/20 focus:outline-none"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>
@@ -2129,18 +2076,12 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     filteredEducators.map((educator) => (
                       <div
                         key={educator.id}
-                        className={`
-                          group border-b border-[#22C4D3]/20 p-3
-                          transition-colors
-                          last:border-b-0
-                          hover:bg-[#22C4D3]/10
-                          ${
-                            educator.id ===
-                            (selectedInstructor ?? course.instructor)
-                              ? 'bg-[#22C4D3]/20'
-                              : ''
-                          }
-                        `}
+                        className={`group border-b border-[#22C4D3]/20 p-3 transition-colors last:border-b-0 hover:bg-[#22C4D3]/10 ${
+                          educator.id ===
+                          (selectedInstructor ?? course.instructor)
+                            ? 'bg-[#22C4D3]/20'
+                            : ''
+                        } `}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <button
@@ -2156,12 +2097,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               {educator.name}
                             </p>
                             {educator.email ? (
-                              <p
-                                className="
-                                  mt-1 flex items-center gap-1 text-xs
-                                  text-[#22C4D3]/70
-                                "
-                              >
+                              <p className="mt-1 flex items-center gap-1 text-xs text-[#22C4D3]/70">
                                 <span>✉️</span>
                                 <span>{educator.email}</span>
                               </p>
@@ -2173,22 +2109,14 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                           </button>
 
                           {/* Botones de copiar */}
-                          <div
-                            className="
-                              flex flex-col gap-1 opacity-0 transition-opacity
-                              group-hover:opacity-100
-                            "
-                          >
+                          <div className="flex flex-col gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 copyToClipboard(educator.name ?? '', 'Nombre');
                               }}
-                              className="
-                                rounded p-1 text-[#22C4D3]/60
-                                hover:bg-[#22C4D3]/10 hover:text-[#22C4D3]
-                              "
+                              className="rounded p-1 text-[#22C4D3]/60 hover:bg-[#22C4D3]/10 hover:text-[#22C4D3]"
                               title="Copiar nombre"
                             >
                               <svg
@@ -2215,10 +2143,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     'Correo'
                                   );
                                 }}
-                                className="
-                                  rounded p-1 text-[#22C4D3]/60
-                                  hover:bg-[#22C4D3]/10 hover:text-[#22C4D3]
-                                "
+                                className="rounded p-1 text-[#22C4D3]/60 hover:bg-[#22C4D3]/10 hover:text-[#22C4D3]"
                                 title="Copiar correo"
                               >
                                 <svg
@@ -2256,21 +2181,12 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
           <Button
             size="sm"
             onClick={onSaveChange}
-            className="
-              relative w-full border-[#22C4D3] bg-[#22C4D3]/20 text-[#22C4D3]
-              transition-colors
-              hover:bg-[#22C4D3]/40
-            "
+            className="relative w-full border-[#22C4D3] bg-[#22C4D3]/20 text-[#22C4D3] transition-colors hover:bg-[#22C4D3]/40"
             disabled={isUpdating}
           >
             {isUpdating ? (
               <>
-                <span
-                  className="
-                    mr-2 inline-block size-4 animate-spin rounded-full border-2
-                    border-current border-t-transparent
-                  "
-                />
+                <span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Guardando...
               </>
             ) : (
@@ -2434,23 +2350,13 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
     course && (
       <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37]">
         <div className="card-premium group relative aspect-[2/1] w-full overflow-hidden">
-          <div
-            className="
-              absolute inset-0 z-10 bg-gradient-to-t from-black/50
-              via-transparent to-transparent opacity-40 transition-opacity
-              duration-300
-              group-hover:opacity-20
-            "
-          />
+          <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-40 transition-opacity duration-300 group-hover:opacity-20" />
           <Image
             src={`${process.env.NEXT_PUBLIC_AWS_S3_URL ?? ''}/${course.coverImageKey}`}
             alt={course.title}
             width={400}
             height={200}
-            className="
-              size-full object-cover transition-transform duration-500
-              group-hover:scale-110
-            "
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-110"
             priority
             quality={85}
           />
@@ -2474,24 +2380,12 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
           <Button
             onClick={handleGenerateEmbeddings}
             disabled={isGeneratingEmbeddings}
-            className="
-              flex w-full items-center justify-center gap-1 rounded-lg
-              border border-[#22C4D3]/30 bg-[#22C4D3]/15 px-3 py-2
-              text-xs font-semibold text-[#22C4D3] transition-all
-              duration-300
-              hover:bg-[#22C4D3]/25
-              disabled:cursor-not-allowed disabled:opacity-50
-            "
+            className="flex w-full items-center justify-center gap-1 rounded-lg border border-[#22C4D3]/30 bg-[#22C4D3]/15 px-3 py-2 text-xs font-semibold text-[#22C4D3] transition-all duration-300 hover:bg-[#22C4D3]/25 disabled:cursor-not-allowed disabled:opacity-50"
             title="Regenerar embeddings del curso para búsqueda"
           >
             {isGeneratingEmbeddings ? (
               <>
-                <div
-                  className="
-                    size-3 animate-spin rounded-full border-2 border-white
-                    border-t-transparent
-                  "
-                />
+                <div className="size-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 <span>Indexando...</span>
               </>
             ) : (
@@ -2503,23 +2397,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
           </Button>
           <Button
             onClick={handleEditCourse}
-            className="
-              w-full rounded-lg border border-[#22C4D3]/40 bg-[#22C4D3]/10
-              px-3 py-2 text-xs font-semibold text-[#22C4D3]
-              transition-all duration-300
-              hover:bg-[#22C4D3]/20
-            "
+            className="w-full rounded-lg border border-[#22C4D3]/40 bg-[#22C4D3]/10 px-3 py-2 text-xs font-semibold text-[#22C4D3] transition-all duration-300 hover:bg-[#22C4D3]/20"
           >
             ✏️ Editar
           </Button>
-          <Button
-            className="
-              col-span-2 w-full rounded-lg border border-[#1d283a]
-              bg-[#0d2a4d] px-3 py-2 text-xs font-semibold text-white
-              transition-all duration-300
-              hover:bg-[#0d2a4d]/70
-            "
-          >
+          <Button className="col-span-2 w-full rounded-lg border border-[#1d283a] bg-[#0d2a4d] px-3 py-2 text-xs font-semibold text-white transition-all duration-300 hover:bg-[#0d2a4d]/70">
             <Link
               href={`/dashboard/super-admin/detailsDashboard/${course.id}`}
               className="block w-full"
@@ -2530,13 +2412,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
           <AlertDialog>
             {puedeEliminarCurso && (
               <AlertDialogTrigger asChild>
-                <Button
-                  className="
-                    w-full border border-red-500/40 bg-red-500/10 text-red-400
-                    transition-colors
-                    hover:bg-red-500/20 hover:text-red-300
-                  "
-                >
+                <Button className="w-full border border-red-500/40 bg-red-500/10 text-red-400 transition-colors hover:bg-red-500/20 hover:text-red-300">
                   🗑️ Eliminar curso
                 </Button>
               </AlertDialogTrigger>
@@ -2555,10 +2431,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => handleDelete()}
-                  className="
-                    border border-red-500/30 bg-red-500/10 text-red-400
-                    hover:bg-red-500/20
-                  "
+                  className="border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
                 >
                   Eliminar
                 </AlertDialogAction>
@@ -2572,10 +2445,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
   // Renderizar el componente
   return (
     <div
-      className="
-        relative min-h-screen w-full overflow-hidden px-1 py-2
-        md:px-3 md:py-4
-      "
+      className="relative min-h-screen w-full overflow-hidden px-1 py-2 md:px-3 md:py-4"
       style={{
         backgroundColor: 'rgb(25, 45, 80)',
         backgroundSize: 'cover',
@@ -2583,27 +2453,12 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
       }}
     >
       {/* Overlay oscuro para mejorar legibilidad */}
-      <div
-        className="
-          pointer-events-none absolute inset-0 bg-gradient-to-br from-black/50
-          via-[#1a2d4a]/30 to-black/50
-        "
-      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/50 via-[#1a2d4a]/30 to-black/50" />
 
       {/* Fondo decorativo con patrón */}
       <div className="pointer-events-none absolute inset-0 opacity-20">
-        <div
-          className="
-            absolute -top-40 -right-40 size-80 rounded-full bg-green-500
-            blur-3xl
-          "
-        />
-        <div
-          className="
-            absolute -bottom-40 -left-40 size-80 rounded-full bg-purple-500
-            blur-3xl
-          "
-        />
+        <div className="absolute -top-40 -right-40 size-80 rounded-full bg-green-500 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 size-80 rounded-full bg-purple-500 blur-3xl" />
       </div>
 
       {/* Tarjeta Mini Sticky - Premium Glass
@@ -2690,10 +2545,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
         <BreadcrumbList className="flex flex-wrap gap-2">
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-[#22C4D3] transition-colors duration-300
-                hover:text-[#22C4D3]
-              "
+              className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
               href="/dashboard/super-admin"
             >
               Inicio
@@ -2702,10 +2554,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-[#22C4D3] transition-colors duration-300
-                hover:text-[#22C4D3]
-              "
+              className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
               href="/dashboard/super-admin/cursos"
             >
               Cursos
@@ -2720,13 +2569,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
         <div className="lg:col-span-2">
           <div className="relative w-full">
-            <div
-              className="
-                relative overflow-hidden rounded-2xl border
-                border-[#1d283a] bg-[#061c37] p-4 shadow-2xl
-                sm:p-8
-              "
-            >
+            <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 shadow-2xl sm:p-8">
               <div className="space-y-4">
                 <h1 className="font-display text-2xl leading-tight font-bold text-white md:text-3xl lg:text-4xl">
                   {course.title}
@@ -2735,12 +2578,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 {course.description && (
                   <p
                     onClick={() => setIsDescriptionExpanded((v) => !v)}
-                    className={`
-                      max-w-2xl cursor-pointer text-base text-[#94A3B8]
-                      transition-all
-                      hover:text-white
-                      ${isDescriptionExpanded ? '' : 'line-clamp-1'}
-                    `}
+                    className={`max-w-2xl cursor-pointer text-base text-[#94A3B8] transition-all hover:text-white ${isDescriptionExpanded ? '' : 'line-clamp-1'} `}
                     title={
                       isDescriptionExpanded
                         ? 'Clic para contraer'
@@ -2776,21 +2614,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                         key={color}
                         onClick={() => handlePredefinedColorChange(color)}
                         style={{ backgroundColor: color }}
-                        className={`
-                          size-8 rounded-lg border-2 transition-all duration-300
-                          hover:scale-125 hover:shadow-lg hover:shadow-[#22C4D3]/50
-                          ${
-                            selectedColor === color
-                              ? `
-                                scale-110 border-white shadow-lg ring-2
-                                ring-[#22C4D3] ring-offset-2
-                              `
-                              : `
-                                border-white/20
-                                hover:border-[#22C4D3]
-                              `
-                          }
-                        `}
+                        className={`size-8 rounded-lg border-2 transition-all duration-300 hover:scale-125 hover:shadow-lg hover:shadow-[#22C4D3]/50 ${
+                          selectedColor === color
+                            ? `scale-110 border-white shadow-lg ring-2 ring-[#22C4D3] ring-offset-2`
+                            : `border-white/20 hover:border-[#22C4D3]`
+                        } `}
                         title={`Cambiar tema a ${color}`}
                       />
                     ))}
@@ -3040,21 +2868,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
         <LoadingCourses />
       ) : (
         courseIdNumber !== null && (
-          <div
-            className="
-              relative z-10 -mx-1 mt-4 space-y-8 px-1
-              md:-mx-3 md:px-3
-            "
-          >
+          <div className="relative z-10 -mx-1 mt-4 space-y-8 px-1 md:-mx-3 md:px-3">
             {/* TABS MENU HORIZONTAL */}
             <div className="duration-700 animate-in fade-in slide-in-from-bottom-8">
               {/* Tabs Navigation */}
-              <div
-                className="
-                  group relative -mx-1 mb-8 px-1
-                  md:-mx-3 md:px-3
-                "
-              >
+              <div className="group relative -mx-1 mb-8 px-1 md:-mx-3 md:px-3">
                 {/* Flecha izquierda */}
                 <button
                   onClick={() => {
@@ -3063,13 +2881,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                       behavior: 'smooth',
                     });
                   }}
-                  className="
-                    absolute top-1/2 left-0 z-10 -translate-y-1/2 bg-gradient-to-r
-                    from-[#192d50]/90 to-transparent
-                    py-4
-                    pr-3 pl-1 text-[#22C4D3] opacity-0 transition-opacity
-                    duration-200 group-hover:opacity-100
-                  "
+                  className="absolute top-1/2 left-0 z-10 -translate-y-1/2 bg-gradient-to-r from-[#192d50]/90 to-transparent py-4 pr-3 pl-1 text-[#22C4D3] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                   aria-label="Desplazar tabs a la izquierda"
                 >
                   <span className="inline-block text-lg font-bold">‹</span>
@@ -3083,13 +2895,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                       behavior: 'smooth',
                     });
                   }}
-                  className="
-                    absolute top-1/2 right-0 z-10 -translate-y-1/2 bg-gradient-to-l
-                    from-[#192d50]/90 to-transparent
-                    py-4
-                    pr-1 pl-3 text-[#22C4D3] opacity-0 transition-opacity
-                    duration-200 group-hover:opacity-100
-                  "
+                  className="absolute top-1/2 right-0 z-10 -translate-y-1/2 bg-gradient-to-l from-[#192d50]/90 to-transparent py-4 pr-1 pl-3 text-[#22C4D3] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                   aria-label="Desplazar tabs a la derecha"
                 >
                   <span className="inline-block text-lg font-bold">›</span>
@@ -3143,13 +2949,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     dragState.isDragging = false;
                     dragState.pointerId = null;
                   }}
-                  className="
-                    flex cursor-grab scrollbar-none gap-2 overflow-x-auto
-                    scroll-smooth px-8 py-2
-                    active:cursor-grabbing
-                    md:gap-3
-                    lg:gap-4
-                  "
+                  className="flex cursor-grab scrollbar-none gap-2 overflow-x-auto scroll-smooth px-8 py-2 active:cursor-grabbing md:gap-3 lg:gap-4"
                   style={{
                     msOverflowStyle: 'none',
                     scrollbarWidth: 'none',
@@ -3160,43 +2960,21 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 >
                   <button
                     onClick={() => setActiveTab('lecciones')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'lecciones'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'lecciones'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Lista de Clases
                   </button>
                   <button
                     onClick={() => setActiveTab('en-vivo')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'en-vivo'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'en-vivo'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Clases en Vivo
                   </button>
@@ -3204,137 +2982,63 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     type="button"
                     data-tour-id="tutorial-estudiantes-tab"
                     onClick={() => setActiveTab('estudiantes')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'estudiantes'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'estudiantes'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Estudiantes
                   </button>
                   <button
                     onClick={() => setActiveTab('actividades')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'actividades'
-                          ? `
-          bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)]
-          ring-1 ring-[#22C4D3]/40
-        `
-                          : `
-          text-white/80
-          hover:bg-white/5 hover:text-white
-        `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'actividades'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Actividades{' '}
-                    <span
-                      className="
-                      ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5
-                      text-xs font-bold text-[#04101f]
-                    "
-                    >
+                    <span className="ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5 text-xs font-bold text-[#04101f]">
                       {courseActivities.length}
                     </span>
                   </button>
                   <button
                     onClick={() => setActiveTab('recursos')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'recursos'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'recursos'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Recursos{' '}
-                    <span
-                      className="
-                        ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5
-                        text-xs font-bold text-[#04101f]
-                      "
-                    >
+                    <span className="ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5 text-xs font-bold text-[#04101f]">
                       3
                     </span>
                   </button>
                   <button
                     onClick={() => setActiveTab('foros')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'foros'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'foros'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Foros{' '}
-                    <span
-                      className="
-                        ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5
-                        text-xs font-bold text-[#04101f]
-                      "
-                    >
+                    <span className="ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5 text-xs font-bold text-[#04101f]">
                       {forums.length}
                     </span>
                   </button>
                   <button
                     onClick={() => setActiveTab('proyectos')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'proyectos'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'proyectos'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     Proyectos{' '}
-                    <span
-                      className="
-                        ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5
-                        text-xs font-bold text-[#04101f]
-                      "
-                    >
+                    <span className="ml-2 inline-block rounded-full bg-[#22C4D3] px-2 py-0.5 text-xs font-bold text-[#04101f]">
                       {Array.isArray(studentProjects)
                         ? studentProjects.length
                         : 0}
@@ -3343,22 +3047,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
 
                   <button
                     onClick={() => setActiveTab('embeddings')}
-                    className={`
-                      rounded-full px-4 py-2 font-semibold whitespace-nowrap
-                      transition-all duration-300
-                      ${
-                        activeTab === 'embeddings'
-                          ? `
-                            bg-[#22C4D3]/15 text-[#22C4D3]
-                            shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                            ring-[#22C4D3]/40
-                          `
-                          : `
-                            text-white/80
-                            hover:bg-white/5 hover:text-white
-                          `
-                      }
-                    `}
+                    className={`rounded-full px-4 py-2 font-semibold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === 'embeddings'
+                        ? `bg-[#22C4D3]/15 text-[#22C4D3] shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-[#22C4D3]/40`
+                        : `text-white/80 hover:bg-white/5 hover:text-white`
+                    } `}
                   >
                     🧠 Embeddings
                   </button>
@@ -3366,73 +3059,30 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
               </div>
 
               {/* TAB CONTENT */}
-              <div
-                className="
-                  -mx-1 space-y-6 px-1
-                  md:-mx-3 md:px-3
-                "
-              >
+              <div className="-mx-1 space-y-6 px-1 md:-mx-3 md:px-3">
                 {/* Curso Tab - Solo Clase en Vivo */}
                 {activeTab === 'curso' && (
                   <div className="space-y-8 duration-500 animate-in fade-in">
                     {/* Sobre el educador */}
                     {course.instructorProfileImageKey && (
-                      <div
-                        className="
-                          group relative overflow-hidden rounded-2xl border-2
-                          border-[#22C4D3]/30 bg-gradient-to-br from-[#061c37]
-                          via-[#061c37] to-[#04101f]/30 p-8 shadow-xl
-                          transition-all duration-300
-                          hover:border-[#22C4D3]/60 hover:shadow-2xl
-                          hover:shadow-[#22C4D3]/20
-                        "
-                      >
+                      <div className="group relative overflow-hidden rounded-2xl border-2 border-[#22C4D3]/30 bg-gradient-to-br from-[#061c37] via-[#061c37] to-[#04101f]/30 p-8 shadow-xl transition-all duration-300 hover:border-[#22C4D3]/60 hover:shadow-2xl hover:shadow-[#22C4D3]/20">
                         {/* Efecto de brillo en hover */}
-                        <div
-                          className="
-                            absolute inset-0 -translate-x-full bg-gradient-to-r
-                            from-transparent via-[#22C4D3]/10 to-transparent
-                            transition-transform duration-700
-                            group-hover:translate-x-full
-                          "
-                        />
+                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[#22C4D3]/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
-                        <h2
-                          className="
-                            mb-6 bg-gradient-to-r from-[#22C4D3] to-teal-300
-                            bg-clip-text text-3xl font-bold text-transparent
-                          "
-                        >
+                        <h2 className="mb-6 bg-gradient-to-r from-[#22C4D3] to-teal-300 bg-clip-text text-3xl font-bold text-transparent">
                           Sobre el educador
                         </h2>
 
-                        <div
-                          className="
-                            relative flex flex-col items-start gap-6
-                            md:flex-row md:items-center
-                          "
-                        >
+                        <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center">
                           {/* Foto del educador con efecto */}
                           <div className="relative">
-                            <div
-                              className="
-                                absolute -inset-1 rounded-full bg-gradient-to-r
-                                from-[#22C4D3] to-teal-400 opacity-75 blur-lg
-                                transition-opacity duration-300
-                                group-hover:opacity-100
-                              "
-                            />
+                            <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#22C4D3] to-teal-400 opacity-75 blur-lg transition-opacity duration-300 group-hover:opacity-100" />
                             <Image
                               src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${course.instructorProfileImageKey}`}
                               alt={course.instructorName}
                               width={128}
                               height={128}
-                              className="
-                                relative size-32 rounded-full object-cover
-                                ring-4 ring-[#22C4D3]/50 transition-transform
-                                duration-300
-                                group-hover:scale-105
-                              "
+                              className="relative size-32 rounded-full object-cover ring-4 ring-[#22C4D3]/50 transition-transform duration-300 group-hover:scale-105"
                               quality={70}
                             />
                           </div>
@@ -3443,11 +3093,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               {course.instructorName}
                             </h3>
                             {course.instructorProfesion && (
-                              <p
-                                className="
-                                  mt-2 text-base font-semibold text-[#22C4D3]
-                                "
-                              >
+                              <p className="mt-2 text-base font-semibold text-[#22C4D3]">
                                 {course.instructorProfesion}
                               </p>
                             )}
@@ -3474,23 +3120,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     </div>
 
                     {/* Botones de acción */}
-                    <div
-                      className="
-                        flex w-full flex-col gap-3
-                        sm:flex-row
-                      "
-                    >
+                    <div className="flex w-full flex-col gap-3 sm:flex-row">
                       <Button
                         onClick={() => void handleSyncVideos()}
                         disabled={isSyncingVideos}
-                        className="
-                          w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold
-                          text-white transition-all duration-300
-                          hover:bg-cyan-600
-                          disabled:opacity-50
-                          sm:w-auto
-                          md:px-6 md:py-3 md:text-base
-                        "
+                        className="w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-cyan-600 disabled:opacity-50 sm:w-auto md:px-6 md:py-3 md:text-base"
                       >
                         {isSyncingVideos
                           ? 'Sincronizando...'
@@ -3499,13 +3133,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
 
                       <Button
                         onClick={() => setIsMeetingModalOpen(true)}
-                        className="
-                          w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold
-                          text-white transition-all duration-300
-                          hover:bg-cyan-600
-                          sm:w-auto
-                          md:px-6 md:py-3 md:text-base
-                        "
+                        className="w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-cyan-600 sm:w-auto md:px-6 md:py-3 md:text-base"
                       >
                         Agendar Clase
                       </Button>
@@ -3514,12 +3142,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 )}
                 {/* Lista de Clases Tab */}
                 {activeTab === 'lecciones' && (
-                  <div
-                    className="
-                      -mx-1 px-1 duration-500 animate-in fade-in
-                      md:-mx-3 md:px-3
-                    "
-                  >
+                  <div className="-mx-1 px-1 duration-500 animate-in fade-in md:-mx-3 md:px-3">
                     <LessonsListEducator
                       courseId={courseIdNumber}
                       selectedColor={selectedColor}
@@ -3528,70 +3151,27 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 )}
                 {/* Clases en Vivo Tab */}
                 {activeTab === 'en-vivo' && (
-                  <div
-                    className="
-                      -mx-1 space-y-8 px-1 duration-500 animate-in fade-in
-                      md:-mx-3 md:px-3
-                    "
-                  >
+                  <div className="-mx-1 space-y-8 px-1 duration-500 animate-in fade-in md:-mx-3 md:px-3">
                     {/* Sobre el educador */}
                     {course.instructorProfileImageKey && (
-                      <div
-                        className="
-                          group relative overflow-hidden rounded-2xl border-2
-                          border-[#22C4D3]/30 bg-gradient-to-br from-[#061c37]
-                          via-[#061c37] to-[#04101f]/30 p-8 shadow-xl
-                          transition-all duration-300
-                          hover:border-[#22C4D3]/60 hover:shadow-2xl
-                          hover:shadow-[#22C4D3]/20
-                        "
-                      >
+                      <div className="group relative overflow-hidden rounded-2xl border-2 border-[#22C4D3]/30 bg-gradient-to-br from-[#061c37] via-[#061c37] to-[#04101f]/30 p-8 shadow-xl transition-all duration-300 hover:border-[#22C4D3]/60 hover:shadow-2xl hover:shadow-[#22C4D3]/20">
                         {/* Efecto de brillo en hover */}
-                        <div
-                          className="
-                            absolute inset-0 -translate-x-full bg-gradient-to-r
-                            from-transparent via-[#22C4D3]/10 to-transparent
-                            transition-transform duration-700
-                            group-hover:translate-x-full
-                          "
-                        />
+                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[#22C4D3]/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
-                        <h2
-                          className="
-                            mb-6 bg-gradient-to-r from-[#22C4D3] to-teal-300
-                            bg-clip-text text-3xl font-bold text-transparent
-                          "
-                        >
+                        <h2 className="mb-6 bg-gradient-to-r from-[#22C4D3] to-teal-300 bg-clip-text text-3xl font-bold text-transparent">
                           Sobre el educador
                         </h2>
 
-                        <div
-                          className="
-                            relative flex flex-col items-start gap-6
-                            md:flex-row md:items-center
-                          "
-                        >
+                        <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center">
                           {/* Foto del educador con efecto */}
                           <div className="relative">
-                            <div
-                              className="
-                                absolute -inset-1 rounded-full bg-gradient-to-r
-                                from-[#22C4D3] to-teal-400 opacity-75 blur-lg
-                                transition-opacity duration-300
-                                group-hover:opacity-100
-                              "
-                            />
+                            <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#22C4D3] to-teal-400 opacity-75 blur-lg transition-opacity duration-300 group-hover:opacity-100" />
                             <Image
                               src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${course.instructorProfileImageKey}`}
                               alt={course.instructorName}
                               width={128}
                               height={128}
-                              className="
-                                relative size-32 rounded-full object-cover
-                                ring-4 ring-[#22C4D3]/50 transition-transform
-                                duration-300
-                                group-hover:scale-105
-                              "
+                              className="relative size-32 rounded-full object-cover ring-4 ring-[#22C4D3]/50 transition-transform duration-300 group-hover:scale-105"
                               quality={70}
                             />
                           </div>
@@ -3602,11 +3182,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               {course.instructorName}
                             </h3>
                             {course.instructorProfesion && (
-                              <p
-                                className="
-                                  mt-2 text-base font-semibold text-[#22C4D3]
-                                "
-                              >
+                              <p className="mt-2 text-base font-semibold text-[#22C4D3]">
                                 {course.instructorProfesion}
                               </p>
                             )}
@@ -3625,23 +3201,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                     </h2>
 
                     {/* Botones de acción */}
-                    <div
-                      className="
-                        flex w-full flex-col gap-3
-                        sm:flex-row
-                      "
-                    >
+                    <div className="flex w-full flex-col gap-3 sm:flex-row">
                       <Button
                         onClick={() => void handleSyncVideos()}
                         disabled={isSyncingVideos}
-                        className="
-                          w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold
-                          text-white transition-all duration-300
-                          hover:bg-cyan-600
-                          disabled:opacity-50
-                          sm:w-auto
-                          md:px-6 md:py-3 md:text-base
-                        "
+                        className="w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-cyan-600 disabled:opacity-50 sm:w-auto md:px-6 md:py-3 md:text-base"
                       >
                         {isSyncingVideos
                           ? 'Sincronizando...'
@@ -3650,13 +3214,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
 
                       <Button
                         onClick={() => setIsMeetingModalOpen(true)}
-                        className="
-                          w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold
-                          text-white transition-all duration-300
-                          hover:bg-cyan-600
-                          sm:w-auto
-                          md:px-6 md:py-3 md:text-base
-                        "
+                        className="w-full bg-[#22C4D3] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-cyan-600 sm:w-auto md:px-6 md:py-3 md:text-base"
                       >
                         Agendar Clase
                       </Button>
@@ -3673,12 +3231,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 )}
                 {/* Estudiantes Tab */}
                 {activeTab === 'estudiantes' && (
-                  <div
-                    className="
-                      -mx-1 px-1 duration-500 animate-in fade-in
-                      md:-mx-3 md:px-3
-                    "
-                  >
+                  <div className="-mx-1 px-1 duration-500 animate-in fade-in md:-mx-3 md:px-3">
                     <DashboardEstudiantes
                       courseId={courseIdNumber}
                       selectedColor={selectedColor}
@@ -3689,12 +3242,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                 {activeTab === 'foros' && (
                   <div className="duration-500 animate-in fade-in">
                     {/* Formulario de creación de foro siempre visible */}
-                    <div
-                      className="
-                        mb-6 rounded-2xl border border-[#22C4D3]/30 bg-[#1a2f3f]
-                        p-6 shadow
-                      "
-                    >
+                    <div className="mb-6 rounded-2xl border border-[#22C4D3]/30 bg-[#1a2f3f] p-6 shadow">
                       <h2 className="mb-1 text-xl font-bold text-[#22C4D3]">
                         Foro del curso
                       </h2>
@@ -3707,13 +3255,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                           value={newForumTitle}
                           onChange={(e) => setNewForumTitle(e.target.value)}
                           rows={2}
-                          className="
-                            w-full resize-none rounded-xl border
-                            border-[#22C4D3]/20 bg-[#142030] px-4 py-3 text-base
-                            text-white
-                            placeholder:text-white/30
-                            focus:border-[#22C4D3] focus:outline-none
-                          "
+                          className="w-full resize-none rounded-xl border border-[#22C4D3]/20 bg-[#142030] px-4 py-3 text-base text-white placeholder:text-white/30 focus:border-[#22C4D3] focus:outline-none"
                           style={{ minHeight: '60px' }}
                         />
 
@@ -3724,13 +3266,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                             setNewForumDescription(e.target.value)
                           }
                           rows={2}
-                          className="
-                            w-full resize-none rounded-xl border
-                            border-[#22C4D3]/20 bg-[#142030] px-4 py-3 text-sm
-                            text-white
-                            placeholder:text-white/30
-                            focus:border-[#22C4D3] focus:outline-none
-                          "
+                          className="w-full resize-none rounded-xl border border-[#22C4D3]/20 bg-[#142030] px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-[#22C4D3] focus:outline-none"
                           style={{ minHeight: '50px' }}
                         />
 
@@ -3745,14 +3281,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               }
                               className="hidden"
                             />
-                            <div
-                              className="
-                                rounded-lg border border-dashed
-                                border-[#22C4D3]/30 bg-[#061c37]/50 p-3
-                                text-center transition
-                                hover:border-[#22C4D3] hover:bg-[#061c37]
-                              "
-                            >
+                            <div className="rounded-lg border border-dashed border-[#22C4D3]/30 bg-[#061c37]/50 p-3 text-center transition hover:border-[#22C4D3] hover:bg-[#061c37]">
                               <div className="text-lg">□</div>
                               <div className="text-xs text-white/70">
                                 {forumImage
@@ -3771,14 +3300,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               }
                               className="hidden"
                             />
-                            <div
-                              className="
-                                rounded-lg border border-dashed
-                                border-[#22C4D3]/30 bg-[#061c37]/50 p-3
-                                text-center transition
-                                hover:border-[#22C4D3] hover:bg-[#061c37]
-                              "
-                            >
+                            <div className="rounded-lg border border-dashed border-[#22C4D3]/30 bg-[#061c37]/50 p-3 text-center transition hover:border-[#22C4D3] hover:bg-[#061c37]">
                               <div className="text-lg">📄</div>
                               <div className="text-xs text-white/70">
                                 {forumDocument
@@ -3796,11 +3318,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                 setForumImage(null);
                                 setForumDocument(null);
                               }}
-                              className="
-                                px-3 py-2 text-xs text-white/60
-                                transition-colors
-                                hover:text-white
-                              "
+                              className="px-3 py-2 text-xs text-white/60 transition-colors hover:text-white"
                             >
                               Limpiar archivos
                             </button>
@@ -3813,11 +3331,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               setNewForumDescription('');
                             }}
                             disabled={isCreatingForum || !newForumTitle.trim()}
-                            className="
-                              flex items-center gap-2 rounded-xl bg-[#22C4D3]
-                              px-6 py-2 text-base font-semibold
-                              hover:bg-cyan-600
-                            "
+                            className="flex items-center gap-2 rounded-xl bg-[#22C4D3] px-6 py-2 text-base font-semibold hover:bg-cyan-600"
                           >
                             {isCreatingForum ? 'Creando...' : '+ Nuevo Foro'}
                           </Button>
@@ -3825,23 +3339,13 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                       </div>
                     </div>
                     {/* Layout de dos columnas */}
-                    <div
-                      className="
-                        grid gap-6
-                        lg:grid-cols-[380px_1fr]
-                      "
-                    >
+                    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
                       {/* Columna izquierda - Lista de foros */}
                       <div className="space-y-4">
                         {/* Lista de foros */}
                         <div className="space-y-2">
                           {forums.length === 0 ? (
-                            <div
-                              className="
-                                rounded-xl border border-dashed border-white/20
-                                bg-[#061c37]/30 p-8 text-center
-                              "
-                            >
+                            <div className="rounded-xl border border-dashed border-white/20 bg-[#061c37]/30 p-8 text-center">
                               <p className="text-sm text-white/60">
                                 No hay foros aún
                               </p>
@@ -3851,58 +3355,28 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               <button
                                 key={forum.id}
                                 onClick={() => handleSelectForum(forum.id)}
-                                className={`
-                                  w-full rounded-2xl border border-[#22C4D3]/30
-                                  bg-[#1a2f3f] p-5 text-left shadow
-                                  transition-all duration-200
-                                  hover:border-[#22C4D3]/60 hover:bg-[#1d3449]
-                                  ${
-                                    selectedForum === forum.id
-                                      ? `
-                                        border-[#22C4D3] bg-[#1d3449]
-                                        shadow-[#22C4D3]/10
-                                      `
-                                      : ''
-                                  }
-                                `}
+                                className={`w-full rounded-2xl border border-[#22C4D3]/30 bg-[#1a2f3f] p-5 text-left shadow transition-all duration-200 hover:border-[#22C4D3]/60 hover:bg-[#1d3449] ${
+                                  selectedForum === forum.id
+                                    ? `border-[#22C4D3] bg-[#1d3449] shadow-[#22C4D3]/10`
+                                    : ''
+                                } `}
                                 style={{ marginBottom: '18px' }}
                               >
                                 <div className="mb-2 flex items-center gap-4">
-                                  <div
-                                    className="
-                                      flex size-10 flex-shrink-0 items-center
-                                      justify-center rounded-full
-                                      bg-gradient-to-br from-[#22C4D3]
-                                      to-[#22C4D3] text-lg font-bold text-white
-                                    "
-                                  >
+                                  <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#22C4D3] to-[#22C4D3] text-lg font-bold text-white">
                                     {forum.title?.[0]?.toUpperCase() || '?'}
                                   </div>
                                   <div className="min-w-0 flex-1">
-                                    <span
-                                      className="
-                                        block truncate text-base font-semibold
-                                        text-[#22C4D3]
-                                      "
-                                    >
+                                    <span className="block truncate text-base font-semibold text-[#22C4D3]">
                                       {forum.title}
                                     </span>
                                     {forum.description && (
-                                      <span
-                                        className="
-                                          block truncate text-xs text-white/50
-                                        "
-                                      >
+                                      <span className="block truncate text-xs text-white/50">
                                         {forum.description}
                                       </span>
                                     )}
                                   </div>
-                                  <span
-                                    className="
-                                      ml-auto text-xs whitespace-nowrap
-                                      text-white/40
-                                    "
-                                  >
+                                  <span className="ml-auto text-xs whitespace-nowrap text-white/40">
                                     {forum.createdAt
                                       ? new Date(
                                           forum.createdAt
@@ -3914,12 +3388,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                       : ''}
                                   </span>
                                 </div>
-                                <div
-                                  className="
-                                    mt-1 flex items-center gap-4 text-xs
-                                    text-[#22C4D3]
-                                  "
-                                >
+                                <div className="mt-1 flex items-center gap-4 text-xs text-[#22C4D3]">
                                   <span>
                                     {forum._count?.posts || 0} comentarios
                                   </span>
@@ -3931,18 +3400,9 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                       </div>
 
                       {/* Columna derecha - Contenido del foro */}
-                      <div
-                        className="
-                          rounded-xl border border-white/10 bg-[#061c37]/50 p-6
-                        "
-                      >
+                      <div className="rounded-xl border border-white/10 bg-[#061c37]/50 p-6">
                         {!selectedForum ? (
-                          <div
-                            className="
-                              flex h-full min-h-[500px] flex-col items-center
-                              justify-center text-center
-                            "
-                          >
+                          <div className="flex h-full min-h-[500px] flex-col items-center justify-center text-center">
                             <div className="mb-4 size-20 rounded-full bg-white/5" />
                             <h3 className="mb-2 text-xl font-bold text-white">
                               Selecciona un foro
@@ -3956,17 +3416,9 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                           <div className="space-y-6">
                             {/* Header del foro */}
                             <div className="border-b border-white/10 pb-4">
-                              <div
-                                className="
-                                  flex items-start justify-between gap-4
-                                "
-                              >
+                              <div className="flex items-start justify-between gap-4">
                                 <div>
-                                  <h2
-                                    className="
-                                      mb-1 text-2xl font-bold text-white
-                                    "
-                                  >
+                                  <h2 className="mb-1 text-2xl font-bold text-white">
                                     {
                                       forums.find((f) => f.id === selectedForum)
                                         ?.title
@@ -3989,12 +3441,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                         }`
                                       )
                                     }
-                                    className="
-                                      group relative flex-shrink-0
-                                      overflow-hidden rounded-lg border
-                                      border-[#22C4D3]/30 transition-colors
-                                      hover:border-[#22C4D3]/60
-                                    "
+                                    className="group relative flex-shrink-0 overflow-hidden rounded-lg border border-[#22C4D3]/30 transition-colors hover:border-[#22C4D3]/60"
                                   >
                                     <Image
                                       src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${
@@ -4003,10 +3450,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                         )?.coverImageKey
                                       }`}
                                       alt="Imagen del foro"
-                                      className="
-                                        size-24 object-cover transition-opacity
-                                        group-hover:opacity-80
-                                      "
+                                      className="size-24 object-cover transition-opacity group-hover:opacity-80"
                                       width={96}
                                       height={96}
                                       loading="lazy"
@@ -4017,21 +3461,8 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                         e.currentTarget.style.display = 'none';
                                       }}
                                     />
-                                    <div
-                                      className="
-                                        absolute inset-0 flex items-center
-                                        justify-center bg-black/0
-                                        transition-colors
-                                        group-hover:bg-black/40
-                                      "
-                                    >
-                                      <ImageIcon
-                                        className="
-                                          size-6 text-white opacity-0
-                                          transition-opacity
-                                          group-hover:opacity-100
-                                        "
-                                      />
+                                    <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/40">
+                                      <ImageIcon className="size-6 text-white opacity-0 transition-opacity group-hover:opacity-100" />
                                     </div>
                                   </button>
                                 )}
@@ -4039,12 +3470,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                             </div>
 
                             {/* Formulario de crear post con media */}
-                            <div
-                              className="
-                                rounded-lg border border-[#22C4D3]/30
-                                bg-[#142030] p-4
-                              "
-                            >
+                            <div className="rounded-lg border border-[#22C4D3]/30 bg-[#142030] p-4">
                               <textarea
                                 placeholder="Comparte tu pensamiento, pregunta o avance..."
                                 value={newPostContent}
@@ -4052,13 +3478,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                   setNewPostContent(e.target.value)
                                 }
                                 rows={3}
-                                className="
-                                  mb-3 w-full resize-none rounded-lg border
-                                  border-[#22C4D3]/20 bg-[#061c37] px-3 py-2
-                                  text-sm text-white
-                                  placeholder:text-white/30
-                                  focus:border-[#22C4D3] focus:outline-none
-                                "
+                                className="mb-3 w-full resize-none rounded-lg border border-[#22C4D3]/20 bg-[#061c37] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[#22C4D3] focus:outline-none"
                               />
 
                               {/* Inputs de media */}
@@ -4075,14 +3495,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     }
                                     className="hidden"
                                   />
-                                  <div
-                                    className="
-                                      rounded-lg border border-dashed
-                                      border-[#22C4D3]/30 bg-[#061c37]/50 p-3
-                                      text-center transition
-                                      hover:border-[#22C4D3] hover:bg-[#061c37]
-                                    "
-                                  >
+                                  <div className="rounded-lg border border-dashed border-[#22C4D3]/30 bg-[#061c37]/50 p-3 text-center transition hover:border-[#22C4D3] hover:bg-[#061c37]">
                                     <div className="text-lg">□</div>
                                     <div className="text-xs text-white/70">
                                       {selectedImage
@@ -4105,14 +3518,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     }
                                     className="group w-full cursor-pointer"
                                   >
-                                    <div
-                                      className="
-                                        rounded-lg border border-dashed
-                                        border-[#22C4D3]/30 bg-[#061c37]/50 p-3
-                                        text-center transition
-                                        hover:border-[#22C4D3] hover:bg-[#061c37]
-                                      "
-                                    >
+                                    <div className="rounded-lg border border-dashed border-[#22C4D3]/30 bg-[#061c37]/50 p-3 text-center transition hover:border-[#22C4D3] hover:bg-[#061c37]">
                                       <div className="text-lg">♪</div>
                                       <div className="text-xs text-white/70">
                                         {selectedAudio
@@ -4141,14 +3547,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
 
                                   {/* Menú desplegable con grabador */}
                                   {showAudioRecorder && (
-                                    <div
-                                      className="
-                                        absolute right-0 bottom-full z-50 mb-2
-                                        w-80 rounded-lg border
-                                        border-[#22C4D3]/30 bg-[#061c37] p-4
-                                        shadow-lg
-                                      "
-                                    >
+                                    <div className="absolute right-0 bottom-full z-50 mb-2 w-80 rounded-lg border border-[#22C4D3]/30 bg-[#061c37] p-4 shadow-lg">
                                       <div className="space-y-3">
                                         <button
                                           type="button"
@@ -4160,12 +3559,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                               ?.click();
                                             setShowAudioRecorder(false);
                                           }}
-                                          className="
-                                            w-full rounded-lg bg-[#22C4D3] px-3
-                                            py-2 text-sm font-medium text-white
-                                            transition-colors
-                                            hover:bg-cyan-600
-                                          "
+                                          className="w-full rounded-lg bg-[#22C4D3] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-600"
                                         >
                                           📁 Subir archivo
                                         </button>
@@ -4185,12 +3579,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                           onClick={() =>
                                             setShowAudioRecorder(false)
                                           }
-                                          className="
-                                            w-full rounded-lg bg-[#0d2a4d] px-3
-                                            py-2 text-sm font-medium text-white
-                                            transition-colors
-                                            hover:bg-[#0d2a4d]
-                                          "
+                                          className="w-full rounded-lg bg-[#0d2a4d] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0d2a4d]"
                                         >
                                           Cerrar
                                         </button>
@@ -4211,14 +3600,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     }
                                     className="hidden"
                                   />
-                                  <div
-                                    className="
-                                      rounded-lg border border-dashed
-                                      border-[#22C4D3]/30 bg-[#061c37]/50 p-3
-                                      text-center transition
-                                      hover:border-[#22C4D3] hover:bg-[#061c37]
-                                    "
-                                  >
+                                  <div className="rounded-lg border border-dashed border-[#22C4D3]/30 bg-[#061c37]/50 p-3 text-center transition hover:border-[#22C4D3] hover:bg-[#061c37]">
                                     <div className="text-lg">▶</div>
                                     <div className="text-xs text-white/70">
                                       {selectedVideo
@@ -4237,12 +3619,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                               {(selectedImage ||
                                 selectedAudio ||
                                 selectedVideo) && (
-                                <div
-                                  className="
-                                    mb-3 rounded-lg bg-[#22C4D3]/10 p-2 text-xs
-                                    text-[#22C4D3]
-                                  "
-                                >
+                                <div className="mb-3 rounded-lg bg-[#22C4D3]/10 p-2 text-xs text-[#22C4D3]">
                                   <div className="font-semibold">
                                     Archivos seleccionados:
                                   </div>
@@ -4270,10 +3647,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     !newPostContent.trim() || isUploadingPost
                                   }
                                   size="sm"
-                                  className="
-                                    bg-[#22C4D3]
-                                    hover:bg-cyan-600
-                                  "
+                                  className="bg-[#22C4D3] hover:bg-cyan-600"
                                 >
                                   {isUploadingPost
                                     ? 'Subiendo...'
@@ -4285,26 +3659,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                             {/* Lista de posts */}
                             <div className="space-y-4">
                               {isLoadingPosts ? (
-                                <div
-                                  className="
-                                    flex items-center justify-center py-12
-                                  "
-                                >
-                                  <div
-                                    className="
-                                      size-6 animate-spin rounded-full border-2
-                                      border-[#22C4D3] border-t-transparent
-                                    "
-                                  />
+                                <div className="flex items-center justify-center py-12">
+                                  <div className="size-6 animate-spin rounded-full border-2 border-[#22C4D3] border-t-transparent" />
                                 </div>
                               ) : posts.length === 0 ? (
-                                <div
-                                  className="
-                                    rounded-2xl border border-dashed
-                                    border-white/10 bg-[#061c37]/30 p-8
-                                    text-center
-                                  "
-                                >
+                                <div className="rounded-2xl border border-dashed border-white/10 bg-[#061c37]/30 p-8 text-center">
                                   <p className="text-sm text-white/60">
                                     No hay posts aún. ¡Sé el primero en
                                     compartir!
@@ -4323,48 +3682,21 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     return (
                                       <div
                                         key={post.id}
-                                        className="
-                                          mb-6 rounded-2xl border
-                                          border-[#22C4D3]/30 bg-[#101c2b] p-6
-                                          shadow transition-all
-                                          hover:border-[#22C4D3]/60
-                                        "
+                                        className="mb-6 rounded-2xl border border-[#22C4D3]/30 bg-[#101c2b] p-6 shadow transition-all hover:border-[#22C4D3]/60"
                                       >
                                         <div className="flex gap-4">
                                           {/* Avatar */}
-                                          <div
-                                            className="
-                                              flex size-10 flex-shrink-0
-                                              items-center justify-center
-                                              rounded-full bg-gradient-to-br
-                                              from-[#22C4D3] to-[#22C4D3] text-sm
-                                              font-bold text-white
-                                            "
-                                          >
+                                          <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#22C4D3] to-[#22C4D3] text-sm font-bold text-white">
                                             {userInitial}
                                           </div>
 
                                           {/* Content */}
                                           <div className="min-w-0 flex-1">
-                                            <div
-                                              className="
-                                                flex flex-wrap items-center
-                                                gap-2
-                                              "
-                                            >
-                                              <span
-                                                className="
-                                                  text-base font-semibold
-                                                  text-[#22C4D3]
-                                                "
-                                              >
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <span className="text-base font-semibold text-[#22C4D3]">
                                                 {userName || 'Usuario'}
                                               </span>
-                                              <span
-                                                className="
-                                                  text-xs text-white/40
-                                                "
-                                              >
+                                              <span className="text-xs text-white/40">
                                                 {post.createdAt
                                                   ? new Date(
                                                       post.createdAt
@@ -4382,12 +3714,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                               </span>
                                             </div>
 
-                                            <p
-                                              className="
-                                                mt-2 text-sm leading-relaxed
-                                                text-white/90
-                                              "
-                                            >
+                                            <p className="mt-2 text-sm leading-relaxed text-white/90">
                                               {post.content}
                                             </p>
 
@@ -4399,12 +3726,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                 {/* Imagen y Video lado a lado */}
                                                 {(post.imageKey ||
                                                   post.videoKey) && (
-                                                  <div
-                                                    className="
-                                                      grid grid-cols-1 gap-4
-                                                      sm:grid-cols-2
-                                                    "
-                                                  >
+                                                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                     {/* Imagen - Marco premium */}
                                                     {post.imageKey && (
                                                       <button
@@ -4413,30 +3735,12 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                             `${process.env.NEXT_PUBLIC_AWS_S3_URL}/${post.imageKey}`
                                                           )
                                                         }
-                                                        className="
-                                                          group relative
-                                                          overflow-hidden
-                                                          rounded-lg border
-                                                          border-[#22C4D3]/35
-                                                          shadow-lg
-                                                          shadow-black/50
-                                                          transition-all
-                                                          duration-300
-                                                          hover:border-[#22C4D3]
-                                                          hover:shadow-xl
-                                                          hover:shadow-[#22C4D3]/30
-                                                        "
+                                                        className="group relative overflow-hidden rounded-lg border border-[#22C4D3]/35 shadow-lg shadow-black/50 transition-all duration-300 hover:border-[#22C4D3] hover:shadow-xl hover:shadow-[#22C4D3]/30"
                                                       >
                                                         <Image
                                                           src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${post.imageKey}`}
                                                           alt="Imagen del post"
-                                                          className="
-                                                            h-64 w-full
-                                                            object-cover
-                                                            transition-transform
-                                                            duration-300
-                                                            group-hover:scale-110
-                                                          "
+                                                          className="h-64 w-full object-cover transition-transform duration-300 group-hover:scale-110"
                                                           loading="lazy"
                                                           width={500}
                                                           height={256}
@@ -4448,52 +3752,18 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                             );
                                                           }}
                                                         />
-                                                        <div
-                                                          className="
-                                                            absolute inset-0
-                                                            flex items-center
-                                                            justify-center
-                                                            bg-black/0
-                                                            transition-colors
-                                                            duration-300
-                                                            group-hover:bg-black/30
-                                                          "
-                                                        >
-                                                          <ImageIcon
-                                                            className="
-                                                              size-6 text-white
-                                                              opacity-0
-                                                              transition-opacity
-                                                              duration-300
-                                                              group-hover:opacity-100
-                                                            "
-                                                          />
+                                                        <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover:bg-black/30">
+                                                          <ImageIcon className="size-6 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                                                         </div>
                                                       </button>
                                                     )}
                                                     {/* Video */}
                                                     {post.videoKey && (
-                                                      <div
-                                                        className="
-                                                          overflow-hidden
-                                                          rounded-lg border
-                                                          border-[#22C4D3]/35
-                                                          bg-black shadow-lg
-                                                          shadow-black/50
-                                                          transition-all
-                                                          duration-300
-                                                          hover:border-[#22C4D3]
-                                                          hover:shadow-xl
-                                                          hover:shadow-[#22C4D3]/30
-                                                        "
-                                                      >
+                                                      <div className="overflow-hidden rounded-lg border border-[#22C4D3]/35 bg-black shadow-lg shadow-black/50 transition-all duration-300 hover:border-[#22C4D3] hover:shadow-xl hover:shadow-[#22C4D3]/30">
                                                         <video
                                                           controls
                                                           src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${post.videoKey}`}
-                                                          className="
-                                                            h-64 w-full
-                                                            object-cover
-                                                          "
+                                                          className="h-64 w-full object-cover"
                                                           onError={() =>
                                                             console.error(
                                                               'Error cargando video:',
@@ -4507,29 +3777,8 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                 )}
                                                 {/* Audio - Ancho completo debajo */}
                                                 {post.audioKey && (
-                                                  <div
-                                                    className="
-                                                      flex items-center gap-3
-                                                      rounded-lg border
-                                                      border-[#22C4D3]/35
-                                                      bg-gradient-to-r
-                                                      from-[#061c37]/60
-                                                      via-[#061c37]/40
-                                                      to-[#061c37]/60 p-4
-                                                      shadow-md shadow-black/30
-                                                      transition-all
-                                                      duration-300
-                                                      hover:border-[#22C4D3]/60
-                                                      hover:from-[#061c37]/80
-                                                      hover:to-[#061c37]/80
-                                                    "
-                                                  >
-                                                    <Music
-                                                      className="
-                                                        size-5 flex-shrink-0
-                                                        text-[#22C4D3]/80
-                                                      "
-                                                    />
+                                                  <div className="flex items-center gap-3 rounded-lg border border-[#22C4D3]/35 bg-gradient-to-r from-[#061c37]/60 via-[#061c37]/40 to-[#061c37]/60 p-4 shadow-md shadow-black/30 transition-all duration-300 hover:border-[#22C4D3]/60 hover:from-[#061c37]/80 hover:to-[#061c37]/80">
+                                                    <Music className="size-5 flex-shrink-0 text-[#22C4D3]/80" />
                                                     <audio
                                                       controls
                                                       className="h-8 flex-1"
@@ -4541,24 +3790,10 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                             )}
 
                                             {/* Acciones */}
-                                            <div
-                                              className="
-                                                mt-4 space-y-3 border-t
-                                                border-white/10 pt-3
-                                              "
-                                            >
-                                              <div
-                                                className="
-                                                  flex items-center gap-2
-                                                "
-                                              >
+                                            <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
+                                              <div className="flex items-center gap-2">
                                                 <button
-                                                  className="
-                                                    rounded-lg p-2 text-[#94A3B8]
-                                                    transition-colors
-                                                    hover:bg-[#061c37]
-                                                    hover:text-white
-                                                  "
+                                                  className="rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                   title="Me gusta"
                                                 >
                                                   <ThumbsUp className="size-5" />
@@ -4582,27 +3817,10 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                       new Set(expandedPosts)
                                                     );
                                                   }}
-                                                  className="
-                                                    relative rounded-lg p-2
-                                                    text-[#94A3B8]
-                                                    transition-colors
-                                                    hover:bg-[#061c37]
-                                                    hover:text-white
-                                                  "
+                                                  className="relative rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                   title="Comentarios"
                                                 >
-                                                  <span
-                                                    className="
-                                                      absolute -top-1 -right-1
-                                                      inline-flex size-5
-                                                      items-center
-                                                      justify-center
-                                                      rounded-full
-                                                      bg-[#22C4D3]/20 text-xs
-                                                      font-semibold
-                                                      text-[#22C4D3]
-                                                    "
-                                                  >
+                                                  <span className="absolute -top-1 -right-1 inline-flex size-5 items-center justify-center rounded-full bg-[#22C4D3]/20 text-xs font-semibold text-[#22C4D3]">
                                                     {postReplies[post.id]
                                                       ?.length || 0}
                                                   </span>
@@ -4628,12 +3846,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                       }
                                                     );
                                                   }}
-                                                  className="
-                                                    rounded-lg p-2 text-[#94A3B8]
-                                                    transition-colors
-                                                    hover:bg-[#061c37]
-                                                    hover:text-white
-                                                  "
+                                                  className="rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                   title="Responder"
                                                 >
                                                   <CornerDownLeft className="size-5" />
@@ -4641,12 +3854,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                               </div>
 
                                               {/* Respuestas colapsables - Diseño profesional */}
-                                              <div
-                                                className="
-                                                  mt-3 border-t border-[#061c37]
-                                                  pt-3
-                                                "
-                                              >
+                                              <div className="mt-3 border-t border-[#061c37] pt-3">
                                                 {!expandedPosts.has(post.id) ? (
                                                   <button
                                                     onClick={() => {
@@ -4657,11 +3865,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         new Set(expandedPosts)
                                                       );
                                                     }}
-                                                    className="
-                                                      text-sm text-[#94A3B8]
-                                                      transition-colors
-                                                      hover:text-[#22C4D3]
-                                                    "
+                                                    className="text-sm text-[#94A3B8] transition-colors hover:text-[#22C4D3]"
                                                   >
                                                     Ver{' '}
                                                     {postReplies[post.id]
@@ -4683,11 +3887,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                           new Set(expandedPosts)
                                                         );
                                                       }}
-                                                      className="
-                                                        text-sm text-[#94A3B8]
-                                                        transition-colors
-                                                        hover:text-[#22C4D3]
-                                                      "
+                                                      className="text-sm text-[#94A3B8] transition-colors hover:text-[#22C4D3]"
                                                     >
                                                       Ocultar respuestas
                                                     </button>
@@ -4704,66 +3904,22 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         return (
                                                           <div
                                                             key={reply.id}
-                                                            className="
-                                                              ml-6 rounded-xl
-                                                              bg-[#061c37]/50 p-4
-                                                            "
+                                                            className="ml-6 rounded-xl bg-[#061c37]/50 p-4"
                                                           >
-                                                            <div
-                                                              className="
-                                                                flex items-start
-                                                                gap-3
-                                                              "
-                                                            >
-                                                              <div
-                                                                className="
-                                                                  flex size-8
-                                                                  flex-shrink-0
-                                                                  items-center
-                                                                  justify-center
-                                                                  rounded-full
-                                                                  bg-gradient-to-br
-                                                                  from-[#22C4D3]
-                                                                  to-[#22C4D3]
-                                                                  text-xs
-                                                                  font-bold
-                                                                  text-white
-                                                                "
-                                                              >
+                                                            <div className="flex items-start gap-3">
+                                                              <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#22C4D3] to-[#22C4D3] text-xs font-bold text-white">
                                                                 {
                                                                   replyUserInitial
                                                                 }
                                                               </div>
-                                                              <div
-                                                                className="
-                                                                  min-w-0 flex-1
-                                                                "
-                                                              >
-                                                                <div
-                                                                  className="
-                                                                    flex
-                                                                    flex-wrap
-                                                                    items-center
-                                                                    gap-2
-                                                                  "
-                                                                >
-                                                                  <span
-                                                                    className="
-                                                                      text-sm
-                                                                      font-semibold
-                                                                      text-white
-                                                                    "
-                                                                  >
+                                                              <div className="min-w-0 flex-1">
+                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                  <span className="text-sm font-semibold text-white">
                                                                     {
                                                                       replyUserName
                                                                     }
                                                                   </span>
-                                                                  <span
-                                                                    className="
-                                                                      text-xs
-                                                                      text-[#94A3B8]
-                                                                    "
-                                                                  >
+                                                                  <span className="text-xs text-[#94A3B8]">
                                                                     {reply.createdAt
                                                                       ? new Date(
                                                                           reply.createdAt
@@ -4783,13 +3939,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                   </span>
                                                                 </div>
                                                                 {reply.content && (
-                                                                  <p
-                                                                    className="
-                                                                      mt-2
-                                                                      text-sm
-                                                                      text-[#94A3B8]
-                                                                    "
-                                                                  >
+                                                                  <p className="mt-2 text-sm text-[#94A3B8]">
                                                                     {
                                                                       reply.content
                                                                     }
@@ -4798,34 +3948,13 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                 {(reply.imageKey ||
                                                                   reply.videoKey ||
                                                                   reply.audioKey) && (
-                                                                  <div
-                                                                    className="
-                                                                      mt-3 grid
-                                                                      grid-cols-1
-                                                                      gap-4
-                                                                      sm:grid-cols-2
-                                                                    "
-                                                                  >
+                                                                  <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                                     {(reply.imageKey ||
                                                                       reply.videoKey) && (
                                                                       <>
                                                                         {reply.imageKey && (
                                                                           <button
-                                                                            className="
-                                                                              group
-                                                                              relative
-                                                                              h-40
-                                                                              w-full
-                                                                              cursor-pointer
-                                                                              overflow-hidden
-                                                                              rounded-lg
-                                                                              border
-                                                                              border-[#22C4D3]/40
-                                                                              bg-[#04101f]
-                                                                              transition-all
-                                                                              hover:shadow-lg
-                                                                              hover:shadow-[#22C4D3]/20
-                                                                            "
+                                                                            className="group relative h-40 w-full cursor-pointer overflow-hidden rounded-lg border border-[#22C4D3]/40 bg-[#04101f] transition-all hover:shadow-lg hover:shadow-[#22C4D3]/20"
                                                                             onClick={() =>
                                                                               setLightboxImage(
                                                                                 `${process.env.NEXT_PUBLIC_AWS_S3_URL}/${reply.imageKey}`
@@ -4835,13 +3964,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                             <Image
                                                                               src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${reply.imageKey}`}
                                                                               alt="Respuesta"
-                                                                              className="
-                                                                                size-full
-                                                                                object-cover
-                                                                                transition-transform
-                                                                                duration-300
-                                                                                group-hover:scale-105
-                                                                              "
+                                                                              className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                                                                               width={
                                                                                 500
                                                                               }
@@ -4852,27 +3975,10 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                           </button>
                                                                         )}
                                                                         {reply.videoKey && (
-                                                                          <div
-                                                                            className="
-                                                                              relative
-                                                                              h-40
-                                                                              w-full
-                                                                              overflow-hidden
-                                                                              rounded-lg
-                                                                              border
-                                                                              border-[#22C4D3]/40
-                                                                              bg-[#04101f]
-                                                                              transition-all
-                                                                              hover:shadow-lg
-                                                                              hover:shadow-[#22C4D3]/20
-                                                                            "
-                                                                          >
+                                                                          <div className="relative h-40 w-full overflow-hidden rounded-lg border border-[#22C4D3]/40 bg-[#04101f] transition-all hover:shadow-lg hover:shadow-[#22C4D3]/20">
                                                                             <video
                                                                               src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${reply.videoKey}`}
-                                                                              className="
-                                                                                size-full
-                                                                                object-cover
-                                                                              "
+                                                                              className="size-full object-cover"
                                                                               controls
                                                                             />
                                                                           </div>
@@ -4880,21 +3986,10 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                       </>
                                                                     )}
                                                                     {reply.audioKey && (
-                                                                      <div
-                                                                        className="
-                                                                          col-span-1
-                                                                          sm:col-span-2
-                                                                        "
-                                                                      >
+                                                                      <div className="col-span-1 sm:col-span-2">
                                                                         <audio
                                                                           src={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${reply.audioKey}`}
-                                                                          className="
-                                                                            w-full
-                                                                            rounded-lg
-                                                                            border
-                                                                            border-[#22C4D3]/40
-                                                                            bg-[#04101f]
-                                                                          "
+                                                                          className="w-full rounded-lg border border-[#22C4D3]/40 bg-[#04101f]"
                                                                           controls
                                                                         />
                                                                       </div>
@@ -4915,23 +4010,9 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                               {replyingToPostId.has(
                                                 post.id
                                               ) && (
-                                                <div
-                                                  className="
-                                                    mt-4 space-y-3 border-l-2
-                                                    border-[#22C4D3]/30 pl-4
-                                                  "
-                                                >
+                                                <div className="mt-4 space-y-3 border-l-2 border-[#22C4D3]/30 pl-4">
                                                   <textarea
-                                                    className="
-                                                      w-full resize-none
-                                                      rounded-xl border
-                                                      border-[#22C4D3]/30
-                                                      bg-[#061c37] p-3 text-sm
-                                                      text-white
-                                                      placeholder:text-[#94A3B8]
-                                                      focus:border-primary
-                                                      focus:outline-none
-                                                    "
+                                                    className="w-full resize-none rounded-xl border border-[#22C4D3]/30 bg-[#061c37] p-3 text-sm text-white placeholder:text-[#94A3B8] focus:border-primary focus:outline-none"
                                                     placeholder="Escribe tu respuesta..."
                                                     value={
                                                       replyMessage[post.id] ||
@@ -5000,21 +4081,9 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                   {(replyImage[post.id] ||
                                                     replyVideo[post.id] ||
                                                     replyAudio[post.id]) && (
-                                                    <div
-                                                      className="
-                                                        grid grid-cols-1 gap-2
-                                                        sm:grid-cols-2
-                                                      "
-                                                    >
+                                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                       {replyImage[post.id] && (
-                                                        <div
-                                                          className="
-                                                            relative
-                                                            overflow-hidden
-                                                            rounded-lg border
-                                                            border-[#22C4D3]/40
-                                                          "
-                                                        >
+                                                        <div className="relative overflow-hidden rounded-lg border border-[#22C4D3]/40">
                                                           <Image
                                                             src={URL.createObjectURL(
                                                               replyImage[
@@ -5022,10 +4091,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                               ]
                                                             )}
                                                             alt="Preview"
-                                                            className="
-                                                              h-40 w-full
-                                                              object-cover
-                                                            "
+                                                            className="h-40 w-full object-cover"
                                                             width={500}
                                                             height={160}
                                                           />
@@ -5045,27 +4111,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                 }
                                                               )
                                                             }
-                                                            className="
-                                                              absolute top-1
-                                                              right-1
-                                                              rounded-full
-                                                              bg-red-600 p-1
-                                                              text-white
-                                                              hover:bg-red-700
-                                                            "
+                                                            className="absolute top-1 right-1 rounded-full bg-red-600 p-1 text-white hover:bg-red-700"
                                                           >
                                                             <X className="size-4" />
                                                           </button>
-                                                          <span
-                                                            className="
-                                                              absolute bottom-1
-                                                              left-1 rounded
-                                                              bg-black/60 px-2
-                                                              py-1 text-xs
-                                                              font-semibold
-                                                              text-white
-                                                            "
-                                                          >
+                                                          <span className="absolute bottom-1 left-1 rounded bg-black/60 px-2 py-1 text-xs font-semibold text-white">
                                                             {
                                                               replyImage[
                                                                 post.id
@@ -5075,25 +4125,14 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         </div>
                                                       )}
                                                       {replyVideo[post.id] && (
-                                                        <div
-                                                          className="
-                                                            relative
-                                                            overflow-hidden
-                                                            rounded-lg border
-                                                            border-[#22C4D3]/40
-                                                            bg-black
-                                                          "
-                                                        >
+                                                        <div className="relative overflow-hidden rounded-lg border border-[#22C4D3]/40 bg-black">
                                                           <video
                                                             src={URL.createObjectURL(
                                                               replyVideo[
                                                                 post.id
                                                               ]
                                                             )}
-                                                            className="
-                                                              h-40 w-full
-                                                              object-cover
-                                                            "
+                                                            className="h-40 w-full object-cover"
                                                           />
                                                           <button
                                                             type="button"
@@ -5111,27 +4150,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                 }
                                                               )
                                                             }
-                                                            className="
-                                                              absolute top-1
-                                                              right-1
-                                                              rounded-full
-                                                              bg-red-600 p-1
-                                                              text-white
-                                                              hover:bg-red-700
-                                                            "
+                                                            className="absolute top-1 right-1 rounded-full bg-red-600 p-1 text-white hover:bg-red-700"
                                                           >
                                                             <X className="size-4" />
                                                           </button>
-                                                          <span
-                                                            className="
-                                                              absolute bottom-1
-                                                              left-1 rounded
-                                                              bg-black/60 px-2
-                                                              py-1 text-xs
-                                                              font-semibold
-                                                              text-white
-                                                            "
-                                                          >
+                                                          <span className="absolute bottom-1 left-1 rounded bg-black/60 px-2 py-1 text-xs font-semibold text-white">
                                                             {
                                                               replyVideo[
                                                                 post.id
@@ -5141,33 +4164,9 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         </div>
                                                       )}
                                                       {replyAudio[post.id] && (
-                                                        <div
-                                                          className="
-                                                            relative flex
-                                                            items-center gap-2
-                                                            rounded-lg border
-                                                            border-[#22C4D3]/40
-                                                            bg-gradient-to-r
-                                                            from-[#061c37]/60
-                                                            via-[#061c37]/40
-                                                            to-[#061c37]/60 p-2
-                                                          "
-                                                        >
-                                                          <Music
-                                                            className="
-                                                              size-4
-                                                              flex-shrink-0
-                                                              text-[#22C4D3]/80
-                                                            "
-                                                          />
-                                                          <span
-                                                            className="
-                                                              flex-1 truncate
-                                                              text-xs
-                                                              font-semibold
-                                                              text-white
-                                                            "
-                                                          >
+                                                        <div className="relative flex items-center gap-2 rounded-lg border border-[#22C4D3]/40 bg-gradient-to-r from-[#061c37]/60 via-[#061c37]/40 to-[#061c37]/60 p-2">
+                                                          <Music className="size-4 flex-shrink-0 text-[#22C4D3]/80" />
+                                                          <span className="flex-1 truncate text-xs font-semibold text-white">
                                                             {
                                                               replyAudio[
                                                                 post.id
@@ -5190,12 +4189,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                 }
                                                               )
                                                             }
-                                                            className="
-                                                              rounded-full
-                                                              bg-red-600 p-1
-                                                              text-white
-                                                              hover:bg-red-700
-                                                            "
+                                                            className="rounded-full bg-red-600 p-1 text-white hover:bg-red-700"
                                                           >
                                                             <X className="size-3" />
                                                           </button>
@@ -5204,12 +4198,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                     </div>
                                                   )}
 
-                                                  <div
-                                                    className="
-                                                      flex flex-wrap
-                                                      items-center gap-2
-                                                    "
-                                                  >
+                                                  <div className="flex flex-wrap items-center gap-2">
                                                     <button
                                                       type="button"
                                                       onClick={() => {
@@ -5236,13 +4225,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         };
                                                         input.click();
                                                       }}
-                                                      className="
-                                                        rounded-lg p-2
-                                                        text-[#94A3B8]
-                                                        transition-colors
-                                                        hover:bg-[#061c37]
-                                                        hover:text-white
-                                                      "
+                                                      className="rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                       title="Subir audio"
                                                     >
                                                       <Mic className="size-4" />
@@ -5269,13 +4252,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                                 ])
                                                         )
                                                       }
-                                                      className="
-                                                        rounded-lg p-2
-                                                        text-[#94A3B8]
-                                                        transition-colors
-                                                        hover:bg-[#061c37]
-                                                        hover:text-white
-                                                      "
+                                                      className="rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                       title="Grabar audio"
                                                     >
                                                       <Music className="size-4" />
@@ -5307,13 +4284,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         };
                                                         input.click();
                                                       }}
-                                                      className="
-                                                        rounded-lg p-2
-                                                        text-[#94A3B8]
-                                                        transition-colors
-                                                        hover:bg-[#061c37]
-                                                        hover:text-white
-                                                      "
+                                                      className="rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                       title="Adjuntar imagen"
                                                     >
                                                       <ImageIcon className="size-4" />
@@ -5345,13 +4316,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         };
                                                         input.click();
                                                       }}
-                                                      className="
-                                                        rounded-lg p-2
-                                                        text-[#94A3B8]
-                                                        transition-colors
-                                                        hover:bg-[#061c37]
-                                                        hover:text-white
-                                                      "
+                                                      className="rounded-lg p-2 text-[#94A3B8] transition-colors hover:bg-[#061c37] hover:text-white"
                                                       title="Adjuntar video"
                                                     >
                                                       <Video className="size-4" />
@@ -5380,29 +4345,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                           ]) ||
                                                         isSubmittingReply
                                                       }
-                                                      className="
-                                                        ml-auto rounded
-                                                        bg-[#22C4D3] px-3 py-1
-                                                        text-xs font-semibold
-                                                        text-white
-                                                        transition-colors
-                                                        hover:bg-cyan-600
-                                                        disabled:opacity-50
-                                                      "
+                                                      className="ml-auto rounded bg-[#22C4D3] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-cyan-600 disabled:opacity-50"
                                                     >
                                                       {isSubmittingReply ? (
                                                         <>
-                                                          <div
-                                                            className="
-                                                              mr-1 inline-block
-                                                              size-3
-                                                              animate-spin
-                                                              rounded-full
-                                                              border-2
-                                                              border-white
-                                                              border-t-transparent
-                                                            "
-                                                          />
+                                                          <div className="mr-1 inline-block size-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
                                                           Enviando...
                                                         </>
                                                       ) : (
@@ -5423,14 +4370,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                                         );
                                                         setReplyMessage('');
                                                       }}
-                                                      className="
-                                                        rounded border
-                                                        border-white/20 px-3
-                                                        py-1 text-xs
-                                                        text-white/60
-                                                        transition-colors
-                                                        hover:text-white
-                                                      "
+                                                      className="rounded border border-white/20 px-3 py-1 text-xs text-white/60 transition-colors hover:text-white"
                                                     >
                                                       Cancelar
                                                     </button>
@@ -5481,14 +4421,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                       void abrirDetalleProyecto(project);
                                     }
                                   }}
-                                  className="
-                                  group cursor-pointer rounded-2xl border
-                                  border-[#22C4D3]/30 bg-gradient-to-br
-                                  from-[#061c37] via-[#04101f]/30 to-[#04101f]/30
-                                  p-6 shadow-xl transition-all duration-300
-                                  hover:scale-[1.03] hover:border-[#22C4D3]
-                                  hover:shadow-2xl
-                                "
+                                  className="group cursor-pointer rounded-2xl border border-[#22C4D3]/30 bg-gradient-to-br from-[#061c37] via-[#04101f]/30 to-[#04101f]/30 p-6 shadow-xl transition-all duration-300 hover:scale-[1.03] hover:border-[#22C4D3] hover:shadow-2xl"
                                 >
                                   <div className="mb-4 flex items-center gap-4">
                                     {project.cover_image_key && (
@@ -5497,28 +4430,15 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                         alt={project.name}
                                         width={64}
                                         height={64}
-                                        className="
-                                        size-16 rounded-xl border
-                                        border-[#22C4D3]/30 object-cover shadow
-                                      "
+                                        className="size-16 rounded-xl border border-[#22C4D3]/30 object-cover shadow"
                                         quality={60}
                                       />
                                     )}
                                     <div>
-                                      <h3
-                                        className="
-                                        mb-1 text-xl font-bold text-[#22C4D3]
-                                      "
-                                      >
+                                      <h3 className="mb-1 text-xl font-bold text-[#22C4D3]">
                                         {project.name}
                                       </h3>
-                                      <span
-                                        className="
-                                        inline-block rounded bg-[#22C4D3]/20 px-2
-                                        py-0.5 text-xs font-semibold
-                                        text-[#22C4D3]
-                                      "
-                                      >
+                                      <span className="inline-block rounded bg-[#22C4D3]/20 px-2 py-0.5 text-xs font-semibold text-[#22C4D3]">
                                         {project.type_project}
                                       </span>
                                     </div>
@@ -5527,11 +4447,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     <span className="text-xs text-[#22C4D3]">
                                       Estudiante:
                                     </span>
-                                    <span
-                                      className="
-                                      text-xs font-semibold text-white/80
-                                    "
-                                    >
+                                    <span className="text-xs font-semibold text-white/80">
                                       {project.studentName ||
                                         project.users_name ||
                                         project.user?.name ||
@@ -5551,15 +4467,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                     detalle del proyecto aquí mismo, en el lugar
                                     de la grilla (ver más abajo). No navega a
                                     otra página. */}
-                                  <span
-                                    className="
-                                    mt-4 block w-full rounded bg-[#22C4D3]/20
-                                    px-4 py-2 text-center font-semibold
-                                    text-[#22C4D3] transition
-                                    group-hover:bg-[#22C4D3]/40
-                                    group-hover:text-white
-                                  "
-                                  >
+                                  <span className="mt-4 block w-full rounded bg-[#22C4D3]/20 px-4 py-2 text-center font-semibold text-[#22C4D3] transition group-hover:bg-[#22C4D3]/40 group-hover:text-white">
                                     Ver más
                                   </span>
                                 </div>
@@ -5581,12 +4489,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                           <div className="duration-300 animate-in fade-in">
                             <button
                               onClick={cerrarDetalleProyecto}
-                              className="
-                                mb-4 inline-flex items-center gap-2 rounded-lg
-                                border border-[#22C4D3]/40 px-3 py-1.5 text-sm
-                                font-semibold text-[#22C4D3] transition
-                                hover:bg-[#22C4D3]/10 hover:text-white
-                              "
+                              className="mb-4 inline-flex items-center gap-2 rounded-lg border border-[#22C4D3]/40 px-3 py-1.5 text-sm font-semibold text-[#22C4D3] transition hover:bg-[#22C4D3]/10 hover:text-white"
                             >
                               ← Volver a proyectos
                             </button>
@@ -5617,21 +4520,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
 
                     {loadingResources ? (
                       <div className="flex items-center gap-3 text-white/60">
-                        <div
-                          className="
-            size-5 animate-spin rounded-full border-2
-            border-[#22C4D3] border-t-transparent
-          "
-                        />
+                        <div className="size-5 animate-spin rounded-full border-2 border-[#22C4D3] border-t-transparent" />
                         Cargando recursos...
                       </div>
                     ) : lessonResources.length === 0 ? (
-                      <div
-                        className="
-          rounded-xl border border-dashed border-white/20
-          bg-[#061c37]/30 p-8 text-center
-        "
-                      >
+                      <div className="rounded-xl border border-dashed border-white/20 bg-[#061c37]/30 p-8 text-center">
                         <p className="text-white/60">
                           No hay recursos registrados en este curso.
                         </p>
@@ -5694,18 +4587,10 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                             return (
                               <div
                                 key={lessonRes.lessonId}
-                                className="
-                  rounded-2xl border border-[#22C4D3]/30
-                  bg-[#0d2a4d]/60 p-5 shadow-md shadow-[#22C4D3]/5
-                "
+                                className="rounded-2xl border border-[#22C4D3]/30 bg-[#0d2a4d]/60 p-5 shadow-md shadow-[#22C4D3]/5"
                               >
                                 <div className="mb-4 flex items-center gap-3">
-                                  <span
-                                    className="
-                      flex size-8 items-center justify-center rounded-full
-                      bg-[#22C4D3]/30 text-sm font-bold text-[#22C4D3]
-                    "
-                                  >
+                                  <span className="flex size-8 items-center justify-center rounded-full bg-[#22C4D3]/30 text-sm font-bold text-[#22C4D3]">
                                     {lessonRes.lessonOrderIndex ?? '?'}
                                   </span>
 
@@ -5723,13 +4608,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                   {items.map((item) => (
                                     <li
                                       key={item.id}
-                                      className="
-                        flex flex-col gap-3 rounded-xl border
-                        border-[#22C4D3]/20 bg-[#0d2a4d]/50 p-4
-                        transition-colors hover:border-[#22C4D3]/40
-                        hover:bg-[#0d2a4d]/70 sm:flex-row
-                        sm:items-center sm:justify-between
-                      "
+                                      className="flex flex-col gap-3 rounded-xl border border-[#22C4D3]/20 bg-[#0d2a4d]/50 p-4 transition-colors hover:border-[#22C4D3]/40 hover:bg-[#0d2a4d]/70 sm:flex-row sm:items-center sm:justify-between"
                                     >
                                       <div className="flex-1">
                                         <span className="font-semibold text-white">
@@ -5742,11 +4621,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                           href={item.url}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="
-                            rounded-lg border border-[#1d283a] bg-[#0d2a4d]
-                            px-3 py-1.5 text-sm font-semibold text-white
-                            transition hover:bg-[#0d2a4d]/70
-                          "
+                                          className="rounded-lg border border-[#1d283a] bg-[#0d2a4d] px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-[#0d2a4d]/70"
                                         >
                                           👁 Ver
                                         </a>
@@ -5772,11 +4647,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                       <button
                         type="button"
                         onClick={() => setIsCreateActivityOpen(true)}
-                        className="
-                          inline-flex items-center gap-2 rounded-xl border
-                          border-[#22C4D3] bg-[#22C4D3]/15 px-4 py-2 text-sm
-                          font-semibold text-[#22C4D3] transition hover:bg-[#22C4D3]/25
-                        "
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#22C4D3] bg-[#22C4D3]/15 px-4 py-2 text-sm font-semibold text-[#22C4D3] transition hover:bg-[#22C4D3]/25"
                       >
                         <span>＋</span>
                         Crear actividad
@@ -5785,21 +4656,11 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
 
                     {loadingActivities ? (
                       <div className="flex items-center gap-3 text-white/60">
-                        <div
-                          className="
-                          size-5 animate-spin rounded-full border-2
-                          border-[#22C4D3] border-t-transparent
-                        "
-                        />
+                        <div className="size-5 animate-spin rounded-full border-2 border-[#22C4D3] border-t-transparent" />
                         Cargando actividades...
                       </div>
                     ) : courseActivities.length === 0 ? (
-                      <div
-                        className="
-                        rounded-xl border border-dashed border-white/20
-                        bg-[#061c37]/30 p-8 text-center
-                      "
-                      >
+                      <div className="rounded-xl border border-dashed border-white/20 bg-[#061c37]/30 p-8 text-center">
                         <p className="text-white/60">
                           No hay actividades registradas en este curso.
                         </p>
@@ -5833,19 +4694,10 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                             return (
                               <div
                                 key={key}
-                                className="
-    rounded-2xl border border-[#22C4D3]/30
-    bg-[#0d2a4d]/60 p-5 shadow-md shadow-[#22C4D3]/5
-  "
+                                className="rounded-2xl border border-[#22C4D3]/30 bg-[#0d2a4d]/60 p-5 shadow-md shadow-[#22C4D3]/5"
                               >
                                 <div className="mb-4 flex items-center gap-3">
-                                  <span
-                                    className="
-  flex size-8 items-center justify-center
-  rounded-full bg-[#22C4D3]/30 text-sm
-  font-bold text-[#22C4D3]
-"
-                                  >
+                                  <span className="flex size-8 items-center justify-center rounded-full bg-[#22C4D3]/30 text-sm font-bold text-[#22C4D3]">
                                     {first.lessonOrderIndex ?? '?'}
                                   </span>
 
@@ -5864,41 +4716,20 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ initialCourse }) => {
                                   {acts.map((act) => (
                                     <li
                                       key={act.id}
-                                      className="
-  flex flex-col gap-3 rounded-xl border
-  border-[#22C4D3]/20 bg-[#0d2a4d]/50 p-4
-  transition-colors hover:border-[#22C4D3]/40 hover:bg-[#0d2a4d]/70
-  sm:flex-row sm:items-center
-  sm:justify-between
-"
+                                      className="flex flex-col gap-3 rounded-xl border border-[#22C4D3]/20 bg-[#0d2a4d]/50 p-4 transition-colors hover:border-[#22C4D3]/40 hover:bg-[#0d2a4d]/70 sm:flex-row sm:items-center sm:justify-between"
                                     >
                                       <div className="flex-1">
-                                        <div
-                                          className="
-                                          flex flex-wrap items-center gap-2
-                                        "
-                                        >
+                                        <div className="flex flex-wrap items-center gap-2">
                                           <span className="font-semibold text-white">
                                             {act.name}
                                           </span>
 
                                           {act.revisada ? (
-                                            <span
-                                              className="
-rounded-full bg-green-500/30 px-2
-py-0.5 text-xs font-semibold
-text-green-300
-"
-                                            >
+                                            <span className="rounded-full bg-green-500/30 px-2 py-0.5 text-xs font-semibold text-green-300">
                                               Calificable
                                             </span>
                                           ) : (
-                                            <span
-                                              className="
-rounded-full bg-[#0d2a4d]/40 px-2
-py-0.5 text-xs text-[#94A3B8]
-"
-                                            >
+                                            <span className="rounded-full bg-[#0d2a4d]/40 px-2 py-0.5 text-xs text-[#94A3B8]">
                                               No calificable
                                             </span>
                                           )}
@@ -5906,23 +4737,13 @@ py-0.5 text-xs text-[#94A3B8]
                                           {act.revisada &&
                                             act.porcentaje != null &&
                                             act.porcentaje > 0 && (
-                                              <span
-                                                className="
-rounded-full bg-[#22C4D3]/30 px-2
-py-0.5 text-xs text-[#22C4D3]
-"
-                                              >
+                                              <span className="rounded-full bg-[#22C4D3]/30 px-2 py-0.5 text-xs text-[#22C4D3]">
                                                 {act.porcentaje}%
                                               </span>
                                             )}
 
                                           {act.fechaMaximaEntrega && (
-                                            <span
-                                              className="
-rounded-full bg-yellow-500/30 px-2
-py-0.5 text-xs text-yellow-300
-"
-                                            >
+                                            <span className="rounded-full bg-yellow-500/30 px-2 py-0.5 text-xs text-yellow-300">
                                               📅{' '}
                                               {new Date(
                                                 act.fechaMaximaEntrega
@@ -5936,43 +4757,24 @@ py-0.5 text-xs text-yellow-300
                                         </div>
 
                                         {act.description && (
-                                          <p
-                                            className="
-mt-2 line-clamp-2 text-sm
-text-[#94A3B8]
-"
-                                          >
+                                          <p className="mt-2 line-clamp-2 text-sm text-[#94A3B8]">
                                             {act.description}
                                           </p>
                                         )}
                                       </div>
 
-                                      <div
-                                        className="
-                                        flex shrink-0 flex-wrap gap-2
-                                      "
-                                      >
+                                      <div className="flex shrink-0 flex-wrap gap-2">
                                         <a
                                           data-tour-id="tutorial-actividad-ver"
                                           href={`/dashboard/super-admin/cursos/${courseIdNumber}/${act.lessonsId}/actividades/${act.id}`}
-                                          className="
-  rounded-lg border border-[#1d283a] bg-[#0d2a4d] px-3 py-1.5
-  text-sm font-semibold text-white
-  transition
-  hover:bg-[#0d2a4d]/70
-"
+                                          className="rounded-lg border border-[#1d283a] bg-[#0d2a4d] px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-[#0d2a4d]/70"
                                         >
                                           👁 Ver
                                         </a>
 
                                         <a
                                           href={`/dashboard/super-admin/cursos/${courseIdNumber}/${act.lessonsId}/actividades?activityId=${act.id}`}
-                                          className="
-  rounded-lg border border-[#22C4D3]
-  bg-[#22C4D3]/10 px-3 py-1.5 text-sm font-semibold
-  text-[#22C4D3] transition
-  hover:bg-[#22C4D3] hover:text-white
-"
+                                          className="rounded-lg border border-[#22C4D3] bg-[#22C4D3]/10 px-3 py-1.5 text-sm font-semibold text-[#22C4D3] transition hover:bg-[#22C4D3] hover:text-white"
                                         >
                                           ✏️ Editar
                                         </a>
@@ -6003,25 +4805,10 @@ text-[#94A3B8]
                     </div>
 
                     {/* Dos opciones: Completo o Solo Curso */}
-                    <div
-                      className="
-                        grid gap-6
-                        md:grid-cols-2
-                      "
-                    >
+                    <div className="grid gap-6 md:grid-cols-2">
                       {/* Opción 1: Embeddings Completo */}
-                      <div
-                        className="
-                          rounded-lg border border-[#22C4D3]/30 bg-[#22C4D3]/5
-                          p-6 backdrop-blur-sm
-                        "
-                      >
-                        <h3
-                          className="
-                            mb-2 flex items-center gap-2 text-lg font-semibold
-                            text-[#22C4D3]
-                          "
-                        >
+                      <div className="rounded-lg border border-[#22C4D3]/30 bg-[#22C4D3]/5 p-6 backdrop-blur-sm">
+                        <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold text-[#22C4D3]">
                           <span>🚀</span> Completo (Recomendado)
                         </h3>
                         <p className="mb-4 text-sm text-white/70">
@@ -6042,18 +4829,8 @@ text-[#94A3B8]
                       </div>
 
                       {/* Opción 2: Embeddings Simple */}
-                      <div
-                        className="
-                          rounded-lg border border-[#1d283a] bg-[#0d2a4d]/40
-                          p-6 backdrop-blur-sm
-                        "
-                      >
-                        <h3
-                          className="
-                            mb-2 flex items-center gap-2 text-lg font-semibold
-                            text-white
-                          "
-                        >
+                      <div className="rounded-lg border border-[#1d283a] bg-[#0d2a4d]/40 p-6 backdrop-blur-sm">
+                        <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold text-white">
                           <span>⚡</span> Simple (Solo Metadata)
                         </h3>
                         <p className="mb-4 text-sm text-white/70">
@@ -6076,11 +4853,7 @@ text-[#94A3B8]
                     </div>
 
                     {/* Información general */}
-                    <div
-                      className="
-                        rounded-lg border border-[#22C4D3]/20 bg-[#22C4D3]/5 p-4
-                      "
-                    >
+                    <div className="rounded-lg border border-[#22C4D3]/20 bg-[#22C4D3]/5 p-4">
                       <p className="text-xs text-[#22C4D3]/70">
                         <strong>💡 Recomendación:</strong> Usa la opción
                         <strong> Completo</strong> para obtener búsquedas
@@ -6248,18 +5021,10 @@ text-[#94A3B8]
 
       {/* Lightbox Modal */}
       {lightboxImage && (
-        <div
-          className="
-            fixed inset-0 z-50 flex items-center justify-center bg-black/80
-          "
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
           <button
             onClick={() => setLightboxImage(null)}
-            className="
-              absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white
-              transition-colors
-              hover:bg-white/20
-            "
+            className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
           >
             <X className="size-6" />
           </button>

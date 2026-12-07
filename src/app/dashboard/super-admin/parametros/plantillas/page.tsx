@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
+import { useEffect, useState } from 'react';
 import { FiEdit2, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
-
 import { cn, normalizeSearch } from '~/lib/utils';
 
 interface Parametro {
@@ -255,19 +253,9 @@ const PlantillasPage = () => {
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="mx-auto max-w-6xl">
-          <div
-            className="
-              flex items-center justify-center rounded-xl border
-              border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400
-            "
-          >
+          <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400">
             <div className="text-center">
-              <div
-                className="
-                  loader mb-4 size-12 rounded-full border-4 border-primary
-                  border-t-transparent
-                "
-              ></div>
+              <div className="loader mb-4 size-12 rounded-full border-4 border-primary border-t-transparent"></div>
               <p>Cargando plantillas...</p>
             </div>
           </div>
@@ -282,106 +270,43 @@ const PlantillasPage = () => {
         <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => handleOpenModal()}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-primary transition-all
-              hover:bg-primary/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">
               Crear Nueva Plantilla
             </span>
-            <FiPlus
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <FiPlus className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
         </div>
 
         {error && (
-          <div
-            className="
-              mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4
-              text-sm text-red-400
-            "
-          >
+          <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
             {error}
           </div>
         )}
 
         {/* Tabla de plantillas */}
         {templates.length === 0 ? (
-          <div
-            className="
-              flex items-center justify-center rounded-xl border
-              border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400
-            "
-          >
+          <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400">
             <p>No hay plantillas creadas. ¡Crea una para empezar!</p>
           </div>
         ) : (
-          <div
-            className="
-              overflow-hidden rounded-lg bg-gray-800/50 shadow-xl
-              backdrop-blur-sm
-            "
-          >
+          <div className="overflow-hidden rounded-lg bg-gray-800/50 shadow-xl backdrop-blur-sm">
             <div className="overflow-x-auto">
-              <table
-                className="
-                  min-w-full table-auto border-collapse overflow-hidden
-                  rounded-xl border border-[#1a2a35] bg-[#0a0f14]
-                "
-              >
+              <table className="min-w-full table-auto border-collapse overflow-hidden rounded-xl border border-[#1a2a35] bg-[#0a0f14]">
                 <thead>
                   <tr className="border-b border-[#00BDD8] bg-[#0d1a22]">
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Plantilla
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Porcentaje Total
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Parámetros incluidos
                     </th>
-                    <th
-                      className="
-                        p-3 text-right text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-right text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Acciones
                     </th>
                   </tr>
@@ -390,24 +315,10 @@ const PlantillasPage = () => {
                   {templates.map((template) => (
                     <tr
                       key={template.id}
-                      className="
-                        border-b border-[#111c24] transition-colors
-                        last:border-0
-                        hover:bg-[#0d1e28]
-                      "
+                      className="border-b border-[#111c24] transition-colors last:border-0 hover:bg-[#0d1e28]"
                     >
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
-                        <div
-                          className="
-                            text-xs font-medium text-[#e8f4f8]
-                            sm:text-sm
-                          "
-                        >
+                      <td className="p-3 sm:p-4">
+                        <div className="text-xs font-medium text-[#e8f4f8] sm:text-sm">
                           {template.name}
                         </div>
                         {template.description && (
@@ -416,12 +327,7 @@ const PlantillasPage = () => {
                           </div>
                         )}
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-bold text-[#00BDD8]">
                             {template.totalPercentage}%
@@ -436,12 +342,7 @@ const PlantillasPage = () => {
                           ></div>
                         </div>
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         {template.parametros.length === 0 ? (
                           <span className="text-xs text-gray-500">
                             Sin parámetros asignados
@@ -451,11 +352,7 @@ const PlantillasPage = () => {
                             {template.parametros.map((param) => (
                               <span
                                 key={param.id}
-                                className="
-                                  inline-flex items-center rounded-full border
-                                  border-[#00BDD8]/20 bg-[#0d2830] px-2 py-0.5
-                                  text-[10px] text-[#00BDD8]
-                                "
+                                className="inline-flex items-center rounded-full border border-[#00BDD8]/20 bg-[#0d2830] px-2 py-0.5 text-[10px] text-[#00BDD8]"
                               >
                                 {param.name} · {param.porcentaje}%
                               </span>
@@ -463,29 +360,18 @@ const PlantillasPage = () => {
                           </div>
                         )}
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleOpenModal(template)}
-                            className="
-                              rounded-md p-1.5 text-gray-400 transition-colors
-                              hover:bg-white/5 hover:text-primary
-                            "
+                            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-primary"
                             title="Editar"
                           >
                             <FiEdit2 size={16} />
                           </button>
                           <button
                             onClick={() => handleDelete(template.id)}
-                            className="
-                              rounded-md p-1.5 text-gray-400 transition-colors
-                              hover:bg-white/5 hover:text-red-400
-                            "
+                            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-red-400"
                             title="Eliminar"
                           >
                             <FiTrash2 size={16} />
@@ -503,34 +389,15 @@ const PlantillasPage = () => {
 
       {/* Modal */}
       {modal.isOpen && (
-        <div
-          className="
-            fixed inset-0 z-[9999] flex items-center justify-center
-            bg-black/50
-          "
-        >
-          <div
-            className="
-              relative m-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto
-              rounded-xl bg-[#01142B] p-4 text-white shadow-2xl
-              md:p-8
-            "
-          >
-            <div
-              className="
-                mb-6 flex items-center justify-between border-b
-                border-white/10 pb-4
-              "
-            >
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
+          <div className="relative m-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-[#01142B] p-4 text-white shadow-2xl md:p-8">
+            <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="text-2xl font-bold text-[#3AF4EF]">
                 {modal.isEdit ? 'Editar Plantilla' : 'Crear Nueva Plantilla'}
               </h2>
               <button
                 onClick={handleCloseModal}
-                className="
-                  rounded-lg bg-white/5 p-2
-                  hover:bg-white/10
-                "
+                className="rounded-lg bg-white/5 p-2 hover:bg-white/10"
               >
                 <FiX size={20} />
               </button>
@@ -547,12 +414,7 @@ const PlantillasPage = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Ej: Plantilla de Evaluación Continua"
                   required
                 />
@@ -567,12 +429,7 @@ const PlantillasPage = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Describe esta plantilla..."
                   rows={2}
                 />
@@ -587,23 +444,13 @@ const PlantillasPage = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="
-                    mt-1 w-full rounded-md border border-gray-700
-                    bg-gray-900/50 px-4 py-2 text-white
-                    placeholder:text-gray-400
-                    focus:border-primary focus:outline-none
-                  "
+                  className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400 focus:border-primary focus:outline-none"
                   placeholder="Buscar parámetros..."
                 />
               </div>
 
               {/* Lista de parámetros disponibles */}
-              <div
-                className="
-                  max-h-64 space-y-2 overflow-y-auto rounded-lg border
-                  border-[#1a2a35] bg-[#0a0f14] p-4
-                "
-              >
+              <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-[#1a2a35] bg-[#0a0f14] p-4">
                 {filteredParametros.length === 0 ? (
                   <p className="text-center text-sm text-gray-500">
                     No hay parámetros disponibles
@@ -619,17 +466,11 @@ const PlantillasPage = () => {
                       <div
                         key={param.id}
                         className={cn(
-                          `
-                            flex items-center justify-between rounded-lg
-                            border p-3 transition-colors
-                          `,
+                          `flex items-center justify-between rounded-lg border p-3 transition-colors`,
                           isSelected
                             ? 'border-[#00BDD8]/30 bg-[#0d2830]'
                             : canAdd
-                              ? `
-                                border-[#1a2a35] bg-gray-900/40
-                                hover:border-[#00BDD8]/20
-                              `
+                              ? `border-[#1a2a35] bg-gray-900/40 hover:border-[#00BDD8]/20`
                               : 'border-red-500/20 bg-red-500/5 opacity-60'
                         )}
                       >
@@ -650,26 +491,12 @@ const PlantillasPage = () => {
                             onClick={() => toggleParametro(param.id)}
                             disabled={!canAdd && !isSelected}
                             className={cn(
-                              `
-                                rounded-md px-3 py-1 text-xs font-medium
-                                transition-colors
-                              `,
+                              `rounded-md px-3 py-1 text-xs font-medium transition-colors`,
                               isSelected
-                                ? `
-                                  border border-red-500/30 bg-red-500/10
-                                  text-red-400
-                                  hover:bg-red-500/20
-                                `
+                                ? `border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20`
                                 : canAdd
-                                  ? `
-                                    border border-white/20 bg-background
-                                    text-primary
-                                    hover:bg-primary/10
-                                  `
-                                  : `
-                                    cursor-not-allowed border border-white/10
-                                    text-gray-500
-                                  `
+                                  ? `border border-white/20 bg-background text-primary hover:bg-primary/10`
+                                  : `cursor-not-allowed border border-white/10 text-gray-500`
                             )}
                           >
                             {isSelected ? 'Remover' : 'Agregar'}
@@ -721,47 +548,20 @@ const PlantillasPage = () => {
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="
-                    group/button relative flex-1 overflow-hidden rounded-md
-                    border border-white/20 bg-background px-4 py-2 text-sm
-                    text-primary transition-all
-                    hover:bg-primary/10
-                  "
+                  className="group/button relative flex-1 overflow-hidden rounded-md border border-white/20 bg-background px-4 py-2 text-sm text-primary transition-all hover:bg-primary/10"
                 >
                   <span className="relative z-10 font-medium">Cancelar</span>
-                  <div
-                    className="
-                      absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                      via-white/10 to-transparent opacity-0 transition-all
-                      duration-500
-                      group-hover/button:[transform:translateX(100%)]
-                      group-hover/button:opacity-100
-                    "
-                  />
+                  <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
                 </button>
                 <button
                   type="submit"
                   disabled={getTotalPercentage() !== 100}
-                  className="
-                    group/button relative flex-1 overflow-hidden rounded-md
-                    border border-white/20 bg-background px-4 py-2 text-sm
-                    text-primary transition-all
-                    hover:bg-primary/10
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="group/button relative flex-1 overflow-hidden rounded-md border border-white/20 bg-background px-4 py-2 text-sm text-primary transition-all hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span className="relative z-10 font-medium">
                     {modal.isEdit ? 'Guardar Cambios' : 'Crear Plantilla'}
                   </span>
-                  <div
-                    className="
-                      absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                      via-white/10 to-transparent opacity-0 transition-all
-                      duration-500
-                      group-hover/button:[transform:translateX(100%)]
-                      group-hover/button:opacity-100
-                    "
-                  />
+                  <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
                 </button>
               </div>
             </form>

@@ -1,9 +1,4 @@
 'use client';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-
-import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
-
 import {
   Building2,
   Check,
@@ -18,8 +13,10 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
 import AnuncioPreview from '~/app/dashboard/super-admin/anuncios/AnuncioPreview';
 import EditUserModal from '~/app/dashboard/super-admin/users/EditUserModal';
 import SunEditorCDN from '~/components/SunEditorCDN';
@@ -28,7 +25,6 @@ import CourseCarousel from '~/components/super-admin/CourseCarousel';
 import { FotoBiometricaModal } from '~/components/super-admin/FotoBiometricaModal';
 import { ModalEnviarAcademia } from '~/components/super-admin/modals/ModalEnviarAcademia';
 import { deleteUser, setRoleWrapper } from '~/server/queries/queries';
-
 import BulkUploadUsers from './components/BulkUploadUsers';
 import BulkUploadUsersV2 from './components/BulkUploadUsersV2';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -1706,37 +1702,12 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <div
-        className="
-          p-4
-          sm:p-6
-        "
-      >
+      <div className="p-4 sm:p-6">
         {/* Header with gradient effect */}
         <header className="group relative overflow-hidden rounded-lg p-[1px]">
-          <div
-            className="
-              absolute -inset-0.5 animate-gradient bg-gradient-to-r
-              from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-75 blur
-              transition duration-500
-            "
-          />
-          <div
-            className="
-              relative flex flex-col items-start justify-between rounded-lg
-              bg-gray-800 p-4 text-white shadow-lg transition-all duration-300
-              group-hover:bg-gray-800/95
-              sm:flex-row sm:items-center sm:p-6
-            "
-          >
-            <h1
-              className="
-                flex items-center gap-3 text-xl font-extrabold tracking-tight
-                text-primary
-                sm:text-2xl
-                lg:text-3xl
-              "
-            >
+          <div className="absolute -inset-0.5 animate-gradient bg-gradient-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-75 blur transition duration-500" />
+          <div className="relative flex flex-col items-start justify-between rounded-lg bg-gray-800 p-4 text-white shadow-lg transition-all duration-300 group-hover:bg-gray-800/95 sm:flex-row sm:items-center sm:p-6">
+            <h1 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-primary sm:text-2xl lg:text-3xl">
               Administrador de usuarios
             </h1>
           </div>
@@ -1747,201 +1718,80 @@ export default function AdminDashboard() {
         <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setShowCreateForm(true)}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-primary transition-all
-              hover:bg-primary/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">Crear Usuario</span>
-            <UserPlus
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <UserPlus className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <button
             onClick={() => handleMassUpdateStatus('activo')}
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length === 0
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-green-500/20 bg-green-500/10 text-green-500
-                    hover:bg-green-500/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length === 0
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-green-500/20 bg-green-500/10 text-green-500 hover:bg-green-500/20`
+            } `}
             disabled={selectedUsers.length === 0}
           >
             <span className="relative z-10 font-medium">Activar</span>
-            <Check
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <Check className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <button
             onClick={() => handleMassUpdateStatus('inactivo')}
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length === 0
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-red-500/20 bg-red-500/10 text-red-500
-                    hover:bg-red-500/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length === 0
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-red-500/20 bg-red-500/10 text-red-500 hover:bg-red-500/20`
+            } `}
             disabled={selectedUsers.length === 0}
           >
             <span className="relative z-10 font-medium">Desactivar</span>
-            <XCircle
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <XCircle className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <button
             onClick={handleMassRemoveRole}
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length === 0
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-yellow-500/20 bg-yellow-500/10 text-yellow-500
-                    hover:bg-yellow-500/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length === 0
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-yellow-500/20 bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20`
+            } `}
             disabled={selectedUsers.length === 0}
           >
             <span className="relative z-10 font-medium">Quitar Rol</span>
-            <XCircle
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <XCircle className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
 
           <button
             onClick={() => setEnviandoAcademia(true)}
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length === 0
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-[#22C4D3]/30 bg-[#22C4D3]/10 text-[#22C4D3]
-                    hover:bg-[#22C4D3]/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length === 0
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-[#22C4D3]/30 bg-[#22C4D3]/10 text-[#22C4D3] hover:bg-[#22C4D3]/20`
+            } `}
             disabled={selectedUsers.length === 0}
             title="Agrega los usuarios seleccionados a una academia"
           >
             <span className="relative z-10 font-medium">Enviar a academia</span>
-            <Building2
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
+            <Building2 className="relative z-10 size-3.5 sm:size-4" />
           </button>
 
           <button
             onClick={handleMassDeleteUsers}
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length === 0
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-red-500/20 bg-red-500/10 text-red-500
-                    hover:bg-red-500/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length === 0
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-red-500/20 bg-red-500/10 text-red-500 hover:bg-red-500/20`
+            } `}
             disabled={selectedUsers.length === 0}
           >
             <span className="relative z-10 font-medium">
               Eliminar Seleccionados
             </span>
-            <Trash2
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <Trash2 className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <button
             onClick={async () => {
@@ -1999,20 +1849,11 @@ export default function AdminDashboard() {
                 setSendingEmails(false);
               }
             }}
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length === 0
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-blue-500/20 bg-blue-500/10 text-blue-500
-                    hover:bg-blue-500/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length === 0
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-blue-500/20 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20`
+            } `}
             disabled={selectedUsers.length === 0 || sendingEmails}
           >
             <span className="relative z-10 font-medium">
@@ -2026,12 +1867,7 @@ export default function AdminDashboard() {
               )}
             </span>
             {!sendingEmails && (
-              <Paperclip
-                className="
-                  relative z-10 size-3.5
-                  sm:size-4
-                "
-              />
+              <Paperclip className="relative z-10 size-3.5 sm:size-4" />
             )}
           </button>
 
@@ -2048,139 +1884,49 @@ export default function AdminDashboard() {
                 ? 'Selecciona una sola persona'
                 : 'Ver y subir la foto para el reconocimiento facial'
             }
-            className={`
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs
-              transition-all
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-              ${
-                selectedUsers.length !== 1
-                  ? 'cursor-not-allowed border border-gray-600 text-gray-500'
-                  : `
-                    border border-[#22C4D3]/30 bg-[#22C4D3]/10 text-[#22C4D3]
-                    hover:bg-[#22C4D3]/20
-                  `
-              }
-            `}
+            className={`group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md px-2 py-1.5 text-xs transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+              selectedUsers.length !== 1
+                ? 'cursor-not-allowed border border-gray-600 text-gray-500'
+                : `border border-[#22C4D3]/30 bg-[#22C4D3]/10 text-[#22C4D3] hover:bg-[#22C4D3]/20`
+            } `}
           >
             <span className="relative z-10 font-medium">Subir foto</span>
-            <ImageUp
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
+            <ImageUp className="relative z-10 size-3.5 sm:size-4" />
           </button>
           <button
             onClick={() => setShowAssignModal(true)}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-primary transition-all
-              hover:bg-primary/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">
               Asignar a Curso o Programa
             </span>
-            <UserPlus
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <UserPlus className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <button
             onClick={() => setShowAnuncioModal(true)}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-primary transition-all
-              hover:bg-primary/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">Crear Anuncio</span>
-            <UserPlus
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <UserPlus className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <button
             onClick={handleOpenWhatsApp}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-green-400 transition-all
-              hover:bg-green-500/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-green-400 transition-all hover:bg-green-500/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">Enviar WhatsApp</span>
-            <Send
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <Send className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
 
           <button
             onClick={() => setShowEmailModal(true)}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-primary transition-all
-              hover:bg-primary/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">Enviar Correo</span>
-            <Paperclip
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <Paperclip className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
           <BulkUploadUsers
             onUsersUploaded={handleMassUserUpload}
@@ -2192,42 +1938,21 @@ export default function AdminDashboard() {
 
         <div className="mt-6">
           {/* Search and filters with consistent card styling */}
-          <div
-            className="
-              mb-6 grid grid-cols-1 gap-4
-              md:grid-cols-2
-              lg:grid-cols-3
-            "
-          >
-            <div
-              className="
-                rounded-lg bg-gray-800/50 p-4 shadow-lg backdrop-blur-sm
-              "
-            >
+          <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-lg bg-gray-800/50 p-4 shadow-lg backdrop-blur-sm">
               <input
                 type="text"
                 placeholder="Buscar por nombre, correo o username..." // 👈
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="
-                  w-full rounded-md border border-gray-700 bg-gray-900/50 px-4
-                  py-2 text-white
-                  placeholder:text-gray-400
-                "
+                className="w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400"
               />
             </div>
 
             {/* Role filter */}
-            <div
-              className="
-                rounded-lg bg-gray-800/50 p-4 shadow-lg backdrop-blur-sm
-              "
-            >
+            <div className="rounded-lg bg-gray-800/50 p-4 shadow-lg backdrop-blur-sm">
               <select
-                className="
-                  w-full rounded-md border border-gray-700 bg-gray-900/50 px-4
-                  py-2 text-white
-                "
+                className="w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white"
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
               >
@@ -2241,16 +1966,9 @@ export default function AdminDashboard() {
             </div>
 
             {/* Status filter */}
-            <div
-              className="
-                rounded-lg bg-gray-800/50 p-4 shadow-lg backdrop-blur-sm
-              "
-            >
+            <div className="rounded-lg bg-gray-800/50 p-4 shadow-lg backdrop-blur-sm">
               <select
-                className="
-                  w-full rounded-md border border-gray-700 bg-gray-900/50 px-4
-                  py-2 text-white
-                "
+                className="w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -2263,12 +1981,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Users table with improved styling */}
-          <div
-            className="
-              mt-6 overflow-hidden rounded-lg bg-gray-800/50 shadow-xl
-              backdrop-blur-sm
-            "
-          >
+          <div className="mt-6 overflow-hidden rounded-lg bg-gray-800/50 shadow-xl backdrop-blur-sm">
             <div className="overflow-x-auto">
               <div className="mb-4 flex items-center gap-2 text-sm text-white">
                 <span>Mostrar:</span>
@@ -2289,20 +2002,10 @@ export default function AdminDashboard() {
                 <span>usuarios</span>
               </div>
 
-              <table
-                className="
-                  min-w-full table-auto border-collapse overflow-hidden
-                  rounded-xl border border-[#1a2a35] bg-[#0a0f14]
-                "
-              >
+              <table className="min-w-full table-auto border-collapse overflow-hidden rounded-xl border border-[#1a2a35] bg-[#0a0f14]">
                 <thead>
                   <tr className="border-b border-[#00BDD8] bg-[#0d1a22]">
-                    <th
-                      className="
-                        w-10 p-3 text-center
-                        sm:px-4
-                      "
-                    >
+                    <th className="w-10 p-3 text-center sm:px-4">
                       <input
                         type="checkbox"
                         checked={selectedUsers.length === filteredUsers.length}
@@ -2316,40 +2019,16 @@ export default function AdminDashboard() {
                         className="rounded border-white/20 accent-cyan-400"
                       />
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Usuario
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Rol
                     </th>
-                    <th
-                      className="
-                        p-3 text-left text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Estado
                     </th>
-                    <th
-                      className="
-                        p-3 text-right text-[10px] font-semibold
-                        tracking-[0.12em] text-[#00BDD8] uppercase
-                        sm:px-4
-                      "
-                    >
+                    <th className="p-3 text-right text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
                       Acciones
                     </th>
                   </tr>
@@ -2358,18 +2037,9 @@ export default function AdminDashboard() {
                   {currentUsers.map((user) => (
                     <tr
                       key={user.id}
-                      className="
-                        border-b border-[#111c24] transition-colors
-                        last:border-0
-                        hover:bg-[#0d1e28]
-                      "
+                      className="border-b border-[#111c24] transition-colors last:border-0 hover:bg-[#0d1e28]"
                     >
-                      <td
-                        className="
-                          p-3 text-center
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 text-center sm:p-4">
                         <input
                           type="checkbox"
                           checked={selectedUsers.includes(user.id)}
@@ -2379,31 +2049,14 @@ export default function AdminDashboard() {
                           className="rounded border-gray-600 accent-cyan-400"
                         />
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         <div className="flex items-center gap-3">
-                          <div
-                            className="
-                              flex size-8 shrink-0 items-center justify-center
-                              rounded-md border border-[#00BDD8]/20 bg-[#0d2830]
-                              text-[11px] font-semibold text-[#00BDD8]
-                              sm:size-9
-                            "
-                          >
+                          <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-[#00BDD8]/20 bg-[#0d2830] text-[11px] font-semibold text-[#00BDD8] sm:size-9">
                             {user.firstName[0]}
                             {user.lastName[0]}
                           </div>
                           <div>
-                            <div
-                              className="
-                                text-xs font-medium text-[#e8f4f8]
-                                sm:text-sm
-                              "
-                            >
+                            <div className="text-xs font-medium text-[#e8f4f8] sm:text-sm">
                               {user.firstName} {user.lastName}
                             </div>
                             <div className="text-[11px] text-[#4a7080]">
@@ -2417,24 +2070,13 @@ export default function AdminDashboard() {
                           </div>
                         </div>
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         <select
                           value={user.role || 'estudiante'}
                           onChange={(e) =>
                             handleRoleChange(user.id, e.target.value)
                           }
-                          className="
-                            rounded-md border border-[#1a2f3a] bg-[#080e13] px-2
-                            py-1.5 text-[11px] text-[#7ab8cc] transition-colors
-                            hover:border-[#00BDD8]/40
-                            focus:outline-none
-                            sm:text-xs
-                          "
+                          className="rounded-md border border-[#1a2f3a] bg-[#080e13] px-2 py-1.5 text-[11px] text-[#7ab8cc] transition-colors hover:border-[#00BDD8]/40 focus:outline-none sm:text-xs"
                         >
                           <option value="sin-role">Sin Rol</option>
                           <option value="admin">Admin</option>
@@ -2443,53 +2085,26 @@ export default function AdminDashboard() {
                           <option value="estudiante">Estudiante</option>
                         </select>
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         <span
-                          className={`
-                            inline-flex items-center gap-1.5 rounded px-2.5 py-1
-                            text-[10px] font-semibold tracking-[0.08em]
-                            uppercase
-                            ${
-                              user.status === 'activo'
-                                ? `
-                                  border border-[#00e676]/20 bg-[#0a2a1a]
-                                  text-[#00e676]
-                                `
-                                : user.status === 'inactivo'
-                                  ? `
-                                    border border-[#ff5252]/20 bg-[#2a0a0a]
-                                    text-[#ff5252]
-                                  `
-                                  : `
-                                    border border-[#ffab40]/20 bg-[#2a1a00]
-                                    text-[#ffab40]
-                                  `
-                            }
-                          `}
+                          className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em] uppercase ${
+                            user.status === 'activo'
+                              ? `border border-[#00e676]/20 bg-[#0a2a1a] text-[#00e676]`
+                              : user.status === 'inactivo'
+                                ? `border border-[#ff5252]/20 bg-[#2a0a0a] text-[#ff5252]`
+                                : `border border-[#ffab40]/20 bg-[#2a1a00] text-[#ffab40]`
+                          } `}
                         >
                           <span
-                            className={`
-                              size-1.5 rounded-full
-                              ${
-                                user.status === 'activo'
-                                  ? 'bg-[#00e676]'
-                                  : user.status === 'inactivo'
-                                    ? 'bg-[#ff5252]'
-                                    : 'bg-[#ffab40]'
-                              }
-                            `}
+                            className={`size-1.5 rounded-full ${
+                              user.status === 'activo'
+                                ? 'bg-[#00e676]'
+                                : user.status === 'inactivo'
+                                  ? 'bg-[#ff5252]'
+                                  : 'bg-[#ffab40]'
+                            } `}
                           />
-                          <span
-                            className="
-                              hidden
-                              sm:inline
-                            "
-                          >
+                          <span className="hidden sm:inline">
                             {user.status}
                           </span>
                           <span className="sm:hidden">
@@ -2501,57 +2116,28 @@ export default function AdminDashboard() {
                           </span>
                         </span>
                       </td>
-                      <td
-                        className="
-                          p-3
-                          sm:p-4
-                        "
-                      >
+                      <td className="p-3 sm:p-4">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleViewUser(user)}
-                            className="
-                              rounded-md p-1.5 text-[#3a6070] transition-colors
-                              hover:bg-[#0d2030] hover:text-[#00BDD8]
-                            "
+                            className="rounded-md p-1.5 text-[#3a6070] transition-colors hover:bg-[#0d2030] hover:text-[#00BDD8]"
                             title="Ver detalles"
                           >
-                            <Eye
-                              className="
-                                size-3.5
-                                sm:size-4
-                              "
-                            />
+                            <Eye className="size-3.5 sm:size-4" />
                           </button>
                           <button
                             onClick={() => handleEditUser(user)}
-                            className="
-                              rounded-md p-1.5 text-[#3a6070] transition-colors
-                              hover:bg-[#0d2030] hover:text-[#00BDD8]
-                            "
+                            className="rounded-md p-1.5 text-[#3a6070] transition-colors hover:bg-[#0d2030] hover:text-[#00BDD8]"
                             title="Editar"
                           >
-                            <Edit
-                              className="
-                                size-3.5
-                                sm:size-4
-                              "
-                            />
+                            <Edit className="size-3.5 sm:size-4" />
                           </button>
                           <button
                             onClick={() => handleDeleteUser(user.id)}
-                            className="
-                              rounded-md p-1.5 text-[#3a6070] transition-colors
-                              hover:bg-[#2a0a0a] hover:text-[#ff5252]
-                            "
+                            className="rounded-md p-1.5 text-[#3a6070] transition-colors hover:bg-[#2a0a0a] hover:text-[#ff5252]"
                             title="Eliminar"
                           >
-                            <Trash2
-                              className="
-                                size-3.5
-                                sm:size-4
-                              "
-                            />
+                            <Trash2 className="size-3.5 sm:size-4" />
                           </button>
                         </div>
                       </td>
@@ -2563,12 +2149,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Pagination - Keep existing pagination code */}
-          <div
-            className="
-              mt-6 flex flex-col items-center justify-between gap-4 p-4
-              sm:flex-row
-            "
-          >
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 p-4 sm:flex-row">
             <p className="text-sm text-gray-300">
               Mostrando {currentUsers.length} de {filteredUsers.length} usuarios
             </p>
@@ -2577,11 +2158,7 @@ export default function AdminDashboard() {
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="
-                  rounded bg-gray-700 px-3 py-1 text-sm text-white
-                  hover:bg-gray-600
-                  disabled:opacity-50
-                "
+                className="rounded bg-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-600 disabled:opacity-50"
               >
                 Anterior
               </button>
@@ -2612,11 +2189,7 @@ export default function AdminDashboard() {
                 disabled={
                   currentPage === Math.ceil(filteredUsers.length / usersPerPage)
                 }
-                className="
-                  rounded bg-gray-700 px-3 py-1 text-sm text-white
-                  hover:bg-gray-600
-                  disabled:opacity-50
-                "
+                className="rounded bg-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-600 disabled:opacity-50"
               >
                 Siguiente
               </button>
@@ -2640,46 +2213,18 @@ export default function AdminDashboard() {
         />
       )}
       {showCreateForm && (
-        <div
-          className="
-            fixed inset-0 z-[9999] flex items-center justify-center bg-black/50
-            p-4 backdrop-blur-sm
-          "
-        >
-          <div
-            className="
-              relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl
-              bg-gray-800 shadow-2xl
-            "
-          >
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl bg-gray-800 shadow-2xl">
             {/* Header fijo */}
-            <div
-              className="
-                flex items-center justify-between border-b border-gray-700 px-6
-                py-4
-              "
-            >
-              <h2
-                className="
-                  text-xl font-bold text-white
-                  sm:text-2xl
-                "
-              >
+            <div className="flex items-center justify-between border-b border-gray-700 px-6 py-4">
+              <h2 className="text-xl font-bold text-white sm:text-2xl">
                 Crear Nuevo Usuario
               </h2>
               <button
                 onClick={() => setShowCreateForm(false)}
-                className="
-                  rounded-lg p-2 text-gray-400 transition-colors
-                  hover:bg-gray-700 hover:text-white
-                "
+                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-700 hover:text-white"
               >
-                <X
-                  className="
-                    size-5
-                    sm:size-6
-                  "
-                />
+                <X className="size-5 sm:size-6" />
               </button>
             </div>
 
@@ -2687,12 +2232,7 @@ export default function AdminDashboard() {
             <div className="overflow-y-auto p-6">
               <div className="space-y-5">
                 {/* Campos básicos en grid responsive */}
-                <div
-                  className="
-                    grid gap-4
-                    sm:grid-cols-2
-                  "
-                >
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-300">
                       Nombre *
@@ -2700,13 +2240,7 @@ export default function AdminDashboard() {
                     <input
                       type="text"
                       placeholder="Ej: Juan"
-                      className="
-                        w-full rounded-lg border border-gray-600 bg-gray-700
-                        px-4 py-2.5 text-white
-                        placeholder:text-gray-400
-                        focus:border-blue-500 focus:ring-2
-                        focus:ring-blue-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       value={newUser.firstName}
                       onChange={(e) => {
                         const singleName = e.target.value.trim().split(' ')[0];
@@ -2728,13 +2262,7 @@ export default function AdminDashboard() {
                     <input
                       type="text"
                       placeholder="Ej: Pérez"
-                      className="
-                        w-full rounded-lg border border-gray-600 bg-gray-700
-                        px-4 py-2.5 text-white
-                        placeholder:text-gray-400
-                        focus:border-blue-500 focus:ring-2
-                        focus:ring-blue-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       value={newUser.lastName}
                       onChange={(e) =>
                         setNewUser({ ...newUser, lastName: e.target.value })
@@ -2751,13 +2279,7 @@ export default function AdminDashboard() {
                   <input
                     type="email"
                     placeholder="ejemplo@correo.com"
-                    className="
-                      w-full rounded-lg border border-gray-600 bg-gray-700 px-4
-                      py-2.5 text-white
-                      placeholder:text-gray-400
-                      focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20
-                      focus:outline-none
-                    "
+                    className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                     value={newUser.email}
                     onChange={(e) =>
                       setNewUser({ ...newUser, email: e.target.value })
@@ -2766,12 +2288,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Teléfono y Rol en grid */}
-                <div
-                  className="
-                    grid gap-4
-                    sm:grid-cols-2
-                  "
-                >
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-300">
                       Teléfono
@@ -2779,13 +2296,7 @@ export default function AdminDashboard() {
                     <input
                       type="tel"
                       placeholder="3001234567"
-                      className="
-                        w-full rounded-lg border border-gray-600 bg-gray-700
-                        px-4 py-2.5 text-white
-                        placeholder:text-gray-400
-                        focus:border-blue-500 focus:ring-2
-                        focus:ring-blue-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       value={newUser.phone}
                       onChange={(e) => {
                         const phone = e.target.value.replace(/\D/g, '');
@@ -2800,12 +2311,7 @@ export default function AdminDashboard() {
                       Rol *
                     </label>
                     <select
-                      className="
-                        w-full rounded-lg border border-gray-600 bg-gray-700
-                        px-4 py-2.5 text-white
-                        focus:border-blue-500 focus:ring-2
-                        focus:ring-blue-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       value={newUser.role}
                       onChange={(e) =>
                         setNewUser({ ...newUser, role: e.target.value })
@@ -2821,18 +2327,8 @@ export default function AdminDashboard() {
 
                 {/* Sección de Educador */}
                 {newUser.role === 'educador' && (
-                  <div
-                    className="
-                      bg-gray-750 space-y-5 rounded-lg border border-gray-700
-                      p-5
-                    "
-                  >
-                    <div
-                      className="
-                        flex items-center gap-2 text-sm font-semibold
-                        text-blue-400
-                      "
-                    >
+                  <div className="bg-gray-750 space-y-5 rounded-lg border border-gray-700 p-5">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-blue-400">
                       <svg
                         className="size-5"
                         fill="none"
@@ -2856,13 +2352,7 @@ export default function AdminDashboard() {
                       <input
                         type="text"
                         placeholder="Ej: Profesor de Arte"
-                        className="
-                          w-full rounded-lg border border-gray-600 bg-gray-700
-                          px-4 py-2.5 text-white
-                          placeholder:text-gray-400
-                          focus:border-blue-500 focus:ring-2
-                          focus:ring-blue-500/20 focus:outline-none
-                        "
+                        className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                         value={newUser.profesion}
                         onChange={(e) =>
                           setNewUser({ ...newUser, profesion: e.target.value })
@@ -2871,12 +2361,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <div>
-                      <label
-                        className="
-                          mb-2 flex items-center justify-between text-sm
-                          font-medium text-gray-300
-                        "
-                      >
+                      <label className="mb-2 flex items-center justify-between text-sm font-medium text-gray-300">
                         <span>Descripción</span>
                         <span className="text-xs text-gray-400">
                           {newUser.descripcion.length}/161
@@ -2884,13 +2369,7 @@ export default function AdminDashboard() {
                       </label>
                       <textarea
                         placeholder="Breve descripción sobre su experiencia y especialidad..."
-                        className="
-                          w-full rounded-lg border border-gray-600 bg-gray-700
-                          px-4 py-2.5 text-white
-                          placeholder:text-gray-400
-                          focus:border-blue-500 focus:ring-2
-                          focus:ring-blue-500/20 focus:outline-none
-                        "
+                        className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-white placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                         value={newUser.descripcion}
                         onChange={(e) => {
                           const text = e.target.value;
@@ -2911,36 +2390,20 @@ export default function AdminDashboard() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="
-                            w-full rounded-lg border border-gray-600 bg-gray-700
-                            px-4 py-2.5 text-sm text-white
-                            file:mr-3 file:rounded-md file:border-0
-                            file:bg-blue-500 file:px-4 file:py-1.5 file:text-sm
-                            file:font-medium file:text-white
-                            file:transition-colors
-                            hover:file:bg-blue-600
-                          "
+                          className="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2.5 text-sm text-white file:mr-3 file:rounded-md file:border-0 file:bg-blue-500 file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-white file:transition-colors hover:file:bg-blue-600"
                           onChange={(e) => {
                             const file = e.target.files?.[0] || null;
                             setNewUser({ ...newUser, profileImage: file });
                           }}
                         />
                         {newUser.profileImage && (
-                          <div
-                            className="
-                              flex items-center gap-3 rounded-lg border
-                              border-gray-600 bg-gray-700 p-3
-                            "
-                          >
+                          <div className="flex items-center gap-3 rounded-lg border border-gray-600 bg-gray-700 p-3">
                             <Image
                               src={URL.createObjectURL(newUser.profileImage)}
                               alt="Vista previa"
                               width={64}
                               height={64}
-                              className="
-                                size-16 rounded-full border-2 border-gray-600
-                                object-cover
-                              "
+                              className="size-16 rounded-full border-2 border-gray-600 object-cover"
                               unoptimized
                             />
                             <div className="flex-1">
@@ -2956,10 +2419,7 @@ export default function AdminDashboard() {
                               onClick={() =>
                                 setNewUser({ ...newUser, profileImage: null })
                               }
-                              className="
-                                rounded-lg p-2 text-red-400 transition-colors
-                                hover:bg-red-500/10 hover:text-red-300
-                              "
+                              className="rounded-lg p-2 text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
                             >
                               <X className="size-4" />
                             </button>
@@ -2977,13 +2437,7 @@ export default function AdminDashboard() {
               <button
                 onClick={handleCreateUser}
                 disabled={creatingUser}
-                className="
-                  flex w-full items-center justify-center gap-2 rounded-lg
-                  bg-blue-600 px-6 py-3 font-semibold text-white
-                  transition-colors
-                  hover:bg-blue-700
-                  disabled:cursor-not-allowed disabled:opacity-50
-                "
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {creatingUser ? (
                   <>
@@ -3003,78 +2457,43 @@ export default function AdminDashboard() {
       )}
       {viewUser && (
         <div
-          className="
-            fixed inset-0 z-[10000] flex items-center justify-center bg-black/80
-          "
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80"
           onClick={() => setViewUser(null)}
         >
           <div
-            className="
-              relative m-4 flex w-full max-w-5xl flex-col rounded-xl
-              bg-[#01142B] p-4 text-white shadow-2xl
-              md:p-8
-            "
+            className="relative m-4 flex w-full max-w-5xl flex-col rounded-xl bg-[#01142B] p-4 text-white shadow-2xl md:p-8"
             style={{ maxHeight: '90vh' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div
-              className="
-                mb-6 flex items-center justify-between border-b border-white/10
-                pb-4
-              "
-            >
+            <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="text-2xl font-bold text-[#3AF4EF]">
                 Detalles del Usuario
               </h2>
               <button
                 onClick={() => setViewUser(null)}
-                className="
-                  rounded-lg bg-white/5 p-2
-                  hover:bg-white/10
-                "
+                className="rounded-lg bg-white/5 p-2 hover:bg-white/10"
               >
                 <X className="size-5" />
               </button>
             </div>
 
             {/* Content */}
-            <div
-              className="
-                grid max-h-[70vh] w-full gap-6 overflow-y-auto
-                md:grid-cols-[320px_1fr]
-              "
-            >
+            <div className="grid max-h-[70vh] w-full gap-6 overflow-y-auto md:grid-cols-[320px_1fr]">
               {/* Sidebar - Info básica */}
               <div className="min-w-0 space-y-6">
                 {/* Avatar */}
-                <div
-                  className="
-                    relative mx-auto size-40 max-w-full overflow-hidden
-                    rounded-xl border-2 border-[#3AF4EF] shadow-lg
-                    sm:size-56
-                    md:size-64
-                  "
-                >
+                <div className="relative mx-auto size-40 max-w-full overflow-hidden rounded-xl border-2 border-[#3AF4EF] shadow-lg sm:size-56 md:size-64">
                   {viewUser.profileImage ? (
                     <Image
                       src={viewUser.profileImage}
                       alt={`Foto de ${viewUser.firstName}`}
                       fill
-                      className="
-                        object-cover transition duration-200
-                        hover:scale-105
-                      "
+                      className="object-cover transition duration-200 hover:scale-105"
                       unoptimized
                     />
                   ) : (
-                    <div
-                      className="
-                        flex size-full items-center justify-center
-                        bg-gradient-to-br from-[#012A5C] to-[#01142B] text-6xl
-                        font-bold text-white
-                      "
-                    >
+                    <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#012A5C] to-[#01142B] text-6xl font-bold text-white">
                       {viewUser.firstName?.[0]}
                     </div>
                   )}
@@ -3103,34 +2522,22 @@ export default function AdminDashboard() {
                   {/* Badges */}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <span
-                      className={`
-                        inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5
-                        text-sm font-medium
-                        ${
-                          viewUser.status === 'activo'
-                            ? 'bg-green-500/10 text-green-400'
-                            : 'bg-red-500/10 text-red-400'
-                        }
-                      `}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${
+                        viewUser.status === 'activo'
+                          ? 'bg-green-500/10 text-green-400'
+                          : 'bg-red-500/10 text-red-400'
+                      } `}
                     >
                       <span
-                        className={`
-                          size-2 rounded-full
-                          ${
-                            viewUser.status === 'activo'
-                              ? 'bg-green-400'
-                              : 'bg-red-400'
-                          }
-                        `}
+                        className={`size-2 rounded-full ${
+                          viewUser.status === 'activo'
+                            ? 'bg-green-400'
+                            : 'bg-red-400'
+                        } `}
                       />
                       {viewUser.status}
                     </span>
-                    <span
-                      className="
-                        inline-flex items-center rounded-lg bg-blue-500/10 px-3
-                        py-1.5 text-sm font-medium text-blue-400
-                      "
-                    >
+                    <span className="inline-flex items-center rounded-lg bg-blue-500/10 px-3 py-1.5 text-sm font-medium text-blue-400">
                       {viewUser.role}
                     </span>
                   </div>
@@ -3145,12 +2552,7 @@ export default function AdminDashboard() {
                     Información adicional
                   </h3>
                   <div className="w-full rounded-lg bg-white/5 p-4">
-                    <div
-                      className="
-                        grid gap-4
-                        md:grid-cols-2
-                      "
-                    >
+                    <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
                         <p className="text-sm text-gray-400">ID del usuario</p>
                         <p className="font-mono text-sm break-all">
@@ -3216,33 +2618,17 @@ export default function AdminDashboard() {
 
       {notification && (
         <div
-          className={`
-            fixed right-5 bottom-5 rounded-md px-4 py-2 text-white shadow-lg
-            ${notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'}
-          `}
+          className={`fixed right-5 bottom-5 rounded-md px-4 py-2 text-white shadow-lg ${notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'} `}
         >
           {notification.message}
         </div>
       )}
       {showAnuncioModal && (
-        <div
-          className="
-            bg-opacity-60 fixed inset-0 z-50 flex items-center justify-center
-            p-4 backdrop-blur-md
-          "
-        >
-          <div
-            className="
-              relative max-h-screen w-full max-w-2xl overflow-y-auto rounded-lg
-              bg-gray-900 p-6 text-white shadow-2xl
-            "
-          >
+        <div className="bg-opacity-60 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md">
+          <div className="relative max-h-screen w-full max-w-2xl overflow-y-auto rounded-lg bg-gray-900 p-6 text-white shadow-2xl">
             <button
               onClick={() => setShowAnuncioModal(false)}
-              className="
-                absolute top-4 right-4 text-white
-                hover:text-red-500
-              "
+              className="absolute top-4 right-4 text-white hover:text-red-500"
             >
               <X size={24} />
             </button>
@@ -3254,15 +2640,16 @@ export default function AdminDashboard() {
             {/* Inputs que actualizan la vista previa en tiempo real */}
             {/* Tipo de destinatario */}
             <select
-              className="
-                mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-              "
+              className="mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
               value={newAnuncio.tipo_destinatario || ''}
               onChange={(e) =>
                 setNewAnuncio({
                   ...newAnuncio,
                   tipo_destinatario: e.target.value as
-                    'todos' | 'cursos' | 'programas' | 'custom',
+                    | 'todos'
+                    | 'cursos'
+                    | 'programas'
+                    | 'custom',
                 })
               }
             >
@@ -3274,9 +2661,7 @@ export default function AdminDashboard() {
             {/* Mostrar el select de cursos si se selecciona "cursos" */}
             {newAnuncio.tipo_destinatario === 'cursos' && (
               <select
-                className="
-                  mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-                "
+                className="mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
                 value={selectedCourses}
                 onChange={(e) => setSelectedCourses([e.target.value])}
               >
@@ -3292,9 +2677,7 @@ export default function AdminDashboard() {
             {/* Mostrar el select de programas si se selecciona "programas" */}
             {newAnuncio.tipo_destinatario === 'programas' && (
               <select
-                className="
-                  mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-                "
+                className="mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
                 value={selectedPrograms}
                 onChange={(e) => setSelectedPrograms([e.target.value])}
               >
@@ -3311,9 +2694,7 @@ export default function AdminDashboard() {
             {/* Mostrar el select de usuarios si se selecciona "custom" */}
             {newAnuncio.tipo_destinatario === 'custom' && (
               <select
-                className="
-                  mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-                "
+                className="mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
                 value={selectedUsers}
                 onChange={(e) => setSelectedUsers([e.target.value])}
               >
@@ -3334,9 +2715,7 @@ export default function AdminDashboard() {
               onChange={(e) =>
                 setNewAnuncio({ ...newAnuncio, titulo: e.target.value })
               }
-              className="
-                mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-              "
+              className="mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
             />
 
             <textarea
@@ -3345,18 +2724,14 @@ export default function AdminDashboard() {
               onChange={(e) =>
                 setNewAnuncio({ ...newAnuncio, descripcion: e.target.value })
               }
-              className="
-                mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-              "
+              className="mb-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
             />
 
             <input
               type="file"
               accept="image/*"
               onChange={handleFileChange}
-              className="
-                mb-4 w-full rounded-lg border bg-gray-800 p-3 text-white
-              "
+              className="mb-4 w-full rounded-lg border bg-gray-800 p-3 text-white"
             />
 
             {/* 🔹 Componente de Vista Previa del Anuncio */}
@@ -3368,11 +2743,7 @@ export default function AdminDashboard() {
 
             <button
               onClick={handleCreateAnuncio}
-              className="
-                mt-6 w-full rounded-lg bg-blue-600 py-3 text-lg font-semibold
-                text-white
-                hover:bg-blue-700
-              "
+              className="mt-6 w-full rounded-lg bg-blue-600 py-3 text-lg font-semibold text-white hover:bg-blue-700"
             >
               Guardar Anuncio
             </button>
@@ -3447,25 +2818,12 @@ export default function AdminDashboard() {
         onClose={() => setInfoDialogOpen(false)}
       />
       {showEmailModal && (
-        <div
-          className="
-            bg-opacity-60 fixed inset-0 z-50 flex items-center justify-center
-            p-4 backdrop-blur-md
-          "
-        >
-          <div
-            className="
-              relative max-h-screen w-full max-w-2xl overflow-y-auto rounded-lg
-              bg-gray-900 p-6 text-white shadow-2xl
-            "
-          >
+        <div className="bg-opacity-60 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md">
+          <div className="relative max-h-screen w-full max-w-2xl overflow-y-auto rounded-lg bg-gray-900 p-6 text-white shadow-2xl">
             {/* ❌ Botón de cierre */}
             <button
               onClick={() => setShowEmailModal(false)}
-              className="
-                absolute top-4 right-4 text-white
-                hover:text-red-500
-              "
+              className="absolute top-4 right-4 text-white hover:text-red-500"
             >
               <X size={24} />
             </button>
@@ -3478,11 +2836,7 @@ export default function AdminDashboard() {
             <input
               type="text"
               placeholder="Asunto del correo"
-              className="
-                mb-4 w-full rounded-lg border-2 border-gray-700 bg-gray-800 p-3
-                text-white
-                focus:ring-2 focus:ring-blue-500 focus:outline-none
-              "
+              className="mb-4 w-full rounded-lg border-2 border-gray-700 bg-gray-800 p-3 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
             />
@@ -3491,10 +2845,7 @@ export default function AdminDashboard() {
               {selectedEmails.map((email) => (
                 <span
                   key={email}
-                  className="
-                    flex items-center rounded-full bg-blue-600 px-4 py-2
-                    text-white
-                  "
+                  className="flex items-center rounded-full bg-blue-600 px-4 py-2 text-white"
                 >
                   {email}
                   <button
@@ -3515,11 +2866,7 @@ export default function AdminDashboard() {
             <input
               type="text"
               placeholder="Agregar correos manualmente y presiona Enter"
-              className="
-                mb-4 w-full rounded-lg border-2 border-gray-700 bg-gray-800 p-3
-                text-white
-                focus:ring-2 focus:ring-blue-500 focus:outline-none
-              "
+              className="mb-4 w-full rounded-lg border-2 border-gray-700 bg-gray-800 p-3 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
               value={customEmails}
               onChange={(e) => setCustomEmails(e.target.value)}
               onKeyDown={handleManualEmailAdd}
@@ -3550,10 +2897,7 @@ export default function AdminDashboard() {
                     />
                     <button
                       onClick={() => removeAttachment(index)}
-                      className="
-                        absolute top-0 right-0 rounded-full bg-red-600 p-2
-                        text-xs text-white
-                      "
+                      className="absolute top-0 right-0 rounded-full bg-red-600 p-2 text-xs text-white"
                     >
                       ✕
                     </button>
@@ -3565,10 +2909,7 @@ export default function AdminDashboard() {
                 type="file"
                 multiple
                 onChange={handleAttachmentChange}
-                className="
-                  rounded-lg border-2 border-gray-700 bg-gray-800 p-3 text-white
-                  focus:ring-2 focus:ring-blue-500 focus:outline-none
-                "
+                className="rounded-lg border-2 border-gray-700 bg-gray-800 p-3 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
 
@@ -3576,12 +2917,7 @@ export default function AdminDashboard() {
               {/* ✅ Botón SOLO CORREO */}
               <button
                 onClick={sendEmailOnly}
-                className="
-                  rounded-lg bg-blue-600 px-6 py-3 text-white
-                  hover:bg-blue-700
-                  focus:ring-2 focus:ring-blue-500 focus:outline-none
-                  disabled:opacity-50
-                "
+                className="rounded-lg bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50"
                 disabled={loadingEmail}
               >
                 {loadingEmail ? (
@@ -3598,25 +2934,12 @@ export default function AdminDashboard() {
         </div>
       )}
       {showWhatsAppModal && (
-        <div
-          className="
-            bg-opacity-60 fixed inset-0 z-50 flex items-center justify-center
-            p-4 backdrop-blur-md
-          "
-        >
-          <div
-            className="
-              relative max-h-screen w-full max-w-2xl overflow-y-auto rounded-lg
-              bg-gray-900 p-6 text-white shadow-2xl
-            "
-          >
+        <div className="bg-opacity-60 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md">
+          <div className="relative max-h-screen w-full max-w-2xl overflow-y-auto rounded-lg bg-gray-900 p-6 text-white shadow-2xl">
             {/* ❌ cerrar */}
             <button
               onClick={() => setShowWhatsAppModal(false)}
-              className="
-                absolute top-4 right-4 text-white
-                hover:text-red-500
-              "
+              className="absolute top-4 right-4 text-white hover:text-red-500"
             >
               <X size={24} />
             </button>
@@ -3629,11 +2952,7 @@ export default function AdminDashboard() {
             <input
               type="text"
               placeholder="Título opcional"
-              className="
-                mb-4 w-full rounded-lg border-2 border-gray-700 bg-gray-800 p-3
-                text-white
-                focus:ring-2 focus:ring-green-500 focus:outline-none
-              "
+              className="mb-4 w-full rounded-lg border-2 border-gray-700 bg-gray-800 p-3 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
               value={waSubjectText}
               onChange={(e) => setWaSubjectText(e.target.value)}
             />
@@ -3690,9 +3009,7 @@ export default function AdminDashboard() {
                         setWaVariables([]);
                       }
                     }}
-                    className="
-                      w-full rounded-lg border bg-gray-800 p-3 text-white
-                    "
+                    className="w-full rounded-lg border bg-gray-800 p-3 text-white"
                   >
                     <option value="">Texto + abrir sesión (automático)</option>
                     <option value={WA_TEXT_ONLY}>
@@ -3708,9 +3025,7 @@ export default function AdminDashboard() {
                   {(waSelectedTemplate === WA_TEXT_ONLY ||
                     waSelectedTemplate === '') && (
                     <textarea
-                      className="
-                        mt-3 w-full rounded-lg border bg-gray-800 p-3 text-white
-                      "
+                      className="mt-3 w-full rounded-lg border bg-gray-800 p-3 text-white"
                       placeholder="Escribe un mensaje para WhatsApp"
                       value={waMessageText}
                       onChange={(e) => setWaMessageText(e.target.value)}
@@ -3731,9 +3046,7 @@ export default function AdminDashboard() {
                     <input
                       key={idx}
                       type="text"
-                      className="
-                        w-full rounded-lg border bg-gray-800 p-2 text-white
-                      "
+                      className="w-full rounded-lg border bg-gray-800 p-2 text-white"
                       placeholder={`Valor para {{${idx + 1}}}`}
                       value={v}
                       onChange={(e) =>
@@ -3758,9 +3071,7 @@ export default function AdminDashboard() {
                     <input
                       key={idx}
                       type="text"
-                      className="
-                        w-full rounded-lg border bg-gray-800 p-2 text-white
-                      "
+                      className="w-full rounded-lg border bg-gray-800 p-2 text-white"
                       placeholder={`Valor para {{${idx + 1}}}`}
                       value={v}
                       onChange={(e) =>
@@ -3782,18 +3093,9 @@ export default function AdminDashboard() {
               waSelectedTemplate !== WA_TEXT_ONLY &&
               waSelectedTemplate !== '' &&
               selectedWaTemplate && (
-                <div
-                  className="
-                    mb-4 overflow-hidden rounded-xl border border-gray-700
-                  "
-                >
+                <div className="mb-4 overflow-hidden rounded-xl border border-gray-700">
                   <div className="flex items-center gap-3 bg-[#202C33] px-3 py-2">
-                    <div
-                      className="
-                        flex size-8 items-center justify-center rounded-full
-                        bg-[#00a884]/30 text-xs text-[#00a884]
-                      "
-                    >
+                    <div className="flex size-8 items-center justify-center rounded-full bg-[#00a884]/30 text-xs text-[#00a884]">
                       WA
                     </div>
                     <div className="flex-1">
@@ -3807,10 +3109,7 @@ export default function AdminDashboard() {
 
                   <div className="bg-[#0B141A] p-3">
                     <div
-                      className="
-                        ml-auto max-w-[85%] rounded-lg bg-[#005C4B] px-3 py-2
-                        text-[14px] text-white shadow
-                      "
+                      className="ml-auto max-w-[85%] rounded-lg bg-[#005C4B] px-3 py-2 text-[14px] text-white shadow"
                       style={{ borderTopRightRadius: 4 }}
                     >
                       <div className="break-words whitespace-pre-wrap">
@@ -3823,12 +3122,7 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      <div
-                        className="
-                          mt-1 flex items-center justify-end gap-1 text-[11px]
-                          text-gray-200/80
-                        "
-                      >
+                      <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-gray-200/80">
                         <span>
                           {new Date().toLocaleTimeString([], {
                             hour: '2-digit',
@@ -3845,18 +3139,9 @@ export default function AdminDashboard() {
             {/* 2) Preview si es SOLO MENSAJE (incluye "" y WA_TEXT_ONLY) */}
             {(waSelectedTemplate === WA_TEXT_ONLY ||
               waSelectedTemplate === '') && (
-              <div
-                className="
-                  mb-4 overflow-hidden rounded-xl border border-gray-700
-                "
-              >
+              <div className="mb-4 overflow-hidden rounded-xl border border-gray-700">
                 <div className="flex items-center gap-3 bg-[#202C33] px-3 py-2">
-                  <div
-                    className="
-                      flex size-8 items-center justify-center rounded-full
-                      bg-[#00a884]/30 text-xs text-[#00a884]
-                    "
-                  >
+                  <div className="flex size-8 items-center justify-center rounded-full bg-[#00a884]/30 text-xs text-[#00a884]">
                     WA
                   </div>
                   <div className="flex-1">
@@ -3870,10 +3155,7 @@ export default function AdminDashboard() {
 
                 <div className="bg-[#0B141A] p-3">
                   <div
-                    className="
-                      ml-auto max-w-[85%] rounded-lg bg-[#005C4B] px-3 py-2
-                      text-[14px] text-white shadow
-                    "
+                    className="ml-auto max-w-[85%] rounded-lg bg-[#005C4B] px-3 py-2 text-[14px] text-white shadow"
                     style={{ borderTopRightRadius: 4 }}
                   >
                     <div className="break-words whitespace-pre-wrap">
@@ -3882,12 +3164,7 @@ export default function AdminDashboard() {
                       }`}
                     </div>
 
-                    <div
-                      className="
-                        mt-1 flex items-center justify-end gap-1 text-[11px]
-                        text-gray-200/80
-                      "
-                    >
+                    <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-gray-200/80">
                       <span>
                         {new Date().toLocaleTimeString([], {
                           hour: '2-digit',
@@ -3930,9 +3207,7 @@ export default function AdminDashboard() {
               placeholder="Números locales separados por coma, ej: 3001234567,3012345678"
               value={numerosLocales}
               onChange={(e) => setNumerosLocales(e.target.value)}
-              className="
-                mb-4 w-full rounded-lg border bg-gray-800 p-3 text-white
-              "
+              className="mb-4 w-full rounded-lg border bg-gray-800 p-3 text-white"
             />
 
             {/* ✅ Sección de Programación */}
@@ -3976,9 +3251,7 @@ export default function AdminDashboard() {
                       value={waScheduledDate}
                       onChange={(e) => setWaScheduledDate(e.target.value)}
                       min={new Date().toISOString().split('T')[0]}
-                      className="
-                        w-full rounded-lg border bg-gray-800 p-3 text-white
-                      "
+                      className="w-full rounded-lg border bg-gray-800 p-3 text-white"
                       required={!waSendNow}
                     />
                   </div>
@@ -3988,9 +3261,7 @@ export default function AdminDashboard() {
                       type="time"
                       value={waScheduledTime}
                       onChange={(e) => setWaScheduledTime(e.target.value)}
-                      className="
-                        w-full rounded-lg border bg-gray-800 p-3 text-white
-                      "
+                      className="w-full rounded-lg border bg-gray-800 p-3 text-white"
                       required={!waSendNow}
                     />
                   </div>
@@ -4001,9 +3272,7 @@ export default function AdminDashboard() {
                     <select
                       value={waRecurrence}
                       onChange={(e) => setWaRecurrence(e.target.value)}
-                      className="
-                        w-full rounded-lg border bg-gray-800 p-3 text-white
-                      "
+                      className="w-full rounded-lg border bg-gray-800 p-3 text-white"
                     >
                       <option value="no-repeat">No se repite</option>
                       <option value="daily">Todos los días</option>
@@ -4038,12 +3307,7 @@ export default function AdminDashboard() {
 
                   {/* ✅ Configuración personalizada */}
                   {waRecurrence === 'custom' && (
-                    <div
-                      className="
-                        space-y-2 rounded border border-gray-600 bg-gray-800/50
-                        p-3
-                      "
-                    >
+                    <div className="space-y-2 rounded border border-gray-600 bg-gray-800/50 p-3">
                       <h4 className="text-sm font-semibold">
                         Configuración personalizada
                       </h4>
@@ -4061,9 +3325,7 @@ export default function AdminDashboard() {
                                 interval: parseInt(e.target.value) || 1,
                               }))
                             }
-                            className="
-                              w-full rounded border bg-gray-700 p-2 text-white
-                            "
+                            className="w-full rounded border bg-gray-700 p-2 text-white"
                           />
                         </div>
                         <div className="flex-1">
@@ -4074,12 +3336,12 @@ export default function AdminDashboard() {
                               setWaCustomRecurrence((prev) => ({
                                 ...prev,
                                 unit: e.target.value as
-                                  'days' | 'weeks' | 'months',
+                                  | 'days'
+                                  | 'weeks'
+                                  | 'months',
                               }))
                             }
-                            className="
-                              w-full rounded border bg-gray-700 p-2 text-white
-                            "
+                            className="w-full rounded border bg-gray-700 p-2 text-white"
                           >
                             <option value="days">Día(s)</option>
                             <option value="weeks">Semana(s)</option>
@@ -4120,16 +3382,13 @@ export default function AdminDashboard() {
                                       : [...current, day.value].sort(),
                                   }));
                                 }}
-                                className={`
-                                  size-8 rounded-full text-xs font-semibold
-                                  ${
-                                    (
-                                      waCustomRecurrence.weekdays || []
-                                    ).includes(day.value)
-                                      ? 'bg-green-600 text-white'
-                                      : 'bg-gray-700 text-gray-300'
-                                  }
-                                `}
+                                className={`size-8 rounded-full text-xs font-semibold ${
+                                  (waCustomRecurrence.weekdays || []).includes(
+                                    day.value
+                                  )
+                                    ? 'bg-green-600 text-white'
+                                    : 'bg-gray-700 text-gray-300'
+                                } `}
                               >
                                 {day.label}
                               </button>
@@ -4165,12 +3424,7 @@ export default function AdminDashboard() {
             <div className="mt-4 flex justify-center gap-3">
               <button
                 onClick={sendWhatsApp}
-                className="
-                  rounded-lg bg-green-600 px-6 py-3 text-white
-                  hover:bg-green-700
-                  focus:ring-2 focus:ring-green-500 focus:outline-none
-                  disabled:opacity-50
-                "
+                className="rounded-lg bg-green-600 px-6 py-3 text-white hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:outline-none disabled:opacity-50"
                 disabled={
                   loadingWhatsApp ||
                   (!waSendNow && (!waScheduledDate || !waScheduledTime))

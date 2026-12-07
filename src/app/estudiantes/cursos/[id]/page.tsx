@@ -1,10 +1,7 @@
-import { type ComponentProps, Suspense } from 'react';
-
+import { auth } from '@clerk/nextjs/server';
 import { type Metadata, type ResolvingMetadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-
-import { auth } from '@clerk/nextjs/server';
-
+import { type ComponentProps, Suspense } from 'react';
 import { CourseDetailsSkeleton } from '~/components/estudiantes/layout/coursedetail/CourseDetailsSkeleton';
 import Footer from '~/components/estudiantes/layout/Footer';
 import {
@@ -19,11 +16,9 @@ import { getCourseTypeCounts } from '~/server/actions/estudiantes/courses/getCou
 import { getLessonsByCourseId } from '~/server/actions/estudiantes/lessons/getLessonsByCourseId';
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
 import { getApiSession } from '~/server/utils/apiAuth';
-import { getDashboardRouteByRole } from '~/utils/roles';
-
-import CourseDetails from './CourseDetails';
-
 import type { ClassMeeting, Course, Enrollment } from '~/types';
+import { getDashboardRouteByRole } from '~/utils/roles';
+import CourseDetails from './CourseDetails';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components

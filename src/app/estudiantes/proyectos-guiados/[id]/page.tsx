@@ -1,10 +1,7 @@
-import { type ComponentProps, Suspense } from 'react';
-
+import { auth } from '@clerk/nextjs/server';
 import { type Metadata, type ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
-
-import { auth } from '@clerk/nextjs/server';
-
+import { type ComponentProps, Suspense } from 'react';
 import { AgentChatWidget } from '~/components/agents/AgentChatWidget';
 import { CourseDetailsSkeleton } from '~/components/estudiantes/layout/coursedetail/CourseDetailsSkeleton';
 import Footer from '~/components/estudiantes/layout/Footer';

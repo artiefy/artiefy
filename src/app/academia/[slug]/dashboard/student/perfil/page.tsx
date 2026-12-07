@@ -1,10 +1,7 @@
-import { Suspense } from 'react';
-
 import { currentUser } from '@clerk/nextjs/server';
-
+import { Suspense } from 'react';
 import { PerfilAula } from '~/components/academy/aula/PerfilAula';
 import { miAprendizaje } from '~/server/academy/aula';
-
 import { PanelEstudiante } from '../../_components/PanelEstudiante';
 
 // <slug>.artiefy.com/dashboard/student/perfil — perfil del estudiante (como

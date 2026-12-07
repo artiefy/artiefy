@@ -1,16 +1,5 @@
 'use client';
 
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-
-import Image from 'next/image';
-
 import { useUser } from '@clerk/nextjs';
 import { saveAs } from 'file-saver';
 import {
@@ -33,14 +22,21 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Select, { type SingleValue } from 'react-select';
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
-
 import { InfoDialog } from '~/app/dashboard/super-admin/components/InfoDialog';
 import { CampoFechaLarga } from '~/components/shared/CampoFechaLarga';
 import { formatFechaLarga } from '~/lib/formatDate';
-
 import { AdvancedFilterMenu } from './AdvancedFilterMenu';
 import ComentariosEstudianteModal from './ComentariosEstudianteModal';
 
@@ -137,7 +133,9 @@ const studentSchema = z
       .transform((v) => {
         if (v == null) return undefined;
         const normalized = v.trim().toLowerCase() as
-          'activo' | 'inactivo' | 'no verificado';
+          | 'activo'
+          | 'inactivo'
+          | 'no verificado';
         if (!['activo', 'inactivo', 'no verificado'].includes(normalized))
           return undefined;
         return normalized;
@@ -229,7 +227,12 @@ interface Student {
   inscripcionOrigen?: 'formulario' | 'artiefy';
   carteraStatus?: 'activo' | 'inactivo' | 'no verificado';
   enrollmentStatus?:
-    'Nuevo' | 'Estudiante' | 'Graduando' | 'Egresado' | 'Aplaza' | 'Retirado';
+    | 'Nuevo'
+    | 'Estudiante'
+    | 'Graduando'
+    | 'Egresado'
+    | 'Aplaza'
+    | 'Retirado';
   userInscriptionDetails?: Record<string, unknown>;
 }
 
@@ -426,11 +429,7 @@ function FechaCelda({
           if (e.key === 'Enter') e.currentTarget.blur();
           if (e.key === 'Escape') setEditando(false);
         }}
-        className="
-          w-full rounded-lg border border-blue-500/40 bg-white/5 px-2 py-1
-          text-xs text-gray-300
-          focus:ring-1 focus:ring-blue-500/20 focus:outline-none
-        "
+        className="w-full rounded-lg border border-blue-500/40 bg-white/5 px-2 py-1 text-xs text-gray-300 focus:ring-1 focus:ring-blue-500/20 focus:outline-none"
       />
     );
   }
@@ -440,11 +439,7 @@ function FechaCelda({
       type="button"
       onClick={() => setEditando(true)}
       title="Editar fecha"
-      className="
-        w-full rounded-md border border-transparent px-0 py-0.5 text-left
-        text-[12px] whitespace-nowrap text-white/90 transition-all duration-150
-        hover:border-white/10 hover:bg-white/5
-      "
+      className="w-full rounded-md border border-transparent px-0 py-0.5 text-left text-[12px] whitespace-nowrap text-white/90 transition-all duration-150 hover:border-white/10 hover:bg-white/5"
     >
       {formatFechaLarga(valor) || ' '}
     </button>
@@ -780,42 +775,25 @@ function CustomFieldForm({
   };
 
   return (
-    <div
-      className="
-        flex flex-col gap-2
-        sm:flex-row sm:items-center
-      "
-    >
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <input
         type="text"
         placeholder="Nombre del campo"
         value={fieldKey}
         onChange={(e) => setFieldKey(e.target.value)}
-        className="
-          w-full rounded border border-gray-700 bg-gray-800 p-2 transition
-          focus:ring-2 focus:ring-blue-500 focus:outline-none
-          sm:flex-1
-        "
+        className="w-full rounded border border-gray-700 bg-gray-800 p-2 transition focus:ring-2 focus:ring-blue-500 focus:outline-none sm:flex-1"
       />
       <input
         type="text"
         placeholder="Descripción (opcional)"
         value={fieldDescription}
         onChange={(e) => setFieldDescription(e.target.value)}
-        className="
-          w-full rounded border border-gray-700 bg-gray-800 p-2 transition
-          focus:ring-2 focus:ring-blue-500 focus:outline-none
-          sm:flex-1
-        "
+        className="w-full rounded border border-gray-700 bg-gray-800 p-2 transition focus:ring-2 focus:ring-blue-500 focus:outline-none sm:flex-1"
       />
       <select
         value={fieldType}
         onChange={(e) => setFieldType(e.target.value)}
-        className="
-          w-full rounded border border-gray-700 bg-gray-800 p-2 transition
-          focus:ring-2 focus:ring-blue-500 focus:outline-none
-          sm:flex-1
-        "
+        className="w-full rounded border border-gray-700 bg-gray-800 p-2 transition focus:ring-2 focus:ring-blue-500 focus:outline-none sm:flex-1"
       >
         <option value="text">Texto</option>
         <option value="integer">Número entero</option>
@@ -830,22 +808,13 @@ function CustomFieldForm({
           placeholder="Valor inicial (opcional)"
           value={fieldValue}
           onChange={(e) => setFieldValue(e.target.value)}
-          className="
-            w-full rounded border border-gray-700 bg-gray-800 p-2 transition
-            focus:ring-2 focus:ring-blue-500 focus:outline-none
-            sm:flex-1
-          "
+          className="w-full rounded border border-gray-700 bg-gray-800 p-2 transition focus:ring-2 focus:ring-blue-500 focus:outline-none sm:flex-1"
         />
       )}
       <button
         disabled={loading || !fieldKey}
         onClick={handleSubmit}
-        className="
-          w-full rounded bg-blue-600 px-4 py-2 font-semibold transition
-          hover:bg-blue-700
-          disabled:opacity-50
-          sm:w-auto
-        "
+        className="w-full rounded bg-blue-600 px-4 py-2 font-semibold transition hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
       >
         {loading ? 'Guardando...' : 'Agregar'}
       </button>
@@ -3089,9 +3058,12 @@ export default function EnrolledUsersPage() {
             nivelNombre: s.nivelNombre ?? 'No definido',
             planType: s.planType ?? undefined,
             inscripcionOrigen: (s.inscripcionOrigen ?? 'artiefy') as
-              'formulario' | 'artiefy',
+              | 'formulario'
+              | 'artiefy',
             carteraStatus: (s.carteraStatus ?? computedByDate) as
-              'activo' | 'inactivo' | 'no verificado',
+              | 'activo'
+              | 'inactivo'
+              | 'no verificado',
             // Aseguramos que subscriptionEndDate sea string o null (no undefined)
             subscriptionEndDate:
               typeof s.subscriptionEndDate === 'string' &&
@@ -4053,22 +4025,12 @@ export default function EnrolledUsersPage() {
 
       {/* ✅ Toast de mensaje de éxito */}
       {successMessage && (
-        <div
-          className="
-            cartera-embed-visible fixed right-6 bottom-6 z-50 rounded-lg
-            bg-green-600 px-6 py-3 text-white shadow-lg animate-in fade-in
-          "
-        >
+        <div className="cartera-embed-visible fixed right-6 bottom-6 z-50 rounded-lg bg-green-600 px-6 py-3 text-white shadow-lg animate-in fade-in">
           {successMessage}
         </div>
       )}
 
-      <div
-        className="
-          -mt-[44px] flex h-dvh w-full flex-col gap-1.5 overflow-hidden
-          bg-[#01152d] px-[22px] py-2 text-white print:hidden
-        "
-      >
+      <div className="-mt-[44px] flex h-dvh w-full flex-col gap-1.5 overflow-hidden bg-[#01152d] px-[22px] py-2 text-white print:hidden">
         <div ref={headerRef} className="flex flex-col gap-2">
           {/* Título + métricas */}
           <h1 className="flex items-center gap-2 text-lg font-bold text-white">
@@ -4134,13 +4096,7 @@ export default function EnrolledUsersPage() {
                 type="button"
                 onClick={onClick}
                 disabled={disabled}
-                className={`
-                  inline-flex h-7 items-center justify-center gap-1
-                  rounded-full border px-2 text-[10px] font-medium
-                  transition-colors disabled:cursor-not-allowed
-                  disabled:opacity-40 [&_svg]:size-3
-                  ${tono}
-                `}
+                className={`inline-flex h-7 items-center justify-center gap-1 rounded-full border px-2 text-[10px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-3 ${tono} `}
               >
                 {icon}
                 {label}
@@ -4150,23 +4106,12 @@ export default function EnrolledUsersPage() {
             {/* Botón columnas */}
             <button
               onClick={() => setShowColumnSelector((v) => !v)}
-              className="
-                inline-flex h-7 items-center justify-center gap-1 rounded-full border
-                border-[#1d283a]/60 bg-[#061c37]/70 px-2.5 text-[10px]
-                font-medium text-white transition-all duration-150
-                hover:bg-white/10
-                [&_svg]:size-3
-              "
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-full border border-[#1d283a]/60 bg-[#061c37]/70 px-2.5 text-[10px] font-medium text-white transition-all duration-150 hover:bg-white/10 [&_svg]:size-3"
             >
               <Columns3 className="size-4" />
               <span>Columnas</span>
               {visibleColumns.length < totalColumns.length && (
-                <span
-                  className="
-                    rounded-md bg-[#22C4D3]/15 px-1 py-px text-[9px]
-                    font-bold text-[#22C4D3]
-                  "
-                >
+                <span className="rounded-md bg-[#22C4D3]/15 px-1 py-px text-[9px] font-bold text-[#22C4D3]">
                   {totalColumns.length - visibleColumns.length} ocultas
                 </span>
               )}
@@ -4174,13 +4119,7 @@ export default function EnrolledUsersPage() {
 
             <button
               onClick={downloadSelectedAsExcel}
-              className="
-                inline-flex h-7 items-center justify-center gap-1 rounded-full border
-                border-[#1d283a]/60 bg-[#061c37]/70 px-2.5 text-[10px]
-                font-medium text-white transition-all duration-150
-                hover:bg-white/10
-                [&_svg]:size-3
-              "
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-full border border-[#1d283a]/60 bg-[#061c37]/70 px-2.5 text-[10px] font-medium text-white transition-all duration-150 hover:bg-white/10 [&_svg]:size-3"
             >
               <Download className="size-4" />
               Exportar
@@ -4194,15 +4133,7 @@ export default function EnrolledUsersPage() {
                   ? 'Selecciona una persona para ver sus comentarios'
                   : 'Ver comentarios de la persona seleccionada'
               }
-              className="
-                inline-flex h-7 items-center justify-center gap-1 rounded-full
-                border border-[#1d283a]/60 bg-[#061c37]/70 px-2.5 text-[10px]
-                font-medium text-white transition-colors
-                hover:border-[#22C4D3]/50 hover:text-[#22C4D3]
-                disabled:cursor-not-allowed disabled:text-white/35
-                disabled:hover:border-[#1d283a]/60 disabled:hover:text-white/35
-                [&_svg]:size-3
-              "
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-full border border-[#1d283a]/60 bg-[#061c37]/70 px-2.5 text-[10px] font-medium text-white transition-colors hover:border-[#22C4D3]/50 hover:text-[#22C4D3] disabled:cursor-not-allowed disabled:text-white/35 disabled:hover:border-[#1d283a]/60 disabled:hover:text-white/35 [&_svg]:size-3"
             >
               <MessageSquare className="size-4" />
               Comentarios
@@ -4259,25 +4190,15 @@ export default function EnrolledUsersPage() {
                     onClick={() =>
                       setFilters({ ...filters, enrollmentStatus: key })
                     }
-                    className={`
-                  inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5
-                  text-[10px] whitespace-nowrap transition-all
-                  ${
-                    isActive
-                      ? tono.chip
-                      : `
-                        border-[#1d283a]/60 bg-[#061c37]/50 text-slate-400
-                        hover:border-white/30 hover:text-white
-                      `
-                  }
-                `}
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[10px] whitespace-nowrap transition-all ${
+                      isActive
+                        ? tono.chip
+                        : `border-[#1d283a]/60 bg-[#061c37]/50 text-slate-400 hover:border-white/30 hover:text-white`
+                    } `}
                   >
                     {label}
                     <span
-                      className={`
-                    rounded-md px-1 py-px text-[9px] font-semibold tabular-nums
-                    ${isActive ? tono.num : 'bg-white/5 text-slate-400'}
-                  `}
+                      className={`rounded-md px-1 py-px text-[9px] font-semibold tabular-nums ${isActive ? tono.num : 'bg-white/5 text-slate-400'} `}
                     >
                       {count}
                     </span>
@@ -4299,18 +4220,10 @@ export default function EnrolledUsersPage() {
                     ].map((m) => (
                       <span
                         key={m.label}
-                        className="
-                        inline-flex h-8 items-center gap-1.5 rounded-full border
-                        border-[#1d283a]/60 bg-[#061c37]/50 px-2 text-[11px] whitespace-nowrap text-slate-400
-                      "
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1d283a]/60 bg-[#061c37]/50 px-2 text-[11px] whitespace-nowrap text-slate-400"
                       >
                         {m.label}
-                        <span
-                          className="
-                          rounded-md bg-white/5 px-1 py-px text-[9px]
-                          font-semibold text-slate-400 tabular-nums
-                        "
-                        >
+                        <span className="rounded-md bg-white/5 px-1 py-px text-[9px] font-semibold text-slate-400 tabular-nums">
                           {m.value}
                         </span>
                       </span>
@@ -4330,19 +4243,9 @@ export default function EnrolledUsersPage() {
               onClick={() => setShowColumnSelector(false)}
             />
             {/* Panel */}
-            <div
-              className="
-                fixed top-0 right-0 z-50 flex h-full w-80 flex-col border-l
-                border-white/10 bg-gray-950 shadow-2xl
-              "
-            >
+            <div className="fixed top-0 right-0 z-50 flex h-full w-80 flex-col border-l border-white/10 bg-gray-950 shadow-2xl">
               {/* Header del panel */}
-              <div
-                className="
-                  flex items-center justify-between border-b border-white/10
-                  px-5 py-4
-                "
-              >
+              <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                 <div>
                   <p className="text-sm font-semibold text-white">
                     Columnas visibles
@@ -4354,10 +4257,7 @@ export default function EnrolledUsersPage() {
                 </div>
                 <button
                   onClick={() => setShowColumnSelector(false)}
-                  className="
-                    rounded-lg p-1.5 text-gray-500
-                    hover:bg-white/10 hover:text-white
-                  "
+                  className="rounded-lg p-1.5 text-gray-500 hover:bg-white/10 hover:text-white"
                 >
                   ✕
                 </button>
@@ -4369,11 +4269,7 @@ export default function EnrolledUsersPage() {
                   onClick={() =>
                     setVisibleColumns(totalColumns.map((c) => c.id))
                   }
-                  className="
-                    flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5
-                    text-xs text-gray-300
-                    hover:bg-white/10
-                  "
+                  className="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-gray-300 hover:bg-white/10"
                 >
                   Mostrar todas
                 </button>
@@ -4385,11 +4281,7 @@ export default function EnrolledUsersPage() {
                         .map((c) => c.id)
                     )
                   }
-                  className="
-                    flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5
-                    text-xs text-gray-300
-                    hover:bg-white/10
-                  "
+                  className="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-gray-300 hover:bg-white/10"
                 >
                   Por defecto
                 </button>
@@ -4410,11 +4302,7 @@ export default function EnrolledUsersPage() {
                       <div
                         key={col.id}
                         onClick={toggle}
-                        className="
-                          flex cursor-pointer items-center justify-between
-                          rounded-lg px-3 py-2.5 transition
-                          hover:bg-white/5
-                        "
+                        className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 transition hover:bg-white/5"
                       >
                         <span className="text-sm text-gray-300">
                           {col.label}
@@ -4428,20 +4316,10 @@ export default function EnrolledUsersPage() {
                             e.stopPropagation();
                             toggle();
                           }}
-                          className={`
-                            relative inline-flex h-5 w-9 shrink-0 cursor-pointer
-                            items-center rounded-full border-2
-                            border-transparent transition-colors duration-200
-                            ${checked ? 'bg-blue-500' : 'bg-gray-700'}
-                          `}
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ${checked ? 'bg-blue-500' : 'bg-gray-700'} `}
                         >
                           <span
-                            className={`
-                              pointer-events-none inline-block size-4
-                              rounded-full bg-white shadow transition-transform
-                              duration-200
-                              ${checked ? 'translate-x-4' : 'translate-x-0'}
-                            `}
+                            className={`pointer-events-none inline-block size-4 rounded-full bg-white shadow transition-transform duration-200 ${checked ? 'translate-x-4' : 'translate-x-0'} `}
                           />
                         </button>
                       </div>
@@ -4454,11 +4332,7 @@ export default function EnrolledUsersPage() {
               <div className="border-t border-white/10 px-5 py-4">
                 <button
                   onClick={() => setShowColumnSelector(false)}
-                  className="
-                    w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold
-                    text-white transition
-                    hover:bg-blue-500
-                  "
+                  className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
                 >
                   Listo
                 </button>
@@ -4596,12 +4470,7 @@ export default function EnrolledUsersPage() {
               {/* “Input” con chips + búsqueda */}
               <div
                 onClick={() => setProgramOpen(true)}
-                className="
-                  flex min-h-7 w-full cursor-text flex-wrap items-center
-                  gap-1 rounded-md border border-[#1d283a]/60 bg-[#061c37]/70 px-2 py-1
-                  text-[11px]
-                  focus-within:border-[#22C4D3]/60
-                "
+                className="flex min-h-7 w-full cursor-text flex-wrap items-center gap-1 rounded-md border border-[#1d283a]/60 bg-[#061c37]/70 px-2 py-1 text-[11px] focus-within:border-[#22C4D3]/60"
               >
                 {selectedPrograms.length === 0 && (
                   <span className="px-1 text-sm text-white/35">Programas…</span>
@@ -4611,11 +4480,7 @@ export default function EnrolledUsersPage() {
                 {selectedPrograms.map((p) => (
                   <span
                     key={p}
-                    className="
-                      group inline-flex max-w-[160px] items-center gap-1 truncate
-                      rounded-full bg-[#22C4D3]/15 px-2 py-0.5 text-xs
-                      text-[#22C4D3]
-                    "
+                    className="group inline-flex max-w-[160px] items-center gap-1 truncate rounded-full bg-[#22C4D3]/15 px-2 py-0.5 text-xs text-[#22C4D3]"
                     title={p}
                   >
                     <span className="truncate">{p}</span>
@@ -4625,10 +4490,7 @@ export default function EnrolledUsersPage() {
                         e.stopPropagation();
                         removeProgram(p);
                       }}
-                      className="
-                        opacity-80 transition
-                        group-hover:opacity-100
-                      "
+                      className="opacity-80 transition group-hover:opacity-100"
                       aria-label={`Quitar ${p}`}
                     >
                       ×
@@ -4643,22 +4505,13 @@ export default function EnrolledUsersPage() {
                   onChange={(e) => setProgramQuery(e.target.value)}
                   onFocus={() => setProgramOpen(true)}
                   placeholder={selectedPrograms.length ? '' : ''}
-                  className="
-                    min-w-[80px] flex-1 bg-transparent text-sm text-white
-                    outline-none
-                    placeholder:text-gray-500
-                  "
+                  className="min-w-[80px] flex-1 bg-transparent text-sm text-white outline-none placeholder:text-gray-500"
                 />
               </div>
 
               {/* Dropdown de opciones */}
               {programOpen && (
-                <div
-                  className="
-                    absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-xl
-                    border border-white/10 bg-[#0b1a2f] shadow-xl
-                  "
-                >
+                <div className="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-white/10 bg-[#0b1a2f] shadow-xl">
                   {filteredProgramOptions.length === 0 ? (
                     <div className="px-3 py-2 text-sm text-gray-400">
                       Sin resultados
@@ -4672,11 +4525,7 @@ export default function EnrolledUsersPage() {
                           toggleProgram(opt);
                           setProgramQuery('');
                         }}
-                        className="
-                          flex w-full items-center justify-between px-3 py-2
-                          text-left text-sm
-                          hover:bg-white/5
-                        "
+                        className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-white/5"
                       >
                         <span>{opt}</span>
                         {selectedPrograms.includes(opt) && <span>✓</span>}
@@ -4690,11 +4539,7 @@ export default function EnrolledUsersPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedPrograms([])}
-                  className="
-                    mt-1 rounded-full bg-white/10 px-2.5 py-0.5 text-xs
-                    text-white/70
-                    hover:bg-white/15
-                  "
+                  className="mt-1 rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white/70 hover:bg-white/15"
                 >
                   Limpiar selección
                 </button>
@@ -4722,12 +4567,7 @@ export default function EnrolledUsersPage() {
                   });
                   setSelectedPrograms([]);
                 }}
-                className="
-                  inline-flex h-7 items-center justify-center gap-1
-                  rounded-md border border-red-500/40 bg-red-500/10 px-2.5 text-[11px]
-                  font-medium text-red-300
-                  hover:bg-red-500/20
-                "
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-md border border-red-500/40 bg-red-500/10 px-2.5 text-[11px] font-medium text-red-300 hover:bg-red-500/20"
                 title="Limpiar todos los filtros"
               >
                 <X className="size-4" /> Limpiar filtros
@@ -4741,21 +4581,13 @@ export default function EnrolledUsersPage() {
             vertical siempre están a la vista. */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
-            className="
-              modern-scrollbar min-h-0 w-full max-w-full flex-1 overflow-auto
-              border border-[#1d283a]/60 bg-[#061c37]/40
-            "
+            className="modern-scrollbar min-h-0 w-full max-w-full flex-1 overflow-auto border border-[#1d283a]/60 bg-[#061c37]/40"
             onScroll={handleScroll}
           >
             <table className="w-full min-w-max table-auto border-collapse">
               {/* Cabecera fija */}
               <thead className="sticky top-0 z-10 bg-[#061c37]">
-                <tr
-                  className="
-                    bg-[#061c37] text-[11px]
-                    font-semibold tracking-wide text-slate-400 uppercase
-                  "
-                >
+                <tr className="bg-[#061c37] text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
                   <th className="w-8 border-r border-b border-[#1d283a]/60 px-2 py-1">
                     <input
                       type="checkbox"
@@ -4803,22 +4635,11 @@ export default function EnrolledUsersPage() {
                                 });
                                 setAdvancedFilterOpen(col.id);
                               }}
-                              className={`
-                                inline-flex items-center justify-center rounded
-                                px-1.5 py-0.5 text-xs transition
-                                ${
-                                  (advancedFilters[col.id]?.length ?? 0) > 0
-                                    ? `
-                                      bg-[#22C4D3]/20 text-[#22C4D3]
-                                      hover:bg-[#22C4D3]/30
-                                    `
-                                    : `
-                                      text-white/40 opacity-0
-                                      group-hover/th:opacity-100
-                                      hover:bg-white/10
-                                    `
-                                }
-                              `}
+                              className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 text-xs transition ${
+                                (advancedFilters[col.id]?.length ?? 0) > 0
+                                  ? `bg-[#22C4D3]/20 text-[#22C4D3] hover:bg-[#22C4D3]/30`
+                                  : `text-white/40 opacity-0 group-hover/th:opacity-100 hover:bg-white/10`
+                              } `}
                               title="Filtro avanzado"
                             >
                               <ChevronDown className="size-3.5" />
@@ -4863,12 +4684,7 @@ export default function EnrolledUsersPage() {
                                       elem.classList.add('hidden');
                                     }
                                   }}
-                                  className="
-                                  flex min-h-[30px] w-full cursor-pointer
-                                  flex-wrap items-center gap-1 rounded-lg
-                                  bg-white/5 px-2 py-1 text-xs tracking-normal
-                                  normal-case
-                                "
+                                  className="flex min-h-[30px] w-full cursor-pointer flex-wrap items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-xs tracking-normal normal-case"
                                 >
                                   {(columnFiltersMulti[col.id] || []).length ===
                                     0 && (
@@ -4878,10 +4694,7 @@ export default function EnrolledUsersPage() {
                                     (val) => (
                                       <span
                                         key={val}
-                                        className="
-                                        inline-flex items-center gap-1 rounded
-                                        bg-blue-600 px-2 py-0.5 text-xs
-                                      "
+                                        className="inline-flex items-center gap-1 rounded bg-blue-600 px-2 py-0.5 text-xs"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           setColumnFiltersMulti((prev) => ({
@@ -4904,11 +4717,7 @@ export default function EnrolledUsersPage() {
                                 {/* Dropdown de opciones - AHORA CON POSITION FIXED */}
                                 <div
                                   id={`multi-${col.id}`}
-                                  className="
-                                  fixed z-[60] hidden max-h-64 overflow-auto
-                                  rounded border border-gray-600 bg-gray-800
-                                  shadow-2xl
-                                "
+                                  className="fixed z-[60] hidden max-h-64 overflow-auto rounded border border-gray-600 bg-gray-800 shadow-2xl"
                                   style={{ minWidth: '200px' }}
                                 >
                                   {col.options?.map((opt) => {
@@ -4932,12 +4741,7 @@ export default function EnrolledUsersPage() {
                                             };
                                           });
                                         }}
-                                        className="
-                                        flex w-full items-center justify-between
-                                        px-3 py-2 text-left text-xs
-                                        hover:bg-gray-700
-                                        sm:text-sm
-                                      "
+                                        className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-gray-700 sm:text-sm"
                                       >
                                         <span>{opt}</span>
                                         {isSelected && <span>✓</span>}
@@ -4968,10 +4772,7 @@ export default function EnrolledUsersPage() {
                                   }))
                                 }
                                 placeholder={`Filtrar ${col.label.toLowerCase()}…`}
-                                className="
-                                w-full rounded-lg bg-white/5 p-1 text-xs
-                                normal-case
-                              "
+                                className="w-full rounded-lg bg-white/5 p-1 text-xs normal-case"
                               />
                             ))}
                         </div>
@@ -4980,12 +4781,7 @@ export default function EnrolledUsersPage() {
                 </tr>
               </thead>
 
-              <tbody
-                className="
-                  divide-y divide-gray-700/50 text-xs
-                  sm:text-sm
-                "
-              >
+              <tbody className="divide-y divide-gray-700/50 text-xs sm:text-sm">
                 {/* PASO 2: Skeleton rows mientras carga la data inicial */}
                 {isLoading &&
                   Array.from({ length: 5 }).map((_, i) => (
@@ -5099,12 +4895,7 @@ export default function EnrolledUsersPage() {
                   (embebido ? [] : displayedStudents).map((student) => (
                     <tr
                       key={student.id}
-                      className={`
-                        group h-7 text-[13px] text-white
-                        transition-colors duration-100 [&>td]:border-r
-                        [&>td]:border-b [&>td]:border-[#1d283a]/40
-                        ${selectedStudents.includes(student.id) ? 'bg-[#22C4D3]/[0.07]' : ''}
-                    `}
+                      className={`group h-7 text-[13px] text-white transition-colors duration-100 [&>td]:border-r [&>td]:border-b [&>td]:border-[#1d283a]/40 ${selectedStudents.includes(student.id) ? 'bg-[#22C4D3]/[0.07]' : ''} `}
                     >
                       <td className="border-r border-b border-[#1d283a]/40 px-2 py-px align-middle group-hover:bg-[#22C4D3]/5">
                         <input
@@ -5136,9 +4927,7 @@ export default function EnrolledUsersPage() {
                             return (
                               <td
                                 key={col.id}
-                                className="
-                                  border-r border-b border-[#1d283a]/40 px-2 py-px align-middle whitespace-nowrap group-hover:bg-[#22C4D3]/5
-                                "
+                                className="border-r border-b border-[#1d283a]/40 px-2 py-px align-middle whitespace-nowrap group-hover:bg-[#22C4D3]/5"
                               >
                                 <select
                                   value={raw}
@@ -5149,11 +4938,7 @@ export default function EnrolledUsersPage() {
                                       e.target.value
                                     )
                                   }
-                                  className="
-                                    min-w-[120px] rounded bg-gray-800 p-1
-                                    text-xs text-white
-                                    sm:text-sm
-                                  "
+                                  className="min-w-[120px] rounded bg-gray-800 p-1 text-xs text-white sm:text-sm"
                                 >
                                   <option value="">-- Seleccionar --</option>
                                   {col.options?.map((opt) => (
@@ -5168,12 +4953,7 @@ export default function EnrolledUsersPage() {
                                     void fetchUserPrograms(student.id);
                                     setShowUserProgramsModal(true);
                                   }}
-                                  className="
-                                    ml-2 inline-flex items-center gap-1
-                                    rounded-full bg-blue-600 px-3 py-1 text-xs
-                                    font-medium text-white
-                                    hover:bg-blue-700
-                                  "
+                                  className="ml-2 inline-flex items-center gap-1 rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
                                 >
                                   Ver más
                                 </button>
@@ -5212,8 +4992,11 @@ export default function EnrolledUsersPage() {
                             });
 
                             let etiqueta:
-                              'Al día' | 'En cartera' | 'No verificado' =
-                              esAlDiaBase ? 'Al día' : 'En cartera';
+                              | 'Al día'
+                              | 'En cartera'
+                              | 'No verificado' = esAlDiaBase
+                              ? 'Al día'
+                              : 'En cartera';
 
                             if (pagosMes.length > 0) {
                               const ultimo = [...pagosMes].sort(
@@ -5255,37 +5038,20 @@ export default function EnrolledUsersPage() {
                             return (
                               <td
                                 key={col.id}
-                                className="
-                                  border-r border-b border-[#1d283a]/40 px-2 py-px align-middle whitespace-nowrap group-hover:bg-[#22C4D3]/5
-                                "
+                                className="border-r border-b border-[#1d283a]/40 px-2 py-px align-middle whitespace-nowrap group-hover:bg-[#22C4D3]/5"
                               >
                                 <span
-                                  className={`
-                                    inline-flex items-center gap-1.5
-                                    rounded-full px-2.5 py-1 text-xs font-medium
-                                    ring-1
-                                    ${badgeStyle.bg}
-                                    ${badgeStyle.text}
-                                  `}
+                                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${badgeStyle.bg} ${badgeStyle.text} `}
                                   title={etiqueta}
                                 >
                                   <span
-                                    className={`
-                                      size-1.5 rounded-full
-                                      ${badgeStyle.dot}
-                                    `}
+                                    className={`size-1.5 rounded-full ${badgeStyle.dot} `}
                                   />
                                   {etiqueta}
                                 </span>
                                 <button
                                   onClick={() => openCarteraModal(student.id)}
-                                  className="
-                                    ml-2 inline-flex items-center gap-1
-                                    rounded-full border border-white/10
-                                    bg-white/5 px-2.5 py-1 text-xs font-medium
-                                    text-gray-300 transition-colors duration-150
-                                    hover:bg-white/10 hover:text-white
-                                  "
+                                  className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white"
                                 >
                                   Ver más
                                 </button>
@@ -5298,9 +5064,7 @@ export default function EnrolledUsersPage() {
                             return (
                               <td
                                 key={col.id}
-                                className="
-                                  border-r border-b border-[#1d283a]/40 px-2 py-px align-middle whitespace-nowrap group-hover:bg-[#22C4D3]/5
-                                "
+                                className="border-r border-b border-[#1d283a]/40 px-2 py-px align-middle whitespace-nowrap group-hover:bg-[#22C4D3]/5"
                               >
                                 <select
                                   value={raw}
@@ -5311,11 +5075,7 @@ export default function EnrolledUsersPage() {
                                       e.target.value
                                     )
                                   }
-                                  className="
-                                    min-w-[120px] rounded bg-gray-800 p-1
-                                    text-xs text-white
-                                    sm:text-sm
-                                  "
+                                  className="min-w-[120px] rounded bg-gray-800 p-1 text-xs text-white sm:text-sm"
                                 >
                                   <option value="">-- Seleccionar --</option>
                                   {col.options?.map((opt) => (
@@ -5330,12 +5090,7 @@ export default function EnrolledUsersPage() {
                                     void fetchUserCourses(student.id);
                                     setShowUserCoursesModal(true);
                                   }}
-                                  className="
-                                    ml-2 inline-flex items-center gap-1
-                                    rounded-full bg-green-600 px-3 py-1 text-xs
-                                    font-medium text-white
-                                    hover:bg-green-700
-                                  "
+                                  className="ml-2 inline-flex items-center gap-1 rounded-full bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-700"
                                 >
                                   Ver más
                                 </button>
@@ -5347,10 +5102,7 @@ export default function EnrolledUsersPage() {
                           return (
                             <td
                               key={col.id}
-                              className="
-                                border-r border-b border-[#1d283a]/40 px-2 py-px align-middle break-words whitespace-normal
-                                group-hover:bg-[#22C4D3]/5
-                              "
+                              className="border-r border-b border-[#1d283a]/40 px-2 py-px align-middle break-words whitespace-normal group-hover:bg-[#22C4D3]/5"
                             >
                               {col.type === 'select' && col.options ? (
                                 <select
@@ -5396,15 +5148,7 @@ export default function EnrolledUsersPage() {
                                       e.target.value
                                     )
                                   }
-                                  className="
-                                    w-full rounded-lg border border-transparent
-                                    bg-transparent px-0 py-0.5 text-[12px]
-                                    text-white/90 transition-all duration-150
-                                    hover:border-white/10 hover:bg-white/5
-                                    focus:border-blue-500/40 focus:bg-white/5
-                                    focus:ring-1 focus:ring-blue-500/20
-                                    focus:outline-none
-                                  "
+                                  className="w-full rounded-lg border border-transparent bg-transparent px-0 py-0.5 text-[12px] text-white/90 transition-all duration-150 hover:border-white/10 hover:bg-white/5 focus:border-blue-500/40 focus:bg-white/5 focus:ring-1 focus:ring-blue-500/20 focus:outline-none"
                                 />
                               )}
                             </td>
@@ -5500,24 +5244,9 @@ export default function EnrolledUsersPage() {
       */}
 
         {showUserProgramsModal && (
-          <div
-            className="
-              fixed inset-0 z-50 flex items-center justify-center bg-black/80
-              p-4
-            "
-          >
-            <div
-              className="
-                w-full max-w-xs rounded-lg bg-white p-6
-                dark:bg-gray-800
-              "
-            >
-              <h3
-                className="
-                  mb-4 text-lg font-semibold text-gray-900
-                  dark:text-gray-100
-                "
-              >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+            <div className="w-full max-w-xs rounded-lg bg-white p-6 dark:bg-gray-800">
+              <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Programas de {currentUser?.name ?? 'Usuario'}
               </h3>
               <ul className="mb-4 max-h-64 space-y-2 overflow-y-auto">
@@ -5527,13 +5256,7 @@ export default function EnrolledUsersPage() {
                   </li>
                 ) : (
                   userPrograms.map((p) => (
-                    <li
-                      key={p.id}
-                      className="
-                        text-gray-900
-                        dark:text-gray-100
-                      "
-                    >
+                    <li key={p.id} className="text-gray-900 dark:text-gray-100">
                       • {p.title}
                     </li>
                   ))
@@ -5541,11 +5264,7 @@ export default function EnrolledUsersPage() {
               </ul>
               <button
                 onClick={() => setShowUserProgramsModal(false)}
-                className="
-                  w-full rounded bg-blue-600 px-4 py-2 text-white transition
-                  hover:bg-blue-700
-                  focus:ring-2 focus:ring-blue-500 focus:outline-none
-                "
+                className="w-full rounded bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               >
                 Cerrar
               </button>
@@ -5554,24 +5273,9 @@ export default function EnrolledUsersPage() {
         )}
 
         {showUserCoursesModal && (
-          <div
-            className="
-              fixed inset-0 z-50 flex items-center justify-center bg-black/80
-              p-4
-            "
-          >
-            <div
-              className="
-                w-full max-w-xs rounded-lg bg-white p-6
-                dark:bg-gray-800
-              "
-            >
-              <h3
-                className="
-                  mb-4 text-lg font-semibold text-gray-900
-                  dark:text-gray-100
-                "
-              >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+            <div className="w-full max-w-xs rounded-lg bg-white p-6 dark:bg-gray-800">
+              <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Cursos de {currentUser?.name ?? 'Usuario'}
               </h3>
               <ul className="mb-4 max-h-64 space-y-2 overflow-y-auto">
@@ -5584,18 +5288,10 @@ export default function EnrolledUsersPage() {
                     return (
                       <li
                         key={c.id}
-                        className="
-                          text-gray-900
-                          dark:text-gray-100
-                        "
+                        className="text-gray-900 dark:text-gray-100"
                       >
                         <div>• {c.title}</div>
-                        <div
-                          className="
-                            mt-0.5 ml-4 text-xs text-emerald-600
-                            dark:text-emerald-400
-                          "
-                        >
+                        <div className="mt-0.5 ml-4 text-xs text-emerald-600 dark:text-emerald-400">
                           👨‍🏫 {instructorName}
                         </div>
                       </li>
@@ -5605,10 +5301,7 @@ export default function EnrolledUsersPage() {
               </ul>
               <button
                 onClick={() => setShowUserCoursesModal(false)}
-                className="
-                  w-full rounded bg-blue-600 px-4 py-2 text-white
-                  hover:bg-blue-700
-                "
+                className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
               >
                 Cerrar
               </button>
@@ -5665,30 +5358,15 @@ export default function EnrolledUsersPage() {
         )}
 
         {showCreateForm && (
-          <div
-            className="
-              bg-opacity-30 fixed inset-0 z-[9999] flex items-center
-              justify-center p-4 backdrop-blur-md
-            "
-          >
-            <div
-              className="
-                relative z-50 w-full max-w-md rounded-lg bg-gray-800 p-6
-                shadow-2xl
-              "
-            >
+          <div className="bg-opacity-30 fixed inset-0 z-[9999] flex items-center justify-center p-4 backdrop-blur-md">
+            <div className="relative z-50 w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-2xl">
               {/* Header del formulario con botón de cierre */}
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-bold text-white">
                   Crear Nuevo Usuario
                 </h2>
                 <button onClick={() => setShowCreateForm(false)}>
-                  <X
-                    className="
-                      size-6 text-gray-300
-                      hover:text-white
-                    "
-                  />
+                  <X className="size-6 text-gray-300 hover:text-white" />
                 </button>
               </div>
 
@@ -5697,10 +5375,7 @@ export default function EnrolledUsersPage() {
                 <input
                   type="text"
                   placeholder="Nombre completo"
-                  className="
-                    w-full rounded-md border border-gray-600 bg-gray-700 px-3
-                    py-2 text-white
-                  "
+                  className="w-full rounded-md border border-gray-600 bg-gray-700 px-3 py-2 text-white"
                   value={newUser.firstName}
                   onChange={(e) =>
                     setNewUser({ ...newUser, firstName: e.target.value })
@@ -5710,10 +5385,7 @@ export default function EnrolledUsersPage() {
                 <input
                   type="text"
                   placeholder="Apellido"
-                  className="
-                    w-full rounded-md border border-gray-600 bg-gray-700 px-3
-                    py-2 text-white
-                  "
+                  className="w-full rounded-md border border-gray-600 bg-gray-700 px-3 py-2 text-white"
                   value={newUser.lastName}
                   onChange={(e) =>
                     setNewUser({ ...newUser, lastName: e.target.value })
@@ -5722,20 +5394,14 @@ export default function EnrolledUsersPage() {
                 <input
                   type="email"
                   placeholder="Correo electrónico"
-                  className="
-                    w-full rounded-md border border-gray-600 bg-gray-700 px-3
-                    py-2 text-white
-                  "
+                  className="w-full rounded-md border border-gray-600 bg-gray-700 px-3 py-2 text-white"
                   value={newUser.email}
                   onChange={(e) =>
                     setNewUser({ ...newUser, email: e.target.value })
                   }
                 />
                 <select
-                  className="
-                    w-full rounded-md border border-gray-600 bg-gray-700 px-3
-                    py-2 text-white
-                  "
+                  className="w-full rounded-md border border-gray-600 bg-gray-700 px-3 py-2 text-white"
                   value={newUser.role}
                   onChange={(e) =>
                     setNewUser({ ...newUser, role: e.target.value })
@@ -5751,11 +5417,7 @@ export default function EnrolledUsersPage() {
               {/* Botón para crear usuario */}
               <button
                 onClick={handleCreateUser}
-                className="
-                  mt-4 flex w-full justify-center rounded-md bg-primary px-4
-                  py-2 font-bold text-white
-                  hover:bg-secondary
-                "
+                className="mt-4 flex w-full justify-center rounded-md bg-primary px-4 py-2 font-bold text-white hover:bg-secondary"
                 disabled={creatingUser}
               >
                 {creatingUser ? (
@@ -5768,37 +5430,17 @@ export default function EnrolledUsersPage() {
           </div>
         )}
         {showPhoneModal && (
-          <div
-            className="
-              fixed inset-0 z-50 flex items-end justify-center bg-black/80
-              sm:items-center
-            "
-          >
-            <div
-              className="
-                h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-gray-900 p-4
-                text-white shadow-2xl
-                sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-lg sm:p-6
-              "
-            >
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 sm:items-center">
+            <div className="h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-gray-900 p-4 text-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-lg sm:p-6">
               <button
                 onClick={() => setShowPhoneModal(false)}
-                className="
-                  absolute top-4 right-4 inline-flex size-10 items-center
-                  justify-center rounded-full bg-gray-800 text-white transition
-                  hover:bg-red-600
-                "
+                className="absolute top-4 right-4 inline-flex size-10 items-center justify-center rounded-full bg-gray-800 text-white transition hover:bg-red-600"
                 aria-label="Cerrar modal"
               >
                 <X size={20} />
               </button>
 
-              <h2
-                className="
-                  mb-6 pr-12 text-center text-2xl font-bold
-                  sm:text-3xl
-                "
-              >
+              <h2 className="mb-6 pr-12 text-center text-2xl font-bold sm:text-3xl">
                 Enviar Correo y/o WhatsApp
               </h2>
 
@@ -5807,33 +5449,21 @@ export default function EnrolledUsersPage() {
                 \n{' '}
                 <button
                   onClick={() => setSendWhatsapp(false)}
-                  className={`
-                    px-4 py-2 font-semibold transition
-                    ${
-                      !sendWhatsapp
-                        ? 'border-b-2 border-blue-500 text-blue-400'
-                        : `
-                          text-gray-400
-                          hover:text-white
-                        `
-                    }
-                  `}
+                  className={`px-4 py-2 font-semibold transition ${
+                    !sendWhatsapp
+                      ? 'border-b-2 border-blue-500 text-blue-400'
+                      : `text-gray-400 hover:text-white`
+                  } `}
                 >
                   📧 Correo
                 </button>
                 <button
                   onClick={() => setSendWhatsapp(true)}
-                  className={`
-                    px-4 py-2 font-semibold transition
-                    ${
-                      sendWhatsapp
-                        ? 'border-b-2 border-green-500 text-green-400'
-                        : `
-                          text-gray-400
-                          hover:text-white
-                        `
-                    }
-                  `}
+                  className={`px-4 py-2 font-semibold transition ${
+                    sendWhatsapp
+                      ? 'border-b-2 border-green-500 text-green-400'
+                      : `text-gray-400 hover:text-white`
+                  } `}
                 >
                   📱 WhatsApp
                 </button>
@@ -5864,10 +5494,7 @@ export default function EnrolledUsersPage() {
                             setNewManualEmail('');
                           }
                         }}
-                        className="
-                          rounded bg-blue-600 px-4 py-2 font-semibold
-                          hover:bg-blue-700
-                        "
+                        className="rounded bg-blue-600 px-4 py-2 font-semibold hover:bg-blue-700"
                       >
                         ➕ Agregar
                       </button>
@@ -5883,9 +5510,7 @@ export default function EnrolledUsersPage() {
                       {buildEmailsList().map((email, idx) => (
                         <span
                           key={idx}
-                          className="
-                            flex items-center rounded-full bg-blue-600 px-3 py-1
-                          "
+                          className="flex items-center rounded-full bg-blue-600 px-3 py-1"
                         >
                           {email}
                           <button
@@ -5915,23 +5540,13 @@ export default function EnrolledUsersPage() {
                       placeholder="Asunto"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-800
-                        px-4 py-3 text-white placeholder-gray-500 transition
-                        focus:border-blue-500 focus:ring-2
-                        focus:ring-blue-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white placeholder-gray-500 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                     />
                     <textarea
                       placeholder="Mensaje"
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-800
-                        px-4 py-3 text-white placeholder-gray-500 transition
-                        focus:border-blue-500 focus:ring-2
-                        focus:ring-blue-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white placeholder-gray-500 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       rows={5}
                     />
                   </div>
@@ -5957,10 +5572,7 @@ export default function EnrolledUsersPage() {
                         {attachments.map((file, idx) => (
                           <div
                             key={idx}
-                            className="
-                              flex items-center justify-between rounded-lg
-                              border border-gray-700 bg-gray-800 px-3 py-2
-                            "
+                            className="flex items-center justify-between rounded-lg border border-gray-700 bg-gray-800 px-3 py-2"
                           >
                             <span className="truncate text-sm">
                               {file.name}
@@ -5971,10 +5583,7 @@ export default function EnrolledUsersPage() {
                                   prev.filter((_, i) => i !== idx)
                                 )
                               }
-                              className="
-                                ml-2 shrink-0 text-red-400 transition
-                                hover:text-red-600
-                              "
+                              className="ml-2 shrink-0 text-red-400 transition hover:text-red-600"
                             >
                               ✕
                             </button>
@@ -5985,35 +5594,17 @@ export default function EnrolledUsersPage() {
                   </div>
 
                   {/* Botón enviar correo */}
-                  <div
-                    className="
-                      mt-6 flex flex-col gap-2
-                      sm:flex-row sm:justify-center
-                    "
-                  >
+                  <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
                     <button
                       onClick={sendEmail}
-                      className="
-                        w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold
-                        text-white transition
-                        hover:bg-blue-700
-                        active:scale-95
-                        disabled:opacity-50
-                        sm:w-auto
-                      "
+                      className="w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-50 sm:w-auto"
                       disabled={loadingEmail}
                     >
                       {loadingEmail ? '⏳ Enviando...' : '✉️ Enviar Correo'}
                     </button>
                     <button
                       onClick={() => setShowPhoneModal(false)}
-                      className="
-                        w-full rounded-lg bg-gray-700 px-6 py-3 font-semibold
-                        text-white transition
-                        hover:bg-gray-600
-                        active:scale-95
-                        sm:w-auto
-                      "
+                      className="w-full rounded-lg bg-gray-700 px-6 py-3 font-semibold text-white transition hover:bg-gray-600 active:scale-95 sm:w-auto"
                     >
                       Cerrar
                     </button>
@@ -6033,12 +5624,7 @@ export default function EnrolledUsersPage() {
                       placeholder="+57"
                       value={codigoPais}
                       onChange={(e) => setCodigoPais(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-800
-                        px-4 py-3 text-white placeholder-gray-500 transition
-                        focus:border-green-500 focus:ring-2
-                        focus:ring-green-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white placeholder-gray-500 transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none"
                     />
                   </div>
 
@@ -6050,12 +5636,7 @@ export default function EnrolledUsersPage() {
                       placeholder="3001234567, 3007654321"
                       value={numerosLocales}
                       onChange={(e) => setNumerosLocales(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-800
-                        px-4 py-3 text-white placeholder-gray-500 transition
-                        focus:border-green-500 focus:ring-2
-                        focus:ring-green-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white placeholder-gray-500 transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none"
                       rows={3}
                     />
                   </div>
@@ -6070,12 +5651,7 @@ export default function EnrolledUsersPage() {
                         placeholder="3001234567"
                         value={newManualPhone}
                         onChange={(e) => setNewManualPhone(e.target.value)}
-                        className="
-                          flex-1 rounded-lg border border-gray-700 bg-gray-800
-                          px-4 py-3 text-white placeholder-gray-500 transition
-                          focus:border-green-500 focus:ring-2
-                          focus:ring-green-500/20 focus:outline-none
-                        "
+                        className="flex-1 rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white placeholder-gray-500 transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none"
                       />
                       <button
                         onClick={() => {
@@ -6088,12 +5664,7 @@ export default function EnrolledUsersPage() {
                             setNewManualPhone('');
                           }
                         }}
-                        className="
-                          rounded-lg bg-green-600 px-4 py-3 font-semibold
-                          transition
-                          hover:bg-green-700
-                          active:scale-95
-                        "
+                        className="rounded-lg bg-green-600 px-4 py-3 font-semibold transition hover:bg-green-700 active:scale-95"
                       >
                         ➕ Agregar
                       </button>
@@ -6110,10 +5681,7 @@ export default function EnrolledUsersPage() {
                         buildWhatsappNumbers().map((phone, idx) => (
                           <span
                             key={idx}
-                            className="
-                              flex items-center rounded-full bg-green-600 px-3
-                              py-1
-                            "
+                            className="flex items-center rounded-full bg-green-600 px-3 py-1"
                           >
                             {phone}
                           </span>
@@ -6133,30 +5701,18 @@ export default function EnrolledUsersPage() {
                       {waError && (
                         <button
                           onClick={() => void loadWhatsAppTemplates()}
-                          className="
-                            rounded bg-yellow-600 px-2 py-1 text-xs transition
-                            hover:bg-yellow-700
-                          "
+                          className="rounded bg-yellow-600 px-2 py-1 text-xs transition hover:bg-yellow-700"
                         >
                           🔄 Reintentar
                         </button>
                       )}
                     </div>
                     {waLoading ? (
-                      <div
-                        className="
-                          rounded bg-gray-800 p-3 text-sm text-gray-400
-                        "
-                      >
+                      <div className="rounded bg-gray-800 p-3 text-sm text-gray-400">
                         ⏳ Cargando plantillas...
                       </div>
                     ) : waError ? (
-                      <div
-                        className="
-                          rounded border border-red-600/50 bg-red-900/30 p-3
-                          text-sm text-red-400
-                        "
-                      >
+                      <div className="rounded border border-red-600/50 bg-red-900/30 p-3 text-sm text-red-400">
                         ⚠️ {waError}
                       </div>
                     ) : (
@@ -6186,11 +5742,7 @@ export default function EnrolledUsersPage() {
                         {waSelectedTemplate !== '__TEXT_ONLY__' && (
                           <button
                             onClick={() => setShowTemplatePreview(true)}
-                            className="
-                              w-full rounded bg-blue-600 px-3 py-1.5 text-sm
-                              transition
-                              hover:bg-blue-700
-                            "
+                            className="w-full rounded bg-blue-600 px-3 py-1.5 text-sm transition hover:bg-blue-700"
                           >
                             👁️ Ver preview
                           </button>
@@ -6212,46 +5764,23 @@ export default function EnrolledUsersPage() {
                       placeholder="Mensaje"
                       value={waMessageText}
                       onChange={(e) => setWaMessageText(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-800
-                        px-4 py-3 text-white placeholder-gray-500 transition
-                        focus:border-green-500 focus:ring-2
-                        focus:ring-green-500/20 focus:outline-none
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white placeholder-gray-500 transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none"
                       rows={5}
                     />
                   </div>
 
                   {/* Botón enviar WhatsApp */}
-                  <div
-                    className="
-                      mt-6 flex flex-col gap-2
-                      sm:flex-row sm:justify-center
-                    "
-                  >
+                  <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
                     <button
                       onClick={sendWhatsApp}
-                      className="
-                        w-full rounded-lg bg-green-600 px-6 py-3 font-semibold
-                        text-white transition
-                        hover:bg-green-700
-                        active:scale-95
-                        disabled:opacity-50
-                        sm:w-auto
-                      "
+                      className="w-full rounded-lg bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700 active:scale-95 disabled:opacity-50 sm:w-auto"
                       disabled={loadingWhatsApp}
                     >
                       {loadingWhatsApp ? '⏳ Enviando...' : '💬 WhatsApp'}
                     </button>
                     <button
                       onClick={() => setShowPhoneModal(false)}
-                      className="
-                        w-full rounded-lg bg-gray-700 px-6 py-3 font-semibold
-                        text-white transition
-                        hover:bg-gray-600
-                        active:scale-95
-                        sm:w-auto
-                      "
+                      className="w-full rounded-lg bg-gray-700 px-6 py-3 font-semibold text-white transition hover:bg-gray-600 active:scale-95 sm:w-auto"
                     >
                       Cerrar
                     </button>
@@ -6263,50 +5792,16 @@ export default function EnrolledUsersPage() {
         )}
 
         {showMassiveEditModal && (
-          <div
-            className="
-              fixed inset-0 z-50 flex items-center justify-center bg-black/80
-              p-3 backdrop-blur-md
-              sm:p-4
-            "
-          >
-            <div
-              className="
-                flex max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden
-                rounded-[28px] border border-white/10 bg-gray-900 text-white
-                shadow-2xl shadow-black/50
-              "
-            >
-              <div
-                className="
-                  shrink-0 border-b border-white/10 bg-gradient-to-r
-                  from-gray-950 via-gray-900 to-gray-950 px-5 py-4
-                  sm:px-8 sm:py-4
-                "
-              >
-                <div
-                  className="
-                    flex items-start justify-between gap-3
-                    lg:flex-row lg:items-start lg:justify-between
-                  "
-                >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-4">
+            <div className="flex max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gray-900 text-white shadow-2xl shadow-black/50">
+              <div className="shrink-0 border-b border-white/10 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 px-5 py-4 sm:px-8 sm:py-4">
+                <div className="flex items-start justify-between gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2
-                        className="
-                          text-xl font-semibold tracking-tight
-                          sm:text-2xl
-                        "
-                      >
+                      <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
                         Editar Masivamente
                       </h2>
-                      <span
-                        className="
-                          inline-flex rounded-full border border-blue-500/30
-                          bg-blue-500/10 px-3 py-1 text-[11px] font-semibold
-                          tracking-[0.16em] text-blue-200 uppercase
-                        "
-                      >
+                      <span className="inline-flex rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-blue-200 uppercase">
                         {selectedStudents.length} seleccionados
                       </span>
                     </div>
@@ -6315,13 +5810,7 @@ export default function EnrolledUsersPage() {
                   <button
                     type="button"
                     onClick={() => setShowMassiveEditModal(false)}
-                    className="
-                      inline-flex size-11 items-center justify-center
-                      rounded-2xl border border-white/10 bg-white/5
-                      text-gray-300 transition
-                      hover:bg-white/10 hover:text-white
-                      focus:ring-2 focus:ring-blue-500/50 focus:outline-none
-                    "
+                    className="inline-flex size-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-300 transition hover:bg-white/10 hover:text-white focus:ring-2 focus:ring-blue-500/50 focus:outline-none"
                     aria-label="Cerrar modal de edicion masiva"
                   >
                     <X className="size-5" />
@@ -6329,34 +5818,13 @@ export default function EnrolledUsersPage() {
                 </div>
               </div>
 
-              <div
-                className="
-                  modern-scrollbar flex-1 overflow-y-auto p-5
-                  sm:px-8 sm:py-6
-                "
-              >
-                <div
-                  className="
-                    grid gap-6
-                    xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)_minmax(0,1.4fr)]
-                  "
-                >
-                  <section
-                    className="
-                      overflow-hidden rounded-3xl border border-white/10
-                      bg-white/[0.03]
-                    "
-                  >
+              <div className="modern-scrollbar flex-1 overflow-y-auto p-5 sm:px-8 sm:py-6">
+                <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)_minmax(0,1.4fr)]">
+                  <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
                     <div className="border-b border-white/10 px-5 py-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span
-                            className="
-                              inline-flex rounded-full border border-white/10
-                              bg-white/5 px-2.5 py-1 text-[11px] font-medium
-                              tracking-[0.16em] text-gray-300 uppercase
-                            "
-                          >
+                          <span className="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium tracking-[0.16em] text-gray-300 uppercase">
                             Paso 1
                           </span>
                           <h3 className="mt-3 text-base font-semibold text-white">
@@ -6364,118 +5832,53 @@ export default function EnrolledUsersPage() {
                           </h3>
                         </div>
 
-                        <span
-                          className="
-                            inline-flex items-center gap-2 rounded-full border
-                            border-white/10 bg-white/5 px-3 py-1 text-xs
-                            font-medium text-gray-200
-                          "
-                        >
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-gray-200">
                           <Users className="size-3.5 text-blue-300" />
                           {massiveEditSelectedStudents.length}
                         </span>
                       </div>
                     </div>
 
-                    <div
-                      className="
-                        modern-scrollbar space-y-3 p-5
-                        xl:max-h-[52vh] xl:overflow-y-auto xl:pr-3
-                      "
-                    >
+                    <div className="modern-scrollbar space-y-3 p-5 xl:max-h-[52vh] xl:overflow-y-auto xl:pr-3">
                       {massiveEditSelectedStudents.length === 0 ? (
-                        <div
-                          className="
-                            flex min-h-44 items-center justify-center
-                            rounded-2xl border border-dashed border-white/10
-                            bg-gray-950/40 px-6 text-center text-sm
-                            text-gray-400
-                          "
-                        >
+                        <div className="flex min-h-44 items-center justify-center rounded-2xl border border-dashed border-white/10 bg-gray-950/40 px-6 text-center text-sm text-gray-400">
                           No hay estudiantes seleccionados.
                         </div>
                       ) : (
                         massiveEditSelectedStudents.map((student) => (
                           <div
                             key={student.id}
-                            className="
-                              rounded-2xl border border-white/10 bg-gray-950/70
-                              p-4 transition
-                              hover:border-white/20
-                            "
+                            className="rounded-2xl border border-white/10 bg-gray-950/70 p-4 transition hover:border-white/20"
                           >
                             <div className="flex items-start gap-3">
-                              <div
-                                className="
-                                  flex size-11 shrink-0 items-center
-                                  justify-center rounded-2xl bg-blue-500/15
-                                  text-sm font-semibold text-blue-200
-                                "
-                              >
+                              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-blue-500/15 text-sm font-semibold text-blue-200">
                                 {student.name.trim().charAt(0).toUpperCase() ||
                                   'U'}
                               </div>
 
                               <div className="min-w-0 flex-1">
-                                <p
-                                  className="
-                                    truncate text-sm font-semibold text-white
-                                  "
-                                >
+                                <p className="truncate text-sm font-semibold text-white">
                                   {student.name}
                                 </p>
                                 <p className="truncate text-xs text-gray-400">
                                   {student.email}
                                 </p>
 
-                                <div
-                                  className="
-                                    mt-3 grid gap-2 text-[11px]
-                                    sm:grid-cols-2
-                                  "
-                                >
-                                  <div
-                                    className="
-                                      rounded-xl border border-white/10
-                                      bg-white/5 px-3 py-2 text-gray-300
-                                    "
-                                  >
-                                    <span
-                                      className="
-                                        block text-[10px] tracking-[0.16em]
-                                        text-gray-500 uppercase
-                                      "
-                                    >
+                                <div className="mt-3 grid gap-2 text-[11px] sm:grid-cols-2">
+                                  <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-gray-300">
+                                    <span className="block text-[10px] tracking-[0.16em] text-gray-500 uppercase">
                                       Programa
                                     </span>
-                                    <span
-                                      className="
-                                        mt-1 block truncate text-xs text-white
-                                      "
-                                    >
+                                    <span className="mt-1 block truncate text-xs text-white">
                                       {student.programTitle ?? 'Sin programa'}
                                     </span>
                                   </div>
 
-                                  <div
-                                    className="
-                                      rounded-xl border border-white/10
-                                      bg-white/5 px-3 py-2 text-gray-300
-                                    "
-                                  >
-                                    <span
-                                      className="
-                                        block text-[10px] tracking-[0.16em]
-                                        text-gray-500 uppercase
-                                      "
-                                    >
+                                  <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-gray-300">
+                                    <span className="block text-[10px] tracking-[0.16em] text-gray-500 uppercase">
                                       �ltimo curso
                                     </span>
-                                    <span
-                                      className="
-                                        mt-1 block truncate text-xs text-white
-                                      "
-                                    >
+                                    <span className="mt-1 block truncate text-xs text-white">
                                       {student.courseTitle ?? 'Sin curso'}
                                     </span>
                                   </div>
@@ -6488,22 +5891,11 @@ export default function EnrolledUsersPage() {
                     </div>
                   </section>
 
-                  <section
-                    className="
-                      overflow-hidden rounded-3xl border border-white/10
-                      bg-white/[0.03]
-                    "
-                  >
+                  <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
                     <div className="border-b border-white/10 px-5 py-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span
-                            className="
-                              inline-flex rounded-full border border-white/10
-                              bg-white/5 px-2.5 py-1 text-[11px] font-medium
-                              tracking-[0.16em] text-gray-300 uppercase
-                            "
-                          >
+                          <span className="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium tracking-[0.16em] text-gray-300 uppercase">
                             Paso 2
                           </span>
                           <h3 className="mt-3 text-base font-semibold text-white">
@@ -6511,34 +5903,17 @@ export default function EnrolledUsersPage() {
                           </h3>
                         </div>
 
-                        <span
-                          className="
-                            rounded-full border border-blue-500/20
-                            bg-blue-500/10 px-3 py-1 text-xs font-medium
-                            text-blue-200
-                          "
-                        >
+                        <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-200">
                           {massiveEditSelectedColumns.length} activos
                         </span>
                       </div>
 
                       <div className="relative mt-4">
-                        <Search
-                          className="
-                            pointer-events-none absolute top-1/2 left-4 size-4
-                            -translate-y-1/2 text-gray-500
-                          "
-                        />
+                        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-gray-500" />
                         <input
                           type="text"
                           placeholder="Buscar campo por nombre..."
-                          className="
-                            w-full rounded-2xl border border-gray-700
-                            bg-gray-950/80 py-3 pr-4 pl-11 text-sm text-white
-                            placeholder:text-gray-500
-                            focus:border-blue-500 focus:ring-2
-                            focus:ring-blue-500/40 focus:outline-none
-                          "
+                          className="w-full rounded-2xl border border-gray-700 bg-gray-950/80 py-3 pr-4 pl-11 text-sm text-white placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 focus:outline-none"
                           value={searchFieldTerm}
                           onChange={(e) => setSearchFieldTerm(e.target.value)}
                         />
@@ -6559,13 +5934,7 @@ export default function EnrolledUsersPage() {
                               onClick={() =>
                                 handleMassiveFieldToggle(column.id)
                               }
-                              className="
-                                inline-flex items-center gap-2 rounded-full
-                                border border-blue-500/20 bg-blue-500/10 px-3
-                                py-1.5 text-xs font-medium text-blue-100
-                                transition
-                                hover:bg-blue-500/20
-                              "
+                              className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/20"
                             >
                               <span>{column.label}</span>
                               <X className="size-3.5" />
@@ -6575,21 +5944,9 @@ export default function EnrolledUsersPage() {
                       )}
                     </div>
 
-                    <div
-                      className="
-                        modern-scrollbar space-y-3 p-5
-                        xl:max-h-[52vh] xl:overflow-y-auto xl:pr-3
-                      "
-                    >
+                    <div className="modern-scrollbar space-y-3 p-5 xl:max-h-[52vh] xl:overflow-y-auto xl:pr-3">
                       {filteredColumns.length === 0 ? (
-                        <div
-                          className="
-                            flex min-h-44 items-center justify-center
-                            rounded-2xl border border-dashed border-white/10
-                            bg-gray-950/40 px-6 text-center text-sm
-                            text-gray-400
-                          "
-                        >
+                        <div className="flex min-h-44 items-center justify-center rounded-2xl border border-dashed border-white/10 bg-gray-950/40 px-6 text-center text-sm text-gray-400">
                           No se encontraron campos con ese termino.
                         </div>
                       ) : (
@@ -6607,51 +5964,21 @@ export default function EnrolledUsersPage() {
                               }
                               className={
                                 isSelected
-                                  ? `
-                                    w-full rounded-2xl border border-blue-500/40
-                                    bg-blue-500/12 p-4 text-left shadow-lg
-                                    shadow-blue-500/10 transition
-                                  `
-                                  : `
-                                    w-full rounded-2xl border border-white/10
-                                    bg-gray-950/50 p-4 text-left transition
-                                    hover:border-white/20 hover:bg-white/[0.04]
-                                  `
+                                  ? `w-full rounded-2xl border border-blue-500/40 bg-blue-500/12 p-4 text-left shadow-lg shadow-blue-500/10 transition`
+                                  : `w-full rounded-2xl border border-white/10 bg-gray-950/50 p-4 text-left transition hover:border-white/20 hover:bg-white/[0.04]`
                               }
                             >
-                              <div
-                                className="
-                                  flex items-start justify-between gap-3
-                                "
-                              >
+                              <div className="flex items-start justify-between gap-3">
                                 <div>
-                                  <div
-                                    className="
-                                      flex flex-wrap items-center gap-2
-                                    "
-                                  >
-                                    <span
-                                      className="
-                                        text-sm font-semibold text-white
-                                      "
-                                    >
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-sm font-semibold text-white">
                                       {column.label}
                                     </span>
-                                    <span
-                                      className="
-                                        rounded-full border border-white/10
-                                        bg-white/5 px-2 py-0.5 text-[11px]
-                                        text-gray-300
-                                      "
-                                    >
+                                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-gray-300">
                                       {getMassiveFieldTypeLabel(column.type)}
                                     </span>
                                   </div>
-                                  <p
-                                    className="
-                                      mt-2 text-xs leading-5 text-gray-400
-                                    "
-                                  >
+                                  <p className="mt-2 text-xs leading-5 text-gray-400">
                                     {getMassiveFieldHelpText(column)}
                                   </p>
                                 </div>
@@ -6659,16 +5986,8 @@ export default function EnrolledUsersPage() {
                                 <span
                                   className={
                                     isSelected
-                                      ? `
-                                        inline-flex size-8 items-center
-                                        justify-center rounded-full bg-blue-500
-                                        text-white
-                                      `
-                                      : `
-                                        inline-flex size-8 items-center
-                                        justify-center rounded-full border
-                                        border-white/10 bg-white/5 text-gray-500
-                                      `
+                                      ? `inline-flex size-8 items-center justify-center rounded-full bg-blue-500 text-white`
+                                      : `inline-flex size-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-500`
                                   }
                                 >
                                   <Check className="size-4" />
@@ -6681,22 +6000,11 @@ export default function EnrolledUsersPage() {
                     </div>
                   </section>
 
-                  <section
-                    className="
-                      overflow-hidden rounded-3xl border border-white/10
-                      bg-white/[0.03]
-                    "
-                  >
+                  <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
                     <div className="border-b border-white/10 px-5 py-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span
-                            className="
-                              inline-flex rounded-full border border-white/10
-                              bg-white/5 px-2.5 py-1 text-[11px] font-medium
-                              tracking-[0.16em] text-gray-300 uppercase
-                            "
-                          >
+                          <span className="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium tracking-[0.16em] text-gray-300 uppercase">
                             Paso 3
                           </span>
                           <h3 className="mt-3 text-base font-semibold text-white">
@@ -6704,43 +6012,21 @@ export default function EnrolledUsersPage() {
                           </h3>
                         </div>
 
-                        <span
-                          className="
-                            rounded-full border border-white/10 bg-white/5 px-3
-                            py-1 text-xs font-medium text-gray-200
-                          "
-                        >
+                        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-gray-200">
                           {massiveConfiguredFieldsCount}/
                           {massiveEditSelectedColumns.length}
                         </span>
                       </div>
                     </div>
 
-                    <div
-                      className="
-                        modern-scrollbar space-y-4 p-5
-                        xl:max-h-[52vh] xl:overflow-y-auto xl:pr-3
-                      "
-                    >
+                    <div className="modern-scrollbar space-y-4 p-5 xl:max-h-[52vh] xl:overflow-y-auto xl:pr-3">
                       {massiveEditSelectedColumns.length === 0 ? (
-                        <div
-                          className="
-                            flex min-h-52 items-center justify-center
-                            rounded-2xl border border-dashed border-white/10
-                            bg-gray-950/40 px-6 text-center text-sm
-                            text-gray-400
-                          "
-                        >
+                        <div className="flex min-h-52 items-center justify-center rounded-2xl border border-dashed border-white/10 bg-gray-950/40 px-6 text-center text-sm text-gray-400">
                           Selecciona uno o m�s campos en el panel central para
                           habilitar sus controles de edici�n.
                         </div>
                       ) : (
-                        <div
-                          className="
-                            grid gap-4
-                            md:grid-cols-2
-                          "
-                        >
+                        <div className="grid gap-4 md:grid-cols-2">
                           {massiveEditSelectedColumns.map((column) => {
                             const shouldSpanFull =
                               column.type === 'select' ||
@@ -6754,50 +6040,21 @@ export default function EnrolledUsersPage() {
                                 key={column.id}
                                 className={
                                   shouldSpanFull
-                                    ? `
-                                      rounded-2xl border border-white/10
-                                      bg-gray-950/70 p-4 shadow-inner
-                                      md:col-span-2
-                                    `
-                                    : `
-                                      rounded-2xl border border-white/10
-                                      bg-gray-950/70 p-4 shadow-inner
-                                    `
+                                    ? `rounded-2xl border border-white/10 bg-gray-950/70 p-4 shadow-inner md:col-span-2`
+                                    : `rounded-2xl border border-white/10 bg-gray-950/70 p-4 shadow-inner`
                                 }
                               >
-                                <div
-                                  className="
-                                    mb-4 flex items-start justify-between gap-3
-                                  "
-                                >
+                                <div className="mb-4 flex items-start justify-between gap-3">
                                   <div>
-                                    <div
-                                      className="
-                                        flex flex-wrap items-center gap-2
-                                      "
-                                    >
-                                      <label
-                                        className="
-                                          text-sm font-semibold text-white
-                                        "
-                                      >
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <label className="text-sm font-semibold text-white">
                                         {column.label}
                                       </label>
-                                      <span
-                                        className="
-                                          rounded-full border border-white/10
-                                          bg-white/5 px-2.5 py-1 text-[11px]
-                                          text-gray-300
-                                        "
-                                      >
+                                      <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-gray-300">
                                         {getMassiveFieldTypeLabel(column.type)}
                                       </span>
                                     </div>
-                                    <p
-                                      className="
-                                        mt-2 text-xs leading-5 text-gray-400
-                                      "
-                                    >
+                                    <p className="mt-2 text-xs leading-5 text-gray-400">
                                       {getMassiveFieldHelpText(column)}
                                     </p>
                                   </div>
@@ -6805,17 +6062,8 @@ export default function EnrolledUsersPage() {
                                   <span
                                     className={
                                       currentValue
-                                        ? `
-                                          rounded-full border
-                                          border-emerald-500/20
-                                          bg-emerald-500/10 px-2.5 py-1
-                                          text-[11px] text-emerald-200
-                                        `
-                                        : `
-                                          rounded-full border border-white/10
-                                          bg-white/5 px-2.5 py-1 text-[11px]
-                                          text-gray-400
-                                        `
+                                        ? `rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-200`
+                                        : `rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-gray-400`
                                     }
                                   >
                                     {currentValue ? 'Configurado' : 'Pendiente'}
@@ -6833,62 +6081,25 @@ export default function EnrolledUsersPage() {
                 </div>
               </div>
 
-              <div
-                className="
-                  shrink-0 border-t border-white/10 bg-gray-950/80 px-5 py-4
-                  sm:px-8
-                "
-              >
-                <div
-                  className="
-                    flex flex-col gap-4
-                    lg:flex-row lg:items-center lg:justify-between
-                  "
-                >
-                  <div
-                    className="
-                      flex flex-wrap items-center gap-2 text-sm text-gray-300
-                    "
-                  >
-                    <span
-                      className="
-                        rounded-full border border-white/10 bg-white/5 px-3 py-1
-                      "
-                    >
+              <div className="shrink-0 border-t border-white/10 bg-gray-950/80 px-5 py-4 sm:px-8">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-gray-300">
+                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
                       {selectedStudents.length} estudiantes
                     </span>
-                    <span
-                      className="
-                        rounded-full border border-white/10 bg-white/5 px-3 py-1
-                      "
-                    >
+                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
                       {selectedMassiveFields.length} campos
                     </span>
-                    <span
-                      className="
-                        rounded-full border border-white/10 bg-white/5 px-3 py-1
-                      "
-                    >
+                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
                       {massiveConfiguredFieldsCount} configurados
                     </span>
                   </div>
 
-                  <div
-                    className="
-                      flex flex-col-reverse gap-3
-                      sm:flex-row sm:items-center
-                    "
-                  >
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
                     <button
                       type="button"
                       onClick={() => setShowMassiveEditModal(false)}
-                      className="
-                        w-full rounded-2xl border border-white/10 bg-white/5
-                        px-5 py-3 text-sm font-medium text-gray-200 transition
-                        hover:bg-white/10
-                        focus:ring-2 focus:ring-gray-400/40 focus:outline-none
-                        sm:w-auto
-                      "
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-gray-200 transition hover:bg-white/10 focus:ring-2 focus:ring-gray-400/40 focus:outline-none sm:w-auto"
                     >
                       Cancelar
                     </button>
@@ -6896,15 +6107,7 @@ export default function EnrolledUsersPage() {
                       type="button"
                       onClick={handleMassiveEditSave}
                       disabled={isSavingMassiveEdit}
-                      className="
-                        hover:bg-primary-700
-                        focus:ring-primary-400
-                        w-full rounded-2xl bg-primary px-5 py-3 text-sm
-                        font-semibold text-white transition
-                        focus:ring-2 focus:outline-none
-                        disabled:cursor-not-allowed disabled:opacity-70
-                        sm:w-auto
-                      "
+                      className="hover:bg-primary-700 focus:ring-primary-400 w-full rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white transition focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                     >
                       <span className="flex items-center justify-center gap-2">
                         {isSavingMassiveEdit && (
@@ -6925,14 +6128,7 @@ export default function EnrolledUsersPage() {
           <div className="showCarteraModal cartera-embed-visible fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
             <div className="flex h-[95vh] w-full flex-col overflow-hidden rounded-t-3xl bg-gray-100 text-gray-900 shadow-2xl ring-1 ring-black/5 sm:h-auto sm:max-h-[90vh] sm:max-w-[min(100vw-1rem,72rem)] sm:rounded-2xl dark:bg-gray-900 dark:text-gray-100 dark:ring-white/10">
               {/* CABECERA (degradado Artiefy) */}
-              <div
-                className="
-                  relative z-10 flex shrink-0 items-center justify-between gap-3
-                  bg-gradient-to-r from-[#01142B] via-[#06294a] to-[#0e7490]
-                  px-4 py-3 text-white shadow-md
-                  sm:px-6
-                "
-              >
+              <div className="relative z-10 flex shrink-0 items-center justify-between gap-3 bg-gradient-to-r from-[#01142B] via-[#06294a] to-[#0e7490] px-4 py-3 text-white shadow-md sm:px-6">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <Image
                     src="/artiefy-logo.png"
@@ -6999,12 +6195,7 @@ export default function EnrolledUsersPage() {
                         </span>
                       </div>
                     </div>
-                    <dl
-                      className="
-                    grid grid-cols-2 gap-1.5 text-xs
-                    sm:grid-cols-4
-                  "
-                    >
+                    <dl className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-4">
                       {[
                         {
                           label: 'Documento',
@@ -7043,13 +6234,7 @@ export default function EnrolledUsersPage() {
                           key={label}
                           className={`min-w-0 rounded-md px-2.5 py-1.5 ${color} ${ancho ? 'col-span-2' : ''}`}
                         >
-                          <dt
-                            className="
-                          text-[10px] font-medium tracking-wide text-gray-500
-                          uppercase
-                          dark:text-gray-400
-                        "
-                          >
+                          <dt className="text-[10px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
                             {label}
                             {label === 'Programa' &&
                               opcionesProgramaCartera.length > 1 && (
@@ -7060,10 +6245,7 @@ export default function EnrolledUsersPage() {
                               )}
                           </dt>
                           <dd
-                            className="
-                          truncate font-medium text-gray-900
-                          dark:text-gray-100
-                        "
+                            className="truncate font-medium text-gray-900 dark:text-gray-100"
                             title={valor ?? undefined}
                           >
                             {label === 'Programa' &&
@@ -7117,18 +6299,8 @@ export default function EnrolledUsersPage() {
                 )}
 
                 {/* TABLA DE PAGOS */}
-                <div
-                  className="
-                  space-y-4 p-3
-                  sm:p-6
-                "
-                >
-                  <div
-                    className="
-                    flex flex-col gap-3
-                    sm:flex-row sm:items-center sm:justify-between
-                  "
-                  >
+                <div className="space-y-4 p-3 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h4 className="text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">
                       Detalle de pagos
                     </h4>
@@ -7338,12 +6510,7 @@ export default function EnrolledUsersPage() {
 
                               {/* VALOR */}
                               <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
-                                <div
-                                  className="
-                                  flex flex-col items-end gap-1
-                                  sm:flex-row sm:items-center sm:justify-end
-                                "
-                                >
+                                <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:justify-end">
                                   <input
                                     type="text"
                                     inputMode="numeric"
@@ -7364,14 +6531,11 @@ export default function EnrolledUsersPage() {
                               <td className="border-b border-gray-100 px-1.5 py-2 text-center align-middle dark:border-gray-700/60">
                                 <div className="flex flex-col items-center gap-1">
                                   <span
-                                    className={`
-                                    rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap
-                                    ${
+                                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
                                       editablePagos[idx]?.receiptVerified
                                         ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                                         : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300'
-                                    }
-                                  `}
+                                    } `}
                                     title="Estado de verificación del comprobante"
                                   >
                                     {editablePagos[idx]?.receiptVerified
@@ -7555,25 +6719,11 @@ export default function EnrolledUsersPage() {
 
                                   {/* Badge de verificación (compacto) */}
                                   <span
-                                    className={`
-                                    hidden items-center
-                                    gap-1 rounded-full px-2
-                                    py-0.5 text-[10px] font-semibold 2xl:inline-flex
-                                    ${
+                                    className={`hidden items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold 2xl:inline-flex ${
                                       editablePagos[idx]?.receiptVerified
-                                        ? `
-                                          bg-green-100 text-green-700 ring-1
-                                          ring-green-600/20
-                                          dark:bg-green-900/40
-                                          dark:text-green-300
-                                        `
-                                        : `
-                                          bg-gray-100 text-gray-700 ring-1
-                                          ring-gray-600/20
-                                          dark:bg-gray-800 dark:text-gray-300
-                                        `
-                                    }
-                                  `}
+                                        ? `bg-green-100 text-green-700 ring-1 ring-green-600/20 dark:bg-green-900/40 dark:text-green-300`
+                                        : `bg-gray-100 text-gray-700 ring-1 ring-gray-600/20 dark:bg-gray-800 dark:text-gray-300`
+                                    } `}
                                     title="Estado de verificación del comprobante"
                                   >
                                     <svg
@@ -7674,12 +6824,7 @@ export default function EnrolledUsersPage() {
                         <tr>
                           <td colSpan={5} className="p-3">
                             <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60">
-                              <span
-                                className="
-                                font-semibold text-gray-700
-                                dark:text-gray-200
-                              "
-                              >
+                              <span className="font-semibold text-gray-700 dark:text-gray-200">
                                 PLAN / VALOR PROGRAMA
                               </span>
                               <input
@@ -7894,12 +7039,7 @@ export default function EnrolledUsersPage() {
 
                                   {/* VALOR + acciones */}
                                   <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
-                                    <div
-                                      className="
-                                      flex flex-col items-end gap-1
-                                      sm:flex-row sm:items-center sm:justify-end
-                                    "
-                                    >
+                                    <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:justify-end">
                                       <input
                                         type="text"
                                         inputMode="numeric"
@@ -7916,12 +7056,7 @@ export default function EnrolledUsersPage() {
                                     </div>
                                   </td>
                                   <td className="border-b border-gray-100 px-1.5 py-2 text-right align-middle tabular-nums dark:border-gray-700/60">
-                                    <div
-                                      className="
-                                      flex flex-col items-end gap-1
-                                      sm:flex-row sm:items-center sm:justify-end
-                                    "
-                                    >
+                                    <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:justify-end">
                                       <div className="flex items-center gap-1">
                                         <button
                                           type="button"
@@ -8127,10 +7262,7 @@ export default function EnrolledUsersPage() {
                   {/* Contenido específico para impresión - agregarlo después del botón imprimir */}
                   <div
                     id="printable-invoice"
-                    className="
-                    pointer-events-none hidden
-                    print:block
-                  "
+                    className="pointer-events-none hidden print:block"
                     style={{
                       backgroundColor: 'white',
                       padding: '40px 48px',
@@ -8264,9 +7396,7 @@ export default function EnrolledUsersPage() {
 
                     {/* Tabla de pagos solo con información, sin inputs */}
                     <table
-                      className="
-                      mb-6 w-full border-collapse border border-black text-sm
-                    "
+                      className="mb-6 w-full border-collapse border border-black text-sm"
                       style={{
                         pageBreakAfter: 'always',
                         marginBottom: '0',
@@ -8567,12 +7697,7 @@ export default function EnrolledUsersPage() {
                     </div>
 
                     {/* Pie de página opcional */}
-                    <div
-                      className="
-                      mt-8 border-t border-black pt-4 text-center text-xs
-                      text-black
-                    "
-                    >
+                    <div className="mt-8 border-t border-black pt-4 text-center text-xs text-black">
                       <p>
                         Este documento es un comprobante de los pagos
                         registrados
@@ -8588,13 +7713,7 @@ export default function EnrolledUsersPage() {
               <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-gray-200 bg-white/95 p-3 backdrop-blur sm:flex sm:justify-end sm:gap-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800/95">
                 <button
                   onClick={handlePrint}
-                  className="
-                    w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50
-                    active:scale-95
-                    sm:w-auto
-                    dark:bg-gray-700 dark:text-white
-                    dark:hover:bg-gray-600
-                  "
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 active:scale-95 sm:w-auto dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                 >
                   🖨️ PDF
                 </button>
@@ -8833,30 +7952,14 @@ export default function EnrolledUsersPage() {
                       document.getElementById('__h2c_override')?.remove();
                     }
                   }}
-                  className="
-                    w-full rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold
-                    text-white transition
-                    hover:bg-blue-700
-                    active:scale-95
-                    sm:w-auto
-                    dark:bg-blue-500
-                    dark:hover:bg-blue-600
-                  "
+                  className="w-full rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-95 sm:w-auto dark:bg-blue-500 dark:hover:bg-blue-600"
                 >
                   📤 Compartir
                 </button>
 
                 <button
                   onClick={() => setShowCarteraModal(false)}
-                  className="
-                    w-full rounded-xl bg-gray-900 px-3 py-2.5 text-sm font-semibold
-                    text-white transition
-                    hover:bg-black
-                    active:scale-95
-                    sm:w-auto
-                    dark:bg-gray-600
-                    dark:hover:bg-gray-700
-                  "
+                  className="w-full rounded-xl bg-gray-900 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-black active:scale-95 sm:w-auto dark:bg-gray-600 dark:hover:bg-gray-700"
                 >
                   Cerrar
                 </button>
@@ -8868,10 +7971,7 @@ export default function EnrolledUsersPage() {
         {/* ✅ MODAL: Drag & Drop para comprobantes */}
         {showReceiptUploadModal && (
           <div
-            className="
-              cartera-embed-visible fixed inset-0 z-50 flex items-center
-              justify-center bg-black/80 p-4
-            "
+            className="cartera-embed-visible fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -8885,29 +7985,13 @@ export default function EnrolledUsersPage() {
               e.stopPropagation();
             }}
           >
-            <div
-              className="
-                w-full max-w-md animate-fade-in rounded-xl bg-white p-8
-                shadow-2xl
-                dark:bg-gray-800
-              "
-            >
+            <div className="w-full max-w-md animate-fade-in rounded-xl bg-white p-8 shadow-2xl dark:bg-gray-800">
               {/* Header */}
               <div className="mb-6">
-                <h2
-                  className="
-                    text-2xl font-bold text-gray-900
-                    dark:text-white
-                  "
-                >
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                   📋 Subir Comprobante
                 </h2>
-                <p
-                  className="
-                    mt-1 text-sm text-gray-600
-                    dark:text-gray-400
-                  "
-                >
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                   Carga un PDF o imagen del comprobante de pago
                 </p>
               </div>
@@ -8915,18 +7999,8 @@ export default function EnrolledUsersPage() {
               {/* Información de la cuota */}
               {pendingRowForReceipt !== null &&
                 editablePagos[pendingRowForReceipt] && (
-                  <div
-                    className="
-                      mb-6 rounded-lg border-2 border-amber-200 bg-amber-50 p-4
-                      dark:border-amber-700 dark:bg-amber-900/30
-                    "
-                  >
-                    <h3
-                      className="
-                        mb-3 font-semibold text-amber-900
-                        dark:text-amber-100
-                      "
-                    >
+                  <div className="mb-6 rounded-lg border-2 border-amber-200 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-900/30">
+                    <h3 className="mb-3 font-semibold text-amber-900 dark:text-amber-100">
                       📍 Información{' '}
                       {pendingRowForReceipt >= 12
                         ? 'del Concepto'
@@ -8934,38 +8008,18 @@ export default function EnrolledUsersPage() {
                     </h3>
                     <div className="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <p
-                          className="
-                            text-xs font-medium text-amber-700
-                            dark:text-amber-300
-                          "
-                        >
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                           {pendingRowForReceipt >= 12 ? 'Número' : 'Cuota #'}
                         </p>
-                        <p
-                          className="
-                            mt-1 font-semibold text-gray-900
-                            dark:text-white
-                          "
-                        >
+                        <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                           {pendingRowForReceipt + 1}
                         </p>
                       </div>
                       <div>
-                        <p
-                          className="
-                            text-xs font-medium text-amber-700
-                            dark:text-amber-300
-                          "
-                        >
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                           {pendingRowForReceipt >= 12 ? 'Producto' : 'Concepto'}
                         </p>
-                        <p
-                          className="
-                            mt-1 font-semibold text-gray-900
-                            dark:text-white
-                          "
-                        >
+                        <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                           {pendingRowForReceipt === 12
                             ? 'PÓLIZA Y CARNET'
                             : pendingRowForReceipt === 13
@@ -8978,20 +8032,10 @@ export default function EnrolledUsersPage() {
                         </p>
                       </div>
                       <div>
-                        <p
-                          className="
-                            text-xs font-medium text-amber-700
-                            dark:text-amber-300
-                          "
-                        >
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                           Fecha
                         </p>
-                        <p
-                          className="
-                            mt-1 font-semibold text-gray-900
-                            dark:text-white
-                          "
-                        >
+                        <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                           {editablePagos[pendingRowForReceipt].fechaPrograma
                             ? new Date(
                                 editablePagos[pendingRowForReceipt]
@@ -9005,20 +8049,10 @@ export default function EnrolledUsersPage() {
                         </p>
                       </div>
                       <div>
-                        <p
-                          className="
-                            text-xs font-medium text-amber-700
-                            dark:text-amber-300
-                          "
-                        >
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                           Monto
                         </p>
-                        <p
-                          className="
-                            mt-1 font-semibold text-gray-900
-                            dark:text-white
-                          "
-                        >
+                        <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                           $
                           {Number(
                             editablePagos[pendingRowForReceipt].valor ?? 0
@@ -9030,20 +8064,10 @@ export default function EnrolledUsersPage() {
                       </div>
                       {editablePagos[pendingRowForReceipt].metodo && (
                         <div className="col-span-2">
-                          <p
-                            className="
-                              text-xs font-medium text-amber-700
-                              dark:text-amber-300
-                            "
-                          >
+                          <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                             Método de Pago
                           </p>
-                          <p
-                            className="
-                              mt-1 font-semibold text-gray-900
-                              dark:text-white
-                            "
-                          >
+                          <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                             {editablePagos[pendingRowForReceipt].metodo}
                           </p>
                         </div>
@@ -9054,30 +8078,15 @@ export default function EnrolledUsersPage() {
 
               {/* Mostrar archivo seleccionado */}
               {receiptUploadFile ? (
-                <div
-                  className="
-                    mb-6 rounded-lg bg-green-50 p-4
-                    dark:bg-green-900/30
-                  "
-                >
+                <div className="mb-6 rounded-lg bg-green-50 p-4 dark:bg-green-900/30">
                   <div className="flex items-start justify-between">
                     <div className="flex flex-1 items-start gap-3">
                       <div className="mt-1 text-2xl">✅</div>
                       <div className="flex-1">
-                        <p
-                          className="
-                            font-semibold break-all text-gray-900
-                            dark:text-white
-                          "
-                        >
+                        <p className="font-semibold break-all text-gray-900 dark:text-white">
                           {receiptUploadFile.name}
                         </p>
-                        <p
-                          className="
-                            mt-1 text-xs text-gray-600
-                            dark:text-gray-400
-                          "
-                        >
+                        <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
                           {(receiptUploadFile.size / 1024).toFixed(2)} KB
                         </p>
                       </div>
@@ -9086,13 +8095,7 @@ export default function EnrolledUsersPage() {
                   <button
                     type="button"
                     onClick={() => setReceiptUploadFile(null)}
-                    className="
-                      mt-3 w-full rounded bg-white px-3 py-2 text-xs
-                      font-semibold text-gray-700 transition
-                      hover:bg-gray-50
-                      dark:bg-gray-700 dark:text-white
-                      dark:hover:bg-gray-600
-                    "
+                    className="mt-3 w-full rounded bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                   >
                     🔄 Cambiar archivo
                   </button>
@@ -9129,51 +8132,24 @@ export default function EnrolledUsersPage() {
                     };
                     input.click();
                   }}
-                  className={`
-                    relative mb-6 cursor-pointer rounded-lg border-2
-                    border-dashed p-8 text-center transition-all
-                    ${
-                      receiptUploadDragOver
-                        ? `
-                          border-blue-500 bg-blue-50
-                          dark:border-blue-400 dark:bg-blue-900/30
-                        `
-                        : `
-                          border-gray-300 bg-gray-50
-                          hover:border-gray-400
-                          dark:border-gray-600 dark:bg-gray-900/50
-                          dark:hover:border-gray-500
-                        `
-                    }
-                  `}
+                  className={`relative mb-6 cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-all ${
+                    receiptUploadDragOver
+                      ? `border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/30`
+                      : `border-gray-300 bg-gray-50 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-900/50 dark:hover:border-gray-500`
+                  } `}
                 >
                   <div className="mb-3 text-5xl">📁</div>
-                  <p
-                    className="
-                      mb-2 text-base font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
+                  <p className="mb-2 text-base font-semibold text-gray-900 dark:text-white">
                     {receiptUploadDragOver
                       ? 'Suelta aquí'
                       : 'Arrastra o haz clic'}
                   </p>
-                  <p
-                    className="
-                      mb-3 text-sm text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
+                  <p className="mb-3 text-sm text-gray-600 dark:text-gray-400">
                     {receiptUploadDragOver
                       ? 'El archivo se cargará'
                       : 'Para seleccionar PDF o imagen'}
                   </p>
-                  <p
-                    className="
-                      text-xs text-gray-500
-                      dark:text-gray-500
-                    "
-                  >
+                  <p className="text-xs text-gray-500 dark:text-gray-500">
                     Máximo 10 MB • PDF, PNG, JPEG, JPG
                   </p>
                 </div>
@@ -9186,13 +8162,7 @@ export default function EnrolledUsersPage() {
                     setShowReceiptUploadModal(false);
                     setReceiptUploadFile(null);
                   }}
-                  className="
-                    flex-1 rounded-lg bg-gray-200 px-4 py-3 font-semibold
-                    text-gray-900 transition
-                    hover:bg-gray-300
-                    dark:bg-gray-700 dark:text-white
-                    dark:hover:bg-gray-600
-                  "
+                  className="flex-1 rounded-lg bg-gray-200 px-4 py-3 font-semibold text-gray-900 transition hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                 >
                   ✕ Cancelar
                 </button>
@@ -9247,13 +8217,7 @@ export default function EnrolledUsersPage() {
                     }
                   }}
                   disabled={!receiptUploadFile}
-                  className="
-                    flex-1 rounded-lg bg-green-600 px-4 py-3 font-semibold
-                    text-white transition
-                    hover:bg-green-700
-                    disabled:cursor-not-allowed disabled:bg-gray-400
-                    dark:disabled:bg-gray-600
-                  "
+                  className="flex-1 rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-400 dark:disabled:bg-gray-600"
                 >
                   {receiptUploadFile ? '✓ Enviar' : '⊙ Selecciona archivo'}
                 </button>
@@ -9265,10 +8229,7 @@ export default function EnrolledUsersPage() {
         {/* ✅ MODAL: Drag & Drop para comprobantes de CARTERA */}
         {showCarteraReceiptUploadModal && (
           <div
-            className="
-              cartera-embed-visible fixed inset-0 z-50 flex items-center
-              justify-center bg-black/80 p-4
-            "
+            className="cartera-embed-visible fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
             onDragOver={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -9282,59 +8243,28 @@ export default function EnrolledUsersPage() {
               e.stopPropagation();
             }}
           >
-            <div
-              className="
-                w-full max-w-md animate-fade-in rounded-xl bg-white p-8
-                shadow-2xl
-                dark:bg-gray-800
-              "
-            >
+            <div className="w-full max-w-md animate-fade-in rounded-xl bg-white p-8 shadow-2xl dark:bg-gray-800">
               {/* Header */}
               <div className="mb-6">
-                <h2
-                  className="
-                    text-2xl font-bold text-gray-900
-                    dark:text-white
-                  "
-                >
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                   💳 Comprobante Cartera
                 </h2>
-                <p
-                  className="
-                    mt-1 text-sm text-gray-600
-                    dark:text-gray-400
-                  "
-                >
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                   Sube el comprobante para marcar el estado como ACTIVO
                 </p>
               </div>
 
               {/* Mostrar archivo seleccionado */}
               {carteraReceipt ? (
-                <div
-                  className="
-                    mb-6 rounded-lg bg-green-50 p-4
-                    dark:bg-green-900/30
-                  "
-                >
+                <div className="mb-6 rounded-lg bg-green-50 p-4 dark:bg-green-900/30">
                   <div className="flex items-start justify-between">
                     <div className="flex flex-1 items-start gap-3">
                       <div className="mt-1 text-2xl">✅</div>
                       <div className="flex-1">
-                        <p
-                          className="
-                            font-semibold break-all text-gray-900
-                            dark:text-white
-                          "
-                        >
+                        <p className="font-semibold break-all text-gray-900 dark:text-white">
                           {carteraReceipt.name}
                         </p>
-                        <p
-                          className="
-                            mt-1 text-xs text-gray-600
-                            dark:text-gray-400
-                          "
-                        >
+                        <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
                           {(carteraReceipt.size / 1024).toFixed(2)} KB
                         </p>
                       </div>
@@ -9343,13 +8273,7 @@ export default function EnrolledUsersPage() {
                   <button
                     type="button"
                     onClick={() => setCarteraReceipt(null)}
-                    className="
-                      mt-3 w-full rounded bg-white px-3 py-2 text-xs
-                      font-semibold text-gray-700 transition
-                      hover:bg-gray-50
-                      dark:bg-gray-700 dark:text-white
-                      dark:hover:bg-gray-600
-                    "
+                    className="mt-3 w-full rounded bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                   >
                     🔄 Cambiar archivo
                   </button>
@@ -9386,51 +8310,24 @@ export default function EnrolledUsersPage() {
                     };
                     input.click();
                   }}
-                  className={`
-                    relative mb-6 cursor-pointer rounded-lg border-2
-                    border-dashed p-8 text-center transition-all
-                    ${
-                      carteraReceiptUploadDragOver
-                        ? `
-                          border-blue-500 bg-blue-50
-                          dark:border-blue-400 dark:bg-blue-900/30
-                        `
-                        : `
-                          border-gray-300 bg-gray-50
-                          hover:border-gray-400
-                          dark:border-gray-600 dark:bg-gray-900/50
-                          dark:hover:border-gray-500
-                        `
-                    }
-                  `}
+                  className={`relative mb-6 cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-all ${
+                    carteraReceiptUploadDragOver
+                      ? `border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/30`
+                      : `border-gray-300 bg-gray-50 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-900/50 dark:hover:border-gray-500`
+                  } `}
                 >
                   <div className="mb-3 text-5xl">📁</div>
-                  <p
-                    className="
-                      mb-2 text-base font-semibold text-gray-900
-                      dark:text-white
-                    "
-                  >
+                  <p className="mb-2 text-base font-semibold text-gray-900 dark:text-white">
                     {carteraReceiptUploadDragOver
                       ? 'Suelta aquí'
                       : 'Arrastra o haz clic'}
                   </p>
-                  <p
-                    className="
-                      mb-3 text-sm text-gray-600
-                      dark:text-gray-400
-                    "
-                  >
+                  <p className="mb-3 text-sm text-gray-600 dark:text-gray-400">
                     {carteraReceiptUploadDragOver
                       ? 'El archivo se cargará'
                       : 'Para seleccionar PDF o imagen'}
                   </p>
-                  <p
-                    className="
-                      text-xs text-gray-500
-                      dark:text-gray-500
-                    "
-                  >
+                  <p className="text-xs text-gray-500 dark:text-gray-500">
                     Máximo 10 MB • PDF, PNG, JPEG, JPG
                   </p>
                 </div>
@@ -9443,13 +8340,7 @@ export default function EnrolledUsersPage() {
                     setShowCarteraReceiptUploadModal(false);
                     setCarteraReceipt(null);
                   }}
-                  className="
-                    flex-1 rounded-lg bg-gray-200 px-4 py-3 font-semibold
-                    text-gray-900 transition
-                    hover:bg-gray-300
-                    dark:bg-gray-700 dark:text-white
-                    dark:hover:bg-gray-600
-                  "
+                  className="flex-1 rounded-lg bg-gray-200 px-4 py-3 font-semibold text-gray-900 transition hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                 >
                   ✕ Cancelar
                 </button>
@@ -9502,13 +8393,7 @@ export default function EnrolledUsersPage() {
                     }
                   }}
                   disabled={!carteraReceipt}
-                  className="
-                    flex-1 rounded-lg bg-green-600 px-4 py-3 font-semibold
-                    text-white transition
-                    hover:bg-green-700
-                    disabled:cursor-not-allowed disabled:bg-gray-400
-                    dark:disabled:bg-gray-600
-                  "
+                  className="flex-1 rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-400 dark:disabled:bg-gray-600"
                 >
                   {carteraReceipt ? '✓ Enviar' : '⊙ Selecciona archivo'}
                 </button>
@@ -9518,40 +8403,21 @@ export default function EnrolledUsersPage() {
         )}
 
         {showModal && (
-          <div
-            className="
-              fixed inset-0 z-50 flex items-center justify-center bg-black/70
-              p-4 backdrop-blur-sm
-            "
-          >
-            <div
-              className="
-                animate-fadeIn w-full max-w-md scale-100 rounded-lg bg-gray-800
-                p-6 shadow-xl transition-transform duration-300
-              "
-            >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+            <div className="animate-fadeIn w-full max-w-md scale-100 rounded-lg bg-gray-800 p-6 shadow-xl transition-transform duration-300">
               <h3 className="mb-4 text-center text-xl font-bold text-white">
                 Matricular {selectedStudents.length} estudiante
                 {selectedStudents.length !== 1 && 's'}
               </h3>
 
               {/* Lista de estudiantes seleccionados */}
-              <div
-                className="
-                  mb-4 max-h-40 overflow-y-auto rounded-md border
-                  border-gray-600 bg-gray-700 p-3 shadow-inner
-                "
-              >
+              <div className="mb-4 max-h-40 overflow-y-auto rounded-md border border-gray-600 bg-gray-700 p-3 shadow-inner">
                 {students
                   .filter((s) => selectedStudents.includes(s.id))
                   .map((s) => (
                     <div
                       key={s.id}
-                      className="
-                        mb-2 rounded bg-gray-900 p-2 text-sm text-gray-200
-                        shadow
-                        hover:bg-gray-700
-                      "
+                      className="mb-2 rounded bg-gray-900 p-2 text-sm text-gray-200 shadow hover:bg-gray-700"
                     >
                       {s.name}
                     </div>
@@ -9571,11 +8437,7 @@ export default function EnrolledUsersPage() {
                 <input
                   type="text"
                   placeholder="Buscar curso..."
-                  className="
-                    mb-3 w-full rounded border border-gray-600 bg-gray-700 p-2
-                    text-white placeholder-gray-400
-                    focus:border-blue-500 focus:ring-2 focus:ring-blue-500
-                  "
+                  className="mb-3 w-full rounded border border-gray-600 bg-gray-700 p-2 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   onChange={(e) => {
                     const term = normalizeFilterValue(e.target.value);
                     const filtered = availableCourses.filter((c) =>
@@ -9585,12 +8447,7 @@ export default function EnrolledUsersPage() {
                   }}
                 />
 
-                <div
-                  className="
-                    max-h-48 space-y-2 overflow-y-auto rounded border
-                    border-gray-600 bg-gray-700 p-2 shadow-inner
-                  "
-                >
+                <div className="max-h-48 space-y-2 overflow-y-auto rounded border border-gray-600 bg-gray-700 p-2 shadow-inner">
                   {(filteredCourseResults.length > 0
                     ? filteredCourseResults
                     : availableCourses
@@ -9608,10 +8465,7 @@ export default function EnrolledUsersPage() {
                               : [...prev, c.id]
                           )
                         }
-                        className={`
-                          flex cursor-pointer items-start justify-between
-                          rounded px-3 py-2 transition
-                          ${isSelected ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-600'}`}
+                        className={`flex cursor-pointer items-start justify-between rounded px-3 py-2 transition ${isSelected ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-600'}`}
                       >
                         <div className="flex-1">
                           <div>{c.title}</div>
@@ -9632,34 +8486,17 @@ export default function EnrolledUsersPage() {
               </div>
 
               {/* Acciones */}
-              <div
-                className="
-                  flex flex-col gap-3
-                  sm:flex-row sm:justify-end
-                "
-              >
+              <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                 <button
                   onClick={() => setShowModal(false)}
-                  className="
-                    w-full rounded bg-gray-600 px-4 py-2 text-white transition
-                    hover:bg-gray-500
-                    focus:ring-2 focus:ring-gray-400 focus:outline-none
-                    sm:w-auto
-                  "
+                  className="w-full rounded bg-gray-600 px-4 py-2 text-white transition hover:bg-gray-500 focus:ring-2 focus:ring-gray-400 focus:outline-none sm:w-auto"
                 >
                   Cancelar
                 </button>
                 <button
                   disabled={selectedCourses.length === 0}
                   onClick={handleEnroll}
-                  className={`
-                    w-full rounded bg-blue-600 px-4 py-2 font-semibold
-                    text-white transition
-                    hover:bg-blue-700
-                    focus:ring-2 focus:ring-blue-400 focus:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    sm:w-auto
-                  `}
+                  className={`w-full rounded bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto`}
                 >
                   Matricular
                 </button>
@@ -9681,12 +8518,7 @@ export default function EnrolledUsersPage() {
           />
 
           {/* Caja */}
-          <div
-            className="
-              relative mx-4 w-full max-w-md rounded-2xl border border-white/10
-              bg-neutral-900 p-5 shadow-2xl
-            "
-          >
+          <div className="relative mx-4 w-full max-w-md rounded-2xl border border-white/10 bg-neutral-900 p-5 shadow-2xl">
             <div className="mb-4">
               <h3 className="text-lg font-semibold">Seleccionar estudiantes</h3>
               <p className="mt-1 text-sm text-neutral-300">
@@ -9712,29 +8544,18 @@ export default function EnrolledUsersPage() {
             </div>
 
             {/* Botones */}
-            <div
-              className="
-                flex flex-col gap-2
-                sm:flex-row sm:justify-end
-              "
-            >
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setBulkSelectOpen(false)}
-                className="
-                  rounded-xl border border-white/15 px-4 py-2 text-sm
-                  hover:bg-white/5
-                "
+                className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={() => handleBulkSelect('visible')}
-                className="
-                  rounded-xl bg-neutral-800 px-4 py-2 text-sm
-                  hover:bg-neutral-700
-                "
+                className="rounded-xl bg-neutral-800 px-4 py-2 text-sm hover:bg-neutral-700"
                 title={`Seleccionar solo los visibles (${displayedStudents.length})`}
               >
                 Solo visibles ({displayedStudents.length})
@@ -9742,11 +8563,7 @@ export default function EnrolledUsersPage() {
               <button
                 type="button"
                 onClick={() => handleBulkSelect('all')}
-                className="
-                  rounded-xl bg-white px-4 py-2 text-sm font-semibold
-                  text-neutral-900
-                  hover:bg-white/90
-                "
+                className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-white/90"
                 title={`Seleccionar todos los filtrados (${sortedStudents.length})`}
               >
                 Todos los filtrados ({sortedStudents.length})
@@ -9758,44 +8575,16 @@ export default function EnrolledUsersPage() {
 
       {/* Modal Vista previa de comprobante */}
       {receiptPreview.open && receiptPreview.url && (
-        <div
-          className="
-            fixed inset-0 z-[100] flex items-center justify-center bg-black/70
-            p-4
-          "
-        >
-          <div
-            className="
-              relative grid max-h-[90vh] w-full max-w-4xl
-              grid-rows-[auto,1fr,auto] overflow-hidden rounded-xl bg-white
-              shadow-2xl
-              dark:bg-gray-900
-            "
-          >
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
+          <div className="relative grid max-h-[90vh] w-full max-w-4xl grid-rows-[auto,1fr,auto] overflow-hidden rounded-xl bg-white shadow-2xl dark:bg-gray-900">
             {/* Header */}
-            <div
-              className="
-                flex items-center justify-between gap-3 border-b border-gray-200
-                px-4 py-3
-                dark:border-gray-700
-              "
-            >
-              <h3
-                className="
-                  truncate text-sm font-semibold text-gray-900
-                  dark:text-gray-100
-                "
-              >
+            <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+              <h3 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
                 {receiptPreview.name ?? 'Comprobante'}
               </h3>
               <button
                 onClick={closeReceiptPreview}
-                className="
-                  inline-flex items-center rounded-md p-1.5 text-gray-500
-                  hover:bg-gray-100 hover:text-gray-800
-                  dark:text-gray-300
-                  dark:hover:bg-gray-800
-                "
+                className="inline-flex items-center rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"
                 aria-label="Cerrar"
                 title="Cerrar"
               >
@@ -9827,37 +8616,19 @@ export default function EnrolledUsersPage() {
             </div>
 
             {/* Footer */}
-            <div
-              className="
-                flex items-center justify-end gap-2 border-t border-gray-200
-                px-4 py-3
-                dark:border-gray-700
-              "
-            >
+            <div className="flex items-center justify-end gap-2 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
               <a
                 href={receiptPreview.url}
                 target="_blank"
                 rel="noreferrer"
-                className="
-                  inline-flex items-center gap-1 rounded-md border
-                  border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700
-                  hover:bg-gray-50
-                  dark:border-gray-600 dark:text-gray-200
-                  dark:hover:bg-gray-800
-                "
+                className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800"
               >
                 Abrir en pestaña
               </a>
               <a
                 href={receiptPreview.url}
                 download={receiptPreview.name ?? 'comprobante'}
-                className="
-                  inline-flex items-center gap-1 rounded-md bg-gray-900 px-3
-                  py-1.5 text-xs font-semibold text-white
-                  hover:bg-gray-800
-                  dark:bg-gray-100 dark:text-gray-900
-                  dark:hover:bg-white
-                "
+                className="inline-flex items-center gap-1 rounded-md bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
               >
                 Descargar
               </a>
@@ -9868,25 +8639,13 @@ export default function EnrolledUsersPage() {
 
       {/* Modal Preview de Plantilla de WhatsApp - IGUAL QUE SUPER-ADMIN */}
       {showTemplatePreview && waSelectedTemplate !== '__TEXT_ONLY__' && (
-        <div
-          className="
-            fixed inset-0 z-[9999] flex items-center justify-center bg-black/70
-            p-4 backdrop-blur-sm
-          "
-        >
-          <div
-            className="
-              w-full max-w-md rounded-lg bg-gray-900 p-6 text-white shadow-2xl
-            "
-          >
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg bg-gray-900 p-6 text-white shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-bold">Preview de Plantilla</h3>
               <button
                 onClick={() => setShowTemplatePreview(false)}
-                className="
-                  text-gray-400
-                  hover:text-white
-                "
+                className="text-gray-400 hover:text-white"
               >
                 <X size={24} />
               </button>
@@ -9898,12 +8657,7 @@ export default function EnrolledUsersPage() {
                 {/* Simulación de chat WhatsApp */}
                 <div className="overflow-hidden rounded-xl border border-gray-700">
                   <div className="flex items-center gap-3 bg-[#202C33] px-3 py-2">
-                    <div
-                      className="
-                        flex size-8 items-center justify-center rounded-full
-                        bg-[#00a884]/30 text-xs text-[#00a884]
-                      "
-                    >
+                    <div className="flex size-8 items-center justify-center rounded-full bg-[#00a884]/30 text-xs text-[#00a884]">
                       WA
                     </div>
                     <div className="flex-1">
@@ -9917,22 +8671,14 @@ export default function EnrolledUsersPage() {
 
                   <div className="bg-[#0B141A] p-3">
                     <div
-                      className="
-                        ml-auto max-w-[85%] rounded-lg bg-[#005C4B] px-3 py-2
-                        text-[14px] text-white shadow
-                      "
+                      className="ml-auto max-w-[85%] rounded-lg bg-[#005C4B] px-3 py-2 text-[14px] text-white shadow"
                       style={{ borderTopRightRadius: 4 }}
                     >
                       <div className="break-words whitespace-pre-wrap">
                         {selectedWaTemplate.body}
                       </div>
 
-                      <div
-                        className="
-                          mt-1 flex items-center justify-end gap-1 text-[11px]
-                          text-gray-200/80
-                        "
-                      >
+                      <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-gray-200/80">
                         <span>
                           {new Date().toLocaleTimeString([], {
                             hour: '2-digit',
@@ -9991,11 +8737,7 @@ export default function EnrolledUsersPage() {
 
                 <button
                   onClick={() => setShowTemplatePreview(false)}
-                  className="
-                    w-full rounded bg-blue-600 px-4 py-2 font-semibold
-                    transition
-                    hover:bg-blue-700
-                  "
+                  className="w-full rounded bg-blue-600 px-4 py-2 font-semibold transition hover:bg-blue-700"
                 >
                   Cerrar
                 </button>

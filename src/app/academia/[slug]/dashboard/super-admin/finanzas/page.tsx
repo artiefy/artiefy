@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { HistorialTransaccionesAcademia } from '~/components/academy/HistorialTransaccionesAcademia';
-
 import { PanelDeRol } from '../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/finanzas — la misma pantalla que

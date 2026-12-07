@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-
 import { toast } from 'sonner';
-
 import { normalizeSearch } from '~/lib/utils';
 
 type ItemKind = 'course' | 'guidedProject';
@@ -144,11 +142,7 @@ export default function TopFeaturedCourses() {
         <button
           onClick={() => setPage(currentPage - 1)}
           disabled={currentPage === 1}
-          className="
-            rounded border border-cyan-400 bg-[#0b2239] px-3 py-1 text-white
-            hover:bg-cyan-700
-            disabled:opacity-30
-          "
+          className="rounded border border-cyan-400 bg-[#0b2239] px-3 py-1 text-white hover:bg-cyan-700 disabled:opacity-30"
         >
           ⬅
         </button>
@@ -158,17 +152,11 @@ export default function TopFeaturedCourses() {
             <button
               key={idx}
               onClick={() => setPage(btn)}
-              className={`
-                rounded px-3 py-1
-                ${
-                  btn === currentPage
-                    ? 'bg-cyan-400 font-bold text-black'
-                    : `
-                    bg-[#0b2239] text-white
-                    hover:bg-cyan-600
-                  `
-                }
-              `}
+              className={`rounded px-3 py-1 ${
+                btn === currentPage
+                  ? 'bg-cyan-400 font-bold text-black'
+                  : `bg-[#0b2239] text-white hover:bg-cyan-600`
+              } `}
             >
               {btn}
             </button>
@@ -182,11 +170,7 @@ export default function TopFeaturedCourses() {
         <button
           onClick={() => setPage(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="
-            rounded border border-cyan-400 bg-[#0b2239] px-3 py-1 text-white
-            hover:bg-cyan-700
-            disabled:opacity-30
-          "
+          className="rounded border border-cyan-400 bg-[#0b2239] px-3 py-1 text-white hover:bg-cyan-700 disabled:opacity-30"
         >
           ➡
         </button>
@@ -196,18 +180,12 @@ export default function TopFeaturedCourses() {
             type="number"
             value={jumpTo}
             onChange={(e) => setJumpTo(e.target.value)}
-            className="
-              w-16 rounded bg-[#0b2239] px-2 py-1 text-white
-              focus:outline-none
-            "
+            className="w-16 rounded bg-[#0b2239] px-2 py-1 text-white focus:outline-none"
             placeholder="#"
           />
           <button
             onClick={handleJump}
-            className="
-              rounded bg-cyan-600 px-2 py-1 text-sm font-medium text-black
-              hover:bg-cyan-400
-            "
+            className="rounded bg-cyan-600 px-2 py-1 text-sm font-medium text-black hover:bg-cyan-400"
           >
             Ir
           </button>
@@ -231,11 +209,7 @@ export default function TopFeaturedCourses() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="
-            w-full max-w-md rounded border border-cyan-700 bg-[#0b2239] px-4
-            py-2 text-white placeholder-gray-400
-            focus:outline-none
-          "
+          className="w-full max-w-md rounded border border-cyan-700 bg-[#0b2239] px-4 py-2 text-white placeholder-gray-400 focus:outline-none"
         />
 
         <div className="flex flex-wrap gap-2">
@@ -246,18 +220,11 @@ export default function TopFeaturedCourses() {
                 setTypeFilter(filter.value);
                 setPage(1);
               }}
-              className={`
-                rounded-full border px-4 py-1.5 text-sm font-medium
-                transition-colors
-                ${
-                  typeFilter === filter.value
-                    ? 'border-cyan-400 bg-cyan-400 text-black'
-                    : `
-                      border-cyan-700 bg-[#0b2239] text-white
-                      hover:border-cyan-400
-                    `
-                }
-              `}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                typeFilter === filter.value
+                  ? 'border-cyan-400 bg-cyan-400 text-black'
+                  : `border-cyan-700 bg-[#0b2239] text-white hover:border-cyan-400`
+              } `}
             >
               {filter.label}
             </button>
@@ -270,35 +237,20 @@ export default function TopFeaturedCourses() {
           No hay cursos ni proyectos disponibles.
         </p>
       ) : (
-        <div
-          className="
-          grid grid-cols-1 gap-6
-          sm:grid-cols-2
-          md:grid-cols-3
-          lg:grid-cols-4
-        "
-        >
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {paginatedItems.map((item) => (
             <div
               key={itemKey(item)}
-              className="
-                glass-card relative rounded-xl border border-cyan-500 p-5
-                text-white shadow-lg shadow-cyan-500/30 backdrop-blur-sm
-                transition-all duration-300
-                hover:scale-[1.03] hover:shadow-cyan-400
-              "
+              className="glass-card relative rounded-xl border border-cyan-500 p-5 text-white shadow-lg shadow-cyan-500/30 backdrop-blur-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-cyan-400"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-xs text-cyan-400">ID: {item.id}</span>
                 <span
-                  className={`
-                    rounded-full px-2 py-0.5 text-[11px] font-semibold
-                    ${
-                      item.type === 'guidedProject'
-                        ? 'bg-purple-500/20 text-purple-300'
-                        : 'bg-cyan-500/20 text-cyan-300'
-                    }
-                  `}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    item.type === 'guidedProject'
+                      ? 'bg-purple-500/20 text-purple-300'
+                      : 'bg-cyan-500/20 text-cyan-300'
+                  } `}
                 >
                   {TYPE_LABELS[item.type]}
                 </span>

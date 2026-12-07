@@ -1,18 +1,6 @@
 'use client';
 
 import {
-  use,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
-import {
   Archive,
   ArrowLeft,
   Check,
@@ -33,9 +21,18 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  use,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import useSWR from 'swr';
-
 import AltaMasivaGrupo, {
   type CampoFila,
   parsearTextoPegado,
@@ -1583,7 +1580,8 @@ export default function GrupoDetallePage({
                 : ses
                     .map((s) => {
                       const e = g.asistencia[s.id]?.[m.id] as
-                        Estado | undefined;
+                        | Estado
+                        | undefined;
                       return `<td class="marca">${e ? MARCA[e].letra : ''}</td>`;
                     })
                     .join('');
@@ -2549,7 +2547,8 @@ export default function GrupoDetallePage({
                           );
                         }
                         const estado = (asistencia[s.id]?.[m.id] ?? '') as
-                          Estado | '';
+                          | Estado
+                          | '';
                         // X → A → T → E (excusa) → vacío → X
                         const siguiente: Estado | '' =
                           estado === 'presente'

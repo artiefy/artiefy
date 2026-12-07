@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
-
 import { MiAprendizajeAula } from '~/components/academy/aula/MiAprendizajeAula';
 import { miAprendizaje } from '~/server/academy/aula';
-
 import { PanelEstudiante } from '../../_components/PanelEstudiante';
 
 // <slug>.artiefy.com/dashboard/student/mi-aprendizaje — sus cursos y

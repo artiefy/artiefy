@@ -1,15 +1,5 @@
 'use client';
 
-import React, {
-  type KeyboardEvent,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-
-import Image from 'next/image';
-
 import {
   FileText,
   Image as ImageIcon,
@@ -18,6 +8,14 @@ import {
   Send,
   Video,
 } from 'lucide-react';
+import Image from 'next/image';
+import React, {
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 interface WhatsAppInboxPageProps {
   searchParams: { session?: string };
@@ -247,12 +245,7 @@ function MediaMessage({ item }: { item: InboxItem }) {
     case 'document':
       return (
         <div className="space-y-2">
-          <div
-            className="
-              flex items-center gap-3 rounded-lg border border-gray-700
-              bg-[#1A2930] p-3
-            "
-          >
+          <div className="flex items-center gap-3 rounded-lg border border-gray-700 bg-[#1A2930] p-3">
             <FileText className="size-8 flex-shrink-0 text-blue-400" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium text-gray-100">
@@ -268,10 +261,7 @@ function MediaMessage({ item }: { item: InboxItem }) {
           {caption}
           <a
             href={downloadHref}
-            className="
-              inline-flex items-center gap-1 text-xs text-emerald-400 underline
-              hover:text-emerald-300
-            "
+            className="inline-flex items-center gap-1 text-xs text-emerald-400 underline hover:text-emerald-300"
           >
             <FileText className="size-3" />
             Descargar
@@ -338,11 +328,7 @@ function CreateQuickTag({ onCreated }: { onCreated: (t: Tag) => void }) {
           }
         }}
         placeholder="Nueva etiqueta"
-        className="
-          flex-1 rounded border-0 bg-[#2A3942] px-3 py-2 text-sm text-gray-100
-          placeholder-[#8696A0]
-          focus:ring-1 focus:ring-emerald-600 focus:outline-none
-        "
+        className="flex-1 rounded border-0 bg-[#2A3942] px-3 py-2 text-sm text-gray-100 placeholder-[#8696A0] focus:ring-1 focus:ring-emerald-600 focus:outline-none"
       />
       <input
         type="color"
@@ -354,11 +340,7 @@ function CreateQuickTag({ onCreated }: { onCreated: (t: Tag) => void }) {
       <button
         onClick={create}
         disabled={saving || !name.trim()}
-        className="
-          rounded bg-emerald-600 px-3 py-2 text-sm text-white
-          hover:bg-emerald-500
-          disabled:opacity-50
-        "
+        className="rounded bg-emerald-600 px-3 py-2 text-sm text-white hover:bg-emerald-500 disabled:opacity-50"
       >
         {saving ? '...' : 'Crear'}
       </button>
@@ -748,7 +730,8 @@ export default function WhatsAppInboxPage({
 
       if (!res.ok) {
         const errorData = (await res.json().catch(() => ({}))) as
-          ApiError | Record<string, unknown>;
+          | ApiError
+          | Record<string, unknown>;
         const errMsg = isApiError(errorData)
           ? (errorData.error ?? 'Error enviando archivo')
           : 'Error enviando archivo';
@@ -1032,28 +1015,14 @@ export default function WhatsAppInboxPage({
     <div className="flex h-[100dvh] w-full overflow-hidden bg-[#0B141A]">
       {/* SIDEBAR - Lista de chats (móvil: oculto cuando hay chat seleccionado) */}
       <aside
-        className={`
-          ${selected && !isDesktop && userSelectedChat ? 'hidden' : 'flex'}
-          z-50 w-full flex-col border-r border-gray-800 bg-[#111B21]
-          text-gray-200 transition-all duration-200
-          md:w-72
-        `}
+        className={` ${selected && !isDesktop && userSelectedChat ? 'hidden' : 'flex'} z-50 w-full flex-col border-r border-gray-800 bg-[#111B21] text-gray-200 transition-all duration-200 md:w-72`}
       >
         {/* Header de sidebar */}
-        <div
-          className="
-            flex-shrink-0 border-b border-gray-800 bg-[#202C33] p-2
-            md:p-4
-          "
-        >
+        <div className="flex-shrink-0 border-b border-gray-800 bg-[#202C33] p-2 md:p-4">
           <div className="flex items-center justify-between gap-1">
             <a
               href="/dashboard/super-admin"
-              className="
-                inline-flex flex-shrink-0 items-center justify-center
-                rounded-full p-1.5 text-emerald-400 transition-colors
-                hover:bg-white/10 hover:text-emerald-300
-              "
+              className="inline-flex flex-shrink-0 items-center justify-center rounded-full p-1.5 text-emerald-400 transition-colors hover:bg-white/10 hover:text-emerald-300"
               title="Volver al inicio"
               aria-label="Volver al inicio"
             >
@@ -1071,23 +1040,14 @@ export default function WhatsAppInboxPage({
                 />
               </svg>
             </a>
-            <div
-              className="
-                text-basrd/super-admin/cursos/e flex-1 text-center font-bold
-                text-gray-100
-                md:text-lg
-              "
-            >
+            <div className="text-basrd/super-admin/cursos/e flex-1 text-center font-bold text-gray-100 md:text-lg">
               Chats
             </div>
             <div className="flex flex-shrink-0 items-center gap-1">
               {hiddenWaids.size > 0 && (
                 <button
                   onClick={restoreAllConversations}
-                  className="
-                    px-1.5 py-1 text-xs font-medium text-emerald-400
-                    hover:text-emerald-300
-                  "
+                  className="px-1.5 py-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
                   title={`Restaurar ${hiddenWaids.size} conversación(es)`}
                 >
                   ({hiddenWaids.size})
@@ -1098,21 +1058,12 @@ export default function WhatsAppInboxPage({
         </div>
 
         {/* Buscador */}
-        <div
-          className="
-            flex-shrink-0 bg-[#0B141A] px-3 py-2
-            md:px-4
-          "
-        >
+        <div className="flex-shrink-0 bg-[#0B141A] px-3 py-2 md:px-4">
           <input
             value={filterName}
             onChange={(e) => setFilterName(e.target.value)}
             placeholder="Buscar chats"
-            className="
-              w-full rounded-full border-0 bg-[#2A3942] px-4 py-2 text-sm
-              text-gray-100 placeholder-[#8696A0]
-              focus:ring-1 focus:ring-emerald-600 focus:outline-none
-            "
+            className="w-full rounded-full border-0 bg-[#2A3942] px-4 py-2 text-sm text-gray-100 placeholder-[#8696A0] focus:ring-1 focus:ring-emerald-600 focus:outline-none"
           />
         </div>
 
@@ -1120,10 +1071,7 @@ export default function WhatsAppInboxPage({
         <div className="border-b border-gray-800 bg-[#0B141A] px-3 py-2 md:hidden">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="
-              w-full py-2 text-center text-xs font-medium text-emerald-400
-              hover:text-emerald-300
-            "
+            className="w-full py-2 text-center text-xs font-medium text-emerald-400 hover:text-emerald-300"
           >
             {showFilters ? '▼ Ocultar filtros' : '▶ Mostrar filtros'}
           </button>
@@ -1131,34 +1079,20 @@ export default function WhatsAppInboxPage({
 
         {/* Filtros avanzados (ocultos en móvil por defecto) */}
         {(showFilters || isDesktop) && (
-          <div
-            className="
-              max-h-fit flex-shrink-0 space-y-2 overflow-auto border-b
-              border-gray-800 bg-[#0B141A] px-3 py-2 text-xs text-[#8696A0]
-              md:px-4 md:pt-1 md:pb-3
-            "
-          >
+          <div className="max-h-fit flex-shrink-0 space-y-2 overflow-auto border-b border-gray-800 bg-[#0B141A] px-3 py-2 text-xs text-[#8696A0] md:px-4 md:pt-1 md:pb-3">
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="date"
                 value={filterFrom}
                 onChange={(e) => setFilterFrom(e.target.value)}
-                className="
-                  rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs
-                  text-gray-100
-                  focus:ring-1 focus:ring-emerald-600 focus:outline-none
-                "
+                className="rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs text-gray-100 focus:ring-1 focus:ring-emerald-600 focus:outline-none"
                 title="Desde"
               />
               <input
                 type="date"
                 value={filterTo}
                 onChange={(e) => setFilterTo(e.target.value)}
-                className="
-                  rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs
-                  text-gray-100
-                  focus:ring-1 focus:ring-emerald-600 focus:outline-none
-                "
+                className="rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs text-gray-100 focus:ring-1 focus:ring-emerald-600 focus:outline-none"
                 title="Hasta"
               />
             </div>
@@ -1169,22 +1103,14 @@ export default function WhatsAppInboxPage({
                 value={filterHours}
                 onChange={(e) => setFilterHours(e.target.value)}
                 placeholder="Últimas (h)"
-                className="
-                  rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs
-                  text-gray-100 placeholder-[#8696A0]
-                  focus:ring-1 focus:ring-emerald-600 focus:outline-none
-                "
+                className="rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs text-gray-100 placeholder-[#8696A0] focus:ring-1 focus:ring-emerald-600 focus:outline-none"
               />
               <select
                 value={filterWindow}
                 onChange={(e) =>
                   setFilterWindow(e.target.value as typeof filterWindow)
                 }
-                className="
-                  rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs
-                  text-gray-100
-                  focus:ring-1 focus:ring-emerald-600 focus:outline-none
-                "
+                className="rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs text-gray-100 focus:ring-1 focus:ring-emerald-600 focus:outline-none"
               >
                 <option value="all">Todos</option>
                 <option value="active24">Activos (≤24h)</option>
@@ -1198,11 +1124,7 @@ export default function WhatsAppInboxPage({
                 const v = e.target.value;
                 setTagFilter(v === 'ALL' ? 'ALL' : Number(v));
               }}
-              className="
-                w-full rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs
-                text-gray-100
-                focus:ring-1 focus:ring-emerald-600 focus:outline-none
-              "
+              className="w-full rounded border-0 bg-[#2A3942] px-2 py-1.5 text-xs text-gray-100 focus:ring-1 focus:ring-emerald-600 focus:outline-none"
             >
               <option value="ALL">Todas las etiquetas</option>
               {allTags.map((t) => (
@@ -1236,54 +1158,26 @@ export default function WhatsAppInboxPage({
                   hideConversation(t.waid);
                 }
               }}
-              className={`
-                flex w-full items-center gap-3 border-b border-gray-800/50 px-3
-                py-2.5 text-left transition-colors
-                hover:bg-[#202C33]
-                md:px-4 md:py-3
-                ${selected === t.waid ? 'bg-[#2A3942]' : ''}
-              `}
+              className={`flex w-full items-center gap-3 border-b border-gray-800/50 px-3 py-2.5 text-left transition-colors hover:bg-[#202C33] md:px-4 md:py-3 ${selected === t.waid ? 'bg-[#2A3942]' : ''} `}
             >
               {/* Avatar */}
-              <div
-                className="
-                  flex size-12 flex-shrink-0 items-center justify-center
-                  rounded-full bg-gradient-to-br from-[#25D366] to-[#20BA5A]
-                  font-bold text-white
-                  md:size-11
-                "
-              >
+              <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#20BA5A] font-bold text-white md:size-11">
                 {(t.name ?? t.waid).charAt(0).toUpperCase()}
               </div>
 
               <div className="min-w-0 flex-1">
                 {/* Nombre y hora */}
                 <div className="mb-0.5 flex items-baseline justify-between gap-2">
-                  <div
-                    className="
-                      truncate text-sm font-medium text-gray-100
-                      md:text-base
-                    "
-                  >
+                  <div className="truncate text-sm font-medium text-gray-100 md:text-base">
                     {t.name ?? t.waid}
                   </div>
-                  <div
-                    className="
-                      flex-shrink-0 text-[11px] text-[#8696A0]
-                      md:text-xs
-                    "
-                  >
+                  <div className="flex-shrink-0 text-[11px] text-[#8696A0] md:text-xs">
                     {t.lastTs ? fmtTime(t.lastTs) : ''}
                   </div>
                 </div>
 
                 {/* Mensaje preview */}
-                <div
-                  className="
-                    truncate text-xs text-[#8696A0]
-                    md:text-sm
-                  "
-                >
+                <div className="truncate text-xs text-[#8696A0] md:text-sm">
                   {t.lastText ?? '(sin mensajes)'}
                 </div>
 
@@ -1296,10 +1190,7 @@ export default function WhatsAppInboxPage({
                       return (
                         <span
                           key={`${t.waid}-tag-${id}`}
-                          className="
-                            inline-flex items-center gap-1 rounded-full px-2
-                            py-0.5 text-[10px]
-                          "
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]"
                           style={{
                             background: (tag.color ?? '#22c55e') + '25',
                             color: tag.color ?? '#22c55e',
@@ -1323,9 +1214,7 @@ export default function WhatsAppInboxPage({
                   />
                 ) : (
                   <div
-                    className="
-                      flex size-12 items-center justify-center text-red-500
-                    "
+                    className="flex size-12 items-center justify-center text-red-500"
                     title="Ventana expirada"
                   >
                     <svg
@@ -1348,29 +1237,16 @@ export default function WhatsAppInboxPage({
       </aside>
 
       {/* CHAT SECTION - Fullscreen en móvil cuando hay chat */}
-      <section
-        className="
-          relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0B141A]
-        "
-      >
+      <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0B141A]">
         {/* Header del chat - STICKY AL TOP */}
-        <div
-          className="
-            sticky top-0 z-40 flex flex-shrink-0 items-center gap-2 border-b
-            border-gray-800 bg-[#202C33] px-3 py-2.5 text-gray-100
-            md:gap-3 md:px-4 md:py-3
-          "
-        >
+        <div className="sticky top-0 z-40 flex flex-shrink-0 items-center gap-2 border-b border-gray-800 bg-[#202C33] px-3 py-2.5 text-gray-100 md:gap-3 md:px-4 md:py-3">
           {!isDesktop && selected && (
             <button
               onClick={() => {
                 setSelected(null);
                 setUserSelectedChat(false);
               }}
-              className="
-                -ml-2 rounded-full p-2 text-[#8696A0] transition-colors
-                hover:bg-white/10 hover:text-gray-100
-              "
+              className="-ml-2 rounded-full p-2 text-[#8696A0] transition-colors hover:bg-white/10 hover:text-gray-100"
               aria-label="Volver a chats"
               title="Volver"
             >
@@ -1390,14 +1266,7 @@ export default function WhatsAppInboxPage({
             </button>
           )}
 
-          <div
-            className="
-              flex size-10 flex-shrink-0 items-center justify-center
-              rounded-full bg-gradient-to-br from-[#25D366] to-[#20BA5A]
-              font-bold text-white
-              md:size-9
-            "
-          >
+          <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#20BA5A] font-bold text-white md:size-9">
             {selected
               ? (
                   threads.find((t) => t.waid === selected)?.name ??
@@ -1410,12 +1279,7 @@ export default function WhatsAppInboxPage({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div
-              className="
-                truncate text-sm font-semibold text-gray-100
-                md:text-base
-              "
-            >
+            <div className="truncate text-sm font-semibold text-gray-100 md:text-base">
               {threads.find((t) => t.waid === selected)?.name ??
                 selected ??
                 'Selecciona un chat'}
@@ -1459,14 +1323,11 @@ export default function WhatsAppInboxPage({
           {selected && (
             <button
               onClick={() => void toggleIlenIA(selected)}
-              className={`
-                flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-white transition-colors
-                ${
-                  ileniaInactiveChats.has(selected)
-                    ? 'bg-blue-700 hover:bg-blue-600'
-                    : 'bg-red-700 hover:bg-red-600'
-                }
-              `}
+              className={`flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-white transition-colors ${
+                ileniaInactiveChats.has(selected)
+                  ? 'bg-blue-700 hover:bg-blue-600'
+                  : 'bg-red-700 hover:bg-red-600'
+              } `}
             >
               {ileniaInactiveChats.has(selected)
                 ? 'Activar IlenIA'
@@ -1480,11 +1341,7 @@ export default function WhatsAppInboxPage({
             {selected && (
               <button
                 onClick={() => setShowTagModal(true)}
-                className="
-                  rounded-full p-2 text-[#8696A0] transition-colors
-                  hover:bg-white/10 hover:text-gray-100
-                  md:hidden
-                "
+                className="rounded-full p-2 text-[#8696A0] transition-colors hover:bg-white/10 hover:text-gray-100 md:hidden"
                 title="Etiquetas"
               >
                 <svg
@@ -1506,11 +1363,7 @@ export default function WhatsAppInboxPage({
             {selected && (
               <a
                 href="/dashboard/super-admin"
-                className="
-                  inline-flex items-center justify-center rounded-full p-2
-                  text-[#8696A0] transition-colors
-                  hover:bg-white/10 hover:text-gray-100
-                "
+                className="inline-flex items-center justify-center rounded-full p-2 text-[#8696A0] transition-colors hover:bg-white/10 hover:text-gray-100"
                 title="Volver al inicio"
                 aria-label="Volver al inicio"
               >
@@ -1537,10 +1390,7 @@ export default function WhatsAppInboxPage({
           {/* Área de mensajes */}
           <div
             ref={scrollRef}
-            className="
-              flex flex-1 flex-col space-y-1.5 overflow-y-auto p-3
-              md:space-y-2 md:p-4
-            "
+            className="flex flex-1 flex-col space-y-1.5 overflow-y-auto p-3 md:space-y-2 md:p-4"
             style={{
               backgroundImage: "url('/wallWhat.png')",
               backgroundRepeat: 'no-repeat',
@@ -1550,12 +1400,7 @@ export default function WhatsAppInboxPage({
             }}
           >
             {!selected && (
-              <div
-                className="
-                  flex h-full items-center justify-center text-center text-sm
-                  text-[#8696A0]
-                "
-              >
+              <div className="flex h-full items-center justify-center text-center text-sm text-[#8696A0]">
                 👈 Selecciona un chat
               </div>
             )}
@@ -1566,11 +1411,7 @@ export default function WhatsAppInboxPage({
                   return (
                     <div
                       key={m.id ?? String(m.timestamp)}
-                      className="
-                        mx-auto w-fit max-w-[85%] rounded-full bg-[#202C33]/70
-                        px-3 py-1 text-center text-[11px] text-gray-300
-                        md:text-xs
-                      "
+                      className="mx-auto w-fit max-w-[85%] rounded-full bg-[#202C33]/70 px-3 py-1 text-center text-[11px] text-gray-300 md:text-xs"
                       title={m.id ? `id: ${m.id}` : ''}
                     >
                       {m.text}
@@ -1582,21 +1423,14 @@ export default function WhatsAppInboxPage({
                 return (
                   <div
                     key={m.id ?? String(m.timestamp)}
-                    className={`
-                      flex w-full
-                      ${isOutbound ? 'justify-end' : 'justify-start'}
-                    `}
+                    className={`flex w-full ${isOutbound ? 'justify-end' : 'justify-start'} `}
                   >
                     <div
-                      className={`
-                        max-w-[80%] rounded-2xl px-3 py-2 break-words
-                        md:max-w-[60%] md:px-3.5 md:py-2.5
-                        ${
-                          isOutbound
-                            ? 'rounded-br-none bg-[#005C4B] text-white'
-                            : 'rounded-bl-none bg-[#262D31] text-gray-100'
-                        }
-                      `}
+                      className={`max-w-[80%] rounded-2xl px-3 py-2 break-words md:max-w-[60%] md:px-3.5 md:py-2.5 ${
+                        isOutbound
+                          ? 'rounded-br-none bg-[#005C4B] text-white'
+                          : 'rounded-bl-none bg-[#262D31] text-gray-100'
+                      } `}
                       title={m.id ? `id: ${m.id}` : ''}
                     >
                       {m.mediaId &&
@@ -1622,10 +1456,7 @@ export default function WhatsAppInboxPage({
                       )}
 
                       <div
-                        className={`
-                          mt-1 text-right text-[10px]
-                          ${isOutbound ? 'text-white/60' : 'text-[#8696A0]'}
-                        `}
+                        className={`mt-1 text-right text-[10px] ${isOutbound ? 'text-white/60' : 'text-[#8696A0]'} `}
                       >
                         {fmtTime(m.timestamp)}
                       </div>
@@ -1637,25 +1468,14 @@ export default function WhatsAppInboxPage({
         </div>
 
         {/* Área de composición - STICKY AL BOTTOM */}
-        <div
-          className="
-            sticky bottom-0 z-40 flex-shrink-0 space-y-2 border-t
-            border-gray-800 bg-[#202C33] p-2
-            md:p-3
-          "
-        >
+        <div className="sticky bottom-0 z-40 flex-shrink-0 space-y-2 border-t border-gray-800 bg-[#202C33] p-2 md:p-3">
           {/* Preview de archivo */}
           {selectedFile && (
             <div className="rounded bg-[#2A3942] px-3 py-2 text-sm">
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   {getFileIcon(selectedFile)}
-                  <span
-                    className="
-                      truncate text-xs text-gray-200
-                      md:text-sm
-                    "
-                  >
+                  <span className="truncate text-xs text-gray-200 md:text-sm">
                     {selectedFile.name}
                   </span>
                   <span className="flex-shrink-0 text-xs text-[#8696A0]">
@@ -1664,10 +1484,7 @@ export default function WhatsAppInboxPage({
                 </div>
                 <button
                   onClick={removeSelectedFile}
-                  className="
-                    ml-2 flex-shrink-0 text-lg leading-none text-red-400
-                    hover:text-red-300
-                  "
+                  className="ml-2 flex-shrink-0 text-lg leading-none text-red-400 hover:text-red-300"
                 >
                   ✕
                 </button>
@@ -1680,24 +1497,14 @@ export default function WhatsAppInboxPage({
                   placeholder="Pie de foto (opcional)"
                   value={fileCaption}
                   onChange={(e) => setFileCaption(e.target.value)}
-                  className="
-                    w-full rounded border-0 bg-[#3a4554] px-2 py-1.5 text-xs
-                    text-gray-100 placeholder-[#8696A0]
-                    focus:ring-1 focus:ring-emerald-600 focus:outline-none
-                    md:text-sm
-                  "
+                  className="w-full rounded border-0 bg-[#3a4554] px-2 py-1.5 text-xs text-gray-100 placeholder-[#8696A0] focus:ring-1 focus:ring-emerald-600 focus:outline-none md:text-sm"
                 />
               )}
             </div>
           )}
 
           {/* Input de mensaje */}
-          <div
-            className="
-              flex items-end gap-2
-              md:gap-2.5
-            "
-          >
+          <div className="flex items-end gap-2 md:gap-2.5">
             {/* Botón de adjuntar */}
             <input
               type="file"
@@ -1710,36 +1517,19 @@ export default function WhatsAppInboxPage({
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={!!selectedFile}
-              className="
-                flex-shrink-0 rounded-full bg-[#2A3942] p-2.5 text-[#8696A0]
-                transition-colors
-                hover:bg-[#374854]
-                disabled:opacity-50
-              "
+              className="flex-shrink-0 rounded-full bg-[#2A3942] p-2.5 text-[#8696A0] transition-colors hover:bg-[#374854] disabled:opacity-50"
               title="Adjuntar"
             >
               <Paperclip className="size-5" />
             </button>
 
             {/* Campo de texto */}
-            <div
-              className="
-                flex flex-1 items-end gap-1.5 rounded-full bg-[#2A3942] px-3.5
-                py-1.5
-                md:px-4 md:py-2
-              "
-            >
+            <div className="flex flex-1 items-end gap-1.5 rounded-full bg-[#2A3942] px-3.5 py-1.5 md:px-4 md:py-2">
               <textarea
                 disabled={!selected}
                 rows={1}
                 onKeyDown={(e) => selected && handleKey(e, selected)}
-                className="
-                  max-h-24 flex-1 resize-none bg-transparent py-1.5 text-sm
-                  leading-5 text-gray-100 placeholder-[#8696A0]
-                  focus:outline-none
-                  disabled:opacity-40
-                  md:max-h-32 md:py-1.5 md:text-base md:leading-6
-                "
+                className="max-h-24 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-gray-100 placeholder-[#8696A0] focus:outline-none disabled:opacity-40 md:max-h-32 md:py-1.5 md:text-base md:leading-6"
                 placeholder={
                   selected ? 'Escribe un mensaje' : 'Selecciona chat…'
                 }
@@ -1775,12 +1565,7 @@ export default function WhatsAppInboxPage({
                   }
                 }
               }}
-              className="
-                flex-shrink-0 rounded-full bg-[#25D366] p-2.5 text-white
-                transition-colors
-                hover:bg-[#20BA5A]
-                disabled:bg-[#2A3942] disabled:opacity-40
-              "
+              className="flex-shrink-0 rounded-full bg-[#25D366] p-2.5 text-white transition-colors hover:bg-[#20BA5A] disabled:bg-[#2A3942] disabled:opacity-40"
               title="Enviar"
             >
               {selectedFile ? (
@@ -1807,50 +1592,19 @@ export default function WhatsAppInboxPage({
 
       {/* Modal de plantillas */}
       {showTplModal && (
-        <div
-          className="
-            fixed inset-0 z-50 flex items-end justify-center bg-black/50
-            md:items-center
-          "
-        >
-          <div
-            className="
-              w-full rounded-t-2xl border-t border-gray-800 bg-[#111B21]
-              text-gray-100
-              md:w-full md:max-w-lg md:rounded-2xl md:border
-            "
-          >
-            <div
-              className="
-                sticky top-0 flex items-center justify-between border-b
-                border-gray-800 bg-[#111B21] px-4 py-3
-              "
-            >
-              <h3
-                className="
-                  text-sm font-semibold
-                  md:text-base
-                "
-              >
-                Plantillas
-              </h3>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center">
+          <div className="w-full rounded-t-2xl border-t border-gray-800 bg-[#111B21] text-gray-100 md:w-full md:max-w-lg md:rounded-2xl md:border">
+            <div className="sticky top-0 flex items-center justify-between border-b border-gray-800 bg-[#111B21] px-4 py-3">
+              <h3 className="text-sm font-semibold md:text-base">Plantillas</h3>
               <button
                 onClick={() => setShowTplModal(false)}
-                className="
-                  text-xl leading-none text-[#8696A0]
-                  hover:text-gray-200
-                "
+                className="text-xl leading-none text-[#8696A0] hover:text-gray-200"
               >
                 ✕
               </button>
             </div>
 
-            <div
-              className="
-                max-h-[70vh] space-y-2 overflow-y-auto p-3
-                md:p-4
-              "
-            >
+            <div className="max-h-[70vh] space-y-2 overflow-y-auto p-3 md:p-4">
               {tplLoading && (
                 <div className="text-sm text-[#8696A0]">Cargando…</div>
               )}
@@ -1865,11 +1619,7 @@ export default function WhatsAppInboxPage({
                 templates.map((tpl) => (
                   <label
                     key={tpl.name + tpl.langCode}
-                    className="
-                      flex cursor-pointer items-start gap-3 rounded-lg
-                      bg-[#202C33] p-3 transition-colors
-                      hover:bg-[#2A3942]
-                    "
+                    className="flex cursor-pointer items-start gap-3 rounded-lg bg-[#202C33] p-3 transition-colors hover:bg-[#2A3942]"
                   >
                     <input
                       type="radio"
@@ -1882,25 +1632,14 @@ export default function WhatsAppInboxPage({
                       className="mt-1 flex-shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <div
-                        className="
-                          text-xs font-medium
-                          md:text-sm
-                        "
-                      >
+                      <div className="text-xs font-medium md:text-sm">
                         {tpl.label}
                         <span className="ml-1 text-[10px] text-[#8696A0] md:text-xs">
                           ({tpl.langCode})
                         </span>
                       </div>
                       {tpl.body && (
-                        <div
-                          className="
-                            mt-1 line-clamp-2 text-[11px] whitespace-pre-wrap
-                            text-[#cbd5e1]
-                            md:text-xs
-                          "
-                        >
+                        <div className="mt-1 line-clamp-2 text-[11px] whitespace-pre-wrap text-[#cbd5e1] md:text-xs">
                           {tpl.body}
                         </div>
                       )}
@@ -1909,27 +1648,15 @@ export default function WhatsAppInboxPage({
                 ))}
             </div>
 
-            <div
-              className="
-                sticky bottom-0 flex gap-2 border-t border-gray-800 bg-[#111B21]
-                px-4 py-3
-              "
-            >
+            <div className="sticky bottom-0 flex gap-2 border-t border-gray-800 bg-[#111B21] px-4 py-3">
               <button
-                className="
-                  flex-1 rounded bg-[#202C33] px-3 py-2 text-sm text-[#e5e7eb]
-                  hover:bg-[#2A3942]
-                "
+                className="flex-1 rounded bg-[#202C33] px-3 py-2 text-sm text-[#e5e7eb] hover:bg-[#2A3942]"
                 onClick={() => setShowTplModal(false)}
               >
                 Cancelar
               </button>
               <button
-                className="
-                  flex-1 rounded bg-emerald-600 px-3 py-2 text-sm text-white
-                  hover:bg-emerald-500
-                  disabled:opacity-50
-                "
+                className="flex-1 rounded bg-emerald-600 px-3 py-2 text-sm text-white hover:bg-emerald-500 disabled:opacity-50"
                 disabled={!tplSelected || !selected || sending === selected}
                 onClick={() => selected && sendWithTemplateThenText(selected)}
               >
@@ -1942,56 +1669,20 @@ export default function WhatsAppInboxPage({
 
       {/* Modal de etiquetas */}
       {showTagModal && selected && (
-        <div
-          className="
-            fixed inset-0 z-50 flex items-end justify-center bg-black/50
-            md:items-center
-          "
-        >
-          <div
-            className="
-              w-full rounded-t-2xl border-t border-gray-800 bg-[#111B21]
-              text-gray-100
-              md:w-full md:max-w-md md:rounded-2xl md:border
-            "
-          >
-            <div
-              className="
-                sticky top-0 flex items-center justify-between border-b
-                border-gray-800 bg-[#111B21] px-4 py-3
-              "
-            >
-              <h3
-                className="
-                  text-sm font-semibold
-                  md:text-base
-                "
-              >
-                Etiquetas
-              </h3>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center">
+          <div className="w-full rounded-t-2xl border-t border-gray-800 bg-[#111B21] text-gray-100 md:w-full md:max-w-md md:rounded-2xl md:border">
+            <div className="sticky top-0 flex items-center justify-between border-b border-gray-800 bg-[#111B21] px-4 py-3">
+              <h3 className="text-sm font-semibold md:text-base">Etiquetas</h3>
               <button
                 onClick={() => setShowTagModal(false)}
-                className="
-                  text-xl leading-none text-[#8696A0]
-                  hover:text-gray-200
-                "
+                className="text-xl leading-none text-[#8696A0] hover:text-gray-200"
               >
                 ✕
               </button>
             </div>
 
-            <div
-              className="
-                max-h-[70vh] space-y-2 overflow-y-auto p-3
-                md:p-4
-              "
-            >
-              <div
-                className="
-                  text-[11px] text-[#94a3b8]
-                  md:text-xs
-                "
-              >
+            <div className="max-h-[70vh] space-y-2 overflow-y-auto p-3 md:p-4">
+              <div className="text-[11px] text-[#94a3b8] md:text-xs">
                 Marca para asignar
               </div>
 
@@ -2004,11 +1695,7 @@ export default function WhatsAppInboxPage({
                 return (
                   <label
                     key={t.id}
-                    className="
-                      flex cursor-pointer items-center gap-3 rounded-lg
-                      bg-[#202C33] p-3 transition-colors
-                      hover:bg-[#2A3942]
-                    "
+                    className="flex cursor-pointer items-center gap-3 rounded-lg bg-[#202C33] p-3 transition-colors hover:bg-[#2A3942]"
                   >
                     <input
                       type="checkbox"
@@ -2063,16 +1750,9 @@ export default function WhatsAppInboxPage({
                       className="flex-shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <div
-                        className="
-                          flex items-center gap-2 text-xs font-medium
-                          md:text-sm
-                        "
-                      >
+                      <div className="flex items-center gap-2 text-xs font-medium md:text-sm">
                         <span
-                          className="
-                            inline-block size-2 flex-shrink-0 rounded-full
-                          "
+                          className="inline-block size-2 flex-shrink-0 rounded-full"
                           style={{ background: t.color ?? '#22c55e' }}
                         />
                         <span className="truncate">{t.name}</span>
@@ -2082,17 +1762,8 @@ export default function WhatsAppInboxPage({
                 );
               })}
 
-              <div
-                className="
-                  mt-3 rounded-lg border border-gray-700 bg-[#202C33] p-3
-                "
-              >
-                <div
-                  className="
-                    mb-2 text-[10px] font-medium text-[#94a3b8]
-                    md:text-xs
-                  "
-                >
+              <div className="mt-3 rounded-lg border border-gray-700 bg-[#202C33] p-3">
+                <div className="mb-2 text-[10px] font-medium text-[#94a3b8] md:text-xs">
                   Nueva:
                 </div>
                 <CreateQuickTag
@@ -2103,17 +1774,9 @@ export default function WhatsAppInboxPage({
               </div>
             </div>
 
-            <div
-              className="
-                sticky bottom-0 flex gap-2 border-t border-gray-800 bg-[#111B21]
-                px-4 py-3
-              "
-            >
+            <div className="sticky bottom-0 flex gap-2 border-t border-gray-800 bg-[#111B21] px-4 py-3">
               <button
-                className="
-                  flex-1 rounded bg-emerald-600 px-3 py-2 text-sm text-white
-                  hover:bg-emerald-500
-                "
+                className="flex-1 rounded bg-emerald-600 px-3 py-2 text-sm text-white hover:bg-emerald-500"
                 onClick={() => setShowTagModal(false)}
               >
                 Listo

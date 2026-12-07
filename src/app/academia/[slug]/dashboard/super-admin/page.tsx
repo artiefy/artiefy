@@ -1,12 +1,10 @@
 import { Suspense } from 'react';
-
 import {
   type EstadisticasAcademia,
   InicioSuperAdminAcademia,
 } from '~/components/academy/InicioSuperAdminAcademia';
 import { type Academia } from '~/server/academy/academias';
 import { ETIQUETA_ROL, listarUsuarios } from '~/server/academy/usuarios';
-
 import { PanelDeRol } from '../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin — Inicio: Estadísticas y

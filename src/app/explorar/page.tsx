@@ -1,5 +1,4 @@
 import { auth } from '@clerk/nextjs/server';
-
 import Footer from '~/components/estudiantes/layout/Footer';
 import {
   getCommunityPostsFeed,

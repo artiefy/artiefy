@@ -1,10 +1,7 @@
-import { Suspense } from 'react';
-
 import { notFound } from 'next/navigation';
-
+import { Suspense } from 'react';
 import { CursoAula } from '~/components/academy/aula/CursoAula';
 import { cursoEstudiante } from '~/server/academy/aula';
-
 import { PanelEstudiante } from '../../../_components/PanelEstudiante';
 
 // <slug>.artiefy.com/dashboard/student/cursos/[id] — detalle del curso para

@@ -1,13 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
-
-import Image from 'next/image';
-import { useParams, useRouter, useSearchParams } from 'next/navigation'; // Cambiar la importación de useRouter
-
 import { useUser } from '@clerk/nextjs';
 import { CalendarClock } from 'lucide-react';
+import Image from 'next/image';
+import { useParams, useRouter, useSearchParams } from 'next/navigation'; // Cambiar la importación de useRouter
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import QuestionSubidaList from '~/components/educators/layout/ListActSubidaFile';
 import SelectParametro from '~/components/educators/layout/SelectParametro';
 import TypeActDropdown from '~/components/educators/layout/TypesActDropdown';
@@ -713,10 +710,7 @@ const Page: React.FC = () => {
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
+              className="text-primary hover:text-gray-300"
               href="/dashboard/educadores"
             >
               Inicio
@@ -725,10 +719,7 @@ const Page: React.FC = () => {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
+              className="text-primary hover:text-gray-300"
               href="/dashboard/educadores/cursos"
             >
               Lista de cursos
@@ -737,10 +728,7 @@ const Page: React.FC = () => {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
+              className="text-primary hover:text-gray-300"
               href={`/dashboard/educadores/cursos/${courseIdNumber}`}
             >
               Detalles curso
@@ -751,51 +739,26 @@ const Page: React.FC = () => {
             <BreadcrumbLink
               href="#"
               onClick={() => window.history.back()}
-              className="
-                text-primary
-                hover:text-gray-300
-              "
+              className="text-primary hover:text-gray-300"
             >
               Lession
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink
-              className="
-                text-primary
-                hover:text-gray-300
-              "
-            >
+            <BreadcrumbLink className="text-primary hover:text-gray-300">
               Creación de actividad:
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
         </BreadcrumbList>
       </Breadcrumb>
-      <div
-        className="
-          group relative mx-auto h-auto w-full
-          md:w-3/5
-          lg:w-3/5
-        "
-      >
-        <div
-          className="
-            absolute -inset-0.5 animate-gradient rounded-xl bg-gradient-to-r
-            from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur transition
-            duration-500
-            group-hover:opacity-100
-          "
-        />
+      <div className="group relative mx-auto h-auto w-full md:w-3/5 lg:w-3/5">
+        <div className="absolute -inset-0.5 animate-gradient rounded-xl bg-gradient-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur transition duration-500 group-hover:opacity-100" />
         <div className="relative mt-5 h-auto w-full justify-center">
           {loadingActivity ? (
             <main className="flex h-64 items-center justify-center">
-              <div
-                className="
-                  size-32 animate-spin rounded-full border-y-2 border-primary
-                "
-              >
+              <div className="size-32 animate-spin rounded-full border-y-2 border-primary">
                 <span className="sr-only">Cargando actividad…</span>
               </div>
             </main>
@@ -819,11 +782,7 @@ const Page: React.FC = () => {
                       `/dashboard/educadores/cursos/${courseIdNumber}/${lessonIdNumber}/actividades/${uploadActivityId}`
                     )
                   }
-                  className="
-                    rounded-lg border-none bg-[#22C4D3] px-6 py-2
-                    font-semibold text-[#01142B]
-                    hover:bg-[#00A5C0]
-                  "
+                  className="rounded-lg border-none bg-[#22C4D3] px-6 py-2 font-semibold text-[#01142B] hover:bg-[#00A5C0]"
                 >
                   Finalizar
                 </Button>
@@ -842,21 +801,12 @@ const Page: React.FC = () => {
                   width={70}
                   height={70}
                 />
-                <h2
-                  className="
-                    mt-5 flex flex-col text-start text-3xl font-semibold
-                  "
-                >
+                <h2 className="mt-5 flex flex-col text-start text-3xl font-semibold">
                   {isEditing ? 'Editar actividad' : 'Creación de actividad'}
                   <p className="text-sm">Del curso: {course?.title}</p>
                 </h2>
               </div>
-              <div
-                className="
-                  grid grid-cols-1
-                  lg:grid-cols-2
-                "
-              >
+              <div className="grid grid-cols-1 lg:grid-cols-2">
                 {/* ───── Columna «Calificable» ───── */}
                 <div className="flex flex-col">
                   <div className="flex flex-col">
@@ -874,18 +824,10 @@ const Page: React.FC = () => {
                           className="absolute size-0"
                         />
                         <span
-                          className={`
-                            size-1/2 cursor-pointer rounded-full transition-all
-                            duration-300
-                            ${isActive ? 'bg-gray-300' : 'bg-red-500'}
-                          `}
+                          className={`size-1/2 cursor-pointer rounded-full transition-all duration-300 ${isActive ? 'bg-gray-300' : 'bg-red-500'} `}
                         >
                           <span
-                            className={`
-                              absolute top-1 left-1 size-6 rounded-full
-                              bg-primary transition-all duration-300
-                              ${isActive ? 'translate-x-8' : 'translate-x-0'}
-                            `}
+                            className={`absolute top-1 left-1 size-6 rounded-full bg-primary transition-all duration-300 ${isActive ? 'translate-x-8' : 'translate-x-0'} `}
                           />
                         </span>
                       </label>
@@ -904,10 +846,7 @@ const Page: React.FC = () => {
                             e.preventDefault();
                             handleLongevidadClick();
                           }}
-                          className="
-                            border-none bg-blue-500 text-white
-                            hover:bg-blue-500/90
-                          "
+                          className="border-none bg-blue-500 text-white hover:bg-blue-500/90"
                         >
                           Asignar un parámetro de evaluación
                         </Button>
@@ -925,29 +864,18 @@ const Page: React.FC = () => {
 
                           <Label
                             htmlFor="porcentaje"
-                            className={`
-                              mb-2
-                              ${
-                                color === '#FFFFFF'
-                                  ? 'text-black'
-                                  : 'text-white'
-                              }
-                            `}
+                            className={`mb-2 ${
+                              color === '#FFFFFF' ? 'text-black' : 'text-white'
+                            } `}
                           >
                             Peso actividad en el parámetro (0-100 %):
                           </Label>
 
                           <Input
                             value={formData.porcentaje}
-                            className={`
-                              rounded-lg border border-slate-200 bg-transparent
-                              p-2 outline-none
-                              ${
-                                color === '#FFFFFF'
-                                  ? 'text-black'
-                                  : 'text-white'
-                              }
-                            `}
+                            className={`rounded-lg border border-slate-200 bg-transparent p-2 outline-none ${
+                              color === '#FFFFFF' ? 'text-black' : 'text-white'
+                            } `}
                             type="number"
                             id="percentage"
                             min="0"
@@ -960,14 +888,11 @@ const Page: React.FC = () => {
 
                           {porcentajeDisponible !== null && (
                             <p
-                              className={`
-                                mt-1 text-sm
-                                ${
-                                  color === '#FFFFFF'
-                                    ? 'text-black'
-                                    : 'text-white'
-                                }
-                              `}
+                              className={`mt-1 text-sm ${
+                                color === '#FFFFFF'
+                                  ? 'text-black'
+                                  : 'text-white'
+                              } `}
                             >
                               Porcentaje disponible:{' '}
                               <strong>{porcentajeDisponible}%</strong>
@@ -996,18 +921,10 @@ const Page: React.FC = () => {
                           className="absolute size-0"
                         />
                         <span
-                          className={`
-                            size-1/2 cursor-pointer rounded-full transition-all
-                            duration-300
-                            ${fechaMaxima ? 'bg-gray-300' : 'bg-red-500'}
-                          `}
+                          className={`size-1/2 cursor-pointer rounded-full transition-all duration-300 ${fechaMaxima ? 'bg-gray-300' : 'bg-red-500'} `}
                         >
                           <span
-                            className={`
-                              absolute top-1 left-1 size-6 rounded-full
-                              bg-primary transition-all duration-300
-                              ${fechaMaxima ? 'translate-x-8' : 'translate-x-0'}
-                            `}
+                            className={`absolute top-1 left-1 size-6 rounded-full bg-primary transition-all duration-300 ${fechaMaxima ? 'translate-x-8' : 'translate-x-0'} `}
                           />
                         </span>
                       </label>
@@ -1020,10 +937,7 @@ const Page: React.FC = () => {
                   {fechaMaxima && (
                     <>
                       <span
-                        className={`
-                          text-xl font-medium
-                          ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                        `}
+                        className={`text-xl font-medium ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                       >
                         Fecha de inicio de la actividad:
                       </span>
@@ -1044,10 +958,7 @@ const Page: React.FC = () => {
                               : ''
                           }
                           onClick={(e) => e.currentTarget.showPicker()}
-                          className="
-                            w-full rounded-lg border border-slate-200 bg-white p-2
-                            pr-9 text-black outline-none
-                          "
+                          className="w-full rounded-lg border border-slate-200 bg-white p-2 pr-9 text-black outline-none"
                           onChange={(e) =>
                             setFormData({
                               ...formData,
@@ -1058,10 +969,7 @@ const Page: React.FC = () => {
                         <CalendarClock className="pointer-events-none absolute top-1/2 right-2 size-5 -translate-y-1/2 text-slate-500" />
                       </div>
                       <span
-                        className={`
-                          mt-4 text-xl font-medium
-                          ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                        `}
+                        className={`mt-4 text-xl font-medium ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                       >
                         Fecha máxima de entrega:
                       </span>
@@ -1082,10 +990,7 @@ const Page: React.FC = () => {
                               : ''
                           }
                           onClick={(e) => e.currentTarget.showPicker()}
-                          className="
-                            w-full rounded-lg border border-slate-200 bg-white p-2
-                            pr-9 text-black outline-none
-                          "
+                          className="w-full rounded-lg border border-slate-200 bg-white p-2 pr-9 text-black outline-none"
                           onChange={(e) =>
                             setFormData({
                               ...formData,
@@ -1102,10 +1007,7 @@ const Page: React.FC = () => {
 
               {/* ─────  TÍTULO, DESCRIPCIÓN y SELECT de tipo ───── */}
               <Label
-                className={`
-                  mt-6 mb-2 text-xl
-                  ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                `}
+                className={`mt-6 mb-2 text-xl ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
               >
                 Título
               </Label>
@@ -1115,18 +1017,12 @@ const Page: React.FC = () => {
                   setFormData({ ...formData, name: e.target.value })
                 }
                 placeholder="Nombre de la actividad"
-                className={`
-                  border-slate-200
-                  ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                `}
+                className={`border-slate-200 ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
               />
 
               <div className="my-4 flex flex-col">
                 <Label
-                  className={`
-                    mb-2 text-xl
-                    ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                  `}
+                  className={`mb-2 text-xl ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                 >
                   Descripción actividad:
                 </Label>
@@ -1135,19 +1031,12 @@ const Page: React.FC = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  className={`
-                    rounded-lg border border-slate-200 bg-transparent p-2
-                    outline-none
-                    ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                  `}
+                  className={`rounded-lg border border-slate-200 bg-transparent p-2 outline-none ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
                 />
               </div>
 
               <Label
-                className={`
-                  mb-2 text-xl
-                  ${color === '#FFFFFF' ? 'text-black' : 'text-white'}
-                `}
+                className={`mb-2 text-xl ${color === '#FFFFFF' ? 'text-black' : 'text-white'} `}
               >
                 Tipo de actividad
               </Label>
@@ -1161,19 +1050,8 @@ const Page: React.FC = () => {
               />
 
               {formData.type === '1' && !isEditing && (
-                <div
-                  className="
-                    mt-6 space-y-6 rounded-2xl border border-[#22C4D3]/40
-                    bg-[#01142B] p-6 shadow-2xl
-                  "
-                >
-                  <h3
-                    className="
-                      bg-gradient-to-r from-[#22C4D3] to-[#00BDD8]
-                      bg-clip-text text-center text-xl font-extrabold
-                      tracking-tight text-transparent
-                    "
-                  >
+                <div className="mt-6 space-y-6 rounded-2xl border border-[#22C4D3]/40 bg-[#01142B] p-6 shadow-2xl">
+                  <h3 className="bg-gradient-to-r from-[#22C4D3] to-[#00BDD8] bg-clip-text text-center text-xl font-extrabold tracking-tight text-transparent">
                     Documento a subir
                   </h3>
 
@@ -1182,13 +1060,7 @@ const Page: React.FC = () => {
                       Pregunta
                     </label>
                     <textarea
-                      className="
-                        w-full rounded-lg border border-[#1d283a]/40
-                        bg-[#1e2939] p-3 text-white shadow-md outline-none
-                        placeholder:text-[#00BDD8]
-                        focus:border focus:border-[#22C4D3]
-                        focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-                      "
+                      className="w-full rounded-lg border border-[#1d283a]/40 bg-[#1e2939] p-3 text-white shadow-md outline-none placeholder:text-[#00BDD8] focus:border focus:border-[#22C4D3] focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]"
                       placeholder="Digite aquí la descripción del trabajo"
                       value={docPregunta}
                       onChange={(e) => setDocPregunta(e.target.value)}
@@ -1200,13 +1072,7 @@ const Page: React.FC = () => {
                       Criterios de evaluación
                     </label>
                     <textarea
-                      className="
-                        w-full rounded-lg border border-[#1d283a]/40
-                        bg-[#1e2939] p-3 text-white shadow-md outline-none
-                        placeholder:text-[#00BDD8]
-                        focus:border focus:border-[#22C4D3]
-                        focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-                      "
+                      className="w-full rounded-lg border border-[#1d283a]/40 bg-[#1e2939] p-3 text-white shadow-md outline-none placeholder:text-[#00BDD8] focus:border focus:border-[#22C4D3] focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]"
                       placeholder="Parámetros de evaluación"
                       value={docCriterios}
                       onChange={(e) => setDocCriterios(e.target.value)}
@@ -1217,27 +1083,12 @@ const Page: React.FC = () => {
                     <label className="block font-bold text-[#22C4D3]">
                       Archivo de ayuda
                     </label>
-                    <div
-                      className="
-                        relative flex items-center justify-between
-                        rounded-lg border border-[#1d283a]/40 bg-[#1e2939]
-                        px-4 py-2 shadow transition-all duration-200
-                        focus-within:border-[#22C4D3]
-                        focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-                      "
-                    >
+                    <div className="relative flex items-center justify-between rounded-lg border border-[#1d283a]/40 bg-[#1e2939] px-4 py-2 shadow transition-all duration-200 focus-within:border-[#22C4D3] focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]">
                       <span className="truncate text-sm text-[#00BDD8]">
                         {docArchivo?.name ??
                           'Selecciona un archivo de ayuda (PDF, Word, video...)'}
                       </span>
-                      <label
-                        className="
-                          cursor-pointer rounded-md bg-[#00BDD8] px-3 py-1
-                          text-sm font-bold text-[#01142B] transition-all
-                          duration-150
-                          hover:bg-[#00A5C0]
-                        "
-                      >
+                      <label className="cursor-pointer rounded-md bg-[#00BDD8] px-3 py-1 text-sm font-bold text-[#01142B] transition-all duration-150 hover:bg-[#00A5C0]">
                         Seleccionar
                         <input
                           type="file"
@@ -1255,27 +1106,12 @@ const Page: React.FC = () => {
                     <label className="block font-bold text-[#22C4D3]">
                       Recurso complementario (imagen)
                     </label>
-                    <div
-                      className="
-                        relative flex items-center justify-between
-                        rounded-lg border border-[#1d283a]/40 bg-[#1e2939]
-                        px-4 py-2 shadow transition-all duration-200
-                        focus-within:border-[#22C4D3]
-                        focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-                      "
-                    >
+                    <div className="relative flex items-center justify-between rounded-lg border border-[#1d283a]/40 bg-[#1e2939] px-4 py-2 shadow transition-all duration-200 focus-within:border-[#22C4D3] focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]">
                       <span className="truncate text-sm text-[#00BDD8]">
                         {docImagen?.name ??
                           'Selecciona una imagen complementaria'}
                       </span>
-                      <label
-                        className="
-                          cursor-pointer rounded-md bg-[#22C4D3] px-3 py-1
-                          text-sm font-bold text-[#01142B] transition-all
-                          duration-150
-                          hover:bg-[#00A5C0]
-                        "
-                      >
+                      <label className="cursor-pointer rounded-md bg-[#22C4D3] px-3 py-1 text-sm font-bold text-[#01142B] transition-all duration-150 hover:bg-[#00A5C0]">
                         Seleccionar
                         <input
                           type="file"
@@ -1303,12 +1139,7 @@ const Page: React.FC = () => {
               <div className="mt-4 flex justify-evenly">
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button
-                      className="
-                        mx-auto w-1/6 border-red-600 bg-red-600 text-white
-                        hover:border-red-600 hover:bg-white hover:text-red-600
-                      "
-                    >
+                    <Button className="mx-auto w-1/6 border-red-600 bg-red-600 text-white hover:border-red-600 hover:bg-white hover:text-red-600">
                       Cancelar
                     </Button>
                   </AlertDialogTrigger>
@@ -1322,11 +1153,7 @@ const Page: React.FC = () => {
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction
-                        className="
-                          border-red-600 bg-red-600 text-white
-                          hover:border-red-700 hover:bg-transparent
-                          hover:text-red-700
-                        "
+                        className="border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-transparent hover:text-red-700"
                         onClick={() => window.history.back()}
                       >
                         Volver
@@ -1336,11 +1163,7 @@ const Page: React.FC = () => {
                 </AlertDialog>
                 <Input
                   type="submit"
-                  className="
-                    w-1/2 cursor-pointer border-green-600 bg-green-600
-                    text-white
-                    hover:border-green-600 hover:bg-white hover:text-green-600
-                  "
+                  className="w-1/2 cursor-pointer border-green-600 bg-green-600 text-white hover:border-green-600 hover:bg-white hover:text-green-600"
                   value={isEditing ? 'Actualizar' : 'Crear'}
                 />
               </div>

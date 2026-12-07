@@ -1,7 +1,5 @@
-import { Suspense } from 'react';
-
 import { notFound } from 'next/navigation';
-
+import { Suspense } from 'react';
 import { academiaDeLaPagina } from '~/app/academia/_cache/academia';
 import { InicioSesion } from '~/components/auth/InicioSesion';
 import { urlLogo } from '~/lib/academy/marca';

@@ -1,6 +1,5 @@
 import { type Academia } from '~/server/academy/academias';
 import { type UsuarioAcademia } from '~/server/academy/usuarios';
-
 import { PanelDeRol } from './PanelDeRol';
 
 /**

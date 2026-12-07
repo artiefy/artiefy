@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
-
 import { TarjetasCursos } from '~/components/academy/TarjetasCursos';
 import { listarCursos } from '~/server/academy/cursos';
-
 import { PanelDeRol } from '../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/educator — los cursos que dicta el educador.

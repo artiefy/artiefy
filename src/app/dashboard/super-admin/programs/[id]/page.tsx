@@ -1,5 +1,4 @@
 import { use } from 'react';
-
 import ProgramDetail from './ProgramDetail'; // El componente ProgramDetail
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.

@@ -21,10 +21,7 @@ export default function page() {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-sm text-primary
-                  hover:text-gray-300
-                "
+                className="text-sm text-primary hover:text-gray-300"
                 href="/"
               >
                 Inicio

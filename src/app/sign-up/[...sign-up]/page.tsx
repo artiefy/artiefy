@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-
 import MiniSignUpModal from '~/components/estudiantes/layout/MiniSignUpModal';
 import { getSafeRedirectPath } from '~/utils/safeRedirect';
 

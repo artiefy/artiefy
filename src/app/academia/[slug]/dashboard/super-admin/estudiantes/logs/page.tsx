@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { LogsAcademia } from '~/components/academy/seccion/LogsAcademia';
-
 import { SeccionAcademia } from '../../../_components/SeccionAcademia';
 
 // <slug>.artiefy.com/dashboard/super-admin/estudiantes/logs

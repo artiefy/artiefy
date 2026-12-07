@@ -1,17 +1,12 @@
-import { Suspense } from 'react';
-
+import { Lock } from 'lucide-react';
+import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
-import { Lock } from 'lucide-react';
-
+import { Suspense } from 'react';
 import { CertificadoAula } from '~/components/academy/aula/CertificadoAula';
 import { ErrorAcademia } from '~/server/academy/academias';
 import { certificadoEstudiante } from '~/server/academy/aula';
-
 import { PanelEstudiante } from '../../../_components/PanelEstudiante';
-
-import type { Route } from 'next';
 
 // <slug>.artiefy.com/dashboard/student/certificados/[id] — constancia de un
 // curso terminado (como /estudiantes/certificados/[id] de Artiefy).

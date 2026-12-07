@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { DetalleClaseAcademia } from '~/components/academy/DetalleClaseAcademia';
-
 import { PanelDeRol } from '../../../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/educator/cursos/[id]/[lessonId] — clase de un

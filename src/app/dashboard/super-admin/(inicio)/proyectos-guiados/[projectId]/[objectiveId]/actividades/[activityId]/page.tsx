@@ -1,9 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import {
   BookOpen,
   Bot,
@@ -15,8 +11,9 @@ import {
   Trash2,
   VideoOff,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
 import FormActCompletado from '~/components/educators/layout/FormActCompletado';
 import QuestionSubidaList from '~/components/educators/layout/ListActSubidaFile';
 import ListPreguntaAbierta from '~/components/educators/layout/ListPreguntaAbierta';
@@ -47,7 +44,6 @@ import {
   parseResources,
 } from '~/lib/guided-projects/resources';
 import { uploadFileToS3 } from '~/lib/uploadFileToS3';
-
 import type {
   Completado,
   Question,
@@ -57,7 +53,10 @@ import type {
 
 type TipoPregunta = 'OM' | 'FOV' | 'COMPLETADO' | 'ARCHIVO';
 type EditableQuestion = (
-  Question | VerdaderoOFlaso | Completado | QuestionFilesSubida
+  | Question
+  | VerdaderoOFlaso
+  | Completado
+  | QuestionFilesSubida
 ) & { tipo: TipoPregunta };
 
 interface PorcentajeResponse {

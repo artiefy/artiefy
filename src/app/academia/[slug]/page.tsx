@@ -1,11 +1,8 @@
-import { Suspense } from 'react';
-
+import type { Route } from 'next';
 import { notFound, redirect } from 'next/navigation';
-
+import { Suspense } from 'react';
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { RUTA_DASHBOARD } from '~/server/academy/usuarios';
-
-import type { Route } from 'next';
 
 // Raíz de la academia (<slug>.artiefy.com/): las academias no tienen página
 // de inicio. Sin sesión se va directo al login; con cuenta, al panel de su

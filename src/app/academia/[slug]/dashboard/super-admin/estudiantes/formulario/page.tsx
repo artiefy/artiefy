@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
-
 import { AjustesFormularioAcademia } from '~/components/academy/AjustesFormularioAcademia';
 import { FormularioAcademia } from '~/components/academy/seccion/FormularioAcademia';
-
 import { SeccionAcademia } from '../../../_components/SeccionAcademia';
 
 // <slug>.artiefy.com/dashboard/super-admin/estudiantes/formulario

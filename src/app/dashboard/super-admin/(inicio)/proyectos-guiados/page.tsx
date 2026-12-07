@@ -1,7 +1,5 @@
-import { redirect } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { redirect } from 'next/navigation';
 import { GuidedProjectsList } from '~/components/super-admin/layout/GuidedProjectsList';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.

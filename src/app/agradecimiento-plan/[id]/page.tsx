@@ -1,15 +1,11 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-
+import { useUser } from '@clerk/nextjs';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-
-import { useUser } from '@clerk/nextjs';
-
+import { useEffect, useRef, useState } from 'react';
 import { verifyPayuResponse } from '~/server/actions/estudiantes/confirmation/verifyPayuResponse';
 import { getCourseTypeById } from '~/server/queries/courseTypes';
-
 import '~/styles/confetti.css';
 
 export default function AgradecimientoPlanPage({
@@ -135,12 +131,7 @@ export default function AgradecimientoPlanPage({
             <div key={i} className="confetti-piece" />
           ))}
         </div>
-        <div
-          className="
-            relative z-[20] flex w-full max-w-md flex-col items-center
-            rounded-2xl bg-white/95 p-10 shadow-2xl backdrop-blur-md
-          "
-        >
+        <div className="relative z-[20] flex w-full max-w-md flex-col items-center rounded-2xl bg-white/95 p-10 shadow-2xl backdrop-blur-md">
           <Image
             src="/artiefy-logo2.png"
             alt="Artiefy Logo"
@@ -150,20 +141,10 @@ export default function AgradecimientoPlanPage({
             style={{ objectFit: 'contain' }}
             priority
           />
-          <h2
-            className="
-              mb-4 text-center text-3xl font-extrabold tracking-tight
-              text-[#0A2540] drop-shadow-sm
-            "
-          >
+          <h2 className="mb-4 text-center text-3xl font-extrabold tracking-tight text-[#0A2540] drop-shadow-sm">
             ¡Muchas gracias por tu compra!
           </h2>
-          <p
-            className="
-              mb-2 text-center text-xl font-semibold tracking-wide
-              text-[#00A5C0]
-            "
-          >
+          <p className="mb-2 text-center text-xl font-semibold tracking-wide text-[#00A5C0]">
             Bienvenido al plan{' '}
             <span className="font-bold text-[#0A2540]">#{planId}</span>
             <br />
@@ -176,13 +157,7 @@ export default function AgradecimientoPlanPage({
           </p>
           <button
             onClick={handleContinue}
-            className="
-              mt-2 rounded-lg bg-gradient-to-r from-[#00A5C0] to-[#0A2540] px-8
-              py-3 text-lg font-bold text-white shadow-md transition-all
-              duration-200
-              hover:from-[#0A2540] hover:to-[#00A5C0]
-              active:scale-95
-            "
+            className="mt-2 rounded-lg bg-gradient-to-r from-[#00A5C0] to-[#0A2540] px-8 py-3 text-lg font-bold text-white shadow-md transition-all duration-200 hover:from-[#0A2540] hover:to-[#00A5C0] active:scale-95"
           >
             Continuar
           </button>

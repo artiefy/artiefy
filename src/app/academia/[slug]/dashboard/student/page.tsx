@@ -1,9 +1,7 @@
 import { Suspense } from 'react';
-
 import { InicioAula } from '~/components/academy/aula/InicioAula';
 import { inicioEstudiante, programasEstudiante } from '~/server/academy/aula';
 import { idsDestacados } from '~/server/academy/destacados';
-
 import { PanelEstudiante } from '../_components/PanelEstudiante';
 
 // <slug>.artiefy.com/dashboard/student — inicio del estudiante (como

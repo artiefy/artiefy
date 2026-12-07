@@ -1,6 +1,5 @@
 import { type MetadataRoute } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
-
 import { getIndexableCatalog } from '~/server/queries/sitemap';
 
 // The cache directive lives at the call site, not in the shared data layer

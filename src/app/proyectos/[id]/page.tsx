@@ -1,8 +1,6 @@
-import { notFound } from 'next/navigation';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-
+import { notFound } from 'next/navigation';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { ProjectDetail } from '~/components/estudiantes/proyectos/ProjectDetail';
 import { getProjectSocialById } from '~/components/estudiantes/proyectos/projectSocialData';

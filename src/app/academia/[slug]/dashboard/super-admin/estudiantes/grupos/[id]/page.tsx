@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
-
 import { PlanillaGrupoAcademia } from '~/components/academy/PlanillaGrupoAcademia';
-
 import { PanelDeRol } from '../../../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/estudiantes/grupos/[id] —

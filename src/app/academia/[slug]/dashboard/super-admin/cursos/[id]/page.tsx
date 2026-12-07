@@ -1,10 +1,7 @@
-import { Suspense } from 'react';
-
 import { notFound } from 'next/navigation';
-
+import { Suspense } from 'react';
 import { DetalleCursoSuperAdminAcademia } from '~/components/academy/DetalleCursoSuperAdminAcademia';
 import { obtenerCurso } from '~/server/academy/cursos';
-
 import { PanelDeRol } from '../../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/cursos/[id]

@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Building2, Check, Globe, Loader2, User, X } from 'lucide-react';
+import { useState } from 'react';
 
 const DOCUMENTOS = [
   { valor: 'CC', etiqueta: 'C.C' },

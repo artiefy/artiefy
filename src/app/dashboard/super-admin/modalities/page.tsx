@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function ModalitiesPage() {
   const [modalities, setModalities] = useState<
@@ -124,30 +123,11 @@ export default function ModalitiesPage() {
               setName('');
               setDescription('');
             }}
-            className="
-              group/button relative inline-flex items-center justify-center
-              gap-1 overflow-hidden rounded-md border border-white/20
-              bg-background px-2 py-1.5 text-xs text-primary transition-all
-              hover:bg-primary/10
-              sm:gap-2 sm:px-4 sm:py-2 sm:text-sm
-            "
+            className="group/button relative inline-flex items-center justify-center gap-1 overflow-hidden rounded-md border border-white/20 bg-background px-2 py-1.5 text-xs text-primary transition-all hover:bg-primary/10 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <span className="relative z-10 font-medium">Crear Modalidad</span>
-            <Plus
-              className="
-                relative z-10 size-3.5
-                sm:size-4
-              "
-            />
-            <div
-              className="
-                absolute inset-0 z-0 bg-gradient-to-r from-transparent
-                via-white/10 to-transparent opacity-0 transition-all
-                duration-500
-                group-hover/button:[transform:translateX(100%)]
-                group-hover/button:opacity-100
-              "
-            />
+            <Plus className="relative z-10 size-3.5 sm:size-4" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
           </button>
         </div>
 
@@ -237,26 +217,12 @@ const ModalForm = ({
   setDescription: (value: string) => void;
 }) => (
   <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
-    <div
-      className="
-        relative m-4 w-full max-w-lg rounded-xl bg-[#01142B] p-4 text-white
-        shadow-2xl
-        md:p-8
-      "
-    >
-      <div
-        className="
-          mb-6 flex items-center justify-between border-b border-white/10
-          pb-4
-        "
-      >
+    <div className="relative m-4 w-full max-w-lg rounded-xl bg-[#01142B] p-4 text-white shadow-2xl md:p-8">
+      <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
         <h2 className="text-2xl font-bold text-[#3AF4EF]">{title}</h2>
         <button
           onClick={onClose}
-          className="
-            rounded-lg bg-white/5 p-2
-            hover:bg-white/10
-          "
+          className="rounded-lg bg-white/5 p-2 hover:bg-white/10"
         >
           <X className="size-5" />
         </button>
@@ -267,43 +233,21 @@ const ModalForm = ({
           placeholder="Nombre"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="
-            w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2
-            text-white
-            placeholder:text-gray-400
-          "
+          className="w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400"
         />
         <input
           type="text"
           placeholder="Descripción"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="
-            w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2
-            text-white
-            placeholder:text-gray-400
-          "
+          className="w-full rounded-md border border-gray-700 bg-gray-900/50 px-4 py-2 text-white placeholder:text-gray-400"
         />
         <button
           onClick={onSubmit}
-          className="
-            group/button relative inline-flex w-full items-center
-            justify-center gap-2 overflow-hidden rounded-md border
-            border-white/20 bg-background px-4 py-2 text-sm text-primary
-            transition-all
-            hover:bg-primary/10
-          "
+          className="group/button relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-md border border-white/20 bg-background px-4 py-2 text-sm text-primary transition-all hover:bg-primary/10"
         >
           <span className="relative z-10 font-medium">Guardar</span>
-          <div
-            className="
-              absolute inset-0 z-0 bg-gradient-to-r from-transparent
-              via-white/10 to-transparent opacity-0 transition-all
-              duration-500
-              group-hover/button:[transform:translateX(100%)]
-              group-hover/button:opacity-100
-            "
-          />
+          <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
         </button>
       </div>
     </div>
@@ -320,19 +264,8 @@ const ConfirmDeleteModal = ({
   onConfirm: () => void;
 }) => (
   <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
-    <div
-      className="
-        relative m-4 w-full max-w-md rounded-xl bg-[#01142B] p-4 text-white
-        shadow-2xl
-        md:p-8
-      "
-    >
-      <div
-        className="
-          mb-6 flex items-center justify-between border-b border-white/10
-          pb-4
-        "
-      >
+    <div className="relative m-4 w-full max-w-md rounded-xl bg-[#01142B] p-4 text-white shadow-2xl md:p-8">
+      <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
         <h2 className="text-2xl font-bold text-[#3AF4EF]">
           ¿Eliminar &quot;{item.name}&quot;?
         </h2>
@@ -341,31 +274,14 @@ const ConfirmDeleteModal = ({
       <div className="mt-6 flex justify-end gap-2">
         <button
           onClick={onClose}
-          className="
-            group/button relative inline-flex items-center justify-center
-            gap-2 overflow-hidden rounded-md border border-white/20
-            bg-background px-4 py-2 text-sm text-primary transition-all
-            hover:bg-primary/10
-          "
+          className="group/button relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-md border border-white/20 bg-background px-4 py-2 text-sm text-primary transition-all hover:bg-primary/10"
         >
           <span className="relative z-10 font-medium">Cancelar</span>
-          <div
-            className="
-              absolute inset-0 z-0 bg-gradient-to-r from-transparent
-              via-white/10 to-transparent opacity-0 transition-all
-              duration-500
-              group-hover/button:[transform:translateX(100%)]
-              group-hover/button:opacity-100
-            "
-          />
+          <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-all duration-500 group-hover/button:[transform:translateX(100%)] group-hover/button:opacity-100" />
         </button>
         <button
           onClick={onConfirm}
-          className="
-            rounded-md border border-red-500/30 bg-red-500/10 px-4 py-2
-            text-sm text-red-400
-            hover:bg-red-500/20
-          "
+          className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400 hover:bg-red-500/20"
         >
           Eliminar
         </button>
@@ -387,12 +303,7 @@ const PaginationControls = ({
     <button
       disabled={currentPage === 1}
       onClick={() => onPageChange(currentPage - 1)}
-      className="
-        rounded-md border border-white/20 bg-background p-1.5 text-primary
-        transition-all
-        hover:bg-primary/10
-        disabled:opacity-40
-      "
+      className="rounded-md border border-white/20 bg-background p-1.5 text-primary transition-all hover:bg-primary/10 disabled:opacity-40"
     >
       <ChevronLeft size={18} />
     </button>
@@ -402,12 +313,7 @@ const PaginationControls = ({
     <button
       disabled={currentPage === totalPages}
       onClick={() => onPageChange(currentPage + 1)}
-      className="
-        rounded-md border border-white/20 bg-background p-1.5 text-primary
-        transition-all
-        hover:bg-primary/10
-        disabled:opacity-40
-      "
+      className="rounded-md border border-white/20 bg-background p-1.5 text-primary transition-all hover:bg-primary/10 disabled:opacity-40"
     >
       <ChevronRight size={18} />
     </button>
@@ -415,23 +321,13 @@ const PaginationControls = ({
 );
 
 const LoaderComponent = () => (
-  <div
-    className="
-      flex items-center justify-center rounded-xl border border-[#1a2a35]
-      bg-[#0a0f14] p-12 text-gray-400
-    "
-  >
+  <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400">
     <Loader2 className="size-6 animate-spin text-primary" />
   </div>
 );
 
 const ErrorMessage = ({ message }: { message: string }) => (
-  <div
-    className="
-      flex items-center justify-center rounded-xl border border-[#1a2a35]
-      bg-[#0a0f14] p-12 text-red-400
-    "
-  >
+  <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-red-400">
     {message}
   </div>
 );
@@ -446,49 +342,21 @@ const TableComponent = ({
   onDelete: (item: { id: number; name: string }) => void;
 }) =>
   data.length === 0 ? (
-    <div
-      className="
-        flex items-center justify-center rounded-xl border border-[#1a2a35]
-        bg-[#0a0f14] p-12 text-gray-400
-      "
-    >
+    <div className="flex items-center justify-center rounded-xl border border-[#1a2a35] bg-[#0a0f14] p-12 text-gray-400">
       No hay modalidades registradas.
     </div>
   ) : (
     <div className="overflow-x-auto">
-      <table
-        className="
-          min-w-full table-auto border-collapse overflow-hidden rounded-xl
-          border border-[#1a2a35] bg-[#0a0f14]
-        "
-      >
+      <table className="min-w-full table-auto border-collapse overflow-hidden rounded-xl border border-[#1a2a35] bg-[#0a0f14]">
         <thead>
           <tr className="border-b border-[#00BDD8] bg-[#0d1a22]">
-            <th
-              className="
-                p-3 text-left text-[10px] font-semibold tracking-[0.12em]
-                text-[#00BDD8] uppercase
-                sm:px-4
-              "
-            >
+            <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
               Nombre
             </th>
-            <th
-              className="
-                p-3 text-left text-[10px] font-semibold tracking-[0.12em]
-                text-[#00BDD8] uppercase
-                sm:px-4
-              "
-            >
+            <th className="p-3 text-left text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
               Descripción
             </th>
-            <th
-              className="
-                p-3 text-right text-[10px] font-semibold tracking-[0.12em]
-                text-[#00BDD8] uppercase
-                sm:px-4
-              "
-            >
+            <th className="p-3 text-right text-[10px] font-semibold tracking-[0.12em] text-[#00BDD8] uppercase sm:px-4">
               Acciones
             </th>
           </tr>
@@ -497,49 +365,25 @@ const TableComponent = ({
           {data.map((item) => (
             <tr
               key={item.id}
-              className="
-                border-b border-[#111c24] transition-colors last:border-0
-                hover:bg-[#0d1e28]
-              "
+              className="border-b border-[#111c24] transition-colors last:border-0 hover:bg-[#0d1e28]"
             >
-              <td
-                className="
-                  p-3 text-xs font-medium text-[#e8f4f8]
-                  sm:p-4 sm:text-sm
-                "
-              >
+              <td className="p-3 text-xs font-medium text-[#e8f4f8] sm:p-4 sm:text-sm">
                 {item.name}
               </td>
-              <td
-                className="
-                  p-3 text-xs text-[#7ab8cc]
-                  sm:p-4 sm:text-sm
-                "
-              >
+              <td className="p-3 text-xs text-[#7ab8cc] sm:p-4 sm:text-sm">
                 {item.description}
               </td>
-              <td
-                className="
-                  p-3 text-right
-                  sm:p-4
-                "
-              >
+              <td className="p-3 text-right sm:p-4">
                 <div className="flex justify-end gap-1">
                   <button
                     onClick={() => onEdit(item)}
-                    className="
-                      rounded-md p-1.5 text-gray-400 transition-colors
-                      hover:bg-white/5 hover:text-primary
-                    "
+                    className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-primary"
                   >
                     <Edit size={14} />
                   </button>
                   <button
                     onClick={() => onDelete(item)}
-                    className="
-                      rounded-md p-1.5 text-gray-400 transition-colors
-                      hover:bg-white/5 hover:text-red-400
-                    "
+                    className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-red-400"
                   >
                     <Trash2 size={14} />
                   </button>

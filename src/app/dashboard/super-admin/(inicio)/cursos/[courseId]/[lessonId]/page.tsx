@@ -1,12 +1,9 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
 import ViewFiles from '~/components/educators/layout/ViewFiles';
 import { ModalFormActivityQuick } from '~/components/educators/modals/ModalFormActivityQuick';
 import {
@@ -334,13 +331,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
   const hasVideo = !!lessons.coverVideoKey && lessons.coverVideoKey !== 'none';
 
   const renderMedia = () => (
-    <div
-      className="
-        relative overflow-hidden rounded-2xl border border-[#1d283a]
-        bg-[#061c37] p-4
-        sm:p-6
-      "
-    >
+    <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 sm:p-6">
       {hasVideo ? (
         <video
           className="aspect-video h-auto w-full rounded-lg object-cover"
@@ -369,13 +360,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
         />
       )}
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <Button
-          className="
-            w-full border-transparent bg-green-400 px-2 py-1.5 text-xs
-            text-white
-            hover:bg-green-500
-          "
-        >
+        <Button className="w-full border-transparent bg-green-400 px-2 py-1.5 text-xs text-white hover:bg-green-500">
           <Link
             href={`./${lessons.id}/verClase/${lessons.id}`}
             className="w-full"
@@ -385,24 +370,14 @@ const Page: React.FC<{ selectedColor: string }> = () => {
         </Button>
         <Button
           onClick={() => setIsEditModalOpen(true)}
-          className="
-            w-full border-yellow-500 bg-yellow-500 px-2 py-1.5 text-xs
-            text-white
-            hover:bg-yellow-600
-          "
+          className="w-full border-yellow-500 bg-yellow-500 px-2 py-1.5 text-xs text-white hover:bg-yellow-600"
         >
           Editar clase
         </Button>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button
-              className="
-                w-full border-red-600 bg-red-600 px-2 py-1.5 text-xs
-                text-white
-                hover:border-red-600 hover:bg-white hover:text-red-600
-              "
-            >
+            <Button className="w-full border-red-600 bg-red-600 px-2 py-1.5 text-xs text-white hover:border-red-600 hover:bg-white hover:text-red-600">
               🗑️ Eliminar
             </Button>
           </AlertDialogTrigger>
@@ -420,11 +395,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => handleDelete(lessons.id.toString())}
-                className="
-                  border-red-600 bg-red-600 text-white
-                  hover:border-red-700 hover:bg-transparent
-                  hover:text-red-700
-                "
+                className="border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-transparent hover:text-red-700"
               >
                 Eliminar
               </AlertDialogAction>
@@ -441,11 +412,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
         <a
           href={`/api/super-admin/transcriptions/download?type=lesson&contentId=${lessons.id}`}
           download
-          className="
-            inline-block w-full rounded-lg bg-primary px-2 py-1.5 text-center
-            text-xs font-medium text-black transition duration-300
-            hover:bg-[#00A5C0]
-          "
+          className="inline-block w-full rounded-lg bg-primary px-2 py-1.5 text-center text-xs font-medium text-black transition duration-300 hover:bg-[#00A5C0]"
         >
           📄 Descargar transcripción (.txt)
         </a>
@@ -457,10 +424,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
   return (
     <>
       <div
-        className="
-          relative min-h-screen w-full overflow-hidden px-1 py-2
-          md:px-3 md:py-4
-        "
+        className="relative min-h-screen w-full overflow-hidden px-1 py-2 md:px-3 md:py-4"
         style={{
           backgroundColor: 'rgb(25, 45, 80)',
           backgroundSize: 'cover',
@@ -468,36 +432,18 @@ const Page: React.FC<{ selectedColor: string }> = () => {
         }}
       >
         {/* Overlay oscuro para mejorar legibilidad */}
-        <div
-          className="
-            pointer-events-none absolute inset-0 bg-gradient-to-br
-            from-black/50 via-[#1a2d4a]/30 to-black/50
-          "
-        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/50 via-[#1a2d4a]/30 to-black/50" />
         {/* Fondo decorativo con patrón */}
         <div className="pointer-events-none absolute inset-0 opacity-20">
-          <div
-            className="
-              absolute -top-40 -right-40 size-80 rounded-full bg-green-500
-              blur-3xl
-            "
-          />
-          <div
-            className="
-              absolute -bottom-40 -left-40 size-80 rounded-full bg-purple-500
-              blur-3xl
-            "
-          />
+          <div className="absolute -top-40 -right-40 size-80 rounded-full bg-green-500 blur-3xl" />
+          <div className="absolute -bottom-40 -left-40 size-80 rounded-full bg-purple-500 blur-3xl" />
         </div>
 
         <Breadcrumb className="animate-slideInDown relative z-10 mb-8">
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
                 href="/dashboard/super-admin"
               >
                 Cursos
@@ -506,10 +452,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
                 href="/dashboard/super-admin/cursos"
               >
                 Lista de cursos
@@ -518,10 +461,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="
-                  text-[#22C4D3] transition-colors duration-300
-                  hover:text-[#22C4D3]
-                "
+                className="text-[#22C4D3] transition-colors duration-300 hover:text-[#22C4D3]"
                 href={`/dashboard/super-admin/cursos/${courseIdNumber}`}
               >
                 Detalles
@@ -538,13 +478,7 @@ const Page: React.FC<{ selectedColor: string }> = () => {
         <div className="relative z-10">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
             <div className="lg:col-span-2">
-              <div
-                className="
-                  relative overflow-hidden rounded-2xl border
-                  border-[#1d283a] bg-[#061c37] p-4 shadow-2xl
-                  sm:p-8
-                "
-              >
+              <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 shadow-2xl sm:p-8">
                 <h1 className="font-display text-2xl leading-tight font-bold text-white md:text-3xl lg:text-4xl">
                   Clase: {lessons.title}
                 </h1>
@@ -561,45 +495,19 @@ const Page: React.FC<{ selectedColor: string }> = () => {
             </div>
           </div>
 
-          <div
-            className="
-              relative overflow-hidden rounded-2xl border border-[#1d283a]
-              bg-[#061c37] p-4 shadow-2xl
-              sm:p-8
-            "
-          >
+          <div className="relative overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-4 shadow-2xl sm:p-8">
             {/* Zona de los files */}
-            <div
-              className="
-                mt-6
-                sm:mt-8
-              "
-            >
+            <div className="mt-6 sm:mt-8">
               <ViewFiles lessonId={lessons.id} selectedColor={THEME_COLOR} />
             </div>
-            <div
-              className="
-                mt-6
-                sm:mt-8
-              "
-            >
+            <div className="mt-6 sm:mt-8">
               <div className="pb-4 text-white sm:pb-6">
-                <h2
-                  className="
-                    mb-6 text-xl font-bold
-                    sm:text-2xl
-                  "
-                >
+                <h2 className="mb-6 text-xl font-bold sm:text-2xl">
                   📋 Información de la clase
                 </h2>
 
                 {/* Grid de información principal */}
-                <div
-                  className="
-                    grid grid-cols-1 gap-6
-                    md:grid-cols-3
-                  "
-                >
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                   <div className="space-y-2">
                     <h3 className="text-xs font-bold tracking-wider text-[#22C4D3] uppercase md:text-sm">
                       📂 Categoría
@@ -636,22 +544,11 @@ const Page: React.FC<{ selectedColor: string }> = () => {
               </div>
             </div>
 
-            <div
-              className="
-                mt-6 flex w-full justify-center px-2
-                sm:mt-8
-              "
-            >
+            <div className="mt-6 flex w-full justify-center px-2 sm:mt-8">
               <button
                 type="button"
                 onClick={() => setIsCreateActivityOpen(true)}
-                className="
-                  w-full cursor-pointer justify-center rounded-lg
-                  border-transparent bg-green-400 px-4 py-2 text-center text-sm
-                  text-white transition duration-300
-                  hover:bg-green-500
-                  sm:w-auto sm:px-6 sm:py-3 sm:text-base
-                "
+                className="w-full cursor-pointer justify-center rounded-lg border-transparent bg-green-400 px-4 py-2 text-center text-sm text-white transition duration-300 hover:bg-green-500 sm:w-auto sm:px-6 sm:py-3 sm:text-base"
               >
                 ➕Crear actividad
               </button>

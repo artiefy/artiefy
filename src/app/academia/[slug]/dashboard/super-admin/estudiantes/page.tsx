@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
-
 import { ListaEstudiantesAcademia } from '~/components/academy/ListaEstudiantesAcademia';
 import { listarEstudiantes } from '~/server/academy/estudiantes';
-
 import { PanelDeRol } from '../../_components/PanelDeRol';
 
 // <slug>.artiefy.com/dashboard/super-admin/estudiantes — Lista de
