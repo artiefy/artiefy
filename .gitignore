@@ -25,15 +25,11 @@ yarn-debug.log*
 # logs
 debug.log
 
-# prettier config (opcional)
-.prettierignore
-
 # husky config (opcional)
 .husky/
 
 # lint-staged config (opcional)
 .lintstagedrc*
-.eslintcache
 
 # editor folders
 yarn-error.log*
