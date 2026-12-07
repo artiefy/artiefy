@@ -1,0 +1,7 @@
+# Bulk formatting with oxfmt (ESLint + Prettier to Ultracite migration), split in parts for the Windows command-line limit
+da731e871f8e0229f148f5b132aa208758fb5358
+ab4518a1d930b9f61dbd087e8a7e29e38011faec
+e7ddee6233772a5ea45d76bb131426115a8ae793
+f8be4e965bb5605cfdac5be7cec781b6b4c1e172
+# Unused lint disable directives removal; it also carries the oxfmt formatting of its 3 files
+228fb8b1c3246995a58a782cf23be8d6126755a0
