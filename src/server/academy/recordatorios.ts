@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, notLike } from 'drizzle-orm';
 
 import { diasEntre, hoyBogota } from '~/lib/academy/cartera-calculo';
 import { urlAcademia } from '~/lib/academy/host';
@@ -169,7 +169,9 @@ export async function recordatoriosDe(academyId: number, userId: string) {
     .where(
       and(
         eq(academyRecordatorios.academyId, academyId),
-        eq(academyRecordatorios.userId, userId)
+        eq(academyRecordatorios.userId, userId),
+        // Las alertas de asistencia no son de cobro.
+        notLike(academyRecordatorios.concepto, 'asistencia:%')
       )
     )
     .catch(() => []);

@@ -4188,6 +4188,9 @@ export const academyConfiguracion = pgTable('academy_configuracion', {
   recordatoriosActivos: boolean('recordatorios_activos')
     .default(false)
     .notNull(),
+  // Asistencia mínima (%) y alertas por correo al bajar de ella (3.6).
+  asistenciaMinima: integer('asistencia_minima').default(80).notNull(),
+  alertasAsistencia: boolean('alertas_asistencia').default(false).notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .defaultNow()
     .notNull(),

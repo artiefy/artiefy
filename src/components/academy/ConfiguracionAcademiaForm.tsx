@@ -117,6 +117,38 @@ export function ConfiguracionAcademiaForm({ slug }: { slug: string }) {
       </section>
 
       <section className={tarjeta}>
+        <h2 className="font-semibold">Asistencia</h2>
+        <label className="block max-w-xs">
+          <span className={etiqueta}>Asistencia mínima (%)</span>
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={form.asistenciaMinima}
+            onChange={(e) =>
+              cambiar('asistenciaMinima', Number(e.target.value))
+            }
+            className={campo}
+          />
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 size-4"
+            checked={form.alertasAsistencia}
+            onChange={(e) => cambiar('alertasAsistencia', e.target.checked)}
+          />
+          <span>
+            Avisar por correo cuando un estudiante baje de la asistencia mínima
+            <span className="block text-xs text-white/50">
+              Llega al contacto de la academia y al acudiente (si tiene), una
+              vez por grupo. Las excusas no cuentan como inasistencia.
+            </span>
+          </span>
+        </label>
+      </section>
+
+      <section className={tarjeta}>
         <h2 className="font-semibold">Mora</h2>
         <p className="text-xs text-white/50">
           Días de atraso de la cuota vencida más antigua. Antes del primer

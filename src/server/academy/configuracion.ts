@@ -34,6 +34,8 @@ export interface ConfiguracionAcademia {
   contactoTelefono: string;
   contactoDireccion: string;
   recordatoriosActivos: boolean;
+  asistenciaMinima: number;
+  alertasAsistencia: boolean;
   // false: el SQL aún no está ejecutado (no se puede guardar).
   disponible: boolean;
   updatedAt: string | null;
@@ -53,6 +55,8 @@ export const CONFIGURACION_POR_DEFECTO: ConfiguracionAcademia = {
   contactoTelefono: '',
   contactoDireccion: '',
   recordatoriosActivos: false,
+  asistenciaMinima: 80,
+  alertasAsistencia: false,
   disponible: false,
   updatedAt: null,
   updatedBy: null,
@@ -81,6 +85,8 @@ export async function obtenerConfiguracion(
       contactoTelefono: fila.contactoTelefono ?? '',
       contactoDireccion: fila.contactoDireccion ?? '',
       recordatoriosActivos: fila.recordatoriosActivos,
+      asistenciaMinima: fila.asistenciaMinima,
+      alertasAsistencia: fila.alertasAsistencia,
       disponible: true,
       updatedAt: fila.updatedAt.toISOString(),
       updatedBy: fila.updatedBy,
@@ -111,6 +117,8 @@ const ETIQUETAS: Partial<Record<keyof ConfiguracionAcademia, string>> = {
   moraSuspendidoDesde: 'Suspendido desde (días)',
   politicaVersion: 'Versión de la política de datos',
   recordatoriosActivos: 'Recordatorios automáticos',
+  asistenciaMinima: 'Asistencia mínima (%)',
+  alertasAsistencia: 'Alertas de asistencia',
   contactoEmail: 'Correo de contacto',
   contactoTelefono: 'Teléfono de contacto',
   contactoDireccion: 'Dirección',
@@ -164,6 +172,20 @@ export async function guardarConfiguracion(
     );
   }
 
+  const asistenciaMinima = numero(
+    body.asistenciaMinima,
+    actual.asistenciaMinima
+  );
+  if (
+    !Number.isInteger(asistenciaMinima) ||
+    asistenciaMinima < 0 ||
+    asistenciaMinima > 100
+  ) {
+    throw new ErrorAcademia(
+      'La asistencia mínima debe ser un porcentaje entero entre 0 y 100.'
+    );
+  }
+
   const periodos: Periodo[] = [];
   if (Array.isArray(body.periodos)) {
     for (const p of body.periodos.slice(0, 40)) {
@@ -213,6 +235,11 @@ export async function guardarConfiguracion(
       typeof body.recordatoriosActivos === 'boolean'
         ? body.recordatoriosActivos
         : actual.recordatoriosActivos,
+    asistenciaMinima,
+    alertasAsistencia:
+      typeof body.alertasAsistencia === 'boolean'
+        ? body.alertasAsistencia
+        : actual.alertasAsistencia,
   };
 
   const fila = {

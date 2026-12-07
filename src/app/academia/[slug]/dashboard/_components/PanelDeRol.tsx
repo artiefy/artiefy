@@ -73,6 +73,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/estudiantes',
         },
         { title: 'Grupos', link: '/dashboard/super-admin/estudiantes/grupos' },
+        {
+          title: 'Reporte académico',
+          link: '/dashboard/super-admin/estudiantes/reporte-academico',
+        },
         { title: 'Logs', link: '/dashboard/super-admin/estudiantes/logs' },
       ],
     },

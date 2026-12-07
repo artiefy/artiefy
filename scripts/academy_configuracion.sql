@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS academy_configuracion (
   contacto_direccion     text,
   -- Recordatorios automáticos de cobro por correo (apagados por defecto).
   recordatorios_activos  boolean     NOT NULL DEFAULT false,
+  -- Asistencia mínima (%) y alertas por correo al bajar de ella (3.6).
+  asistencia_minima      integer     NOT NULL DEFAULT 80,
+  alertas_asistencia     boolean     NOT NULL DEFAULT false,
   updated_at             timestamptz NOT NULL DEFAULT now(),
   updated_by             text,
   CONSTRAINT academy_configuracion_notas_check
@@ -38,6 +41,11 @@ CREATE TABLE IF NOT EXISTS academy_configuracion (
     CHECK (mora_restringido_desde > 0
            AND mora_suspendido_desde > mora_restringido_desde)
 );
+
+-- Por si la tabla ya existía sin estas columnas.
+ALTER TABLE academy_configuracion
+  ADD COLUMN IF NOT EXISTS asistencia_minima integer NOT NULL DEFAULT 80,
+  ADD COLUMN IF NOT EXISTS alertas_asistencia boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS academy_recordatorios (
   id          serial      PRIMARY KEY,
