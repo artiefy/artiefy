@@ -40,7 +40,6 @@ export default function SunEditorCDN({
       const textarea = containerRef.current.querySelector('textarea');
       if (!textarea) return;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const win = window as any;
       editorRef.current = win.SUNEDITOR.create(textarea, {
         height: heightRef.current,
@@ -53,20 +52,17 @@ export default function SunEditorCDN({
         ],
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (editorRef.current as any).onchange = (contents: string) => {
         onChangeRef.current(contents);
       };
 
       if (initialValueRef.current) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (editorRef.current as any).setContents(initialValueRef.current);
       }
     };
     document.head.appendChild(script);
 
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (editorRef.current as any)?.destroy?.();
       if (document.head.contains(link)) document.head.removeChild(link);
       if (document.head.contains(script)) document.head.removeChild(script);
@@ -76,10 +72,8 @@ export default function SunEditorCDN({
   // Sincronizar value externo → editor
   useEffect(() => {
     if (!editorRef.current) return;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const current = (editorRef.current as any).getContents();
     if (current !== value) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (editorRef.current as any).setContents(value);
     }
   }, [value]);

@@ -1,6 +1,5 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db/index';
 import {
   activities,
@@ -303,7 +302,6 @@ export async function getLessonsByCourseId(courseId: number) {
   } catch (_error) {
     console.error('Error al obtener las lecciones:', _error);
     // log cause if provided by the DB client for easier debugging
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const cause = (_error as any)?.cause;
     if (cause)
       console.error(

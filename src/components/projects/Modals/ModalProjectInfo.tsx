@@ -1,10 +1,5 @@
 'use client';
 
-import React from 'react';
-
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-
 import {
   Calendar,
   Eye,
@@ -13,12 +8,13 @@ import {
   Users,
   VideoOff,
 } from 'lucide-react';
-
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React from 'react';
 import { Badge } from '~/components/projects/ui/badge';
 import { Button } from '~/components/projects/ui/button';
 import { Card, CardContent, CardHeader } from '~/components/projects/ui/card';
 import { Progress } from '~/components/projects/ui/progress';
-
 import ModalCategoria from './ModalCategoria';
 import ModalIntegrantesProyectoInfo from './ModalIntegrantesProyectoInfo';
 
@@ -74,7 +70,6 @@ export default function ProjectInfoModal({
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
   const [success, setSuccess] = React.useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [error, setError] = React.useState<string | null>(null);
   const [alreadyTaken, setAlreadyTaken] = React.useState<boolean>(false);
   const [isOwner, setIsOwner] = React.useState<boolean>(false);
@@ -89,7 +84,6 @@ export default function ProjectInfoModal({
     React.useState<Category | null>(null);
 
   // Datos simulados para ModalIntegrantesProyectoInfo (ajusta según tu estructura real)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const integrantes = project?.user
     ? [
         {
@@ -589,18 +583,13 @@ export default function ProjectInfoModal({
   return (
     <div
       ref={backdropRef}
-      className="
-        fixed inset-0 z-50 flex items-center justify-center bg-black/60
-      "
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
       onClick={onClose}
       style={{ pointerEvents: 'auto' }}
     >
       <div className="flex min-h-screen w-full items-center justify-center p-4">
         <div
-          className="
-            relative m-6 max-h-[90vh] w-full max-w-4xl overflow-y-auto
-            rounded-2xl bg-slate-800 p-6
-          "
+          className="relative m-6 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-slate-800 p-6"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Botón de cerrar sobre la carta, siempre visible al hacer scroll, sin afectar el ancho */}
@@ -608,10 +597,7 @@ export default function ProjectInfoModal({
             <Button
               variant="ghost"
               size="icon"
-              className="
-                text-slate-400
-                hover:bg-slate-700 hover:text-white
-              "
+              className="text-slate-400 hover:bg-slate-700 hover:text-white"
               onClick={onClose}
               aria-label="Cerrar"
             >
@@ -632,11 +618,7 @@ export default function ProjectInfoModal({
             </Button>
           </div>
           {/* Imagen/video del proyecto con ciclo y fullscreen */}
-          <Card
-            className="
-              relative mb-6 border-slate-700 bg-slate-800/50 backdrop-blur-sm
-            "
-          >
+          <Card className="relative mb-6 border-slate-700 bg-slate-800/50 backdrop-blur-sm">
             <div
               className="relative flex w-full items-center justify-center"
               style={{ minHeight: 180 }}
@@ -650,10 +632,7 @@ export default function ProjectInfoModal({
                       alt="Imagen del proyecto"
                       width={1200}
                       height={320}
-                      className="
-                        max-h-64 w-full rounded-2xl object-cover opacity-70
-                        shadow-lg
-                      "
+                      className="max-h-64 w-full rounded-2xl object-cover opacity-70 shadow-lg"
                       style={{ background: '#222' }}
                       priority
                       onError={() => setImageError(true)}
@@ -662,20 +641,11 @@ export default function ProjectInfoModal({
                       <Button
                         variant="secondary"
                         size="icon"
-                        className="
-                          size-8 border-0 bg-black/50 text-white
-                          hover:bg-black/70
-                          md:size-10
-                        "
+                        className="size-8 border-0 bg-black/50 text-white hover:bg-black/70 md:size-10"
                         onClick={() => handleFullscreen(true)}
                         title="Ver en pantalla completa"
                       >
-                        <Maximize
-                          className="
-                            size-4
-                            md:size-5
-                          "
-                        />
+                        <Maximize className="size-4 md:size-5" />
                       </Button>
                     </div>
                   </>
@@ -686,10 +656,7 @@ export default function ProjectInfoModal({
                       autoPlay
                       controls
                       muted
-                      className="
-                        max-h-64 w-full rounded-2xl object-cover opacity-70
-                        shadow-lg
-                      "
+                      className="max-h-64 w-full rounded-2xl object-cover opacity-70 shadow-lg"
                       poster={project.image}
                       onEnded={handleVideoEnded}
                       onError={() => setVideoError(true)}
@@ -704,10 +671,7 @@ export default function ProjectInfoModal({
                   <video
                     ref={videoRef}
                     controls
-                    className="
-                      max-h-64 w-full rounded-2xl object-cover opacity-70
-                      shadow-lg
-                    "
+                    className="max-h-64 w-full rounded-2xl object-cover opacity-70 shadow-lg"
                     poster={project.image ?? ''}
                     onError={() => setVideoError(true)}
                   >
@@ -723,10 +687,7 @@ export default function ProjectInfoModal({
                     alt="Imagen del proyecto"
                     width={1200}
                     height={320}
-                    className="
-                      max-h-64 w-full rounded-2xl object-cover opacity-70
-                      shadow-lg
-                    "
+                    className="max-h-64 w-full rounded-2xl object-cover opacity-70 shadow-lg"
                     style={{ background: '#222' }}
                     priority
                     onError={() => setImageError(true)}
@@ -735,20 +696,11 @@ export default function ProjectInfoModal({
                     <Button
                       variant="secondary"
                       size="icon"
-                      className="
-                        size-8 border-0 bg-black/50 text-white
-                        hover:bg-black/70
-                        md:size-10
-                      "
+                      className="size-8 border-0 bg-black/50 text-white hover:bg-black/70 md:size-10"
                       onClick={() => handleFullscreen(true)}
                       title="Ver en pantalla completa"
                     >
-                      <Maximize
-                        className="
-                          size-4
-                          md:size-5
-                        "
-                      />
+                      <Maximize className="size-4 md:size-5" />
                     </Button>
                   </div>
                 </>
@@ -775,11 +727,7 @@ export default function ProjectInfoModal({
           </Card>
           <div className="w-full space-y-6">
             {/* Header del Proyecto */}
-            <Card
-              className="
-                relative border-slate-700 bg-slate-800/50 backdrop-blur-sm
-              "
-            >
+            <Card className="relative border-slate-700 bg-slate-800/50 backdrop-blur-sm">
               <CardHeader className="pb-4">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1 space-y-2 pr-4">
@@ -795,12 +743,7 @@ export default function ProjectInfoModal({
               <CardContent className="space-y-6">
                 {/* Badges de Estado */}
                 <div className="flex flex-wrap gap-2">
-                  <Badge
-                    className="
-                      max-w-[150px] truncate border-cyan-500/30 bg-cyan-500/20
-                      text-cyan-400
-                    "
-                  >
+                  <Badge className="max-w-[150px] truncate border-cyan-500/30 bg-cyan-500/20 text-cyan-400">
                     {isOwner ? 'Propio' : 'Público'}
                   </Badge>
                 </div>
@@ -813,26 +756,14 @@ export default function ProjectInfoModal({
                   <Progress value={progreso} className="h-2 bg-slate-700" />
                 </div>
                 {/* Información del Proyecto */}
-                <div
-                  className="
-                    grid gap-6
-                    md:grid-cols-2
-                  "
-                >
+                <div className="grid gap-6 md:grid-cols-2">
                   <div className="min-w-0 space-y-4">
                     <div className="flex items-center gap-3 text-slate-300">
                       <Users className="size-5 flex-shrink-0 text-cyan-400" />
                       <Button
                         type="button"
                         variant="outline"
-                        className="
-                          truncate rounded-md border-cyan-400 bg-transparent
-                          px-3 py-1 font-semibold text-cyan-400
-                          transition-transform duration-150
-                          hover:scale-105 hover:bg-cyan-900/20 hover:text-white
-                          focus:scale-105
-                          active:scale-100
-                        "
+                        className="truncate rounded-md border-cyan-400 bg-transparent px-3 py-1 font-semibold text-cyan-400 transition-transform duration-150 hover:scale-105 hover:bg-cyan-900/20 hover:text-white focus:scale-105 active:scale-100"
                         onClick={() => setShowIntegrantes(true)}
                       >
                         {inscritos} Integrantes
@@ -869,14 +800,7 @@ export default function ProjectInfoModal({
                       <Button
                         type="button"
                         variant="outline"
-                        className="
-                          max-w-[200px] truncate rounded-md border-cyan-400
-                          bg-transparent px-3 py-1 font-semibold text-cyan-400
-                          transition-transform duration-150
-                          hover:scale-105 hover:bg-cyan-900/20 hover:text-white
-                          focus:scale-105
-                          active:scale-100
-                        "
+                        className="max-w-[200px] truncate rounded-md border-cyan-400 bg-transparent px-3 py-1 font-semibold text-cyan-400 transition-transform duration-150 hover:scale-105 hover:bg-cyan-900/20 hover:text-white focus:scale-105 active:scale-100"
                         onClick={() => setShowCategoria(true)}
                       >
                         {project.category?.name ?? 'Sin categoría'}
@@ -887,20 +811,11 @@ export default function ProjectInfoModal({
               </CardContent>
             </Card>
             {/* Secciones Principales */}
-            <div
-              className="
-                grid gap-6
-                md:grid-cols-2
-              "
-            >
+            <div className="grid gap-6 md:grid-cols-2">
               {/* Planteamiento */}
               <Card className="border-slate-700 bg-slate-800/50 backdrop-blur-sm">
                 <CardHeader>
-                  <h2
-                    className="
-                      flex items-center gap-2 text-xl font-semibold text-white
-                    "
-                  >
+                  <h2 className="flex items-center gap-2 text-xl font-semibold text-white">
                     <div className="size-2 flex-shrink-0 rounded-full bg-cyan-400" />
                     Planteamiento
                   </h2>
@@ -916,11 +831,7 @@ export default function ProjectInfoModal({
               {/* Objetivo */}
               <Card className="border-slate-700 bg-slate-800/50 backdrop-blur-sm">
                 <CardHeader>
-                  <h2
-                    className="
-                      flex items-center gap-2 text-xl font-semibold text-white
-                    "
-                  >
+                  <h2 className="flex items-center gap-2 text-xl font-semibold text-white">
                     <div className="size-2 flex-shrink-0 rounded-full bg-green-400" />
                     Objetivo
                   </h2>
@@ -937,10 +848,7 @@ export default function ProjectInfoModal({
             <div className="flex w-full justify-center gap-3">
               {!userId ? (
                 <Button
-                  className="
-                    flex-1 bg-blue-500 text-lg text-white
-                    hover:bg-blue-600
-                  "
+                  className="flex-1 bg-blue-500 text-lg text-white hover:bg-blue-600"
                   onClick={() => {
                     onClose();
                     router.push('/sign-in');
@@ -952,18 +860,10 @@ export default function ProjectInfoModal({
                 </Button>
               ) : isOwner ? (
                 <Button
-                  className="
-                    flex-1 bg-cyan-500 text-white
-                    hover:bg-cyan-600
-                  "
+                  className="flex-1 bg-cyan-500 text-white hover:bg-cyan-600"
                   onClick={handleVerProyecto}
                 >
-                  <span
-                    className="
-                      flex w-full items-center justify-center text-lg
-                      font-semibold
-                    "
-                  >
+                  <span className="flex w-full items-center justify-center text-lg font-semibold">
                     <Eye className="mr-2 size-5" />
                     Ver Proyecto
                   </span>
@@ -971,27 +871,16 @@ export default function ProjectInfoModal({
               ) : alreadyTaken ? (
                 <>
                   <Button
-                    className="
-                      flex-1 bg-cyan-500 text-white
-                      hover:bg-cyan-600
-                    "
+                    className="flex-1 bg-cyan-500 text-white hover:bg-cyan-600"
                     onClick={handleVerProyecto}
                   >
-                    <span
-                      className="
-                        flex w-full items-center justify-center text-lg
-                        font-semibold
-                      "
-                    >
+                    <span className="flex w-full items-center justify-center text-lg font-semibold">
                       <Eye className="mr-2 size-5" />
                       Ver Proyecto
                     </span>
                   </Button>
                   <Button
-                    className="
-                      flex-1 bg-orange-500 text-lg text-white
-                      hover:bg-orange-600
-                    "
+                    className="flex-1 bg-orange-500 text-lg text-white hover:bg-orange-600"
                     onClick={handleSolicitarRenuncia}
                     disabled={loading || solicitudPendiente}
                   >
@@ -1015,10 +904,7 @@ export default function ProjectInfoModal({
                 </Button>
               ) : solicitudPendiente ? (
                 <Button
-                  className="
-                    flex-1 bg-yellow-500 text-lg text-black
-                    hover:bg-yellow-600
-                  "
+                  className="flex-1 bg-yellow-500 text-lg text-black hover:bg-yellow-600"
                   disabled
                 >
                   <span className="w-full text-lg font-semibold">
@@ -1027,10 +913,7 @@ export default function ProjectInfoModal({
                 </Button>
               ) : (
                 <Button
-                  className="
-                    flex-1 bg-green-500 text-lg text-white
-                    hover:bg-green-600
-                  "
+                  className="flex-1 bg-green-500 text-lg text-white hover:bg-green-600"
                   onClick={handleSolicitarParticipacion}
                   disabled={loading || success}
                 >
