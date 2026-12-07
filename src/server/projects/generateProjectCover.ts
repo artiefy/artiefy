@@ -1,12 +1,10 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import OpenAI from 'openai';
-
+import type { ImageGenerateParamsNonStreaming } from 'openai/resources/images';
 import { env } from '~/env';
 import { db } from '~/server/db';
 import { projects } from '~/server/db/schema';
 import { uploadMediaToS3 } from '~/server/lib/s3-upload';
-
-import type { ImageGenerateParamsNonStreaming } from 'openai/resources/images';
 
 import 'server-only';
 

@@ -2,7 +2,6 @@
 
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, eq, gt, or } from 'drizzle-orm';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import { courses, enrollments, userLessonsProgress } from '~/server/db/schema';

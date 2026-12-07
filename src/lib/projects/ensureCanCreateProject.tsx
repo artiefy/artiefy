@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-
 import { toast } from 'sonner';
 
 interface CreationAccessResponse {
@@ -27,11 +26,7 @@ export async function ensureCanCreateProject(): Promise<boolean> {
       action: (
         <Link
           href="/planes"
-          className="
-            ml-auto shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs
-            font-semibold text-slate-950 transition-colors
-            hover:bg-primary/90
-          "
+          className="ml-auto shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-slate-950 transition-colors hover:bg-primary/90"
         >
           Ver planes
         </Link>

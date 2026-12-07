@@ -3,11 +3,9 @@
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { and, eq, sql } from 'drizzle-orm';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import { userActivitiesProgress } from '~/server/db/schema';
-
 import type { ActivityResults } from '~/types';
 
 // Update DbQueryResult interface to extend Record<string, unknown>

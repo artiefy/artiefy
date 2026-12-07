@@ -1,5 +1,4 @@
 import { and, asc, eq, gt, inArray, max, min, sum } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   academyActivities,
@@ -15,7 +14,6 @@ import {
   academyProgramas,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 import { obtenerLeccion } from './contenido';
 import { listarCursos, obtenerCurso } from './cursos';

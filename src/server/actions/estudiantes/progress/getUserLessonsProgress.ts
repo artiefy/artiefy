@@ -1,13 +1,11 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   userActivitiesProgress,
   userLessonsProgress,
 } from '~/server/db/schema';
-
 import type { UserActivitiesProgress, UserLessonsProgress } from '~/types';
 
 // Obtener el progreso de las lecciones del usuario

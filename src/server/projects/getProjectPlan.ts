@@ -1,6 +1,5 @@
 import { formatInTimeZone } from 'date-fns-tz';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-
 import {
   activityNumber,
   type DeliveryReviewStatus,
@@ -8,6 +7,11 @@ import {
   primaryActionFor,
   shownStatus,
 } from '~/lib/projects/projectPlan';
+import type {
+  PlanActivityView,
+  PlanDeliveryView,
+  ProjectPlanView,
+} from '~/lib/projects/projectPlanView';
 import { db } from '~/server/db';
 import {
   projectActivities,
@@ -15,12 +19,6 @@ import {
   specificObjectives,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
-import type {
-  PlanActivityView,
-  PlanDeliveryView,
-  ProjectPlanView,
-} from '~/lib/projects/projectPlanView';
 
 const TIMEZONE = 'America/Bogota';
 

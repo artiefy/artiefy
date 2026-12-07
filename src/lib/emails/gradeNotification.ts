@@ -1,6 +1,5 @@
 import { eq } from 'drizzle-orm';
 import nodemailer from 'nodemailer';
-
 import { db } from '~/server/db';
 import { activities, courses, lessons, users } from '~/server/db/schema';
 

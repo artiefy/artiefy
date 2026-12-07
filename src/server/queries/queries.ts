@@ -2,7 +2,6 @@
 
 import { clerkClient } from '@clerk/nextjs/server'; // Clerk Client
 import { desc, eq, inArray, or, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   anunciosUsuarios,
@@ -49,10 +48,9 @@ import {
   userTimeTracking,
 } from '~/server/db/schema';
 import { authorizeRole } from '~/server/utils/apiAuth';
+import type { Roles } from '~/types/globals';
 import { generarPasswordSegura } from '~/utils/generatePassword';
 import { getUserRole } from '~/utils/roles';
-
-import type { Roles } from '~/types/globals';
 
 // Security best practice: every export of this 'use server' module that a
 // client component imports is a public Server Action (the Clerk middleware
@@ -1192,7 +1190,10 @@ export async function updateUserInClerk({
     const newMetadata = {
       ...(user.publicMetadata ?? {}),
       role: (role || 'estudiante') as
-        'admin' | 'educador' | 'super-admin' | 'estudiante',
+        | 'admin'
+        | 'educador'
+        | 'super-admin'
+        | 'estudiante',
       // normaliza planType a uno permitido
       planType:
         planType && ['none', 'Pro', 'Premium', 'Enterprise'].includes(planType)
@@ -1216,7 +1217,10 @@ export async function updateUserInClerk({
       .set({
         name: `${firstName} ${lastName}`,
         role: (role || 'estudiante') as
-          'estudiante' | 'educador' | 'admin' | 'super-admin',
+          | 'estudiante'
+          | 'educador'
+          | 'admin'
+          | 'super-admin',
         subscriptionStatus: normalizedStatus,
         planType:
           planType &&

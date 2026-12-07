@@ -12,7 +12,6 @@
  */
 
 import { eq } from 'drizzle-orm';
-
 import { indexCourseNow, indexProjectNow } from '~/lib/embeddings/index-now';
 import { db } from '~/server/db';
 import {
@@ -21,7 +20,6 @@ import {
   guidedObjectives,
   lessons,
 } from '~/server/db/schema';
-
 import { type ContentType } from './whisper-vps';
 
 /**

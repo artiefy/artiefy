@@ -8,7 +8,6 @@
  */
 
 import { eq, inArray } from 'drizzle-orm';
-
 import { readTranscriptions } from '~/lib/transcriptions/read-many';
 import { db } from '~/server/db';
 import {
@@ -16,7 +15,6 @@ import {
   guidedObjectives,
   guidedProjects,
 } from '~/server/db/schema';
-
 import { estimateTokens } from './utils';
 
 export interface GuidedProjectContentData {

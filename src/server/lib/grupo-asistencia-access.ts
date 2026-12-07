@@ -1,9 +1,7 @@
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { grupoCursos, grupos } from '~/server/db/schema';
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
-
 import type { Roles } from '~/types/globals';
 
 export const esAdministradorDeGrupos = (role: Roles | undefined) =>

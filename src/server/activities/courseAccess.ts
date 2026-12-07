@@ -1,6 +1,5 @@
 import { isUserEnrolled } from '~/server/actions/estudiantes/courses/enrollInCourse';
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
-
 import type { ApiSession } from '~/server/utils/apiAuth';
 
 /**

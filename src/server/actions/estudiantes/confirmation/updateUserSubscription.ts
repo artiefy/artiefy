@@ -1,7 +1,6 @@
 import { clerkClient, type User } from '@clerk/nextjs/server';
 import { formatInTimeZone } from 'date-fns-tz';
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 import { fusionarMetadatosPublicos } from '~/server/lib/clerk-metadata';

@@ -8,7 +8,11 @@
 
 /** PayU's card network names. `paymentMethod` must be one of these. */
 export type PayUCardNetwork =
-  'VISA' | 'MASTERCARD' | 'AMEX' | 'DINERS' | 'CODENSA';
+  | 'VISA'
+  | 'MASTERCARD'
+  | 'AMEX'
+  | 'DINERS'
+  | 'CODENSA';
 
 /** Digits only, so spaces and dashes typed by the buyer never reach PayU. */
 export function normalizeCardNumber(input: string): string {

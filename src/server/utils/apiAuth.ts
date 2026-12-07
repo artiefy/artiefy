@@ -1,8 +1,6 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
-
-import { getUserRole } from '~/utils/roles';
-
 import type { Roles } from '~/types/globals';
+import { getUserRole } from '~/utils/roles';
 
 /**
  * Server-only auth helpers for API route handlers.

@@ -7,7 +7,6 @@
  */
 
 import { eq, gte } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   classMeetings,
@@ -16,7 +15,6 @@ import {
   guidedProjects,
   lessons,
 } from '~/server/db/schema';
-
 import type { ContentType } from './whisper-vps';
 
 /** Un video concreto listo para transcribir. */

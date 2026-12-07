@@ -1,13 +1,10 @@
 'use server';
 
-import { unstable_cache } from 'next/cache';
-
 import { eq, sql } from 'drizzle-orm';
-
+import { unstable_cache } from 'next/cache';
 import { db } from '~/server/db';
 import { categories, courses } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import type { Category } from '~/types';
 
 // Mantener el caché para categorías ya que cambian poco

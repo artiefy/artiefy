@@ -1,7 +1,6 @@
 'use server';
 
 import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   categories,
@@ -16,7 +15,6 @@ import {
   typesCourses,
   users,
 } from '~/server/db/schema';
-
 import type {
   ClassMeeting,
   Course,

@@ -8,11 +8,9 @@
  */
 
 import { eq } from 'drizzle-orm';
-
 import { readTranscriptions } from '~/lib/transcriptions/read-many';
 import { db } from '~/server/db';
 import { activities, courses, lessons } from '~/server/db/schema';
-
 import { downloadMultipleFilesFromS3 } from './s3-downloader';
 import { estimateTokens, extractTextFromFile } from './utils';
 

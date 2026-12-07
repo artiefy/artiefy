@@ -1,10 +1,8 @@
 import { eq } from 'drizzle-orm';
 import nodemailer, { type Transporter } from 'nodemailer';
-
 import { env } from '~/env';
 import { db } from '~/server/db';
 import { academyAjustes } from '~/server/db/schema';
-
 import { type Academia, ErrorAcademia } from './academias';
 
 import 'server-only';

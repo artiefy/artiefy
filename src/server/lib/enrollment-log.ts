@@ -1,5 +1,4 @@
 import { auth } from '@clerk/nextjs/server';
-
 import { db } from '~/server/db';
 import { enrollmentLogs } from '~/server/db/schema';
 

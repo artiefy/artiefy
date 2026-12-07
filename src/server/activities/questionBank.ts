@@ -1,7 +1,5 @@
 import { Redis } from '@upstash/redis';
-
 import { env } from '~/env';
-
 import type { Question } from '~/types';
 
 const redis = new Redis({

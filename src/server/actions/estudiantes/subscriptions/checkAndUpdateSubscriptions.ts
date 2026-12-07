@@ -2,7 +2,6 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { isBefore } from 'date-fns';
 import { formatInTimeZone, toDate } from 'date-fns-tz';
 import { eq } from 'drizzle-orm';
-
 import { sendSubscriptionEmail } from '~/server/actions/estudiantes/email/sendSubscriptionEmail';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';

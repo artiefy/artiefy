@@ -4,7 +4,6 @@ import { currentUser } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { eq } from 'drizzle-orm';
 import nodemailer from 'nodemailer';
-
 import { isUserEnrolled } from '~/server/actions/estudiantes/courses/enrollInCourse';
 import { db } from '~/server/db';
 import { courses } from '~/server/db/schema';

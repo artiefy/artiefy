@@ -1,5 +1,4 @@
 import { count, eq, inArray } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   categories,
@@ -13,7 +12,6 @@ import {
   spaceOptions,
   users,
 } from '~/server/db/schema';
-
 import { deleteForumByCourseId } from './forumAndPosts'; // Importar la función para eliminar foros
 import { deleteLessonsByCourseId } from './lessonsModels';
 

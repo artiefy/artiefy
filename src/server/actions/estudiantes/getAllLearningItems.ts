@@ -1,9 +1,7 @@
 'use server';
 
-import { unstable_cache } from 'next/cache';
-
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
-
+import { unstable_cache } from 'next/cache';
 import { db } from '~/server/db';
 import {
   categories,
@@ -17,7 +15,6 @@ import {
   users,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import type { Course } from '~/types';
 
 export interface ClassMeetingPreview {

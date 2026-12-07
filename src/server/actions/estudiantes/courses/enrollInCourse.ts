@@ -2,7 +2,6 @@
 
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import {
@@ -14,9 +13,8 @@ import {
   users,
 } from '~/server/db/schema';
 import { registrarMatriculas } from '~/server/lib/enrollment-log';
-import { sortLessons } from '~/utils/lessonSorting';
-
 import type { EnrollmentResponse } from '~/types';
+import { sortLessons } from '~/utils/lessonSorting';
 
 type EnrollmentClientAuthHint = {
   userId?: string | null;
@@ -187,7 +185,9 @@ export async function enrollInCourse(
 
     const rawSubscriptionEndDate =
       (user?.publicMetadata?.subscriptionEndDate as
-        string | null | undefined) ??
+        | string
+        | null
+        | undefined) ??
       (dbUser?.subscriptionEndDate
         ? new Date(dbUser.subscriptionEndDate).toISOString()
         : null);

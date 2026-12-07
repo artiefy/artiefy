@@ -1,5 +1,4 @@
 import { asc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { activities } from '~/server/db/schema';
 

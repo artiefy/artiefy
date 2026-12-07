@@ -1,7 +1,6 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { formatInTimeZone } from 'date-fns-tz';
 import { eq } from 'drizzle-orm';
-
 import { SIGNUP_TRIAL_DAYS } from '~/lib/subscriptions/signupTrial';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
@@ -18,7 +17,9 @@ interface GrantSignupTrialInput {
 }
 
 type GrantSkipReason =
-  'already-had-subscription' | 'already-purchased' | 'missing-email';
+  | 'already-had-subscription'
+  | 'already-purchased'
+  | 'missing-email';
 
 interface GrantSignupTrialResult {
   granted: boolean;

@@ -1,7 +1,6 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   categories,
@@ -15,7 +14,6 @@ import {
   userLessonsProgress,
   users,
 } from '~/server/db/schema';
-
 import type { Activity, Course, Lesson } from '~/types';
 
 // Update interface with all required fields

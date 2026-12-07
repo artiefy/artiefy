@@ -2,10 +2,8 @@
 
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { chat_messages, conversations } from '~/server/db/schema';
-
 import { getOrCreateConversation } from './saveChat';
 
 // Modifica el tipo para aceptar coursesData

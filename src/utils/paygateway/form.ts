@@ -1,6 +1,5 @@
 import { env } from '~/env';
 import { type Auth, type FormData, type Product } from '~/types/payu';
-
 import { calculateSignature } from './signature';
 
 export type PayUPaymentType = 'course' | 'plan' | 'guidedProject';

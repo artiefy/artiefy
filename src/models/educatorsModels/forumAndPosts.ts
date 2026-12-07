@@ -1,5 +1,4 @@
 import { desc, eq } from 'drizzle-orm';
-
 import { db } from '../../server/db/index';
 import {
   courses,

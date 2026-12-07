@@ -1,7 +1,5 @@
-import { revalidateTag } from 'next/cache';
-
 import { and, count, desc, eq } from 'drizzle-orm';
-
+import { revalidateTag } from 'next/cache';
 import { esSlugAcademiaValido } from '~/lib/academy/host';
 import { db } from '~/server/db';
 import { academies, academyUsers } from '~/server/db/schema';

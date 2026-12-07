@@ -1,5 +1,6 @@
 'use client';
 
+import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
 import { showProjectGenerationToast } from '~/components/projects/ProjectGenerationToast';
 import {
   type GenerateContentOptions,
@@ -14,8 +15,6 @@ import {
   dedupeRequirements,
   normalizeRequirementLine,
 } from '~/lib/projects/projectAiText';
-
-import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
 
 interface GenerateProjectOptions {
   seed: ProjectAiSeed;

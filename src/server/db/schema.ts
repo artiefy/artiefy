@@ -19,9 +19,8 @@ import {
   varchar,
   vector,
 } from 'drizzle-orm/pg-core';
-
-import type { GuidedActivitySubmissionFile } from '~/lib/guidedActivitySubmissions';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import type { GuidedActivitySubmissionFile } from '~/lib/guidedActivitySubmissions';
 
 /** Stored state of a plan objective or activity ("atrasado" is computed). */
 export const PLAN_ITEM_STATUSES = [

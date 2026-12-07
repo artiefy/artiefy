@@ -4,7 +4,6 @@ import { currentUser } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { and, eq } from 'drizzle-orm';
 import nodemailer from 'nodemailer';
-
 import { db } from '~/server/db';
 import { guidedEnrollments, guidedProjects } from '~/server/db/schema';
 

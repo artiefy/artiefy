@@ -1,7 +1,5 @@
-import { withNextVideo } from 'next-video/process';
-
 import type { NextConfig } from 'next';
-
+import { withNextVideo } from 'next-video/process';
 // Import env here to validate environment variables at build time.
 // Next.js 16+ resolves this natively — jiti is no longer required.
 import './src/env.ts';

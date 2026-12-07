@@ -1,7 +1,6 @@
 'use server';
 
 import { asc, eq, type InferSelectModel } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   activities,
@@ -9,7 +8,6 @@ import {
   userActivitiesProgress,
   userLessonsProgress,
 } from '~/server/db/schema';
-
 import type { Lesson } from '~/types';
 
 type LessonWithActivities = InferSelectModel<typeof lessons> & {

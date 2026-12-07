@@ -1,5 +1,4 @@
 import { eq } from 'drizzle-orm';
-
 import { db } from './src/server/db';
 import { documentEmbeddings } from './src/server/db/schema';
 

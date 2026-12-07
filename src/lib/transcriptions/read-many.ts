@@ -8,9 +8,7 @@
  */
 
 import { Redis } from '@upstash/redis';
-
 import { env } from '~/env';
-
 import {
   type ContentType,
   type TranscriptionItem,

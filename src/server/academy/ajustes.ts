@@ -1,5 +1,4 @@
 import { asc, eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   academyAjustes,
@@ -8,7 +7,6 @@ import {
   academyProgramas,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

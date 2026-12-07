@@ -11,7 +11,7 @@
 
 // Cargar variables de entorno desde .env
 import 'dotenv/config';
-
+import { eq } from 'drizzle-orm';
 import {
   processDocument,
   getDocumentStats,
@@ -31,7 +31,6 @@ import {
   enrollments,
   materias,
 } from '../src/server/db/schema';
-import { eq } from 'drizzle-orm';
 
 import 'dotenv/config';
 

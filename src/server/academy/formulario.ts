@@ -1,13 +1,11 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   academyEstudianteDatos,
   academyProgramaCursos,
   academyProgramas,
 } from '~/server/db/schema';
-
 import { type Academia, ErrorAcademia } from './academias';
 import { matricularEstudiantes } from './estudiantes';
 import { registrarLog } from './logs';

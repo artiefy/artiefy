@@ -1,6 +1,5 @@
 import { db } from '~/server/db';
 import { academyEnrollments } from '~/server/db/schema';
-
 import { ErrorAcademia } from './academias';
 import { programasConCursos } from './aula';
 import { obtenerCurso } from './cursos';

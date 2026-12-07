@@ -1,5 +1,4 @@
 import { and, eq, inArray, ne } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { enrollments, grupoCursos, grupoEstudiantes } from '~/server/db/schema';
 import { registrarMatriculas } from '~/server/lib/enrollment-log';

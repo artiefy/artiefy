@@ -1,5 +1,4 @@
 import { asc, eq, type SQL, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 

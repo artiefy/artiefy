@@ -2,7 +2,7 @@
 
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-
+import type { ProjectPlanView } from '~/lib/projects/projectPlanView';
 import { db } from '~/server/db';
 import {
   categories,
@@ -12,8 +12,6 @@ import {
   specificObjectives,
 } from '~/server/db/schema';
 import { getProjectPlan } from '~/server/projects/getProjectPlan';
-
-import type { ProjectPlanView } from '~/lib/projects/projectPlanView';
 
 export interface ProjectDetail {
   publicComment: boolean;

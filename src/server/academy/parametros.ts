@@ -1,9 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { academyParametros } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 import { cursoDeAcademia } from './contenido';
 

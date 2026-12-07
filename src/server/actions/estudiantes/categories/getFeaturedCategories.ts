@@ -1,11 +1,9 @@
 'use server';
 
 import { eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { categories, courses } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import type { Category } from '~/types';
 
 // Opción 1: Sin caché

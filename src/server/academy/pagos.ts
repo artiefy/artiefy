@@ -1,5 +1,4 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
-
 import { env } from '~/env';
 import { db } from '~/server/db';
 import {
@@ -10,7 +9,6 @@ import {
   academyUsers,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

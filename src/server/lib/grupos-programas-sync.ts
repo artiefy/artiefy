@@ -1,5 +1,4 @@
 import { and, eq, inArray, notExists, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   enrollmentPrograms,

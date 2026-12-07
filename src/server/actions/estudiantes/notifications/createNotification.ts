@@ -1,10 +1,8 @@
 'use server';
 
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { notifications } from '~/server/db/schema';
-
 import type { NotificationMetadata, NotificationType } from '~/types';
 
 // Extiende NotificationType para permitir 'participation-request' y 'PROJECT_INVITATION'

@@ -4,10 +4,8 @@
  */
 
 import { eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { documentEmbeddings } from '~/server/db/schema';
-
 import { DocumentWithEmbedding } from './processor';
 
 /**
@@ -33,7 +31,8 @@ export interface DatabaseSearchResult {
  * La base lo garantiza con el CHECK `document_embeddings_owner_check`.
  */
 export type EmbeddingOwner =
-  { type: 'course'; id: number } | { type: 'project'; id: number };
+  | { type: 'course'; id: number }
+  | { type: 'project'; id: number };
 
 /**
  * Acepta el formato viejo (solo el id del curso) para no romper a los

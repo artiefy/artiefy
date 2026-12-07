@@ -1,5 +1,4 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-
 import { env } from '~/env';
 import { db } from '~/server/db';
 import {
@@ -7,7 +6,6 @@ import {
   academyActivitySubmissions,
   academyLessons,
 } from '~/server/db/schema';
-
 import { type Academia, ErrorAcademia } from './academias';
 import { miAprendizaje } from './aula';
 

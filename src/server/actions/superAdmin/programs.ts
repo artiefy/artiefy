@@ -1,8 +1,6 @@
 import { desc, eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { enrollmentPrograms, programas } from '~/server/db/schema';
-
 import type { MateriaWithCourse, Program } from '~/types';
 
 interface CreateProgramInput {

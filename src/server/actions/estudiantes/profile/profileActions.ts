@@ -1,11 +1,9 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 

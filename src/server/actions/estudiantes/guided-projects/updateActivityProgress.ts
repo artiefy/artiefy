@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
-
+import { revalidatePath } from 'next/cache';
 import { env } from '~/env';
 import { db } from '~/server/db';
 import * as schema from '~/server/db/schema';

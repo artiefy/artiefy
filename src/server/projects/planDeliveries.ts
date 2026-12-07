@@ -1,5 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm';
-
+import type { DeliveryReview } from '~/lib/projects/deliveryReview';
+import type { PlanDeliveryUploadSource } from '~/lib/projects/planDelivery';
 import { db } from '~/server/db';
 import {
   projectActivities,
@@ -9,9 +10,6 @@ import {
   specificObjectives,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
-import type { DeliveryReview } from '~/lib/projects/deliveryReview';
-import type { PlanDeliveryUploadSource } from '~/lib/projects/planDelivery';
 
 export interface PlanActivityForDelivery {
   id: number;

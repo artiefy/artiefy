@@ -1,5 +1,4 @@
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { notifications } from '~/server/db/schema';
 

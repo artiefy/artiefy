@@ -1,5 +1,4 @@
 import { auth, clerkClient } from '@clerk/nextjs/server';
-
 import { esCorreoAutorizado, type ResultadoPermiso } from './course-deletion';
 
 import 'server-only';

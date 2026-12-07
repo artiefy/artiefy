@@ -1,10 +1,8 @@
 'use server';
 
 import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { categories, programas, typesPrograms } from '~/server/db/schema';
-
 import type { Program } from '~/types';
 
 export async function searchProgramsPreview(query: string): Promise<Program[]> {

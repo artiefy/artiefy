@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-
+import type { ExtractTablesWithRelations } from 'drizzle-orm';
+import type { NeonTransaction } from 'drizzle-orm/neon-serverless';
 import {
   guidedEnrollments,
   guidedObjectiveActivities,
@@ -7,10 +8,7 @@ import {
   userGuidedActivityProgress,
   userObjectiveProgress,
 } from '~/server/db/schema';
-
 import type * as schema from '~/server/db/schema';
-import type { ExtractTablesWithRelations } from 'drizzle-orm';
-import type { NeonTransaction } from 'drizzle-orm/neon-serverless';
 
 type GuidedProjectTransaction = NeonTransaction<
   typeof schema,

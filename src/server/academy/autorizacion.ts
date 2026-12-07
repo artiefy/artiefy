@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   academyActivities,
@@ -12,7 +10,6 @@ import {
   academyLessons,
   type AcademyRole,
 } from '~/server/db/schema';
-
 import { type Academia, academiaPorSlug, ErrorAcademia } from './academias';
 import { membresiaConArtiefy, type UsuarioAcademia } from './usuarios';
 

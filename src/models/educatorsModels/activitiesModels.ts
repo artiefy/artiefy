@@ -1,5 +1,4 @@
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db/index';
 import {
   activities,
@@ -9,7 +8,6 @@ import {
   userActivitiesProgress,
   users,
 } from '~/server/db/schema';
-
 import { createTemporaryLesson } from './lessonsModels';
 
 const balancePercentagesAcrossParameter = async (parametroId: number) => {

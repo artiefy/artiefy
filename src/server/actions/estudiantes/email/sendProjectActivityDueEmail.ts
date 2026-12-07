@@ -1,5 +1,4 @@
 import nodemailer from 'nodemailer';
-
 import { EmailTemplateProjectActivityDue } from '~/components/estudiantes/layout/EmailTemplateProjectActivityDue';
 
 const transporter = nodemailer.createTransport({

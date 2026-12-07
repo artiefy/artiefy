@@ -1,6 +1,5 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { courses, enrollments, users } from '~/server/db/schema';
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
@@ -8,7 +7,9 @@ import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
 import 'server-only';
 
 export type CourseForumAccessFailure =
-  'COURSE_NOT_FOUND' | 'USER_NOT_FOUND' | 'NOT_AUTHORIZED';
+  | 'COURSE_NOT_FOUND'
+  | 'USER_NOT_FOUND'
+  | 'NOT_AUTHORIZED';
 
 export type CourseForumAccessRole = 'admin' | 'instructor' | 'enrolled';
 

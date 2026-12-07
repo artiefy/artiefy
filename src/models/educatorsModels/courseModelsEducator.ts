@@ -1,5 +1,4 @@
 import { and, count, eq, isNotNull, ne as neq, sum } from 'drizzle-orm';
-
 import { db } from '~/server/db/index';
 import {
   categories,
@@ -17,7 +16,6 @@ import {
   spaceOptions,
   users,
 } from '~/server/db/schema';
-
 import { deleteForumByCourseId } from './forumAndPosts'; // Importar la función para eliminar foros
 import { deleteLessonsByCourseId } from './lessonsModels'; // Importar la función para eliminar lecciones
 import { deleteParametroByCourseId } from './parametrosModels'; // Importar la función para eliminar parámetros
@@ -558,7 +556,10 @@ export const updateCourse = async (
     // Luego forzar visibility explícitamente:
     if ('visibility' in rest) {
       cleanedData.visibility = rest.visibility as
-        string | number | boolean | null;
+        | string
+        | number
+        | boolean
+        | null;
     }
 
     console.log('📝 [updateCourse] cleanedData (sin undefined):', cleanedData);

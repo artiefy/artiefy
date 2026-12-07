@@ -9,9 +9,7 @@
  */
 
 import 'dotenv/config';
-
 import { sql } from 'drizzle-orm';
-
 import { db } from '../src/server/db';
 import { courses } from '../src/server/db/schema';
 import { documentEmbeddings } from '../src/server/db/schema';

@@ -2,7 +2,6 @@
 
 import { auth, clerkClient } from '@clerk/nextjs/server'; // Clerk Client
 import { and, desc, eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   categories,
@@ -17,7 +16,6 @@ import {
 } from '~/server/db/schema';
 import { registrarMatriculas } from '~/server/lib/enrollment-log';
 import { marcarMatriculasManuales } from '~/server/lib/grupos-programas-sync';
-
 import type { BaseCourse, Program } from '~/types';
 
 function formatDateToClerk(date: Date): string {
@@ -300,7 +298,12 @@ export async function updateMultipleUserStatus(
 export async function updateEnrollmentStatus(
   id: string,
   enrollmentStatus:
-    'Nuevo' | 'Estudiante' | 'Graduando' | 'Egresado' | 'Aplaza' | 'Retirado'
+    | 'Nuevo'
+    | 'Estudiante'
+    | 'Graduando'
+    | 'Egresado'
+    | 'Aplaza'
+    | 'Retirado'
 ) {
   try {
     await db
@@ -880,7 +883,10 @@ export async function updateFullUser(
       const newMetadataRaw = {
         ...existingMetadata,
         role: (role ?? 'estudiante') as
-          'admin' | 'educador' | 'super-admin' | 'estudiante',
+          | 'admin'
+          | 'educador'
+          | 'super-admin'
+          | 'estudiante',
         planType: planType ?? 'none',
         subscriptionStatus: normalizedStatus,
         subscriptionEndDate: formattedEndDate ?? null,

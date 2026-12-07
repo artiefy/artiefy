@@ -1,12 +1,11 @@
 'use client';
 
-import { rememberProjectMode } from '~/lib/agents/projectMode';
-import { ensureCanCreateProject } from '~/lib/projects/ensureCanCreateProject';
-
 import type {
   ArtieChatMode,
   ArtieProjectDraft,
 } from '~/lib/agents/artieActions';
+import { rememberProjectMode } from '~/lib/agents/projectMode';
+import { ensureCanCreateProject } from '~/lib/projects/ensureCanCreateProject';
 
 /** What the `crear_proyecto` card shows once the attempt settles. */
 export type ArtieCreationResult =

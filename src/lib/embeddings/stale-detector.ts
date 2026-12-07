@@ -11,7 +11,6 @@
  */
 
 import { sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 
 export interface StaleItem {

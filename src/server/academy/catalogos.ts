@@ -1,5 +1,4 @@
 import { and, asc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   academyCategorias,
@@ -10,7 +9,6 @@ import {
   academyTiposCertificacion,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

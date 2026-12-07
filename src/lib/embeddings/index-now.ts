@@ -13,13 +13,10 @@
  * sale mal se registra y listo — el cron lo tomará después.
  */
 
-import { after } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { after } from 'next/server';
 import { db } from '~/server/db';
 import { activities, lessons } from '~/server/db/schema';
-
 import { getCourseContentForEmbeddings } from './course-processor';
 import { getGuidedProjectContentForEmbeddings } from './guided-project-processor';
 import { processDocument } from './processor';

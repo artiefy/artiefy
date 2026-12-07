@@ -1,6 +1,5 @@
-import { formatScoreNumber } from '~/utils/formatScore';
-
 import type { Question, SavedAnswer } from '~/types';
+import { formatScoreNumber } from '~/utils/formatScore';
 
 /**
  * Server-side quiz grading.

@@ -1,7 +1,6 @@
 'use server';
 
 import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   categories,
@@ -9,7 +8,6 @@ import {
   modalidades,
   typesCourses,
 } from '~/server/db/schema';
-
 import type { Course } from '~/types';
 
 // Busca cursos por texto en título, categoría o modalidad

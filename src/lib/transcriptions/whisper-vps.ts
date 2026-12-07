@@ -13,7 +13,6 @@
  */
 
 import { Redis } from '@upstash/redis';
-
 import { env } from '~/env';
 
 /** Un segmento de transcripción, con tiempos en segundos. */

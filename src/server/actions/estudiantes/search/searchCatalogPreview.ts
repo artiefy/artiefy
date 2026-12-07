@@ -1,7 +1,8 @@
 'use server';
 
 import { and, countDistinct, eq, isNull, or, sql } from 'drizzle-orm';
-
+import type { SQL } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { db } from '~/server/db';
 import {
   categories,
@@ -12,9 +13,6 @@ import {
   materias,
   programas,
 } from '~/server/db/schema';
-
-import type { SQL } from 'drizzle-orm';
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
 export type CatalogResultKind = 'course' | 'guided' | 'program';
 

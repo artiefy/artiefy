@@ -2,7 +2,6 @@
 
 import { currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { enrollmentPrograms } from '~/server/db/schema';
 

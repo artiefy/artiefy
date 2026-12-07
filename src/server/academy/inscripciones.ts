@@ -1,5 +1,4 @@
 import { and, desc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   ACADEMY_INSCRIPCION_ESTADOS,
@@ -7,7 +6,6 @@ import {
   academyInscripciones,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

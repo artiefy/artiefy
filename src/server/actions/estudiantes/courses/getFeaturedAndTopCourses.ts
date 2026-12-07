@@ -1,10 +1,8 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { courses } from '~/server/db/schema';
-
 import type { Course } from '~/types';
 
 /**

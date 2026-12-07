@@ -1,6 +1,5 @@
 import { and, desc, eq, gt, gte, inArray, lte, ne } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-
 import { db } from '~/server/db';
 import {
   academyActivities,
@@ -12,7 +11,6 @@ import {
   academyLessons,
   academyUsers,
 } from '~/server/db/schema';
-
 import { listarCursos } from './cursos';
 
 import 'server-only';

@@ -1,6 +1,5 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { count, eq } from 'drizzle-orm';
-
 import {
   isOnSignupTrial,
   parseSubscriptionEndDate,
@@ -16,7 +15,9 @@ export const TRIAL_PROJECT_LIMIT = 1;
 const STAFF_ROLES = new Set(['admin', 'super-admin', 'educador']);
 
 export type ProjectCreationDenial =
-  'no-subscription' | 'expired' | 'trial-limit';
+  | 'no-subscription'
+  | 'expired'
+  | 'trial-limit';
 
 export type ProjectCreationAccess =
   | { allowed: true }

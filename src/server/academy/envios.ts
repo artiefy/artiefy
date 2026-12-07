@@ -1,7 +1,6 @@
 import { Pool } from '@neondatabase/serverless';
 import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
-
 import { env } from '~/env';
 import * as schema from '~/server/db/schema';
 import {
@@ -34,7 +33,6 @@ import {
   spaceOptions,
   users,
 } from '~/server/db/schema';
-
 import { type Academia, ErrorAcademia } from './academias';
 import { registrarLog } from './logs';
 import { agregarUsuario } from './usuarios';

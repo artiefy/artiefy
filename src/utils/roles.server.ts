@@ -1,5 +1,4 @@
 import { auth } from '@clerk/nextjs/server';
-
 import { type Roles } from '~/types/globals';
 
 import 'server-only';

@@ -1,6 +1,5 @@
-import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-
+import { eq } from 'drizzle-orm';
 import { db } from '~/server/db';
 import { ticketAssignees, users } from '~/server/db/schema';
 

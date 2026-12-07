@@ -1,7 +1,6 @@
 'use server';
 
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { courseInstructors, courses } from '~/server/db/schema';
 

@@ -1,14 +1,13 @@
 'use client';
 
-import {
-  type ArtieCreationResult,
-  createProjectFromArtie,
-} from '~/lib/projects/createProjectFromArtie';
-
 import type {
   ArtieChatMode,
   ArtieProjectDraft,
 } from '~/lib/agents/artieActions';
+import {
+  type ArtieCreationResult,
+  createProjectFromArtie,
+} from '~/lib/projects/createProjectFromArtie';
 
 /**
  * A project Artie drafted for someone who was not signed in. Nothing can be

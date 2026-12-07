@@ -1,5 +1,4 @@
 import { and, asc, avg, count, desc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   academyCourseReviews,
@@ -7,7 +6,6 @@ import {
   academyLessons,
   academyUsers,
 } from '~/server/db/schema';
-
 import { ErrorAcademia } from './academias';
 import { estaMatriculado } from './aula';
 import { type UsuarioAcademia } from './usuarios';

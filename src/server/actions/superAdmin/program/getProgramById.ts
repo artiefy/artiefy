@@ -1,5 +1,4 @@
 import { eq, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   categories,
@@ -8,7 +7,6 @@ import {
   materias,
   programas,
 } from '~/server/db/schema';
-
 import type { Program } from '~/types';
 
 export const getProgramById = async (id: string): Promise<Program | null> => {

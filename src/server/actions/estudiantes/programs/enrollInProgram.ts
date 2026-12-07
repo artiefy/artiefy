@@ -2,7 +2,6 @@
 
 import { currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import { enrollmentPrograms, programas, users } from '~/server/db/schema';
@@ -75,7 +74,8 @@ export async function enrollInProgram(
     const subscriptionStatus = user.publicMetadata?.subscriptionStatus;
     const planType = user.publicMetadata?.planType;
     const subscriptionEndDate = user.publicMetadata?.subscriptionEndDate as
-      string | null;
+      | string
+      | null;
 
     const isSubscriptionValid =
       subscriptionStatus === 'active' &&

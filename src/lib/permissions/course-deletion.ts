@@ -21,4 +21,5 @@ export function esCorreoAutorizado(correo?: string | null): boolean {
 }
 
 export type ResultadoPermiso =
-  { ok: true } | { ok: false; status: number; error: string };
+  | { ok: true }
+  | { ok: false; status: number; error: string };

@@ -2,7 +2,6 @@
 
 import { currentUser } from '@clerk/nextjs/server';
 import { and, count, desc, eq, or } from 'drizzle-orm';
-
 import {
   getNewTicketAssignmentEmail,
   getTicketHistoryEmail,

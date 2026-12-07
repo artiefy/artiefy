@@ -1,5 +1,4 @@
 import { eq, inArray, sql } from 'drizzle-orm';
-
 import { db } from '~/server/db/index';
 import {
   activities,

@@ -11,7 +11,6 @@
  */
 
 import { auth } from '@clerk/nextjs/server';
-
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
 
 export type AuthResult =

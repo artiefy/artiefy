@@ -2,7 +2,6 @@
 
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import {
@@ -14,7 +13,6 @@ import {
   userObjectiveProgress,
   users,
 } from '~/server/db/schema';
-
 import type { EnrollmentResponse } from '~/types';
 
 export async function enrollInGuidedProject(

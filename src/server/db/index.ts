@@ -1,9 +1,7 @@
 //src\server\db\index.ts
 import { neon } from '@neondatabase/serverless';
 import { drizzle, type NeonHttpDatabase } from 'drizzle-orm/neon-http';
-
 import { env } from '~/env';
-
 import * as schema from './schema';
 
 let sqlClient: ReturnType<typeof neon> | null = null;

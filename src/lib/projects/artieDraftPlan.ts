@@ -1,3 +1,4 @@
+import type { ArtieProjectDraft } from '~/lib/agents/artieActions';
 import {
   buildSchedule,
   capacityIssue,
@@ -6,8 +7,6 @@ import {
   type ScheduledRange,
   validatePlan,
 } from '~/lib/projects/projectPlan';
-
-import type { ArtieProjectDraft } from '~/lib/agents/artieActions';
 
 /** The plan rules read the draft Artie wrote through this shape. */
 export const draftToPlanInput = (draft: ArtieProjectDraft): PlanInput => ({

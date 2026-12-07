@@ -1,7 +1,6 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-
 import { getRelatedActivities } from '~/server/actions/estudiantes/activities/getRelatedActivities';
 import { canAccessCourseActivities } from '~/server/activities/courseAccess';
 import { toPublicQuestion } from '~/server/activities/gradeAnswers';
@@ -9,10 +8,8 @@ import { loadActivityQuestionBank } from '~/server/activities/questionBank';
 import { db } from '~/server/db';
 import { lessons } from '~/server/db/schema';
 import { getApiSession } from '~/server/utils/apiAuth';
-
-import { getUserActivityProgress } from './getUserActivityProgress';
-
 import type { Activity, Question } from '~/types';
+import { getUserActivityProgress } from './getUserActivityProgress';
 
 /**
  * Activities of a lesson, with their questions, for the signed-in user.

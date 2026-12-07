@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { type Academia, ErrorAcademia } from './academias';
 import { respuestaDeError } from './autorizacion';
 import { registrarLog } from './logs';

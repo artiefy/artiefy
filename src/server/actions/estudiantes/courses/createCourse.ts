@@ -1,7 +1,6 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import { courses, users } from '~/server/db/schema';

@@ -1,5 +1,4 @@
 import { db } from '~/server/db';
-
 import type { Activity, GradeReport, ParameterGrade } from '~/types';
 
 export function calculateWeightedGrade(

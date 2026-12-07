@@ -1,7 +1,6 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   guidedProjectInstructors,
@@ -11,7 +10,6 @@ import {
   users,
 } from '~/server/db/schema';
 import { getGuidedProjectContentAccess } from '~/server/services/guided-projects/guidedForumAccess';
-
 import type {
   GuidedObjective,
   GuidedObjectiveActivity,

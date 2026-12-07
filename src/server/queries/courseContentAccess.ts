@@ -1,5 +1,4 @@
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { enrollmentPrograms, enrollments, materias } from '~/server/db/schema';
 import { isCourseOwnedByEducator } from '~/server/queries/educatorCourseAccess';
@@ -8,7 +7,8 @@ import { getApiSession } from '~/server/utils/apiAuth';
 import 'server-only';
 
 export type CourseContentAccess =
-  { ok: true; userId: string } | { ok: false; status: 401 | 403 };
+  | { ok: true; userId: string }
+  | { ok: false; status: 401 | 403 };
 
 /**
  * Private course content (lesson media keys, join links, recordings) is only

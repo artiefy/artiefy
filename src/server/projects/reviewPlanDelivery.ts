@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-
+import type { ChatCompletionContentPart } from 'openai/resources/chat/completions';
 import { env } from '~/env';
 import {
   buildDeliveryReviewPrompt,
@@ -9,8 +9,6 @@ import {
   type DeliveryReviewInput,
   parseDeliveryReview,
 } from '~/lib/projects/deliveryReview';
-
-import type { ChatCompletionContentPart } from 'openai/resources/chat/completions';
 
 const REVIEW_MODEL = 'gpt-4o';
 

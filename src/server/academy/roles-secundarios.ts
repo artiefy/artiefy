@@ -1,5 +1,4 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-
 import { PERMISOS_ACADEMIA } from '~/lib/academy/permisos';
 import { db } from '~/server/db';
 import {
@@ -8,7 +7,6 @@ import {
   academyUsuarioRoles,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

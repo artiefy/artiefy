@@ -1,12 +1,10 @@
 import { and, asc, eq, ne } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   academyEstudianteDatos,
   academyPagos,
   academyUsers,
 } from '~/server/db/schema';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

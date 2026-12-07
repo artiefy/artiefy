@@ -1,5 +1,4 @@
 import { normalizeGuidedSubmissionUrl } from '~/lib/guidedActivitySubmissions';
-
 import type { DeliveryReviewStatus } from '~/lib/projects/projectPlan';
 
 /**

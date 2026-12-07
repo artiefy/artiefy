@@ -3,7 +3,6 @@
 import { addDays } from 'date-fns';
 import { formatInTimeZone, toDate } from 'date-fns-tz';
 import { and, eq, gte, inArray, isNotNull, lte, or } from 'drizzle-orm';
-
 import { env } from '~/env';
 import { sendProjectActivityDueEmail } from '~/server/actions/estudiantes/email/sendProjectActivityDueEmail';
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';

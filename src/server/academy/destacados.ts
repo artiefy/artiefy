@@ -1,8 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { academyCourses, academyCursosDestacados } from '~/server/db/schema';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

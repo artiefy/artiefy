@@ -1,6 +1,5 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   guidedEnrollments,
@@ -12,7 +11,9 @@ import {
 import 'server-only';
 
 export type GuidedForumAccessFailure =
-  'PROJECT_NOT_FOUND' | 'USER_NOT_FOUND' | 'NOT_AUTHORIZED';
+  | 'PROJECT_NOT_FOUND'
+  | 'USER_NOT_FOUND'
+  | 'NOT_AUTHORIZED';
 
 export type GuidedForumAccessRole = 'admin' | 'instructor' | 'enrolled';
 

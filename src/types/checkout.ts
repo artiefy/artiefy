@@ -54,7 +54,11 @@ export interface CheckoutCardInput {
 }
 
 export type TokenizedPaymentState =
-  'APPROVED' | 'DECLINED' | 'PENDING' | 'ERROR' | 'EXPIRED';
+  | 'APPROVED'
+  | 'DECLINED'
+  | 'PENDING'
+  | 'ERROR'
+  | 'EXPIRED';
 
 export interface TokenizedPaymentResult {
   state: TokenizedPaymentState;

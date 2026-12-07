@@ -1,5 +1,4 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   ACADEMY_ASISTENCIA,
@@ -13,7 +12,6 @@ import {
   academyHorarios,
   academyUsers,
 } from '~/server/db/schema';
-
 import { ErrorAcademia } from './academias';
 
 import 'server-only';

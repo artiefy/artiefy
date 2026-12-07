@@ -1,10 +1,8 @@
-import { NextResponse } from 'next/server';
-
 import {
   clerkMiddleware,
   type ClerkMiddlewareOptions,
 } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { slugAcademiaDesdeHost, urlAcademia } from '~/lib/academy/host';
 import {
   getDashboardRouteByRole,

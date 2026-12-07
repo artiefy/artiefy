@@ -1,5 +1,4 @@
 import { Redis } from '@upstash/redis';
-
 import { isOnSignupTrial } from '~/lib/subscriptions/signupTrial';
 
 /**

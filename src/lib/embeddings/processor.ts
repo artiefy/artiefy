@@ -4,9 +4,7 @@
  */
 
 import { OpenAI } from 'openai';
-
 import { env } from '~/env';
-
 import { chunkText, estimateTokens, normalizeText } from './utils';
 
 /**

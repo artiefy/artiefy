@@ -1,6 +1,5 @@
 import { currentUser } from '@clerk/nextjs/server';
 import { desc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { academyLogs } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';

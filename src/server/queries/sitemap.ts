@@ -1,5 +1,4 @@
 import { sql } from 'drizzle-orm';
-
 import { MIN_INDEXABLE_DESCRIPTION_LENGTH } from '~/lib/metadata/config';
 import { db } from '~/server/db';
 import { courses, programas } from '~/server/db/schema';

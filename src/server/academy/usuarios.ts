@@ -1,6 +1,5 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-
 import { urlAcademia } from '~/lib/academy/host';
 import { db } from '~/server/db';
 import {
@@ -11,7 +10,6 @@ import {
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 import { generarPasswordSegura } from '~/utils/generatePassword';
-
 import { type Academia, ErrorAcademia } from './academias';
 import { transporteDe } from './correo';
 

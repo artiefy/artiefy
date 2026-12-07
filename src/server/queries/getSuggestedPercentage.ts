@@ -1,5 +1,4 @@
 import { eq, sum } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { activities, parametros } from '~/server/db/schema';
 

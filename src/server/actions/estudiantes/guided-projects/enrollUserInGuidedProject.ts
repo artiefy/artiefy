@@ -2,7 +2,6 @@
 
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { sendTicketEmail } from '~/lib/emails/ticketEmails';
 import { db } from '~/server/db';
 import {
