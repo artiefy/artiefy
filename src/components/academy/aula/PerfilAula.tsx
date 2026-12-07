@@ -1,10 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import { useClerk } from '@clerk/nextjs';
 import {
   ArrowLeft,
@@ -13,14 +8,15 @@ import {
   GraduationCap,
   Mail,
 } from 'lucide-react';
-
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import MyCoursesContent, {
   type Course,
   type Program,
 } from '~/components/estudiantes/layout/MyCoursesContent';
 import { useMarca } from '~/components/marca/MarcaProvider';
-
-import type { Route } from 'next';
 
 // Perfil del estudiante de una academia, con el diseño del ProfileView de
 // Artiefy: banner, avatar, nombre, correo, fecha de ingreso, estadísticas y

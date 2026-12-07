@@ -11,7 +11,6 @@ import {
   FileVideoCamera,
   FolderOpen,
 } from 'lucide-react';
-
 import type { LucideIcon } from 'lucide-react';
 
 export interface ProjectFileEntry {
@@ -121,12 +120,7 @@ export default function ProjectFilesTab({
   return (
     <div className="rounded-xl border border-border/50 bg-card/50 p-4 sm:p-5">
       <div className="mb-4 flex items-start gap-3">
-        <div
-          className="
-            flex size-8 shrink-0 items-center justify-center rounded-lg
-            bg-cyan-500/20
-          "
-        >
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/20">
           <FolderOpen className="size-4 text-cyan-400" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -165,11 +159,7 @@ export default function ProjectFilesTab({
                   return (
                     <li
                       key={file.key}
-                      className="
-                        flex flex-col gap-3 rounded-lg border border-border/40
-                        bg-muted/20 p-3
-                        sm:flex-row sm:items-center sm:justify-between
-                      "
+                      className="flex flex-col gap-3 rounded-lg border border-border/40 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-start gap-3">
                         <Icon
@@ -177,12 +167,7 @@ export default function ProjectFilesTab({
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <p
-                            className="
-                              text-sm font-medium [overflow-wrap:anywhere]
-                              text-foreground
-                            "
-                          >
+                          <p className="text-sm font-medium [overflow-wrap:anywhere] text-foreground">
                             {file.name}
                           </p>
                           <p className="text-xs text-muted-foreground">

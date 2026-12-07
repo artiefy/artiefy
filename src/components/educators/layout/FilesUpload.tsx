@@ -1,10 +1,8 @@
 'use client';
 
-import { useId, useState } from 'react';
-
-import Image from 'next/image';
-
 import { FilePlus2, FileVideo, Image as ImageIcon } from 'lucide-react';
+import Image from 'next/image';
+import { useId, useState } from 'react';
 import { MdClose } from 'react-icons/md';
 
 // Propiedades del componente para subir archivos
@@ -172,17 +170,13 @@ const FileUpload: React.FC<FileUploadProps> = ({
         {label}
       </label>
       <div
-        className={`
-          mt-2 w-4/5 rounded-lg border-2 border-dashed p-8
-          ${
-            isDragging
-              ? 'border-blue-500 bg-blue-50'
-              : errors
-                ? 'border-red-500 bg-red-50'
-                : 'border-gray-300 bg-gray-50'
-          }
-          transition-all duration-300 ease-in-out
-        `}
+        className={`mt-2 w-4/5 rounded-lg border-2 border-dashed p-8 ${
+          isDragging
+            ? 'border-blue-500 bg-blue-50'
+            : errors
+              ? 'border-red-500 bg-red-50'
+              : 'border-gray-300 bg-gray-50'
+        } transition-all duration-300 ease-in-out`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -222,14 +216,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
             />
             <label
               htmlFor={primaryInputId}
-              className="
-                mt-4 inline-flex cursor-pointer items-center rounded-md border
-                border-transparent bg-primary px-4 py-2 text-sm font-medium
-                text-white shadow-sm
-                hover:opacity-80
-                focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-                focus:outline-none
-              "
+              className="mt-4 inline-flex cursor-pointer items-center rounded-md border border-transparent bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm hover:opacity-80 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
               onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => e.stopPropagation()}
             >
@@ -258,11 +245,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                         e.stopPropagation();
                         handleRemoveFile(index);
                       }}
-                      className="
-                        absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1
-                        text-white
-                        hover:opacity-70
-                      "
+                      className="absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1 text-white hover:opacity-70"
                     >
                       <MdClose className="size-5" />
                     </button>
@@ -297,11 +280,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                     e.stopPropagation();
                     handleRemoveFile(0);
                   }}
-                  className="
-                    absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1
-                    text-white
-                    hover:opacity-70
-                  "
+                  className="absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1 text-white hover:opacity-70"
                 >
                   <MdClose className="size-5" />
                 </button>
@@ -333,11 +312,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                     e.stopPropagation();
                     handleRemoveFile(0);
                   }}
-                  className="
-                    absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1
-                    text-white
-                    hover:opacity-70
-                  "
+                  className="absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1 text-white hover:opacity-70"
                 >
                   <MdClose className="size-5" />
                 </button>
@@ -356,10 +331,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                 {currentFiles.map((_, index) => (
                   <div
                     key={index}
-                    className="
-                      relative flex items-center justify-between rounded-lg
-                      bg-gray-100 p-2
-                    "
+                    className="relative flex items-center justify-between rounded-lg bg-gray-100 p-2"
                   >
                     <p className="truncate text-sm text-gray-500">
                       {fileNames[index]}
@@ -376,11 +348,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                         e.stopPropagation();
                         handleRemoveFile(index);
                       }}
-                      className="
-                        absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1
-                        text-white
-                        hover:opacity-70
-                      "
+                      className="absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1 text-white hover:opacity-70"
                     >
                       <MdClose className="size-5" />
                     </button>
@@ -401,14 +369,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                     />{' '}
                     <label
                       htmlFor={additionalInputId}
-                      className="
-                        inline-flex cursor-pointer items-center rounded-md
-                        border border-transparent bg-primary px-4 py-2 text-sm
-                        font-medium text-white shadow-sm
-                        hover:opacity-80
-                        focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-                        focus:outline-none
-                      "
+                      className="inline-flex cursor-pointer items-center rounded-md border border-transparent bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm hover:opacity-80 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
                       onClick={(e) => e.stopPropagation()}
                       onKeyDown={(e) => e.stopPropagation()}
                     >

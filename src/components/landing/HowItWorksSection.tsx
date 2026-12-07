@@ -1,11 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
-
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Code, GraduationCap, Rocket } from 'lucide-react';
+import { useRef } from 'react';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -115,17 +114,11 @@ export function HowItWorksSection() {
       ref={scope}
       id="como-funciona"
       aria-labelledby="how-it-works-title"
-      className="
-        relative flex min-h-dvh flex-col justify-center overflow-x-clip py-24
-        sm:py-32
-      "
+      className="relative flex min-h-dvh flex-col justify-center overflow-x-clip py-24 sm:py-32"
     >
       <div
         aria-hidden="true"
-        className="
-          pointer-events-none absolute inset-0 bg-gradient-to-b
-          from-transparent via-cyan-500/5 to-transparent
-        "
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-cyan-500/5 to-transparent"
       />
 
       <div className="relative container mx-auto px-4">
@@ -135,22 +128,14 @@ export function HowItWorksSection() {
         >
           <p
             data-how="badge"
-            className="
-              mb-5 inline-flex rounded-full border border-primary/30
-              bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary
-            "
+            className="mb-5 inline-flex rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary"
           >
             Cómo funciona
           </p>
           <h2
             id="how-it-works-title"
             data-how="title"
-            className="
-              mb-4 text-3xl font-bold tracking-tight text-balance
-              text-foreground
-              sm:text-4xl
-              lg:text-5xl
-            "
+            className="mb-4 text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl lg:text-5xl"
           >
             De la idea al producto en 3 pasos
           </h2>
@@ -162,38 +147,23 @@ export function HowItWorksSection() {
 
         <ol
           data-how="steps"
-          className="
-            mx-auto grid max-w-xl gap-6
-            lg:max-w-none lg:grid-cols-3 lg:gap-8
-          "
+          className="mx-auto grid max-w-xl gap-6 lg:max-w-none lg:grid-cols-3 lg:gap-8"
         >
           {STEPS.map(({ icon: Icon, title, description }, index) => (
             <li
               key={title}
               data-how="step"
-              className="
-                group relative overflow-hidden rounded-2xl border
-                border-white/10 bg-surface-deep/80 p-8 backdrop-blur-sm
-                transition-colors duration-300
-                hover:border-primary/40
-              "
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface-deep/80 p-8 backdrop-blur-sm transition-colors duration-300 hover:border-primary/40"
             >
               <span
                 aria-hidden="true"
-                className="
-                  absolute top-6 right-8 text-6xl leading-none font-bold
-                  text-white/5 tabular-nums transition-colors duration-300
-                  group-hover:text-primary/15
-                "
+                className="absolute top-6 right-8 text-6xl leading-none font-bold text-white/5 tabular-nums transition-colors duration-300 group-hover:text-primary/15"
               >
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span
                 aria-hidden="true"
-                className="
-                  mb-8 flex size-14 items-center justify-center rounded-xl
-                  bg-primary/15 text-primary ring-1 ring-primary/25 ring-inset
-                "
+                className="mb-8 flex size-14 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25 ring-inset"
               >
                 <Icon className="size-7" />
               </span>

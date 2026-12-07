@@ -24,11 +24,7 @@ export function CreateMenuOptions({
         type="button"
         role="menuitem"
         onClick={onSelectProject}
-        className="
-          flex w-full items-center gap-3 px-4 py-3 text-left text-sm
-          font-medium text-foreground transition-colors
-          hover:bg-secondary/50
-        "
+        className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary/50"
       >
         <div className="rounded-lg bg-primary/15 p-1.5">
           <Layers className="size-4 text-primary" />
@@ -47,11 +43,7 @@ export function CreateMenuOptions({
         type="button"
         role="menuitem"
         onClick={onSelectPost}
-        className="
-          flex w-full items-center gap-3 px-4 py-3 text-left text-sm
-          font-medium text-foreground transition-colors
-          hover:bg-secondary/50
-        "
+        className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary/50"
       >
         <div className="rounded-lg bg-accent/15 p-1.5">
           <FileText className="size-4 text-accent" />

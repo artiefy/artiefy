@@ -1,17 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
 import { useSignIn, useUser } from '@clerk/nextjs';
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors';
-
+import { useCallback, useEffect, useState } from 'react';
 import BuyerInfoForm from '~/components/estudiantes/layout/BuyerInfoForm';
 import MiniLoginModal from '~/components/estudiantes/layout/MiniLoginModal';
 import MiniSignUpModal from '~/components/estudiantes/layout/MiniSignUpModal';
-import { validateFormData } from '~/utils/paygateway/validation';
-
 import type { FormData, Product } from '~/types/payu';
-
+import { validateFormData } from '~/utils/paygateway/validation';
 import '~/styles/form.css';
 
 type PrepareBuyerAccountResponse = {
@@ -531,18 +527,8 @@ const PaymentForm: React.FC<{
     <>
       {/* Overlay de redirección a PayU */}
       {isRedirectingToPayU && (
-        <div
-          className="
-            pointer-events-auto fixed inset-0 z-[1300] flex flex-col
-            items-center justify-center gap-4 bg-background/90 backdrop-blur-sm
-          "
-        >
-          <div
-            className="
-              size-12 animate-spin rounded-full border-4 border-accent/30
-              border-t-accent
-            "
-          />
+        <div className="pointer-events-auto fixed inset-0 z-[1300] flex flex-col items-center justify-center gap-4 bg-background/90 backdrop-blur-sm">
+          <div className="size-12 animate-spin rounded-full border-4 border-accent/30 border-t-accent" />
           {prePayMessage ? (
             <p className="max-w-sm text-center text-sm font-medium text-accent">
               {prePayMessage}
@@ -556,10 +542,7 @@ const PaymentForm: React.FC<{
 
       {/* Nota: evitamos <form> aquí para que Enter no dispare navegación al route actual */}
       <div
-        className={`
-          form
-          ${variant !== 'default' ? 'form--course-card' : ''}
-        `}
+        className={`form ${variant !== 'default' ? 'form--course-card' : ''} `}
         role="form"
       >
         {showTitle ? (

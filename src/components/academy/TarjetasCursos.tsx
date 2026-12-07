@@ -1,8 +1,6 @@
-import Link from 'next/link';
-
 import { ArrowRight } from 'lucide-react';
-
 import type { Route } from 'next';
+import Link from 'next/link';
 
 // Grilla de cursos (estilo de las tarjetas de cursos de Artiefy, con los
 // colores del tema) para los paneles de educador y estudiante.

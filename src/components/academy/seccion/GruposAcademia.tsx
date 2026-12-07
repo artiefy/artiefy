@@ -1,9 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import {
   Folder,
   LayoutGrid,
@@ -16,8 +12,10 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import {
   ConfirmarEliminar,
   enviar,
@@ -28,8 +26,6 @@ import {
   useDatosAcademia,
   useEstudiantesAcademia,
 } from './comun';
-
-import type { Route } from 'next';
 
 // Grupos de la academia: tarjetas con su curso y estudiantes; crear/editar en
 // un modal (nombre, curso y selección de estudiantes).

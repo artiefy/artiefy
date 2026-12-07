@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useSearchParams } from 'next/navigation';
-
+import { useEffect, useState } from 'react';
 import '~/styles/search-loader.css';
 
 export function CourseListWrapper({ children }: { children: React.ReactNode }) {

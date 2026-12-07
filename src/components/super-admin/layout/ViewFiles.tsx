@@ -1,8 +1,6 @@
+import Link from 'next/link';
 // pages/viewFiles.tsx
 import { useEffect, useState } from 'react';
-
-import Link from 'next/link';
-
 import { Icons } from '~/components/educators/ui/icons';
 
 const getIconForFileType = (fileName: string) => {
@@ -141,20 +139,11 @@ const ViewFiles = ({ lessonId, selectedColor }: ViewFilesProps) => {
   return (
     <div className="mt-6">
       <h1
-        className={`
-          mb-4 text-2xl font-bold
-          ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-        `}
+        className={`mb-4 text-2xl font-bold ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
       >
         Archivos de la clase
       </h1>
-      <ul
-        className="
-        grid grid-cols-1 gap-5
-        md:grid-cols-2
-        lg:grid-cols-3
-      "
-      >
+      <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {files.map((file, index) => {
           if (!file) return null;
           const fileUrl = file.key.startsWith('http')
@@ -172,22 +161,14 @@ const ViewFiles = ({ lessonId, selectedColor }: ViewFilesProps) => {
               href={fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="
-        relative mb-3 flex h-24 w-full items-center gap-3 rounded-lg
-        border border-gray-600/10 bg-slate-200/20 p-3
-        hover:bg-slate-200/40
-      "
+              className="relative mb-3 flex h-24 w-full items-center gap-3 rounded-lg border border-gray-600/10 bg-slate-200/20 p-3 hover:bg-slate-200/40"
             >
               <div className="flex shrink-0 items-center justify-center">
                 {icon}
               </div>
 
               <p
-                className={`
-          truncate no-underline
-          hover:underline
-          ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-        `}
+                className={`truncate no-underline hover:underline ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
               >
                 {resourceNames[index] ?? file.fileName}
               </p>

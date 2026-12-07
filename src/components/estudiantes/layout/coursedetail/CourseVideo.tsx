@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-
 import Player from 'next-video/player';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface CourseVideoProps {
   videoKey?: string;
@@ -67,12 +66,7 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 
   if (!videoUrl) {
     return (
-      <div
-        className="
-          flex h-64 items-center justify-center text-center text-lg
-          font-semibold text-gray-500
-        "
-      >
+      <div className="flex h-64 items-center justify-center text-center text-lg font-semibold text-gray-500">
         No hay video disponible para esta clase grabada.
       </div>
     );
@@ -99,16 +93,8 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
         />
       )}
       {isLoading && (
-        <div
-          className="
-            absolute inset-0 z-10 flex items-center justify-center bg-black/60
-          "
-        >
-          <div
-            className="
-              size-12 animate-spin rounded-full border-y-2 border-cyan-400
-            "
-          />
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60">
+          <div className="size-12 animate-spin rounded-full border-y-2 border-cyan-400" />
         </div>
       )}
       {/* Barra de progreso eliminada, solo se muestra en el modal */}

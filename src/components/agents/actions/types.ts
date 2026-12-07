@@ -16,7 +16,11 @@ export interface ArtieFormAnswers {
 export type ArtieProblemChoice = 'create' | 'focus' | 'edit';
 
 export type ArtieCreationStatus =
-  'creating' | 'done' | 'needs_account' | 'blocked' | 'error';
+  | 'creating'
+  | 'done'
+  | 'needs_account'
+  | 'blocked'
+  | 'error';
 
 /**
  * Outcome of one action card, stored on its message (keyed by the action's

@@ -1,7 +1,6 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-
 import { Header } from '~/components/estudiantes/layout/Header';
 import { WorkspaceAutoHideHeader } from '~/components/estudiantes/layout/WorkspaceAutoHideHeader';
 

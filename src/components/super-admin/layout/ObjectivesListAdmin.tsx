@@ -1,7 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
 import {
   DragDropContext,
   Draggable,
@@ -16,8 +14,8 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { Badge } from '~/components/educators/ui/badge';
 import { Button } from '~/components/educators/ui/button';
 
@@ -176,17 +174,11 @@ export function ObjectivesList({
                       <div
                         ref={provided.innerRef}
                         {...provided.draggableProps}
-                        className={`
-                          flex items-center gap-3 rounded-lg border
-                          border-gray-700 bg-gray-900/60 p-3 text-white
-                          transition-colors
-                          hover:border-primary/50
-                          ${
-                            snapshot.isDragging
-                              ? 'border-primary shadow-lg ring-2 ring-primary/40'
-                              : ''
-                          }
-                        `}
+                        className={`flex items-center gap-3 rounded-lg border border-gray-700 bg-gray-900/60 p-3 text-white transition-colors hover:border-primary/50 ${
+                          snapshot.isDragging
+                            ? 'border-primary shadow-lg ring-2 ring-primary/40'
+                            : ''
+                        } `}
                       >
                         <div
                           {...provided.dragHandleProps}

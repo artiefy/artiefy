@@ -1,14 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
-
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import { CommunityPostCard } from '~/components/estudiantes/proyectos/subcomponents/CommunityPostCard';
 import { CreatePostModal } from '~/components/estudiantes/proyectos/subcomponents/CreatePostModal';
-
 import type { CommunityFeedPost } from '~/components/estudiantes/proyectos/types';
 
 const PAGE_SIZE = 20;
@@ -147,13 +143,7 @@ export function ProfilePostsTab({
       {visiblePosts.length === 0 ? (
         // Mismo recuadro que las demás pestañas del perfil, para que el vacío
         // se vea igual venga de donde venga.
-        <div
-          className="
-            rounded-2xl border border-dashed border-border/50 bg-card/30 px-6
-            py-16 text-center
-            lg:py-24
-          "
-        >
+        <div className="rounded-2xl border border-dashed border-border/50 bg-card/30 px-6 py-16 text-center lg:py-24">
           <p className="text-sm text-muted-foreground">{emptyMessage}</p>
         </div>
       ) : (
@@ -178,12 +168,7 @@ export function ProfilePostsTab({
             type="button"
             onClick={() => void handleLoadMore()}
             disabled={isLoadingMore}
-            className="
-              inline-flex items-center justify-center rounded-md px-4 py-2
-              text-sm font-medium text-muted-foreground transition-colors
-              hover:bg-accent hover:text-black
-              disabled:pointer-events-none disabled:opacity-50
-            "
+            className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-black disabled:pointer-events-none disabled:opacity-50"
           >
             {isLoadingMore ? 'Cargando...' : 'Ver más posts'}
           </button>

@@ -1,13 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import { useUser } from '@clerk/nextjs';
 import { Calendar, MessageSquare, Trash2, User } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,23 +90,13 @@ export const Zone = () => {
   if (loading)
     return (
       <div className="flex items-center justify-center py-12">
-        <div
-          className="
-            size-10 animate-spin rounded-full border-4 border-primary
-            border-t-transparent
-          "
-        />
+        <div className="size-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </div>
     );
   if (error) return <p className="text-red-500">{error}</p>;
   if (!forums.length) {
     return (
-      <div
-        className="
-          mt-10 flex flex-col items-center justify-center gap-4 rounded-2xl
-          border border-gray-800 bg-gray-900/50 py-16
-        "
-      >
+      <div className="mt-10 flex flex-col items-center justify-center gap-4 rounded-2xl border border-gray-800 bg-gray-900/50 py-16">
         <MessageSquare className="size-16 text-gray-600" />
         <p className="text-xl text-gray-400">No hay foros disponibles.</p>
         <p className="text-sm text-gray-500">
@@ -131,13 +118,7 @@ export const Zone = () => {
   };
 
   return (
-    <div
-      className="
-        grid grid-cols-1 gap-6
-        sm:grid-cols-2
-        lg:grid-cols-3
-      "
-    >
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {forums.map((forum) => {
         const ownerCoverImageKey =
           forum.course?.coverImageKey ?? forum.guidedProject?.coverImageKey;
@@ -147,12 +128,7 @@ export const Zone = () => {
         return (
           <div
             key={forum.id}
-            className="
-            group relative flex h-full flex-col overflow-hidden rounded-2xl
-            border border-gray-800 bg-gradient-to-b from-gray-900 to-gray-950
-            shadow-xl transition-all duration-300
-            hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10
-          "
+            className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gradient-to-b from-gray-900 to-gray-950 shadow-xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10"
           >
             {/* Imagen de portada con overlay */}
             <div className="relative h-44 flex-shrink-0 overflow-hidden">
@@ -163,36 +139,18 @@ export const Zone = () => {
                     : '/login-fondo.webp'
                 }
                 alt={forum.title}
-                className="
-                object-cover transition-transform duration-500
-                group-hover:scale-110
-              "
+                className="object-cover transition-transform duration-500 group-hover:scale-110"
                 fill
               />
-              <div
-                className="
-                absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/60
-                to-transparent
-              "
-              />
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/60 to-transparent" />
 
               {/* Badge del curso o proyecto guiado */}
               <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                <span
-                  className="
-                  rounded-full bg-primary/20 px-3 py-1 text-xs font-medium
-                  text-primary backdrop-blur-sm
-                "
-                >
+                <span className="rounded-full bg-primary/20 px-3 py-1 text-xs font-medium text-primary backdrop-blur-sm">
                   {ownerLabel}
                 </span>
                 {forum.guidedProject && (
-                  <span
-                    className="
-                    rounded-full bg-purple-500/20 px-2 py-1 text-[10px]
-                    font-medium text-purple-300 backdrop-blur-sm
-                  "
-                  >
+                  <span className="rounded-full bg-purple-500/20 px-2 py-1 text-[10px] font-medium text-purple-300 backdrop-blur-sm">
                     Proyecto guiado
                   </span>
                 )}
@@ -214,11 +172,7 @@ export const Zone = () => {
               </p>
 
               {/* Meta info */}
-              <div
-                className="
-                mb-4 flex flex-wrap items-center gap-4 text-xs text-gray-500
-              "
-              >
+              <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
                 <div className="flex items-center gap-1.5">
                   <User className="size-3.5" />
                   <span
@@ -241,11 +195,7 @@ export const Zone = () => {
               <div className="mt-auto flex items-center justify-between gap-2">
                 <Link
                   href={`/dashboard/super-admin/foro/${forum.id}`}
-                  className="
-                  flex-1 rounded-xl bg-primary px-4 py-2.5 text-center text-sm
-                  font-semibold text-black transition-all
-                  hover:opacity-90
-                "
+                  className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-black transition-all hover:opacity-90"
                 >
                   Ver foro
                 </Link>
@@ -253,13 +203,7 @@ export const Zone = () => {
                 {forum.user.id === user?.id && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <button
-                        className="
-                        rounded-xl border border-red-500/30 bg-red-500/10 p-2.5
-                        text-red-400 transition-all
-                        hover:bg-red-500/20
-                      "
-                      >
+                      <button className="rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-red-400 transition-all hover:bg-red-500/20">
                         <Trash2 className="size-4" />
                       </button>
                     </AlertDialogTrigger>
@@ -275,20 +219,12 @@ export const Zone = () => {
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel
-                          className="
-                          border-gray-700 bg-gray-800 text-white
-                          hover:bg-gray-700
-                        "
-                        >
+                        <AlertDialogCancel className="border-gray-700 bg-gray-800 text-white hover:bg-gray-700">
                           Cancelar
                         </AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() => handleDelete(forum.id)}
-                          className="
-                          bg-red-600 text-white
-                          hover:bg-red-700
-                        "
+                          className="bg-red-600 text-white hover:bg-red-700"
                         >
                           Eliminar
                         </AlertDialogAction>

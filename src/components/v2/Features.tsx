@@ -1,5 +1,4 @@
 import { FaBrain, FaCode, FaRocket, FaUsers } from 'react-icons/fa';
-
 import { RevealStagger } from '~/components/estudiantes/ui/RevealStagger';
 
 const features = [

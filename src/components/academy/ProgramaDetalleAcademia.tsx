@@ -1,9 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import {
   BookOpen,
   ChevronRight,
@@ -14,9 +10,11 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import {
   enviar,
   Modal,
@@ -25,8 +23,6 @@ import {
 } from './seccion/comun';
 import { SelectorCuentas } from './seccion/GruposAcademia';
 import { FormularioPrograma } from './seccion/ProgramasAcademia';
-
-import type { Route } from 'next';
 
 // Detalle de un programa para el super-admin de la academia (como el de
 // Artiefy): ficha con estadísticas, materias (sus cursos) con educador,

@@ -1,12 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
-
+import { useState } from 'react';
 import ProjectDetailView from '~/components/estudiantes/projects/ProjectDetailView';
 import ModalResumen from '~/components/projects/Modals/ModalResumen';
-
 import type { Project } from '~/types/project';
 
 interface UserProjectWorkspaceProps {
@@ -109,13 +106,7 @@ export function UserProjectWorkspace({
   return (
     // `project-focus-main` lets the docked Artie chat reserve its width on
     // large screens (rule in globals.css).
-    <div
-      className="
-        project-focus-main mx-auto max-w-5xl space-y-6 px-4 py-8
-        sm:px-6
-        lg:px-8
-      "
-    >
+    <div className="project-focus-main mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <ProjectDetailView
         project={project}
         sectionMenu="workspace"

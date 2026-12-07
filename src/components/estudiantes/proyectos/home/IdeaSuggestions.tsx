@@ -75,11 +75,7 @@ export function IdeaSuggestions({
   return (
     // The minimum height keeps the layout still while the examples load.
     <div
-      className={`
-        flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-1
-        text-sm
-        ${className}
-      `}
+      className={`flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm ${className} `}
     >
       {examples ? (
         <>
@@ -98,14 +94,7 @@ export function IdeaSuggestions({
                 type="button"
                 onClick={() => onPick(example)}
                 style={{ animationDelay: `${(index + 1) * 0.12}s` }}
-                className="
-                  idea-suggestion-in min-h-10 rounded-md px-1 text-primary
-                  transition-colors
-                  hover:text-cyan-200
-                  focus-visible:ring-2 focus-visible:ring-primary/60
-                  focus-visible:outline-none
-                  sm:min-h-0
-                "
+                className="idea-suggestion-in min-h-10 rounded-md px-1 text-primary transition-colors hover:text-cyan-200 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none sm:min-h-0"
               >
                 &quot;{example}&quot;
               </button>

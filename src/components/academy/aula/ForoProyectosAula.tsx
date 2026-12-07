@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   ExternalLink,
   FolderKanban,
@@ -12,9 +10,9 @@ import {
   Send,
   Trash2,
 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { cn } from '~/lib/utils';
 
 // Pestañas Foro y Proyectos del curso en el aula del estudiante de una

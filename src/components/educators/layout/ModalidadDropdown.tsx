@@ -73,10 +73,7 @@ const ModalidadDropdown: React.FC<ModalidadDropdownProps> = ({
             const selectedId = Number(e.target.value);
             setModalidad(selectedId);
           }}
-          className={`
-            mb-5 w-60 rounded border bg-background p-2 text-white outline-hidden
-            ${errors.modalidad ? 'border-red-500' : 'border-primary'}
-          `}
+          className={`mb-5 w-60 rounded border bg-background p-2 text-white outline-hidden ${errors.modalidad ? 'border-red-500' : 'border-primary'} `}
         >
           <option value="">Selecciona una modalidad</option>
           {modalidades.map((modalidad) => (

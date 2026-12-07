@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-
 import {
   CheckCircle2,
   CircleHelp,
@@ -10,15 +8,13 @@ import {
   Lock,
   Rocket,
 } from 'lucide-react';
-
+import { useEffect, useMemo, useState } from 'react';
 import { cn } from '~/lib/utils';
 import { getActivityContent } from '~/server/actions/estudiantes/activities/getActivityContent';
 import { completeActivity } from '~/server/actions/estudiantes/progress/completeActivity';
-import { sortLessons } from '~/utils/lessonSorting';
-
-import { LessonActivityModal } from '../lessondetail/LessonActivityModal';
-
 import type { Activity, Lesson } from '~/types';
+import { sortLessons } from '~/utils/lessonSorting';
+import { LessonActivityModal } from '../lessondetail/LessonActivityModal';
 
 interface CourseActivitiesProps {
   lessons?: Lesson[];
@@ -248,18 +244,10 @@ export function CourseActivities({
   if (!lessonsState.length) {
     return (
       <div
-        className="
-          flex flex-col items-center justify-center rounded-xl border
-          border-dashed border-border/50 py-12
-        "
+        className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/50 py-12"
         style={{ backgroundColor: 'rgba(6, 28, 55, 0.3)' }}
       >
-        <div
-          className="
-            mb-4 flex size-16 items-center justify-center rounded-full
-            bg-muted/50
-          "
-        >
+        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-muted/50">
           <CircleHelp className="size-8 text-black" />
         </div>
         <h3 className="mb-2 text-lg font-semibold text-slate-100">
@@ -302,12 +290,7 @@ export function CourseActivities({
               <Rocket className="size-3.5" />
             </div>
             {/* On small screens move this item to its own line */}
-            <span
-              className="
-                w-full text-xs text-[#94A3B8]
-                sm:w-auto
-              "
-            >
+            <span className="w-full text-xs text-[#94A3B8] sm:w-auto">
               Autocompletado
             </span>
           </div>
@@ -327,12 +310,7 @@ export function CourseActivities({
           return (
             <div key={lesson.id} className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <div
-                  className="
-                    flex size-6 items-center justify-center rounded-full
-                    bg-accent/20
-                  "
-                >
+                <div className="flex size-6 items-center justify-center rounded-full bg-accent/20">
                   <span className="text-xs font-medium text-accent">
                     {lessonIndex + 1}
                   </span>
@@ -341,23 +319,13 @@ export function CourseActivities({
                   <h4 className="text-sm font-medium break-words text-[#f8fafc]">
                     {lesson.title}
                   </h4>
-                  <span
-                    className="
-                      block text-xs text-[#94A3B8]
-                      sm:inline
-                    "
-                  >
+                  <span className="block text-xs text-[#94A3B8] sm:inline">
                     {completedActivities}/{totalActivities} completadas
                   </span>
                 </div>
               </div>
 
-              <div
-                className="
-                  grid gap-2 pl-0
-                  sm:pl-8
-                "
-              >
+              <div className="grid gap-2 pl-0 sm:pl-8">
                 {lesson.activities?.map((activity) => {
                   const activityType = resolveActivityType(activity);
                   const statusBadge = resolveStatusBadge(
@@ -375,12 +343,7 @@ export function CourseActivities({
                     <div
                       key={activity.id}
                       className={cn(
-                        `
-                          group flex flex-col gap-3 border p-3 transition-all
-                          duration-200
-                          hover:cursor-pointer
-                          sm:flex-row sm:items-center sm:justify-between
-                        `,
+                        `group flex flex-col gap-3 border p-3 transition-all duration-200 hover:cursor-pointer sm:flex-row sm:items-center sm:justify-between`,
                         statusBadge.state === 'locked' && 'opacity-60'
                       )}
                       style={{
@@ -413,19 +376,10 @@ export function CourseActivities({
                           <Icon className="size-4" />
                         </div>
                         <div className="min-w-0">
-                          <p
-                            className="
-                              truncate text-sm font-medium text-foreground
-                            "
-                          >
+                          <p className="truncate text-sm font-medium text-foreground">
                             {activity.name}
                           </p>
-                          <div
-                            className="
-                              flex flex-wrap items-center gap-x-2 gap-y-1
-                              text-xs text-[#94A3B8]
-                            "
-                          >
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#94A3B8]">
                             <span>{activityType.label}</span>
                             {deadlineText && (
                               <>
@@ -437,18 +391,10 @@ export function CourseActivities({
                         </div>
                       </div>
 
-                      <div
-                        className="
-                          shrink-0 self-start
-                          sm:ml-3 sm:self-auto
-                        "
-                      >
+                      <div className="shrink-0 self-start sm:ml-3 sm:self-auto">
                         <div
                           className={cn(
-                            `
-                              inline-flex items-center rounded-full border
-                              px-2.5 py-0.5 text-xs font-semibold
-                            `,
+                            `inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold`,
                             statusBadge.className
                           )}
                         >

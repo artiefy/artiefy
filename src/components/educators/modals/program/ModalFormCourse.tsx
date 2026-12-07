@@ -1,16 +1,13 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { type ChangeEvent, useEffect, useState } from 'react';
-
-import Image from 'next/image';
-
 import { Plus } from 'lucide-react';
+import Image from 'next/image';
+import { type ChangeEvent, useEffect, useState } from 'react';
 import { FiUploadCloud } from 'react-icons/fi';
 import { MdClose } from 'react-icons/md';
 import Select, { type MultiValue } from 'react-select';
 import { toast } from 'sonner';
-
 import ActiveDropdown from '~/components/educators/layout/ActiveDropdown';
 import { Button } from '~/components/educators/ui/button';
 import {
@@ -23,7 +20,6 @@ import {
 } from '~/components/educators/ui/dialog';
 import { Input } from '~/components/educators/ui/input';
 import { Progress } from '~/components/educators/ui/progress';
-
 import '~/styles/toggler.css';
 
 // Interfaz para los parámetros del formulario del course
@@ -1085,50 +1081,22 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onCloseAction}>
       <DialogContent className="max-h-[90vh] w-[95vw] max-w-4xl overflow-y-auto p-3 md:p-6">
-        <DialogHeader
-          className="
-            mt-2
-            md:mt-4
-          "
-        >
-          <DialogTitle
-            className="
-              text-xl
-              md:text-4xl
-            "
-          >
+        <DialogHeader className="mt-2 md:mt-4">
+          <DialogTitle className="text-xl md:text-4xl">
             {editingCourseId ? 'Editar Curso' : 'Crear Curso'}
           </DialogTitle>
-          <DialogDescription
-            className="
-              text-sm text-white
-              md:text-xl
-            "
-          >
+          <DialogDescription className="text-sm text-white md:text-xl">
             {editingCourseId
               ? 'Edita los detalles del curso'
               : 'Llena los detalles para crear un nuevo curso'}
           </DialogDescription>
         </DialogHeader>
-        <div
-          className="
-            rounded-lg bg-background px-2 py-3 text-black shadow-md
-            md:px-6 md:py-4
-          "
-        >
-          <div
-            className="
-              space-y-3
-              md:space-y-4
-            "
-          >
+        <div className="rounded-lg bg-background px-2 py-3 text-black shadow-md md:px-6 md:py-4">
+          <div className="space-y-3 md:space-y-4">
             <div>
               <label
                 htmlFor="title"
-                className="
-                  text-sm font-medium text-primary
-                  md:text-lg
-                "
+                className="text-sm font-medium text-primary md:text-lg"
               >
                 Título
               </label>
@@ -1137,19 +1105,10 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 placeholder="Título"
                 value={title}
                 onChange={(e) => handleFieldChange('title', e.target.value)}
-                className={`
-                  mt-1 w-full rounded border p-2 text-sm text-white outline-none
-                  md:text-base
-                  ${errors.title ? 'border-red-500' : 'border-primary'}
-                `}
+                className={`mt-1 w-full rounded border p-2 text-sm text-white outline-none md:text-base ${errors.title ? 'border-red-500' : 'border-primary'} `}
               />
               {errors.title && (
-                <p
-                  className="
-                    text-xs text-red-500
-                    md:text-sm
-                  "
-                >
+                <p className="text-xs text-red-500 md:text-sm">
                   Este campo es obligatorio.
                 </p>
               )}
@@ -1157,10 +1116,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
             <div>
               <label
                 htmlFor="description"
-                className="
-                  text-sm font-medium text-primary
-                  md:text-lg
-                "
+                className="text-sm font-medium text-primary md:text-lg"
               >
                 Descripción
               </label>
@@ -1170,40 +1126,22 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 onChange={(e) =>
                   handleFieldChange('description', e.target.value)
                 }
-                className={`
-                  mt-1 w-full rounded border p-2 text-sm text-white outline-none
-                  md:text-base
-                  ${errors.description ? 'border-red-500' : 'border-primary'}
-                `}
+                className={`mt-1 w-full rounded border p-2 text-sm text-white outline-none md:text-base ${errors.description ? 'border-red-500' : 'border-primary'} `}
                 rows={4}
               />
               {errors.description && (
-                <p
-                  className="
-                    text-xs text-red-500
-                    md:text-sm
-                  "
-                >
+                <p className="text-xs text-red-500 md:text-sm">
                   Este campo es obligatorio.
                 </p>
               )}
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Nivel
                 </label>
                 <select
-                  className="
-                    mt-1 w-full rounded border bg-background p-2 text-sm
-                    text-white
-                    md:text-base
-                  "
+                  className="mt-1 w-full rounded border bg-background p-2 text-sm text-white md:text-base"
                   value={nivelid}
                   onChange={(e) => setNivelid(Number(e.target.value))}
                   disabled={isLoadingNiveles}
@@ -1220,31 +1158,17 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                   )}
                 </select>
                 {errors.nivelid && (
-                  <p
-                    className="
-                      text-xs text-red-500
-                      md:text-sm
-                    "
-                  >
+                  <p className="text-xs text-red-500 md:text-sm">
                     Este campo es obligatorio.
                   </p>
                 )}
               </div>
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Categoría
                 </label>
                 <select
-                  className="
-                    mt-1 w-full rounded border bg-background p-2 text-sm
-                    text-white
-                    md:text-base
-                  "
+                  className="mt-1 w-full rounded border bg-background p-2 text-sm text-white md:text-base"
                   value={categoryid}
                   onChange={(e) => setCategoryid(Number(e.target.value))}
                   disabled={isLoadingCategories}
@@ -1261,31 +1185,17 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                   )}
                 </select>
                 {errors.categoryid && (
-                  <p
-                    className="
-                      text-xs text-red-500
-                      md:text-sm
-                    "
-                  >
+                  <p className="text-xs text-red-500 md:text-sm">
                     Este campo es obligatorio.
                   </p>
                 )}
               </div>
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Modalidad
                 </label>
                 <select
-                  className="
-                    mt-1 w-full rounded border bg-background p-2 text-sm
-                    text-white
-                    md:text-base
-                  "
+                  className="mt-1 w-full rounded border bg-background p-2 text-sm text-white md:text-base"
                   value={
                     Array.isArray(modalidadesid)
                       ? (modalidadesid[0] ?? '')
@@ -1306,31 +1216,17 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                   )}
                 </select>
                 {errors.modalidadesid && (
-                  <p
-                    className="
-                      text-xs text-red-500
-                      md:text-sm
-                    "
-                  >
+                  <p className="text-xs text-red-500 md:text-sm">
                     Este campo es obligatorio.
                   </p>
                 )}
               </div>
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Horario
                 </label>
                 <select
-                  className="
-                    mt-1 w-full rounded border bg-background p-2 text-sm
-                    text-white
-                    md:text-base
-                  "
+                  className="mt-1 w-full rounded border bg-background p-2 text-sm text-white md:text-base"
                   value={horario ?? ''}
                   onChange={(e) => {
                     const value = e.target.value
@@ -1348,20 +1244,11 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 </select>
               </div>
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Espacios
                 </label>
                 <select
-                  className="
-                    mt-1 w-full rounded border bg-background p-2 text-sm
-                    text-white
-                    md:text-base
-                  "
+                  className="mt-1 w-full rounded border bg-background p-2 text-sm text-white md:text-base"
                   value={espacios ?? ''}
                   onChange={(e) => {
                     const value = e.target.value
@@ -1379,20 +1266,11 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 </select>
               </div>
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Tipo de Certificación
                 </label>
                 <select
-                  className="
-                    mt-1 w-full rounded border bg-background p-2 text-sm
-                    text-white
-                    md:text-base
-                  "
+                  className="mt-1 w-full rounded border bg-background p-2 text-sm text-white md:text-base"
                   value={certificationTypeId ?? ''}
                   onChange={(e) => {
                     const newValue = e.target.value
@@ -1417,12 +1295,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 </select>
               </div>
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Tipo de Curso
                 </label>
                 <Select
@@ -1448,23 +1321,13 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 />
               </div>
               {errors.courseTypeId && (
-                <p
-                  className="
-                    text-xs text-red-500
-                    md:text-sm
-                  "
-                >
+                <p className="text-xs text-red-500 md:text-sm">
                   Este campo es obligatorio.
                 </p>
               )}
               {selectedCourseType.includes(4) && (
                 <div className="w-full">
-                  <label
-                    className="
-                      text-sm font-medium text-primary
-                      md:text-lg
-                    "
-                  >
+                  <label className="text-sm font-medium text-primary md:text-lg">
                     Precio Individual
                   </label>
                   <input
@@ -1472,21 +1335,12 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                     placeholder="Ingrese el precio"
                     value={individualPrice ?? ''}
                     onChange={(e) => setIndividualPrice(Number(e.target.value))}
-                    className="
-                      mt-1 w-full rounded border border-primary p-2 text-sm
-                      text-white
-                      md:text-base
-                    "
+                    className="mt-1 w-full rounded border border-primary p-2 text-sm text-white md:text-base"
                   />
                 </div>
               )}
               <div className="w-full">
-                <label
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
-                >
+                <label className="text-sm font-medium text-primary md:text-lg">
                   Estado del Curso
                 </label>
                 <ActiveDropdown isActive={isActive} setIsActive={setIsActive} />
@@ -1495,10 +1349,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
             <div>
               <label
                 htmlFor="rating"
-                className="
-                  text-sm font-medium text-primary
-                  md:text-lg
-                "
+                className="text-sm font-medium text-primary md:text-lg"
               >
                 Rating
               </label>
@@ -1508,12 +1359,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 max="5"
                 step="0.1"
                 placeholder="0-5"
-                className="
-                  mt-1 w-full rounded border border-primary p-2 text-sm
-                  text-white outline-none
-                  focus:no-underline
-                  md:text-base
-                "
+                className="mt-1 w-full rounded border border-primary p-2 text-sm text-white outline-none focus:no-underline md:text-base"
                 value={isNaN(rating) ? '' : rating}
                 onChange={(e) => setRating(Number(e.target.value))}
               />
@@ -1521,10 +1367,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
             <div>
               <label
                 htmlFor="instructors"
-                className="
-                  text-sm font-medium text-primary
-                  md:text-lg
-                "
+                className="text-sm font-medium text-primary md:text-lg"
               >
                 Instructores (Múltiples)
               </label>
@@ -1615,57 +1458,31 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
             <div className="w-full">
               <label
                 htmlFor="file"
-                className="
-                  text-sm font-medium text-primary
-                  md:text-lg
-                "
+                className="text-sm font-medium text-primary md:text-lg"
               >
                 Imagen de portada
               </label>
               <div
-                className={`
-                  relative mt-3 rounded-lg border-2 border-dashed p-6
-                  transition-colors
-                  md:p-8
-                  ${
-                    isDragging
-                      ? 'border-blue-500 bg-blue-500/10'
-                      : errors.file
-                        ? 'border-red-500 bg-red-500/10'
-                        : 'border-primary/30 bg-primary/5'
-                  }
-                `}
+                className={`relative mt-3 rounded-lg border-2 border-dashed p-6 transition-colors md:p-8 ${
+                  isDragging
+                    ? 'border-blue-500 bg-blue-500/10'
+                    : errors.file
+                      ? 'border-red-500 bg-red-500/10'
+                      : 'border-primary/30 bg-primary/5'
+                } `}
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
               >
                 {!file ? (
-                  <div
-                    className="
-                      flex flex-col items-center justify-center gap-2 py-6
-                    "
-                  >
+                  <div className="flex flex-col items-center justify-center gap-2 py-6">
                     <FiUploadCloud
-                      className={`
-                        size-8
-                        md:size-10
-                        ${errors.file ? 'text-red-500' : 'text-primary'}
-                      `}
+                      className={`size-8 md:size-10 ${errors.file ? 'text-red-500' : 'text-primary'} `}
                     />
-                    <p
-                      className="
-                        text-center text-sm text-white
-                        md:text-base
-                      "
-                    >
+                    <p className="text-center text-sm text-white md:text-base">
                       Arrastra tu archivo aquí o haz clic para seleccionar
                     </p>
-                    <p
-                      className="
-                        text-center text-xs text-gray-400
-                        md:text-sm
-                      "
-                    >
+                    <p className="text-center text-xs text-gray-400 md:text-sm">
                       Soporta: Imágenes (JPG, PNG, GIF) y Videos (MP4, MOV,
                       WEBM) — Máx: 100MB
                     </p>
@@ -1677,11 +1494,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                         ) as HTMLInputElement;
                         fileInput?.click();
                       }}
-                      className="
-                        mt-2 text-xs text-primary
-                        hover:underline
-                        md:text-sm
-                      "
+                      className="mt-2 text-xs text-primary hover:underline md:text-sm"
                     >
                       Seleccionar archivo
                     </button>
@@ -1694,18 +1507,8 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                     />
                   </div>
                 ) : file.type.startsWith('video') ? (
-                  <div
-                    className="
-                      relative flex flex-col items-center justify-center gap-3
-                      md:gap-4
-                    "
-                  >
-                    <div
-                      className="
-                        relative h-40 w-full
-                        md:h-48
-                      "
-                    >
+                  <div className="relative flex flex-col items-center justify-center gap-3 md:gap-4">
+                    <div className="relative h-40 w-full md:h-48">
                       <video
                         id="video-player"
                         controls
@@ -1749,11 +1552,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                             }, 'image/jpeg');
                           }
                         }}
-                        className="
-                          rounded bg-green-600 px-2 py-1 text-xs text-white
-                          hover:bg-green-700
-                          md:px-3 md:text-sm
-                        "
+                        className="rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700 md:px-3 md:text-sm"
                       >
                         Capturar Frame
                       </button>
@@ -1765,10 +1564,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                     alt="preview"
                     width={500}
                     height={200}
-                    className="
-                      h-40 w-full object-cover
-                      md:h-48
-                    "
+                    className="h-40 w-full object-cover md:h-48"
                   />
                 )}
                 {file && (
@@ -1780,25 +1576,11 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                         setFileSize(null);
                         setErrors((prev) => ({ ...prev, file: true }));
                       }}
-                      className="
-                        absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1
-                        text-white
-                        hover:opacity-70
-                      "
+                      className="absolute top-2 right-2 z-20 rounded-full bg-red-500 p-1 text-white hover:opacity-70"
                     >
-                      <MdClose
-                        className="
-                          z-20 size-4
-                          md:size-5
-                        "
-                      />
+                      <MdClose className="z-20 size-4 md:size-5" />
                     </button>
-                    <div
-                      className="
-                        mt-2 flex justify-between text-xs text-gray-400
-                        md:text-sm
-                      "
-                    >
+                    <div className="mt-2 flex justify-between text-xs text-gray-400 md:text-sm">
                       <p className="truncate">{fileName}</p>
                       <p>{((fileSize ?? 0) / 1024).toFixed(2)} KB</p>
                     </div>
@@ -1806,29 +1588,14 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 )}
               </div>
               {errors.file && (
-                <p
-                  className="
-                    text-xs text-red-500
-                    md:text-sm
-                  "
-                >
+                <p className="text-xs text-red-500 md:text-sm">
                   Este campo es obligatorio.
                 </p>
               )}
             </div>
-            <div
-              className="
-                mt-6 flex flex-col gap-4 text-white
-                md:mt-8
-              "
-            >
+            <div className="mt-6 flex flex-col gap-4 text-white md:mt-8">
               <div className="flex items-center justify-between">
-                <p
-                  className="
-                    text-sm
-                    md:text-base
-                  "
-                >
+                <p className="text-sm md:text-base">
                   ¿Es calificable? {editingCourseId ? 'Actualizar' : 'Agregar'}{' '}
                   parámetros
                 </p>
@@ -1878,18 +1645,8 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                 </div>
               </div>
               {addParametros && (
-                <div
-                  className="
-                    space-y-3
-                    md:space-y-4
-                  "
-                >
-                  <label
-                    className="
-                      text-sm font-medium text-primary
-                      md:text-lg
-                    "
-                  >
+                <div className="space-y-3 md:space-y-4">
+                  <label className="text-sm font-medium text-primary md:text-lg">
                     Parámetros de evaluación
                   </label>
 
@@ -1924,20 +1681,11 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                         onBlur={() =>
                           setTimeout(() => setShowParametroList(false), 150)
                         }
-                        className="
-                          mt-2 w-full rounded border bg-background p-2 text-sm
-                          text-white
-                        "
+                        className="mt-2 w-full rounded border bg-background p-2 text-sm text-white"
                       />
 
                       {showParametroList && (
-                        <div
-                          className="
-                            absolute z-10 mt-1 max-h-48 w-full overflow-y-auto
-                            rounded border border-gray-600 bg-background
-                            shadow-lg
-                          "
-                        >
+                        <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded border border-gray-600 bg-background shadow-lg">
                           {existingParametros
                             .filter((p) =>
                               p.name
@@ -1953,10 +1701,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                                   setParametroSearch('');
                                   setShowParametroList(false);
                                 }}
-                                className="
-                                  w-full px-3 py-2 text-left text-sm text-white
-                                  hover:bg-gray-700
-                                "
+                                className="w-full px-3 py-2 text-left text-sm text-white hover:bg-gray-700"
                               >
                                 {param.name} ({param.porcentaje}%)
                               </button>
@@ -1989,10 +1734,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                             handleAddTemplate(id);
                           }
                         }}
-                        className="
-                          mt-2 w-full rounded border bg-background p-2 text-sm
-                          text-white
-                        "
+                        className="mt-2 w-full rounded border bg-background p-2 text-sm text-white"
                       >
                         <option value="">
                           {existingTemplates.length === 0
@@ -2010,21 +1752,14 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
 
                   {/* Advertencia si se intenta agregar plantilla con parámetros existentes */}
                   {showTemplateWarning && (
-                    <div
-                      className="
-                        rounded-lg border border-yellow-500 bg-yellow-50 p-4
-                      "
-                    >
+                    <div className="rounded-lg border border-yellow-500 bg-yellow-50 p-4">
                       <p className="text-sm font-medium text-yellow-800">
                         ⚠️ Para agregar una plantilla, debes eliminar todos los
                         parámetros existentes primero.
                       </p>
                       <Button
                         onClick={() => setShowTemplateWarning(false)}
-                        className="
-                          mt-2 bg-yellow-600 text-white
-                          hover:bg-yellow-700
-                        "
+                        className="mt-2 bg-yellow-600 text-white hover:bg-yellow-700"
                       >
                         Entendido
                       </Button>
@@ -2037,32 +1772,19 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                       className="mt-4 rounded-lg border border-primary/30 p-4"
                     >
                       <div className="flex items-center justify-between">
-                        <h3
-                          className="
-                            text-sm font-medium text-primary
-                            md:text-base
-                          "
-                        >
+                        <h3 className="text-sm font-medium text-primary md:text-base">
                           Parámetro {index + 1}
                         </h3>
                         <Button
                           variant="destructive"
                           size="sm"
                           onClick={() => handleRemoveParametro(index)}
-                          className="
-                            h-8 px-2 text-xs
-                            md:text-sm
-                          "
+                          className="h-8 px-2 text-xs md:text-sm"
                         >
                           Eliminar
                         </Button>
                       </div>
-                      <label
-                        className="
-                          mt-3 block text-xs font-medium text-primary
-                          md:text-sm
-                        "
-                      >
+                      <label className="mt-3 block text-xs font-medium text-primary md:text-sm">
                         Nombre
                       </label>
                       <input
@@ -2071,18 +1793,9 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                         onChange={(e) =>
                           handleParametroChange(index, 'name', e.target.value)
                         }
-                        className="
-                          mt-1 w-full rounded border border-primary/30
-                          bg-background p-2 text-xs text-white outline-none
-                          md:text-sm
-                        "
+                        className="mt-1 w-full rounded border border-primary/30 bg-background p-2 text-xs text-white outline-none md:text-sm"
                       />
-                      <label
-                        className="
-                          mt-3 block text-xs font-medium text-primary
-                          md:text-sm
-                        "
-                      >
+                      <label className="mt-3 block text-xs font-medium text-primary md:text-sm">
                         Descripción
                       </label>
                       <textarea
@@ -2094,19 +1807,10 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                             e.target.value
                           )
                         }
-                        className="
-                          mt-1 w-full rounded border border-primary/30
-                          bg-background p-2 text-xs text-white outline-none
-                          md:text-sm
-                        "
+                        className="mt-1 w-full rounded border border-primary/30 bg-background p-2 text-xs text-white outline-none md:text-sm"
                         rows={3}
                       />
-                      <label
-                        className="
-                          mt-3 block text-xs font-medium text-primary
-                          md:text-sm
-                        "
-                      >
+                      <label className="mt-3 block text-xs font-medium text-primary md:text-sm">
                         Porcentaje %
                       </label>
                       <input
@@ -2122,18 +1826,9 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                             )
                           )
                         }
-                        className="
-                          mt-1 w-full rounded border border-primary/30
-                          bg-background p-2 text-xs text-white outline-none
-                          md:text-sm
-                        "
+                        className="mt-1 w-full rounded border border-primary/30 bg-background p-2 text-xs text-white outline-none md:text-sm"
                       />
-                      <label
-                        className="
-                          mt-3 block text-xs font-medium text-primary
-                          md:text-sm
-                        "
-                      >
+                      <label className="mt-3 block text-xs font-medium text-primary md:text-sm">
                         Número de actividades
                       </label>
                       <input
@@ -2152,11 +1847,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                           };
                           setParametrosAction(nuevos);
                         }}
-                        className="
-                          mt-1 w-full rounded border border-primary/30
-                          bg-background p-2 text-xs text-white outline-none
-                          md:text-sm
-                        "
+                        className="mt-1 w-full rounded border border-primary/30 bg-background p-2 text-xs text-white outline-none md:text-sm"
                       />
                     </div>
                   ))}
@@ -2167,10 +1858,7 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
               <div className="my-4 flex flex-col">
                 <label
                   htmlFor="subjects"
-                  className="
-                    text-sm font-medium text-primary
-                    md:text-lg
-                  "
+                  className="text-sm font-medium text-primary md:text-lg"
                 >
                   Asignar Materias
                 </label>
@@ -2205,59 +1893,33 @@ const ModalFormCourse: React.FC<CourseFormProps> = ({
                     setSubjects(selectedSubjects);
                   }}
                   classNamePrefix="react-select"
-                  className="
-                    mt-2 w-full
-                    md:w-3/4
-                  "
+                  className="mt-2 w-full md:w-3/4"
                 />
               </div>
             )}
             {(uploading || isUploading) && (
-              <div
-                className="
-                  mt-4
-                  md:mt-6
-                "
-              >
+              <div className="mt-4 md:mt-6">
                 <Progress
                   value={uploading ? progress : uploadProgress}
                   className="w-full"
                 />
-                <p
-                  className="
-                    mt-2 text-center text-xs text-gray-400
-                    md:text-sm
-                  "
-                >
+                <p className="mt-2 text-center text-xs text-gray-400 md:text-sm">
                   {uploading ? progress : uploadProgress}% Completado
                 </p>
               </div>
             )}
           </div>
         </div>
-        <DialogFooter
-          className="
-            mt-4 grid grid-cols-2 gap-2
-            md:mt-6 md:gap-4
-          "
-        >
+        <DialogFooter className="mt-4 grid grid-cols-2 gap-2 md:mt-6 md:gap-4">
           <Button
             onClick={handleCancel}
-            className="
-              w-full border-transparent bg-gray-600 p-2 text-xs
-              hover:bg-gray-700
-              md:p-3 md:text-base
-            "
+            className="w-full border-transparent bg-gray-600 p-2 text-xs hover:bg-gray-700 md:p-3 md:text-base"
           >
             Cancelar
           </Button>
           <Button
             onClick={handleSubmit}
-            className="
-              w-full bg-green-400 text-xs text-gray-900
-              hover:bg-green-500
-              md:text-base
-            "
+            className="w-full bg-green-400 text-xs text-gray-900 hover:bg-green-500 md:text-base"
             disabled={uploading}
           >
             {uploading

@@ -1,13 +1,10 @@
-import * as React from 'react';
-
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   MoreHorizontalIcon,
 } from 'lucide-react';
-
+import * as React from 'react';
 import { cn } from '~/lib/utils';
-
 import { type Button, buttonVariants } from './button';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
@@ -75,17 +72,11 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      className={cn(`
-        gap-1 px-2.5
-        sm:pl-2.5
-      `, className)}
+      className={cn(`gap-1 px-2.5 sm:pl-2.5`, className)}
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="
-        hidden
-        sm:block
-      ">Previous</span>
+      <span className="hidden sm:block">Previous</span>
     </PaginationLink>
   );
 }
@@ -98,16 +89,10 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      className={cn(`
-        gap-1 px-2.5
-        sm:pr-2.5
-      `, className)}
+      className={cn(`gap-1 px-2.5 sm:pr-2.5`, className)}
       {...props}
     >
-      <span className="
-        hidden
-        sm:block
-      ">Next</span>
+      <span className="hidden sm:block">Next</span>
       <ChevronRightIcon />
     </PaginationLink>
   );

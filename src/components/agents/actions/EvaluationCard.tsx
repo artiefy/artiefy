@@ -1,8 +1,6 @@
 import { Gauge } from 'lucide-react';
-
-import { ActionCard } from './ActionCard';
-
 import type { ArtieAction, ArtieTrafficLight } from '~/lib/agents/artieActions';
+import { ActionCard } from './ActionCard';
 
 type EvaluationAction = Extract<ArtieAction, { type: 'mostrar_evaluacion' }>;
 

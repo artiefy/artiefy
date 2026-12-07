@@ -22,11 +22,7 @@ export function AnimatedPlaceholder({
   return (
     <span
       aria-hidden="true"
-      className={`
-        pointer-events-none absolute inset-0 flex items-center overflow-hidden
-        whitespace-nowrap text-muted-foreground select-none
-        ${className}
-      `}
+      className={`pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-muted-foreground select-none ${className} `}
     >
       {text}
       {isMoving ? (

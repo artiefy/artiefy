@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Database, Loader2, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
 import useSWR from 'swr';
 
 // Piezas comunes de las secciones del panel de super-admin de una academia

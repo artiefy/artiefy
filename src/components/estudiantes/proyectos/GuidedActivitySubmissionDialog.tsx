@@ -1,9 +1,5 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import {
   ExternalLink,
   FileText,
@@ -14,8 +10,9 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/estudiantes/ui/button';
 import {
   Dialog,
@@ -33,7 +30,6 @@ import {
   GUIDED_SUBMISSION_LIMITS,
   normalizeGuidedSubmissionUrl,
 } from '~/lib/guidedActivitySubmissions';
-
 import type {
   GuidedActivitySubmissionLatest,
   GuidedActivitySubmissionLatestResponse,
@@ -255,18 +251,7 @@ export function GuidedActivitySubmissionDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        className="
-          top-auto bottom-0 left-0 max-h-[90vh] w-full max-w-full
-          translate-0 overflow-y-auto rounded-t-2xl
-          rounded-b-none
-          data-[state=closed]:slide-out-to-bottom data-[state=closed]:zoom-out-100
-          data-[state=open]:slide-in-from-bottom data-[state=open]:zoom-in-100
-          sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:max-w-lg
-          sm:translate-[-50%] sm:rounded-lg
-          sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95
-        "
-      >
+      <DialogContent className="top-auto bottom-0 left-0 max-h-[90vh] w-full max-w-full translate-0 overflow-y-auto rounded-t-2xl rounded-b-none data-[state=closed]:slide-out-to-bottom data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-bottom data-[state=open]:zoom-in-100 sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:max-w-lg sm:translate-[-50%] sm:rounded-lg sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95">
         <DialogHeader>
           <DialogTitle>Entregar actividad</DialogTitle>
           <DialogDescription className="sr-only">

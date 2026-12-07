@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
 import {
   ArrowRight,
   CircleCheck,
@@ -10,14 +8,12 @@ import {
   Loader2,
   RotateCcw,
 } from 'lucide-react';
-
+import Link from 'next/link';
+import type { ArtieProjectDraft } from '~/lib/agents/artieActions';
 import { savePendingArtieDraft } from '~/lib/projects/pendingArtieDraft';
 import { formatPlanRange } from '~/lib/projects/planDates';
-
 import { ActionCard } from './ActionCard';
-
 import type { ArtieActionState } from './types';
-import type { ArtieProjectDraft } from '~/lib/agents/artieActions';
 
 type CreationState = Extract<ArtieActionState, { type: 'crear_proyecto' }>;
 
@@ -96,11 +92,7 @@ export function CreateProjectCard({
             <Link
               href="/sign-in"
               onClick={() => savePendingArtieDraft(draft, null)}
-              className="
-                block text-center text-xs font-medium text-muted-foreground
-                underline-offset-4
-                hover:underline
-              "
+              className="block text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
             >
               Ya tengo cuenta
             </Link>

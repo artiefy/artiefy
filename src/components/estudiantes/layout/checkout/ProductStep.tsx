@@ -1,15 +1,11 @@
 'use client';
 
-import Image from 'next/image';
-
 import { ChevronRight, Crown, Package } from 'lucide-react';
-
+import Image from 'next/image';
 import { Button } from '~/components/estudiantes/ui/button';
 import { cn } from '~/lib/utils';
-
-import { formatCop } from './format';
-
 import type { CheckoutItem, CheckoutPurchaseKind } from '~/types/checkout';
+import { formatCop } from './format';
 
 interface ProductStepProps {
   purchaseKind: CheckoutPurchaseKind;

@@ -1,13 +1,10 @@
 'use client';
 
-import { type FormEvent, useId, useState } from 'react';
-
 import { Crosshair, Pencil, Rocket, Target } from 'lucide-react';
-
-import { ActionCard } from './ActionCard';
-
-import type { ArtieProblemChoice } from './types';
+import { type FormEvent, useId, useState } from 'react';
 import type { ArtieAction } from '~/lib/agents/artieActions';
+import { ActionCard } from './ActionCard';
+import type { ArtieProblemChoice } from './types';
 
 type ProblemAction = Extract<ArtieAction, { type: 'proponer_problema' }>;
 
@@ -125,25 +122,13 @@ export function ProblemCard({
             rows={3}
             maxLength={600}
             required
-            className="
-              artie-chat-input w-full rounded-xl px-3 py-2 text-base
-              text-foreground
-              lg:text-sm
-            "
+            className="artie-chat-input w-full rounded-xl px-3 py-2 text-base text-foreground lg:text-sm"
           />
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={disabled}
-              className="
-                inline-flex h-9 items-center justify-center rounded-xl
-                bg-primary px-3 text-xs font-semibold text-slate-950
-                transition-colors
-                hover:bg-primary/90
-                focus-visible:outline-2 focus-visible:outline-offset-2
-                focus-visible:outline-primary
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-3 text-xs font-semibold text-slate-950 transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               Usar esta versión
             </button>
@@ -165,15 +150,7 @@ export function ProblemCard({
             type="button"
             disabled={disabled}
             onClick={() => onChoose('create', buildCreateMessage(action))}
-            className="
-              inline-flex h-9 items-center justify-center gap-1.5 rounded-xl
-              bg-primary px-3 text-xs font-semibold text-slate-950
-              transition-colors
-              hover:bg-primary/90
-              focus-visible:outline-2 focus-visible:outline-offset-2
-              focus-visible:outline-primary
-              disabled:cursor-not-allowed disabled:opacity-50
-            "
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-slate-950 transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Rocket aria-hidden="true" className="size-3.5" />
             Crear proyecto

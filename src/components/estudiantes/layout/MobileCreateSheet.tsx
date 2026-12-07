@@ -1,7 +1,6 @@
 'use client';
 
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-
 import { CreateMenuOptions } from '~/components/estudiantes/proyectos/subcomponents/CreateMenuOptions';
 
 interface MobileCreateSheetProps {
@@ -31,25 +30,8 @@ export function MobileCreateSheet({
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
-          className="
-            data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0
-            fixed inset-0
-            z-[2147483001] bg-black/60
-            motion-reduce:animate-none motion-reduce:transition-none
-          "
-        />
-        <DialogPrimitive.Content
-          className="
-            data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom fixed inset-x-0
-            bottom-0 z-[2147483002] rounded-t-2xl
-            border-t
-            border-border/50
-            bg-card
-            pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] shadow-2xl
-            motion-reduce:animate-none motion-reduce:transition-none
-          "
-        >
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[2147483001] bg-black/60 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none motion-reduce:transition-none" />
+        <DialogPrimitive.Content className="fixed inset-x-0 bottom-0 z-[2147483002] rounded-t-2xl border-t border-border/50 bg-card pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] shadow-2xl data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom motion-reduce:animate-none motion-reduce:transition-none">
           <DialogPrimitive.Title className="sr-only">
             Crear
           </DialogPrimitive.Title>

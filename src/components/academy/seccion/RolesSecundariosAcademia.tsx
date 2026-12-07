@@ -1,12 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Loader2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import { PERMISOS_ACADEMIA } from '~/lib/academy/permisos';
-
 import {
   ConfirmarEliminar,
   enviar,

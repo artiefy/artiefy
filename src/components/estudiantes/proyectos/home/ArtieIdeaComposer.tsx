@@ -1,13 +1,5 @@
 'use client';
 
-import {
-  type Dispatch,
-  type SetStateAction,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import {
   Brain,
@@ -20,14 +12,19 @@ import {
   SendHorizontal,
   X,
 } from 'lucide-react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
-
 import {
   MODE_OPTIONS,
   type ProjectAiMode,
   type ProjectAiSeed,
 } from '~/components/projects/Modals/ProjectModeChooser';
-
 import {
   ATTACHMENT_ACCEPT,
   buildAttachmentDetails,
@@ -179,10 +176,7 @@ export function ArtieIdeaComposer({
   ) : (
     <SendHorizontal
       aria-hidden="true"
-      className="
-        relative z-10 size-4 transition-transform duration-300
-        motion-safe:group-hover/send:translate-x-0.5
-      "
+      className="relative z-10 size-4 transition-transform duration-300 motion-safe:group-hover/send:translate-x-0.5"
     />
   );
 
@@ -193,10 +187,7 @@ export function ArtieIdeaComposer({
     // deep drop shadow is the only depth effect.
     <form
       onSubmit={(event) => void handleSubmit(event)}
-      className="
-        relative isolate rounded-[28px] p-[2px] text-left
-        shadow-[0_18px_50px_-20px_hsl(222_47%_2%/0.8)]
-      "
+      className="relative isolate rounded-[28px] p-[2px] text-left shadow-[0_18px_50px_-20px_hsl(222_47%_2%/0.8)]"
     >
       <div
         aria-hidden="true"
@@ -204,17 +195,11 @@ export function ArtieIdeaComposer({
       />
       <div className="relative rounded-[26px] bg-surface-deep">
         <div
-          className={`
-            flex gap-3 px-6 pt-5
-            ${isLarge ? 'items-start pb-2' : 'items-center pb-3'}
-          `}
+          className={`flex gap-3 px-6 pt-5 ${isLarge ? 'items-start pb-2' : 'items-center pb-3'} `}
         >
           <Brain
             aria-hidden="true"
-            className={`
-              size-5 shrink-0 text-primary
-              ${isLarge ? 'mt-[7px]' : ''}
-            `}
+            className={`size-5 shrink-0 text-primary ${isLarge ? 'mt-[7px]' : ''} `}
           />
           {isLarge ? (
             <textarea
@@ -231,12 +216,7 @@ export function ArtieIdeaComposer({
               }}
               placeholder={placeholder}
               aria-label={placeholder}
-              className="
-                block max-h-48 min-w-0 flex-1 resize-none border-0 bg-transparent
-                p-0 text-base leading-7 [overflow-wrap:anywhere] text-foreground
-                placeholder:text-muted-foreground
-                focus:outline-none
-              "
+              className="block max-h-48 min-w-0 flex-1 resize-none border-0 bg-transparent p-0 text-base leading-7 [overflow-wrap:anywhere] text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           ) : (
             <input
@@ -244,11 +224,7 @@ export function ArtieIdeaComposer({
               onChange={(event) => setIdea(event.target.value)}
               placeholder={placeholder}
               aria-label="Tu idea o problema"
-              className="
-                min-w-0 flex-1 bg-transparent text-base text-foreground
-                placeholder:text-muted-foreground
-                focus:outline-none
-              "
+              className="min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           )}
         </div>
@@ -261,11 +237,7 @@ export function ArtieIdeaComposer({
             {files.map((file) => (
               <li
                 key={`${file.name}-${file.size}`}
-                className="
-                  inline-flex max-w-full items-center gap-1.5 rounded-full
-                  bg-white/5 py-0.5 pr-1 pl-2 text-[11px] text-foreground ring-1
-                  ring-white/10 ring-inset
-                "
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/5 py-0.5 pr-1 pl-2 text-[11px] text-foreground ring-1 ring-white/10 ring-inset"
               >
                 <FileText className="size-3 shrink-0 text-primary" />
                 <span className="max-w-[180px] truncate">{file.name}</span>
@@ -273,11 +245,7 @@ export function ArtieIdeaComposer({
                   type="button"
                   onClick={() => removeFile(file)}
                   aria-label={`Quitar ${file.name}`}
-                  className="
-                    flex size-4 items-center justify-center rounded-full
-                    text-muted-foreground transition-colors
-                    hover:bg-white/10 hover:text-foreground
-                  "
+                  className="flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
                 >
                   <X className="size-3" />
                 </button>
@@ -316,10 +284,7 @@ export function ArtieIdeaComposer({
                 dictation.isListening ? 'Detener dictado' : 'Dictar tu idea'
               }
               onClick={dictation.toggle}
-              className={`
-                ${toolButtonClass}
-                ${dictation.isListening ? 'animate-pulse bg-primary/15 px-3 text-primary' : ''}
-              `}
+              className={` ${toolButtonClass} ${dictation.isListening ? 'animate-pulse bg-primary/15 px-3 text-primary' : ''} `}
             >
               <Mic aria-hidden="true" className="size-5" />
               {dictation.isListening ? (
@@ -345,13 +310,7 @@ export function ArtieIdeaComposer({
               <Menu>
                 <MenuButton
                   aria-label={`Modo de trabajo: ${selectedMode.label}`}
-                  className="
-                    inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm
-                    text-foreground transition-colors
-                    hover:bg-white/[0.06]
-                    focus-visible:ring-2 focus-visible:ring-primary/50
-                    focus-visible:outline-none
-                  "
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-foreground transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
                 >
                   {selectedMode.label}
                   <ChevronDown
@@ -361,11 +320,7 @@ export function ArtieIdeaComposer({
                 </MenuButton>
                 <MenuItems
                   anchor="bottom end"
-                  className="
-                    z-50 w-64 rounded-xl border border-white/10 bg-surface-deep p-1
-                    shadow-2xl [--anchor-gap:6px]
-                    focus:outline-none
-                  "
+                  className="z-50 w-64 rounded-xl border border-white/10 bg-surface-deep p-1 shadow-2xl [--anchor-gap:6px] focus:outline-none"
                 >
                   {SELECTABLE_MODES.map((option) => {
                     const Icon = option.icon;
@@ -375,11 +330,7 @@ export function ArtieIdeaComposer({
                         <button
                           type="button"
                           onClick={() => setMode(option.id)}
-                          className="
-                            flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2
-                            text-left transition-colors
-                            data-focus:bg-neon/12
-                          "
+                          className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors data-focus:bg-neon/12"
                         >
                           <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
                           <span className="min-w-0 flex-1">

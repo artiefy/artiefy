@@ -10,7 +10,6 @@ import {
   Vector2,
   Clock,
 } from 'three';
-
 import './FloatingLines.css';
 
 const vertexShader = `

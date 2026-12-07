@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import {
   BookOpen,
   CheckCircle2,
@@ -10,12 +8,10 @@ import {
   Lock,
   PanelsTopLeft,
 } from 'lucide-react';
-
-import { type ProgramaEstudiante } from '~/server/academy/aula';
-
-import { BotonInscribirse } from './BotonInscribirse';
-
 import type { Route } from 'next';
+import Link from 'next/link';
+import { type ProgramaEstudiante } from '~/server/academy/aula';
+import { BotonInscribirse } from './BotonInscribirse';
 
 // Detalle de un programa para el estudiante de una academia (como
 // /estudiantes/programas/[id] de Artiefy): encabezado con chips, los cursos

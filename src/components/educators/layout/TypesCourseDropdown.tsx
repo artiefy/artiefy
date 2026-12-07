@@ -1,7 +1,5 @@
 import { useEffect } from 'react';
-
 import Select from 'react-select';
-
 import { useCourseTypes } from '~/hooks/useCourseTypes';
 
 // Props que recibe el componente

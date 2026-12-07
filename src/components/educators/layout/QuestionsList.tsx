@@ -1,13 +1,10 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-
 import { Edit, Trash } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import QuestionForm from '~/components/educators/layout/QuestionsForms';
 import { Button } from '~/components/educators/ui/button';
 import { Card, CardContent, CardFooter } from '~/components/educators/ui/card';
-
 import type { Question } from '~/types/typesActi';
 
 interface QuestionListProps {
@@ -123,18 +120,10 @@ const QuestionList: React.FC<QuestionListProps> = ({ activityId, onEdit }) => {
         questions.map((question) => (
           <Card
             key={question.id}
-            className="
-              rounded-2xl border border-cyan-500/20 bg-slate-800
-              shadow-[0_0_15px_rgba(34,211,238,0.06)]
-            "
+            className="rounded-2xl border border-cyan-500/20 bg-slate-800 shadow-[0_0_15px_rgba(34,211,238,0.06)]"
           >
             <CardContent className="pt-6">
-              <h2
-                className="
-                  from-cyan-30 bg-gradient-to-r0 t-center mb-3 bg-gradient-to-r
-                  to-white text-xl font-bold text-transparent
-                "
-              >
+              <h2 className="from-cyan-30 bg-gradient-to-r0 t-center mb-3 bg-gradient-to-r to-white text-xl font-bold text-transparent">
                 Preguntas del tipo: opción múltiple
               </h2>
               <h3 className="text-sm font-semibold text-cyan-300/80">
@@ -164,18 +153,11 @@ const QuestionList: React.FC<QuestionListProps> = ({ activityId, onEdit }) => {
                 ))}
               </ul>
             </CardContent>
-            <CardFooter
-              className="
-                flex justify-end space-x-2 border-t border-cyan-500/10 pt-4
-              "
-            >
+            <CardFooter className="flex justify-end space-x-2 border-t border-cyan-500/10 pt-4">
               <Button
                 onClick={() => handleEdit(question)}
                 variant="outline"
-                className="
-                  border-cyan-500/30 text-cyan-300
-                  hover:bg-cyan-950/40 hover:text-cyan-200
-                "
+                className="border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/40 hover:text-cyan-200"
                 size="sm"
               >
                 <Edit className="mr-2 size-4" /> Editar
@@ -183,10 +165,7 @@ const QuestionList: React.FC<QuestionListProps> = ({ activityId, onEdit }) => {
               <Button
                 onClick={() => handleDelete(question.id)}
                 variant="outline"
-                className="
-                  border-red-500/30 text-red-400
-                  hover:bg-red-950/40 hover:text-red-300
-                "
+                className="border-red-500/30 text-red-400 hover:bg-red-950/40 hover:text-red-300"
                 size="sm"
               >
                 <Trash className="mr-2 size-4" /> Eliminar

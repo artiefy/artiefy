@@ -1,10 +1,5 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import {
   DragDropContext,
   Draggable,
@@ -15,13 +10,14 @@ import {
 } from '@hello-pangea/dnd';
 import { ArrowRightIcon } from '@heroicons/react/24/solid';
 import { ArrowUpFromLine, GripVertical, SortAsc } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { MdVideoLibrary } from 'react-icons/md';
 import { toast } from 'sonner';
-
 import { LoadingCourses } from '~/app/dashboard/super-admin/(inicio)/cursos/page';
 import { Switch } from '~/components/super-admin/ui/switch';
-
 import StudentsModal from '../../super-admin/modals/studentModal';
 import ModalFormLessons from '../modals/ModalFormLessons';
 import { Button } from '../ui/button';
@@ -132,13 +128,7 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
         <span className="text-2xl">&#128071;&#128071;&#128071;</span>
         <div className="mt-4">
           <Button
-            className={`
-              mx-auto cursor-pointer border px-8 py-6 text-lg font-semibold
-              shadow-lg transition-all
-              hover:shadow-xl hover:shadow-[#22C4D3]/20
-              active:scale-95
-              ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-            `}
+            className={`mx-auto cursor-pointer border px-8 py-6 text-lg font-semibold shadow-lg transition-all hover:shadow-xl hover:shadow-[#22C4D3]/20 active:scale-95 ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
             style={{
               backgroundColor: selectedColor,
               borderColor: 'rgba(34,196,211,0.35)',
@@ -299,22 +289,12 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
     >
       <h2 className="mb-4 flex items-center justify-between text-xl font-bold text-white">
         <div className="flex items-center gap-3">
-          <span
-            className="
-              inline-flex items-center justify-center rounded-full border
-              border-transparent bg-blue-500/20 p-2 text-blue-300
-            "
-          >
+          <span className="inline-flex items-center justify-center rounded-full border border-transparent bg-blue-500/20 p-2 text-blue-300">
             <MdVideoLibrary className="size-4" />
           </span>
           Clases del Curso
         </div>
-        <div
-          className="
-            inline-flex items-center rounded-full border border-primary/30
-            px-2.5 py-0.5 text-xs font-semibold text-primary
-          "
-        >
+        <div className="inline-flex items-center rounded-full border border-primary/30 px-2.5 py-0.5 text-xs font-semibold text-primary">
           {lessons.length} clases
         </div>
       </h2>
@@ -333,9 +313,7 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`
-          text-sm
-          ${isReorderModeActive ? 'font-bold text-blue-300' : 'text-gray-400'}`}
+              className={`text-sm ${isReorderModeActive ? 'font-bold text-blue-300' : 'text-gray-400'}`}
             >
               {isReorderModeActive ? 'Activado' : 'Desactivado'}
             </span>
@@ -381,19 +359,11 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
                           >
                             <div
                               {...provided.dragHandleProps}
-                              className="
-                          cursor-grab p-1
-                          active:cursor-grabbing
-                        "
+                              className="cursor-grab p-1 active:cursor-grabbing"
                             >
                               <GripVertical className="size-5 text-gray-400" />
                             </div>
-                            <div
-                              className="
-                          flex size-8 items-center justify-center
-                          rounded-full bg-blue-500/20 font-bold text-blue-300
-                        "
-                            >
+                            <div className="flex size-8 items-center justify-center rounded-full bg-blue-500/20 font-bold text-blue-300">
                               {lesson.orderIndex || index + 1}
                             </div>
                             <div className="flex-1 font-medium text-white">
@@ -419,13 +389,7 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
       {/* Botón Crear nueva clase */}
       <div className="mx-auto my-8">
         <Button
-          className={`
-            mx-auto cursor-pointer border px-8 py-6 text-lg font-semibold
-            shadow-lg transition-all
-            hover:shadow-xl hover:shadow-[#22C4D3]/20
-            active:scale-95
-            ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'}
-          `}
+          className={`mx-auto cursor-pointer border px-8 py-6 text-lg font-semibold shadow-lg transition-all hover:shadow-xl hover:shadow-[#22C4D3]/20 active:scale-95 ${selectedColor === '#FFFFFF' ? 'text-black' : 'text-white'} `}
           style={{
             backgroundColor: selectedColor,
             borderColor: 'rgba(34,196,211,0.35)',
@@ -443,12 +407,7 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
       <div className="flex w-full flex-col">
         {isReorderModeActive ? (
           // En modo ordenar, usar el DragDropContext como antes
-          <div
-            className="
-              px-3
-              lg:px-1
-            "
-          >
+          <div className="px-3 lg:px-1">
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="lessons">
                 {(provided: DroppableProvided) => (
@@ -500,12 +459,7 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
           </div>
         ) : (
           // Fuera del modo ordenar: acordeón, igual estilo/uso que en estudiantes
-          <div
-            className="
-              space-y-4 px-3
-              lg:px-1
-            "
-          >
+          <div className="space-y-4 px-3 lg:px-1">
             {ordered.map((lesson) => (
               <div
                 key={lesson.id}
@@ -517,28 +471,14 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
               >
                 <button
                   type="button"
-                  className="
-                    flex w-full items-center justify-between p-4
-                    sm:px-6
-                  "
+                  className="flex w-full items-center justify-between p-4 sm:px-6"
                   onClick={() => toggleLesson(lesson.id)}
                 >
-                  <div
-                    className="
-                      flex w-full min-w-0 flex-wrap items-start
-                      justify-between gap-3
-                      sm:flex-nowrap sm:items-center
-                    "
-                  >
+                  <div className="flex w-full min-w-0 flex-wrap items-start justify-between gap-3 sm:flex-nowrap sm:items-center">
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-start gap-2">
                         <MdVideoLibrary className="mt-0.5 size-5 shrink-0 text-blue-300" />
-                        <span
-                          className="
-                            min-w-0 flex-1 truncate text-left font-medium
-                            text-white
-                          "
-                        >
+                        <span className="min-w-0 flex-1 truncate text-left font-medium text-white">
                           {lesson.title}
                         </span>
                         {Number(lesson.duration) > 0 && (
@@ -568,10 +508,7 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                       <div
-                        className="
-                          relative size-24 shrink-0 overflow-hidden
-                          rounded-xl border-2 shadow-lg
-                        "
+                        className="relative size-24 shrink-0 overflow-hidden rounded-xl border-2 shadow-lg"
                         style={{ borderColor: 'rgba(34,196,211,0.4)' }}
                       >
                         <Image
@@ -591,25 +528,13 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
                         )}
 
                         <div className="flex flex-wrap items-center gap-2 text-sm">
-                          <div
-                            className="
-                              flex items-center gap-1.5 rounded-full
-                              border border-[#22C4D3]/30 bg-[#22C4D3]/10
-                              px-3 py-1 text-[#22C4D3]
-                            "
-                          >
+                          <div className="flex items-center gap-1.5 rounded-full border border-[#22C4D3]/30 bg-[#22C4D3]/10 px-3 py-1 text-[#22C4D3]">
                             <span className="font-medium">
                               👨‍🏫 {lesson.course.instructor}
                             </span>
                           </div>
                           {Number(lesson.duration) > 0 && (
-                            <div
-                              className="
-                                flex items-center gap-1.5 rounded-full
-                                border border-purple-400/30 bg-purple-500/10
-                                px-3 py-1 text-purple-300
-                              "
-                            >
+                            <div className="flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/10 px-3 py-1 text-purple-300">
                               <span className="font-medium">
                                 ⏱️ {lesson.duration} min
                               </span>
@@ -619,24 +544,10 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
 
                         <Link
                           href={`/dashboard/educadores/cursos/${courseId}/${lesson.id}`}
-                          className="
-                            group/button relative inline-flex items-center
-                            justify-center gap-1.5 overflow-hidden rounded-lg
-                            bg-gradient-to-r from-[#22C4D3] to-cyan-600 px-4
-                            py-2 text-sm font-semibold text-[#04101f]
-                            shadow-md transition-all
-                            hover:from-cyan-400 hover:to-cyan-500
-                            hover:shadow-lg hover:shadow-[#22C4D3]/30
-                            active:scale-95
-                          "
+                          className="group/button relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-lg bg-gradient-to-r from-[#22C4D3] to-cyan-600 px-4 py-2 text-sm font-semibold text-[#04101f] shadow-md transition-all hover:from-cyan-400 hover:to-cyan-500 hover:shadow-lg hover:shadow-[#22C4D3]/30 active:scale-95"
                         >
                           <span>Ver clase</span>
-                          <ArrowRightIcon
-                            className="
-                              size-4 transition-transform
-                              group-hover/button:translate-x-1
-                            "
-                          />
+                          <ArrowRightIcon className="size-4 transition-transform group-hover/button:translate-x-1" />
                         </Link>
                       </div>
                     </div>
@@ -661,16 +572,8 @@ const LessonsListEducator: React.FC<LessonsListProps> = ({
       />
 
       {isReordering && (
-        <div
-          className="
-            fixed inset-0 z-50 flex items-center justify-center bg-black/30
-          "
-        >
-          <div
-            className="
-              rounded-md bg-white/90 px-6 py-4 text-sm font-medium text-black
-            "
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+          <div className="rounded-md bg-white/90 px-6 py-4 text-sm font-medium text-black">
             Guardando nuevo orden...
           </div>
         </div>

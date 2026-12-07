@@ -1,18 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
+import { BookOpen, Layers, Plus, Search, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-
-import { BookOpen, Layers, Plus, Search, User } from 'lucide-react';
-
+import { useEffect, useState } from 'react';
 import {
   type CreateEntryAction,
   getCreateEntryRoute,
   requestCreateEntry,
 } from '~/lib/creation/createEntryBus';
-
 import { MobileCreateSheet } from './MobileCreateSheet';
 
 interface MobileBottomNavProps {
@@ -163,21 +159,11 @@ export function MobileBottomNav({
 
   return (
     <div
-      className={`
-        js-mobile-bottom-nav pointer-events-none fixed inset-x-0 bottom-0
-        z-[2147483000]
-        justify-center px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]
-        md:hidden
-        ${dialogOpen ? 'hidden' : 'flex'}
-      `}
+      className={`js-mobile-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-[2147483000] justify-center px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] md:hidden ${dialogOpen ? 'hidden' : 'flex'} `}
     >
       <nav
         aria-label="Navegación inferior"
-        className={`
-          liquid-glass pointer-events-auto flex w-full max-w-sm items-center
-          justify-between rounded-full px-2 transition-all duration-300 ease-out
-          ${compact ? 'py-1' : 'py-2'}
-        `}
+        className={`liquid-glass pointer-events-auto flex w-full max-w-sm items-center justify-between rounded-full px-2 transition-all duration-300 ease-out ${compact ? 'py-1' : 'py-2'} `}
         style={{
           backgroundColor: 'rgba(1, 21, 45, 0.78)',
           backdropFilter: 'blur(16px)',
@@ -210,13 +196,7 @@ export function MobileBottomNav({
           className={buttonClass}
         >
           <span
-            className={`
-              -mt-1 flex items-center justify-center rounded-full
-              bg-gradient-to-br from-primary to-primary/70
-              text-primary-foreground transition-all duration-300
-              group-hover:scale-105 group-active:scale-95
-              ${compact ? 'size-9' : 'size-11'}
-            `}
+            className={`-mt-1 flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-primary-foreground transition-all duration-300 group-hover:scale-105 group-active:scale-95 ${compact ? 'size-9' : 'size-11'} `}
             style={{ boxShadow: '0 4px 24px rgba(34, 196, 211, 0.6)' }}
           >
             <Plus className="size-5" />

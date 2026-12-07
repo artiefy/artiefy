@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
 import { ClipboardList, Loader2, X } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import { enviar, useDatosAcademia } from './seccion/comun';
 
 // Modal "Crear actividad" / "Editar actividad" de un curso de la academia,

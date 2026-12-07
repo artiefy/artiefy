@@ -1,7 +1,5 @@
 'use client';
 
-import { Fragment, useState } from 'react';
-
 import {
   Check,
   ChevronDown,
@@ -21,20 +19,19 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { Fragment, useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
 import * as XLSX from 'xlsx';
-
 import { urlLogo } from '~/lib/academy/marca';
 import { type EstudianteAcademia } from '~/server/academy/estudiantes';
-
+import { CarteraEstudianteAcademia } from './CarteraEstudianteAcademia';
 import {
   enviar,
   Modal,
   useCursosAcademia,
   useDatosAcademia,
 } from './seccion/comun';
-import { CarteraEstudianteAcademia } from './CarteraEstudianteAcademia';
 
 // "Gestión de Estudiantes" de una academia: la misma pantalla que "Gestión de
 // Builders" de Artiefy (programs/enrolled_users): barra de acciones, chips de

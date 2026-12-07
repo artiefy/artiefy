@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React from 'react';
 
@@ -10,11 +10,11 @@ export interface TextWavesProps {
 const TextWaves: React.FC<TextWavesProps> = ({ text, className = '' }) => {
   return (
     <h1 className={`inline-block overflow-hidden ${className}`}>
-      <span className="block relative">
+      <span className="relative block">
         {text.split(' ').map((word, i) => (
           <span
             key={i}
-            className="inline-block mr-2 animate-wave"
+            className="animate-wave mr-2 inline-block"
             style={{ animationDelay: `${i * 80}ms` }}
           >
             {word}
@@ -29,9 +29,18 @@ const TextWaves: React.FC<TextWavesProps> = ({ text, className = '' }) => {
         }
 
         @keyframes wave {
-          0% { transform: translateY(0); opacity: 0; }
-          40% { transform: translateY(-8px); opacity: 1; }
-          100% { transform: translateY(0); opacity: 1; }
+          0% {
+            transform: translateY(0);
+            opacity: 0;
+          }
+          40% {
+            transform: translateY(-8px);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(0);
+            opacity: 1;
+          }
         }
       `}</style>
     </h1>
@@ -39,4 +48,3 @@ const TextWaves: React.FC<TextWavesProps> = ({ text, className = '' }) => {
 };
 
 export default TextWaves;
-

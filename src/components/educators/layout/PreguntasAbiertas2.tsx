@@ -1,13 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import { Input } from '~/components/educators/ui/input';
 import { Label } from '~/components/educators/ui/label';
 import { Progress } from '~/components/educators/ui/progress';
-
 import type { Completado2 } from '~/types/typesActi';
 
 interface PreguntasAbiertasProps {
@@ -139,18 +136,9 @@ const PreguntasAbiertas2: React.FC<PreguntasAbiertasProps> = ({
   };
 
   return (
-    <div
-      className="
-        my-8 rounded-2xl border border-cyan-500/20 bg-slate-900 p-8 shadow-2xl
-      "
-    >
+    <div className="my-8 rounded-2xl border border-cyan-500/20 bg-slate-900 p-8 shadow-2xl">
       <form onSubmit={handleSubmit} className="space-y-8">
-        <h2
-          className="
-            mb-6 bg-gradient-to-r from-cyan-400 to-white bg-clip-text text-2xl
-            font-extrabold tracking-tight text-transparent
-          "
-        >
+        <h2 className="mb-6 bg-gradient-to-r from-cyan-400 to-white bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">
           {editingQuestion ? 'Editar Pregunta' : 'Nueva Pregunta de Completado'}
         </h2>
 
@@ -165,21 +153,11 @@ const PreguntasAbiertas2: React.FC<PreguntasAbiertasProps> = ({
             onChange={handleChange}
             placeholder="Escribe la pregunta aquí..."
             required
-            className="
-              mt-2 w-full rounded-lg border border-cyan-500/30 bg-slate-800 p-3
-              text-white shadow-md transition-all duration-200 outline-none
-              placeholder:text-slate-400
-              focus:ring-2 focus:ring-cyan-400
-            "
+            className="mt-2 w-full rounded-lg border border-cyan-500/30 bg-slate-800 p-3 text-white shadow-md transition-all duration-200 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-cyan-400"
           />
         </div>
 
-        <div
-          className="
-            grid grid-cols-1 gap-6
-            md:grid-cols-2
-          "
-        >
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <Label htmlFor="correctAnswer" className="font-semibold text-white">
               Palabra que completa
@@ -191,12 +169,7 @@ const PreguntasAbiertas2: React.FC<PreguntasAbiertasProps> = ({
               onChange={handleChange}
               placeholder="Ejemplo: revolución"
               required
-              className="
-                mt-2 w-full rounded-lg border border-cyan-500/30 bg-slate-800
-                text-white
-                placeholder:text-slate-400
-                focus:ring-2 focus:ring-cyan-400
-              "
+              className="mt-2 w-full rounded-lg border border-cyan-500/30 bg-slate-800 text-white placeholder:text-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
           <div>
@@ -212,12 +185,7 @@ const PreguntasAbiertas2: React.FC<PreguntasAbiertasProps> = ({
               min={1}
               max={100}
               required
-              className="
-                mt-2 w-full rounded-lg border border-cyan-500/30 bg-slate-800
-                text-white
-                placeholder:text-slate-400
-                focus:ring-2 focus:ring-cyan-400
-              "
+              className="mt-2 w-full rounded-lg border border-cyan-500/30 bg-slate-800 text-white placeholder:text-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
         </div>
@@ -235,21 +203,14 @@ const PreguntasAbiertas2: React.FC<PreguntasAbiertasProps> = ({
           <Button
             type="button"
             variant="outline"
-            className="
-              border-cyan-500/30 text-cyan-300 transition-all duration-150
-              hover:bg-cyan-950/40 hover:text-white
-            "
+            className="border-cyan-500/30 text-cyan-300 transition-all duration-150 hover:bg-cyan-950/40 hover:text-white"
             onClick={handleCancel}
           >
             Cancelar
           </Button>
           <Button
             type="submit"
-            className="
-              bg-cyan-600 font-bold text-white shadow-md transition-all
-              duration-150
-              hover:bg-cyan-700
-            "
+            className="bg-cyan-600 font-bold text-white shadow-md transition-all duration-150 hover:bg-cyan-700"
           >
             {editingQuestion ? 'Actualizar' : 'Guardar'}
           </Button>

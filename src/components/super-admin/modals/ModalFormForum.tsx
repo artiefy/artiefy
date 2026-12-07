@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import {
   Dialog,

@@ -1,10 +1,7 @@
 'use client';
-import { type ChangeEvent, useEffect, useRef, useState } from 'react';
-
 import Image from 'next/image';
-
+import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
 import FileUpload from '~/components/educators/layout/FilesUpload';
 import { Button } from '~/components/educators/ui/button';
 import {
@@ -78,16 +75,13 @@ const FilaEtapa = ({
 }) => (
   <div className="flex items-center gap-2 text-sm">
     <span
-      className={`
-        size-2 shrink-0 rounded-full
-        ${
-          estado === 'listo'
-            ? 'bg-emerald-400'
-            : estado === 'error'
-              ? 'bg-red-400'
-              : 'animate-pulse bg-amber-400'
-        }
-      `}
+      className={`size-2 shrink-0 rounded-full ${
+        estado === 'listo'
+          ? 'bg-emerald-400'
+          : estado === 'error'
+            ? 'bg-red-400'
+            : 'animate-pulse bg-amber-400'
+      } `}
     />
     <span className="truncate text-gray-200">{titulo}</span>
     <span className="ml-auto shrink-0 text-xs text-gray-400">{detalle}</span>
@@ -774,11 +768,7 @@ const ModalFormLessons = ({
   // this component's own reconciliation instead of remounting as a fresh
   // component type on every render.
   const renderUploadProgressDisplay = () => (
-    <div
-      className="
-        fixed right-4 bottom-4 z-50 w-96 rounded-lg bg-background p-4 shadow-lg
-      "
-    >
+    <div className="fixed right-4 bottom-4 z-50 w-96 rounded-lg bg-background p-4 shadow-lg">
       <h3 className="mb-2 font-semibold text-primary">Progreso de carga</h3>
       {Object.values(uploadProgresses).map((item) => (
         <div key={item.fileName} className="mb-4">
@@ -797,10 +787,7 @@ const ModalFormLessons = ({
 
       {procesamiento && (
         <div
-          className={`
-            space-y-2 border-t border-white/10 pt-3
-            ${Object.keys(uploadProgresses).length > 0 ? 'mt-1' : ''}
-          `}
+          className={`space-y-2 border-t border-white/10 pt-3 ${Object.keys(uploadProgresses).length > 0 ? 'mt-1' : ''} `}
         >
           {procesamiento.transcripcion !== 'sin-video' && (
             <FilaEtapa
@@ -813,7 +800,10 @@ const ModalFormLessons = ({
                   failed: 'Falló',
                 }[
                   procesamiento.transcripcion as
-                    'none' | 'processing' | 'completed' | 'failed'
+                    | 'none'
+                    | 'processing'
+                    | 'completed'
+                    | 'failed'
                 ]
               }
               estado={
@@ -855,10 +845,7 @@ const ModalFormLessons = ({
     <>
       <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent
-          className={`
-            max-h-[90vh] max-w-5xl overflow-y-auto
-            ${modalClassName}
-          `}
+          className={`max-h-[90vh] max-w-5xl overflow-y-auto ${modalClassName} `}
         >
           <DialogHeader className="mt-4">
             <DialogTitle className="text-4xl">
@@ -878,10 +865,7 @@ const ModalFormLessons = ({
               placeholder="Título"
               value={formData.title}
               onChange={(e) => handleInputChange(e, 'title')}
-              className={`
-                mb-4 w-full rounded border p-2 text-white outline-none
-                ${errors.title ? 'border-red-500' : 'border-primary'}
-              `}
+              className={`mb-4 w-full rounded border p-2 text-white outline-none ${errors.title ? 'border-red-500' : 'border-primary'} `}
             />
             {errors.title && (
               <p className="text-sm text-red-500">Este campo es obligatorio.</p>
@@ -896,10 +880,7 @@ const ModalFormLessons = ({
               placeholder="Descripción"
               value={formData.description}
               onChange={(e) => handleInputChange(e, 'description')}
-              className={`
-                mb-3 h-auto w-full rounded border p-2 text-white outline-none
-                ${errors.description ? 'border-red-500' : 'border-primary'}
-              `}
+              className={`mb-3 h-auto w-full rounded border p-2 text-white outline-none ${errors.description ? 'border-red-500' : 'border-primary'} `}
             />
             {errors.description && (
               <p className="text-sm text-red-500">Este campo es obligatorio.</p>
@@ -916,10 +897,7 @@ const ModalFormLessons = ({
               placeholder="Duración"
               value={formData.duration}
               onChange={(e) => handleInputChange(e, 'duration')}
-              className={`
-                mb-4 w-full rounded border p-2 text-white outline-none
-                ${errors.duration ? 'border-red-500' : 'border-primary'}
-              `}
+              className={`mb-4 w-full rounded border p-2 text-white outline-none ${errors.duration ? 'border-red-500' : 'border-primary'} `}
             />
             {errors.duration && (
               <p className="text-sm text-red-500">Este campo es obligatorio.</p>
@@ -938,13 +916,7 @@ const ModalFormLessons = ({
               </Label>
             </div>
             {isEditing && (
-              <div
-                className="
-                  mb-4 grid grid-cols-1 gap-4
-                  md:grid-cols-2
-                  lg:grid-cols-3
-                "
-              >
+              <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {formData.cover_image_key && (
                   <div className="flex flex-col gap-2">
                     <label className="text-sm font-medium text-primary">
@@ -982,10 +954,7 @@ const ModalFormLessons = ({
                         href={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${key}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="
-                          text-primary
-                          hover:underline
-                        "
+                        className="text-primary hover:underline"
                       >
                         {key.split('/').pop()}
                       </a>
@@ -994,13 +963,7 @@ const ModalFormLessons = ({
                 )}
               </div>
             )}
-            <div
-              className="
-                grid w-full grid-cols-1 gap-4
-                md:grid-cols-2
-                lg:grid-cols-3
-              "
-            >
+            <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               <FileUpload
                 key="coverimage"
                 type="image"
@@ -1043,13 +1006,7 @@ const ModalFormLessons = ({
               />
             </div>
             <br />
-            <div
-              className="
-                grid w-full grid-cols-1 gap-4
-                md:grid-cols-2
-                lg:grid-cols-3
-              "
-            >
+            <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               <FileUpload
                 key="additionalImages"
                 type="image"
@@ -1073,10 +1030,7 @@ const ModalFormLessons = ({
                 </label>
                 <textarea
                   placeholder="Pega los enlaces separados por saltos de línea"
-                  className="
-                    w-full rounded border border-primary p-2 text-white
-                    outline-none
-                  "
+                  className="w-full rounded border border-primary p-2 text-white outline-none"
                   onChange={(e) =>
                     setFormData((prev) => ({
                       ...prev,
@@ -1095,11 +1049,7 @@ const ModalFormLessons = ({
                 <video
                   ref={videoRef}
                   controls
-                  className="
-                    mx-auto rounded-lg
-                    md:w-1/2
-                    lg:w-1/2
-                  "
+                  className="mx-auto rounded-lg md:w-1/2 lg:w-1/2"
                 >
                   <source
                     src={URL.createObjectURL(formData.covervideo)}
@@ -1137,10 +1087,7 @@ const ModalFormLessons = ({
             <Button
               type="button"
               onClick={handleCancel}
-              className="
-                mr-2 w-full border-transparent bg-gray-600 p-3 text-white
-                hover:bg-gray-700
-              "
+              className="mr-2 w-full border-transparent bg-gray-600 p-3 text-white hover:bg-gray-700"
             >
               Cancelar
             </Button>

@@ -1,16 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import { format, isValid } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
 import { FaProjectDiagram } from 'react-icons/fa';
 import { toast } from 'sonner';
-
 import { AspectRatio } from '~/components/educators/ui/aspect-ratio';
 import { Badge } from '~/components/educators/ui/badge';
 import { Button } from '~/components/educators/ui/button';
@@ -22,7 +19,6 @@ import {
   CardTitle,
 } from '~/components/educators/ui/card';
 import { normalizeSearch } from '~/lib/utils';
-
 import { ModalGuidedProjectForm } from '../modals/ModalGuidedProjectForm';
 
 interface GuidedProject {
@@ -260,7 +256,7 @@ export function GuidedProjectsList({ creatorId }: GuidedProjectsListProps) {
           {displayedProjects.map((project) => (
             <div key={project.id} className="group relative">
               <div className="absolute -inset-0.5 animate-gradient rounded-xl bg-gradient-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur transition duration-500 group-hover:opacity-100" />
-              <Card className="zoom-in relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-0 py-0 text-white transition-transform duration-300 ease-in-out hover:scale-[1.02]">
+              <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-2xl border border-[#1d283a] bg-[#061c37] p-0 py-0 text-white transition-transform duration-300 ease-in-out zoom-in hover:scale-[1.02]">
                 <CardHeader className="p-0">
                   <AspectRatio ratio={16 / 9}>
                     <div className="relative size-full bg-[#04101f]">

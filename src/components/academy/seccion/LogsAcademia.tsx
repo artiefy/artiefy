@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-
 import { EstadoCarga, estilos, fmtFechaHora, useDatosAcademia } from './comun';
 
 // Estudiantes › Logs: actividad de la academia (cuentas creadas, credenciales

@@ -1,9 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { usePathname, useSearchParams } from 'next/navigation';
-
+import { useMemo } from 'react';
 import {
   Select,
   SelectContent,
@@ -70,13 +68,7 @@ export default function CourseSortControl({
     <Select value={value} onValueChange={handleChange}>
       <SelectTrigger
         aria-label="Ordenar cursos"
-        className="
-          h-auto w-full min-w-0 gap-3 rounded-2xl border border-border/50
-          bg-card/80 px-5 py-3 text-sm text-foreground
-          shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-sm
-          hover:border-primary/30
-          focus:ring-primary/30
-        "
+        className="h-auto w-full min-w-0 gap-3 rounded-2xl border border-border/50 bg-card/80 px-5 py-3 text-sm text-foreground shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-sm hover:border-primary/30 focus:ring-primary/30"
       >
         <span className="flex min-w-0 flex-1 items-center gap-2.5">
           <span className="shrink-0 text-muted-foreground">Ordenar por:</span>
@@ -89,22 +81,13 @@ export default function CourseSortControl({
       </SelectTrigger>
       <SelectContent
         align="end"
-        className="
-          z-[120] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)]
-          min-w-[260px] rounded-xl border border-primary/20 bg-[#061C37] p-1
-          text-foreground shadow-[0_16px_40px_rgba(0,0,0,0.35)]
-        "
+        className="z-[120] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)] min-w-[260px] rounded-xl border border-primary/20 bg-[#061C37] p-1 text-foreground shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
       >
         {SORT_OPTIONS.map((option) => (
           <SelectItem
             key={option.value}
             value={option.value}
-            className="
-              cursor-pointer rounded-lg text-sm text-foreground
-              focus:bg-primary/15 focus:text-primary
-              data-[state=checked]:bg-primary/10
-              data-[state=checked]:text-primary
-            "
+            className="cursor-pointer rounded-lg text-sm text-foreground focus:bg-primary/15 focus:text-primary data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary"
           >
             {option.label}
           </SelectItem>

@@ -1,18 +1,14 @@
 'use client';
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
-
-import Image from 'next/image';
-
 import { useAuth, useClerk, useSignIn, useSignUp } from '@clerk/nextjs';
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors';
 import { type ClerkAPIError, type OAuthStrategy } from '@clerk/shared/types';
 import { Check, X } from 'lucide-react';
-
+import Image from 'next/image';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Icons } from '~/components/estudiantes/ui/icons';
 import { ensureCurrentUserStudentRole } from '~/utils/roles';
 import { getSafeRedirectPath } from '~/utils/safeRedirect';
-
 import '../../../styles/mini-login-uiverse.css';
 
 // Mirrors Clerk's password complexity settings (PasswordSettingsData:
@@ -1218,38 +1214,15 @@ export default function MiniSignUpModal({
       className={
         isPageVariant
           ? 'flex w-full justify-center'
-          : `
-            pointer-events-auto fixed inset-0 z-[1300] flex items-center
-            justify-center bg-black/50
-          `
+          : `pointer-events-auto fixed inset-0 z-[1300] flex items-center justify-center bg-black/50`
       }
     >
       <div
         role={isPageVariant ? undefined : 'dialog'}
         className={
           isPageVariant
-            ? `
-              relative z-10 grid w-full max-w-lg gap-4 overflow-hidden
-              rounded-[32px] border border-border/50 bg-background/95 p-8
-              shadow-lg backdrop-blur-xl
-              sm:max-w-md
-            `
-            : `
-              fixed
-              top-[50%] left-[50%]
-              z-50
-              grid
-              w-full
-              max-w-lg
-              translate-[-50%]
-              gap-4
-              overflow-hidden
-              rounded-[32px] border border-border/50 bg-background/95 p-8 shadow-lg backdrop-blur-xl
-              duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]
-              data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]
-              data-[state=open]:zoom-in-95
-              sm:max-w-md
-            `
+            ? `relative z-10 grid w-full max-w-lg gap-4 overflow-hidden rounded-[32px] border border-border/50 bg-background/95 p-8 shadow-lg backdrop-blur-xl sm:max-w-md`
+            : `fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-[-50%] gap-4 overflow-hidden rounded-[32px] border border-border/50 bg-background/95 p-8 shadow-lg backdrop-blur-xl duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] data-[state=open]:zoom-in-95 sm:max-w-md`
         }
         tabIndex={-1}
         style={isPageVariant ? undefined : { pointerEvents: 'auto' }}
@@ -1257,11 +1230,7 @@ export default function MiniSignUpModal({
         {!isPageVariant && (
           <button
             onClick={onClose}
-            className="
-              absolute top-4 right-4 rounded-full p-2 text-muted-foreground
-              transition-colors
-              hover:bg-accent hover:text-accent-foreground
-            "
+            className="absolute top-4 right-4 rounded-full p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             aria-label="Cerrar"
           >
             <svg
@@ -1287,26 +1256,17 @@ export default function MiniSignUpModal({
           {STAR_STYLES.map((style, i) => (
             <div
               key={`star-${i}`}
-              className="
-                absolute size-1 animate-pulse rounded-full bg-accent/40
-              "
+              className="absolute size-1 animate-pulse rounded-full bg-accent/40"
               style={style}
             />
           ))}
 
           {/* Floating rockets */}
-          <div
-            className="
-              animate-float absolute top-1/2 right-4 h-28 w-20 -translate-y-1/2
-              opacity-20
-            "
-          >
+          <div className="animate-float absolute top-1/2 right-4 h-28 w-20 -translate-y-1/2 opacity-20">
             <div className="relative size-full rotate-[-15deg]">
               <svg
                 viewBox="0 0 64 80"
-                className="
-                  size-full drop-shadow-[0_0_15px_hsl(180_100%_50%/0.4)]
-                "
+                className="size-full drop-shadow-[0_0_15px_hsl(180_100%_50%/0.4)]"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -1370,17 +1330,13 @@ export default function MiniSignUpModal({
           </div>
 
           <div
-            className="
-              animate-float absolute bottom-20 left-6 h-16 w-12 opacity-15
-            "
+            className="animate-float absolute bottom-20 left-6 h-16 w-12 opacity-15"
             style={{ animationDelay: '1.5s' }}
           >
             <div className="relative size-full rotate-[20deg]">
               <svg
                 viewBox="0 0 64 80"
-                className="
-                  size-full drop-shadow-[0_0_10px_hsl(180_100%_50%/0.3)]
-                "
+                className="size-full drop-shadow-[0_0_10px_hsl(180_100%_50%/0.3)]"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -1404,27 +1360,15 @@ export default function MiniSignUpModal({
           {EMBER_STYLES.map((style, i) => (
             <div
               key={`particle-${i}`}
-              className="
-                animate-rise absolute size-1.5 rounded-full bg-gradient-to-b
-                from-accent/60 to-orange-400/40
-              "
+              className="animate-rise absolute size-1.5 rounded-full bg-gradient-to-b from-accent/60 to-orange-400/40"
               style={style}
             />
           ))}
         </div>
 
         {/* Header */}
-        <div
-          className="
-            relative z-10 flex flex-col items-center space-y-3 text-center
-            sm:text-left
-          "
-        >
-          <h2
-            className="
-              sr-only text-lg leading-none font-semibold tracking-tight
-            "
-          >
+        <div className="relative z-10 flex flex-col items-center space-y-3 text-center sm:text-left">
+          <h2 className="sr-only text-lg leading-none font-semibold tracking-tight">
             Crear cuenta
           </h2>
           <p className="text-sm text-muted-foreground">Regístrate en:</p>
@@ -1461,10 +1405,7 @@ export default function MiniSignUpModal({
             </p>
             <a
               href={sessionRedirectTarget}
-              className="
-                text-sm text-primary
-                hover:underline
-              "
+              className="text-sm text-primary hover:underline"
             >
               Continuar ahora
             </a>
@@ -1483,22 +1424,12 @@ export default function MiniSignUpModal({
                 value={code}
                 placeholder="Código de verificación"
                 required
-                className="
-                  w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                  ring-border outline-hidden ring-inset
-                  hover:ring-primary/50
-                  focus:ring-2 focus:ring-primary
-                "
+                className="w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 ring-border outline-hidden ring-inset hover:ring-primary/50 focus:ring-2 focus:ring-primary"
               />
             </div>
             <button
               type="submit"
-              className="
-                w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold
-                text-primary-foreground transition
-                hover:bg-primary/90
-                disabled:opacity-50
-              "
+              className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
@@ -1520,12 +1451,7 @@ export default function MiniSignUpModal({
             </p>
 
             {uncollectableFields.length > 0 && (
-              <p
-                className="
-                  rounded-lg bg-rose-500/10 px-3 py-2 text-xs text-rose-200
-                  ring-1 ring-rose-400/40 ring-inset
-                "
-              >
+              <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-xs text-rose-200 ring-1 ring-rose-400/40 ring-inset">
                 Tu cuenta necesita {formatFields(uncollectableFields)}, y eso no
                 se puede completar desde aquí. Escríbenos para terminar tu
                 registro; cambiar de usuario no resolverá esto.
@@ -1541,13 +1467,7 @@ export default function MiniSignUpModal({
                 value={username}
                 placeholder="Usuario"
                 required={needsUsername}
-                className={`
-                  w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                  outline-hidden ring-inset
-                  ${usernameError ? 'ring-rose-400' : 'ring-border'}
-                  hover:ring-primary/50
-                  focus:ring-2 focus:ring-primary
-                `}
+                className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${usernameError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
               />
             </div>
             {needsLegalAccepted && (
@@ -1566,12 +1486,7 @@ export default function MiniSignUpModal({
             <div id="clerk-captcha" />
             <button
               type="submit"
-              className="
-                w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold
-                text-[#080c16] transition
-                hover:bg-primary/90
-                disabled:opacity-50
-              "
+              className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-[#080c16] transition hover:bg-primary/90 disabled:opacity-50"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
@@ -1593,13 +1508,7 @@ export default function MiniSignUpModal({
                   value={firstName}
                   placeholder="Nombre"
                   required
-                  className={`
-                    w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                    outline-hidden ring-inset
-                    ${firstNameError ? 'ring-rose-400' : 'ring-border'}
-                    hover:ring-primary/50
-                    focus:ring-2 focus:ring-primary
-                  `}
+                  className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${firstNameError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
                 />
               </div>
               <div>
@@ -1611,13 +1520,7 @@ export default function MiniSignUpModal({
                   value={lastName}
                   placeholder="Apellido"
                   required
-                  className={`
-                    w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                    outline-hidden ring-inset
-                    ${lastNameError ? 'ring-rose-400' : 'ring-border'}
-                    hover:ring-primary/50
-                    focus:ring-2 focus:ring-primary
-                  `}
+                  className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${lastNameError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
                 />
               </div>
             </div>
@@ -1630,13 +1533,7 @@ export default function MiniSignUpModal({
                 value={username}
                 placeholder="Usuario"
                 required
-                className={`
-                  w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                  outline-hidden ring-inset
-                  ${usernameError ? 'ring-rose-400' : 'ring-border'}
-                  hover:ring-primary/50
-                  focus:ring-2 focus:ring-primary
-                `}
+                className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${usernameError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
               />
             </div>
             <div>
@@ -1648,13 +1545,7 @@ export default function MiniSignUpModal({
                 value={email}
                 placeholder="Correo Electrónico"
                 required
-                className={`
-                  w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                  outline-hidden ring-inset
-                  ${emailError ? 'ring-rose-400' : 'ring-border'}
-                  hover:ring-primary/50
-                  focus:ring-2 focus:ring-primary
-                `}
+                className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${emailError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
               />
             </div>
             <div>
@@ -1667,13 +1558,7 @@ export default function MiniSignUpModal({
                 placeholder="Contraseña"
                 required
                 aria-describedby="password-requirements"
-                className={`
-                  w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                  outline-hidden ring-inset
-                  ${passwordError ? 'ring-rose-400' : 'ring-border'}
-                  hover:ring-primary/50
-                  focus:ring-2 focus:ring-primary
-                `}
+                className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${passwordError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
               />
               {showPasswordChecklist && (
                 <ul
@@ -1684,10 +1569,7 @@ export default function MiniSignUpModal({
                   {passwordChecks.map((check) => (
                     <li
                       key={check.key}
-                      className={`
-                        flex items-center gap-1.5 text-xs
-                        ${check.passed ? 'text-emerald-400' : 'text-muted-foreground'}
-                      `}
+                      className={`flex items-center gap-1.5 text-xs ${check.passed ? 'text-emerald-400' : 'text-muted-foreground'} `}
                     >
                       {check.passed ? (
                         <Check
@@ -1701,10 +1583,7 @@ export default function MiniSignUpModal({
                     </li>
                   ))}
                   <li
-                    className={`
-                      flex items-center gap-1.5 text-xs
-                      ${passwordsMatch ? 'text-emerald-400' : 'text-muted-foreground'}
-                    `}
+                    className={`flex items-center gap-1.5 text-xs ${passwordsMatch ? 'text-emerald-400' : 'text-muted-foreground'} `}
                   >
                     {passwordsMatch ? (
                       <Check className="size-3.5 shrink-0" aria-hidden="true" />
@@ -1725,24 +1604,13 @@ export default function MiniSignUpModal({
                 value={confirmPassword}
                 placeholder="Confirmar Contraseña"
                 required
-                className={`
-                  w-full rounded-lg bg-background px-4 py-3 text-sm ring-1
-                  outline-hidden ring-inset
-                  ${confirmPasswordError ? 'ring-rose-400' : 'ring-border'}
-                  hover:ring-primary/50
-                  focus:ring-2 focus:ring-primary
-                `}
+                className={`w-full rounded-lg bg-background px-4 py-3 text-sm ring-1 outline-hidden ring-inset ${confirmPasswordError ? 'ring-rose-400' : 'ring-border'} hover:ring-primary/50 focus:ring-2 focus:ring-primary`}
               />
             </div>
             <div id="clerk-captcha" />
             <button
               type="submit"
-              className="
-                w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold
-                text-[#080c16] transition
-                hover:bg-primary/90
-                disabled:opacity-50
-              "
+              className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-[#080c16] transition hover:bg-primary/90 disabled:opacity-50"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
@@ -1761,12 +1629,7 @@ export default function MiniSignUpModal({
             <>
               <div className="relative my-2">
                 <div className="h-px w-full shrink-0 bg-border/50" />
-                <span
-                  className="
-                  absolute top-1/2 left-1/2 -translate-1/2 bg-background px-3
-                  text-xs text-muted-foreground
-                "
-                >
+                <span className="absolute top-1/2 left-1/2 -translate-1/2 bg-background px-3 text-xs text-muted-foreground">
                   o continúa con
                 </span>
               </div>
@@ -1776,15 +1639,7 @@ export default function MiniSignUpModal({
                     key={strategy}
                     type="button"
                     onClick={() => void signUpWith(strategy)}
-                    className="
-                    inline-flex size-12 items-center justify-center rounded-full
-                    border border-border/50 bg-background transition-all
-                    hover:border-primary/50 hover:bg-muted/50
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0
-                  "
+                    className="inline-flex size-12 items-center justify-center rounded-full border border-border/50 bg-background transition-all hover:border-primary/50 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0"
                     disabled={isSubmitting || Boolean(loadingProvider)}
                     aria-label={`Continuar con ${label}`}
                   >
@@ -1804,10 +1659,7 @@ export default function MiniSignUpModal({
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="
-                text-sm text-primary
-                hover:underline
-              "
+              className="text-sm text-primary hover:underline"
             >
               ¿Ya tienes cuenta? Inicia sesión
             </button>

@@ -1,11 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import {
   Award,
@@ -47,10 +41,13 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import Select, { type MultiValue } from 'react-select';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import { ProjectEmbeddingsGenerator } from '~/components/embeddings/ProjectEmbeddingsGenerator';
 import { CourseForum } from '~/components/estudiantes/layout/coursedetail/CourseForum';
@@ -60,9 +57,8 @@ import { ModalFormGuidedActivity } from '~/components/super-admin/modals/ModalFo
 import { ModalFormGuidedObjective } from '~/components/super-admin/modals/ModalFormGuidedObjective';
 import { ModalGuidedProjectForm } from '~/components/super-admin/modals/ModalGuidedProjectForm';
 import { TranscribeProjectButton } from '~/components/super-admin/transcriptions/TranscriptionButtons';
-import { plansPersonas } from '~/types/plans';
-
 import type { GuidedProject } from '~/types';
+import { plansPersonas } from '~/types/plans';
 
 interface GuidedProjectAdminTabsProps {
   project: GuidedProject;

@@ -1,13 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
-
-import Image from 'next/image';
-
 import { useUser } from '@clerk/nextjs';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { FaSearch } from 'react-icons/fa';
 import { toast } from 'sonner';
 import { z } from 'zod';
-
 import { Button } from '~/components/educators/ui/button';
 import {
   Dialog,
@@ -207,40 +204,16 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
   }, [user, allowGuidedProjects]);
 
   return (
-    <div
-      className="
-        min-h-screen bg-background px-4 py-8
-        sm:px-6
-        lg:px-10
-      "
-    >
+    <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl space-y-8">
-        <header
-          className="
-            mb-10 flex flex-col items-center justify-center gap-6
-            sm:flex-row sm:items-center sm:justify-between
-          "
-        >
-          <h1
-            className="
-              text-center text-3xl font-extrabold tracking-tight text-primary
-              sm:text-left sm:text-4xl
-            "
-          >
+        <header className="mb-10 flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-center text-3xl font-extrabold tracking-tight text-primary sm:text-left sm:text-4xl">
             Zona de Foros Artiefy
           </h1>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button
-                className="
-                  flex w-full max-w-xs items-center justify-center gap-2
-                  rounded-md bg-primary px-5 py-2.5 text-sm font-semibold
-                  text-black shadow-md transition-all duration-200
-                  hover:bg-primary/90
-                  sm:w-auto sm:max-w-none sm:text-base
-                "
-              >
+              <Button className="flex w-full max-w-xs items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-black shadow-md transition-all duration-200 hover:bg-primary/90 sm:w-auto sm:max-w-none sm:text-base">
                 + Nuevo Foro
               </Button>
             </DialogTrigger>
@@ -315,13 +288,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                               className="fixed inset-0 z-10"
                               onClick={() => setShowCourseList(false)}
                             />
-                            <div
-                              className="
-                                absolute z-20 mt-1 max-h-60 w-full overflow-auto
-                                rounded-md border border-white/20 bg-[#111]
-                                shadow-lg
-                              "
-                            >
+                            <div className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-white/20 bg-[#111] shadow-lg">
                               {courses
                                 .filter((c) =>
                                   c.title
@@ -337,11 +304,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                                       setSearchCourse(c.title);
                                       setShowCourseList(false);
                                     }}
-                                    className="
-                                      w-full px-3 py-2 text-left text-sm
-                                      text-white transition
-                                      hover:bg-white/10
-                                    "
+                                    className="w-full px-3 py-2 text-left text-sm text-white transition hover:bg-white/10"
                                   >
                                     {c.title}
                                   </button>
@@ -386,13 +349,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                               className="fixed inset-0 z-10"
                               onClick={() => setShowGuidedProjectList(false)}
                             />
-                            <div
-                              className="
-                                absolute z-20 mt-1 max-h-60 w-full overflow-auto
-                                rounded-md border border-white/20 bg-[#111]
-                                shadow-lg
-                              "
-                            >
+                            <div className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-white/20 bg-[#111] shadow-lg">
                               {guidedProjects
                                 .filter((p) =>
                                   p.title
@@ -408,11 +365,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                                       setSearchGuidedProject(p.title);
                                       setShowGuidedProjectList(false);
                                     }}
-                                    className="
-                                      w-full px-3 py-2 text-left text-sm
-                                      text-white transition
-                                      hover:bg-white/10
-                                    "
+                                    className="w-full px-3 py-2 text-left text-sm text-white transition hover:bg-white/10"
                                   >
                                     {p.title}
                                   </button>
@@ -457,12 +410,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                 </div>
 
                 {/* Instructor info */}
-                <div
-                  className="
-                    rounded-md border border-primary bg-black/10 p-2 text-sm
-                    text-primary
-                  "
-                >
+                <div className="rounded-md border border-primary bg-black/10 p-2 text-sm text-primary">
                   Instructor: {user?.fullName}
                 </div>
 
@@ -473,13 +421,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                       Imagen de portada (opcional)
                     </label>
                     <div className="mt-2 flex items-center gap-4">
-                      <label
-                        className="
-                          cursor-pointer rounded-md bg-white/10 px-4 py-2
-                          text-sm transition
-                          hover:bg-white/20
-                        "
-                      >
+                      <label className="cursor-pointer rounded-md bg-white/10 px-4 py-2 text-sm transition hover:bg-white/20">
                         Seleccionar imagen
                         <input
                           type="file"
@@ -498,18 +440,11 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                             alt="Vista previa"
                             width={96}
                             height={96}
-                            className="
-                              size-24 rounded-md border border-white/20
-                              object-cover
-                            "
+                            className="size-24 rounded-md border border-white/20 object-cover"
                           />
                           <button
                             onClick={() => setCoverImage(null)}
-                            className="
-                              absolute top-0 right-0 flex size-5 items-center
-                              justify-center rounded-full bg-black/60 text-xs
-                              text-white
-                            "
+                            className="absolute top-0 right-0 flex size-5 items-center justify-center rounded-full bg-black/60 text-xs text-white"
                           >
                             ×
                           </button>
@@ -524,13 +459,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                       Documento adjunto (opcional)
                     </label>
                     <div className="mt-2 flex items-center gap-4">
-                      <label
-                        className="
-                          cursor-pointer rounded-md bg-white/10 px-4 py-2
-                          text-sm transition
-                          hover:bg-white/20
-                        "
-                      >
+                      <label className="cursor-pointer rounded-md bg-white/10 px-4 py-2 text-sm transition hover:bg-white/20">
                         Seleccionar documento
                         <input
                           type="file"
@@ -543,20 +472,11 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                       </label>
 
                       {documentFile && (
-                        <div
-                          className="
-                            flex items-center gap-2 rounded-md border
-                            border-white/20 bg-black/10 px-3 py-1 text-sm
-                            text-white
-                          "
-                        >
+                        <div className="flex items-center gap-2 rounded-md border border-white/20 bg-black/10 px-3 py-1 text-sm text-white">
                           📄 {documentFile.name}
                           <button
                             onClick={() => setDocumentFile(null)}
-                            className="
-                              ml-2 text-red-400 transition
-                              hover:text-red-500
-                            "
+                            className="ml-2 text-red-400 transition hover:text-red-500"
                           >
                             ×
                           </button>
@@ -577,19 +497,10 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                 </div>
               )}
 
-              <DialogFooter
-                className="
-                  mt-6 flex flex-col-reverse gap-3
-                  sm:flex-row sm:justify-end
-                "
-              >
+              <DialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <Button
                   variant="outline"
-                  className="
-                    w-full border border-white/20 text-white
-                    hover:bg-white/10
-                    sm:w-auto
-                  "
+                  className="w-full border border-white/20 text-white hover:bg-white/10 sm:w-auto"
                   onClick={() => {
                     resetForm();
                     setIsDialogOpen(false);
@@ -599,11 +510,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
                 </Button>
                 <Button
                   onClick={handleCreateForum}
-                  className="
-                    w-full bg-green-500 text-white
-                    hover:bg-green-600
-                    sm:w-auto
-                  "
+                  className="w-full bg-green-500 text-white hover:bg-green-600 sm:w-auto"
                 >
                   Crear Foro
                 </Button>
@@ -616,12 +523,7 @@ const ForumHome = ({ allowGuidedProjects = true }: ForumHomeProps) => {
           <input
             type="text"
             placeholder="Buscar foros o temas..."
-            className="
-              w-full rounded-md border border-gray-700 bg-[#111827] px-4 py-2
-              pl-10 text-base text-gray-100 shadow-sm transition
-              placeholder:text-gray-400
-              focus:border-primary focus:ring-1 focus:ring-primary
-            "
+            className="w-full rounded-md border border-gray-700 bg-[#111827] px-4 py-2 pl-10 text-base text-gray-100 shadow-sm transition placeholder:text-gray-400 focus:border-primary focus:ring-1 focus:ring-primary"
           />
           <FaSearch className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-500" />
         </div>

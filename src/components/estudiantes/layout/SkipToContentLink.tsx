@@ -17,13 +17,7 @@ export function SkipToContentLink() {
   return (
     <a
       href={`#${STUDENT_CONTENT_ID}`}
-      className="
-        sr-only
-        focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100020]
-        focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm
-        focus:font-semibold focus:text-foreground focus:shadow-lg focus:ring-2
-        focus:ring-primary
-      "
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100020] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-lg focus:ring-2 focus:ring-primary"
     >
       Saltar al contenido
     </a>

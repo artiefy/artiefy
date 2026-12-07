@@ -1,11 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useRouter } from 'next/navigation';
-
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import { Input } from '~/components/educators/ui/input';
 

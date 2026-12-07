@@ -1,8 +1,7 @@
 'use client';
 
-import { createContext, use, useMemo } from 'react';
-
 import dynamic from 'next/dynamic';
+import { createContext, use, useMemo } from 'react';
 
 /** Only chats that actually contain code load the syntax highlighter. */
 const AgentCodeBlock = dynamic(

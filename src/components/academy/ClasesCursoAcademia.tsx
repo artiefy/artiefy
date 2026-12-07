@@ -1,9 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import {
   ArrowDown,
   ArrowUp,
@@ -14,10 +10,11 @@ import {
   Trash2,
   Video,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import ModalFormLessons from '~/components/educators/modals/ModalFormLessons';
-
 import {
   ConfirmarEliminar,
   enviar,
@@ -26,8 +23,6 @@ import {
   useDatosAcademia,
 } from './seccion/comun';
 import { usePanelAcademia } from './usePanelAcademia';
-
-import type { Route } from 'next';
 
 // "Clases del Curso" del detalle de un curso de la academia: el mismo bloque
 // del detalle de super-admin de Artiefy (LessonsListEducator): modo

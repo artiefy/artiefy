@@ -1,13 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
 import { PerformanceMonitor, Sparkles } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useEffect, useRef, useState } from 'react';
 import { MathUtils } from 'three';
-
 import { useMarca } from '~/components/marca/MarcaProvider';
-
 import { NETWORK_CAMERA, NeuralNetwork } from './NeuralNetwork';
 
 /** Point the camera looks at: the middle of the network's depth. */
@@ -153,11 +150,7 @@ export default function NeuralNetworkBackground() {
   return (
     <div
       aria-hidden="true"
-      className={`
-        pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000
-        ease-out
-        ${isReady ? 'opacity-100' : 'opacity-0'}
-      `}
+      className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000 ease-out ${isReady ? 'opacity-100' : 'opacity-0'} `}
     >
       <Canvas
         dpr={dpr}

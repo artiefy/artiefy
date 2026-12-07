@@ -1,6 +1,5 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, count, desc, eq, isNull, or, sql } from 'drizzle-orm';
-
 import { getProjectById } from '~/server/actions/project/getProjectById';
 import getPublicProjects from '~/server/actions/project/getPublicProjects';
 import { db } from '~/server/db';
@@ -12,7 +11,6 @@ import {
   projectsTaken,
   users,
 } from '~/server/db/schema';
-
 import type {
   CommunityFeedPost,
   ProjectSocialCollaborator,

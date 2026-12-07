@@ -1,7 +1,6 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-
 import { AgentChatWidget } from './AgentChatWidget';
 
 /** Routes that mount their own widget with project context. */

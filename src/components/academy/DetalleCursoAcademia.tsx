@@ -1,10 +1,7 @@
-import Link from 'next/link';
-
 import { ArrowLeft } from 'lucide-react';
-
-import { type CursoDetalle } from '~/server/academy/cursos';
-
 import type { Route } from 'next';
+import Link from 'next/link';
+import { type CursoDetalle } from '~/server/academy/cursos';
 
 // Detalle de un curso de la academia, con el lenguaje visual del detalle de
 // curso de Artiefy (migas, tarjeta principal, portada y ficha a la derecha) y

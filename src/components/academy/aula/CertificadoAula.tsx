@@ -1,11 +1,8 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-
 import { Download } from 'lucide-react';
-
+import { useSyncExternalStore } from 'react';
 import { useMarca } from '~/components/marca/MarcaProvider';
-
 import '~/styles/confetti.css';
 
 // Constancia de un curso terminado en una academia: la misma de Artiefy

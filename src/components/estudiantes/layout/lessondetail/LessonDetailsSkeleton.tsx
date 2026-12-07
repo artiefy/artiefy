@@ -28,19 +28,19 @@ const MainContentSkeleton = () => (
 const RightSidebarSkeleton = () => (
   <div className="mt-2 w-72 space-y-6">
     {/* Activities Section */}
-    <div className="bg-background rounded-lg px-4 shadow-lg">
+    <div className="rounded-lg bg-background px-4 shadow-lg">
       <Skeleton className="mb-4 h-8 w-32" />
       <Skeleton className="h-[200px] w-full rounded-lg" />
     </div>
 
     {/* Grades Section */}
-    <div className="bg-background rounded-lg px-4 shadow-lg">
+    <div className="rounded-lg bg-background px-4 shadow-lg">
       <Skeleton className="mb-4 h-8 w-32" />
       <Skeleton className="h-[150px] w-full rounded-lg" />
     </div>
 
     {/* Resources Section */}
-    <div className="bg-background rounded-lg px-4 shadow-lg">
+    <div className="rounded-lg bg-background px-4 shadow-lg">
       <Skeleton className="mb-4 h-8 w-32" />
       <Skeleton className="h-[100px] w-full rounded-lg" />
     </div>
@@ -49,10 +49,10 @@ const RightSidebarSkeleton = () => (
 
 export function LessonSkeleton() {
   return (
-    <div className="bg-background flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <div className="flex flex-1 px-4 py-6">
         {/* Left Sidebar */}
-        <div className="bg-background w-80 p-4 shadow-lg">
+        <div className="w-80 bg-background p-4 shadow-lg">
           <SidebarContentSkeleton />
         </div>
 

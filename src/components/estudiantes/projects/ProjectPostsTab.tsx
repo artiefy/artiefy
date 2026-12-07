@@ -1,14 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { CommunityPostCard } from '~/components/estudiantes/proyectos/subcomponents/CommunityPostCard';
 import { CreatePostModal } from '~/components/estudiantes/proyectos/subcomponents/CreatePostModal';
-
 import type { CommunityFeedPost } from '~/components/estudiantes/proyectos/types';
 
 const PAGE_SIZE = 10;
@@ -161,19 +158,11 @@ export default function ProjectPostsTab({
             setEditingPost(null);
             setIsPostModalOpen(true);
           }}
-          className="
-            flex w-full items-center gap-3 rounded-xl border border-border/50
-            bg-card/50 p-4 text-left transition-colors
-            hover:border-primary/40 hover:bg-card/70
-            sm:p-5
-          "
+          className="flex w-full items-center gap-3 rounded-xl border border-border/50 bg-card/50 p-4 text-left transition-colors hover:border-primary/40 hover:bg-card/70 sm:p-5"
         >
           <span
             aria-hidden="true"
-            className="
-              flex size-9 shrink-0 items-center justify-center rounded-full
-              bg-primary/15 text-sm font-semibold text-primary
-            "
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary"
           >
             {getInitial(user?.firstName ?? user?.fullName)}
           </span>
@@ -227,12 +216,7 @@ export default function ProjectPostsTab({
             type="button"
             onClick={() => void handleLoadMore()}
             disabled={isLoadingMore}
-            className="
-              inline-flex items-center justify-center rounded-md px-4 py-2
-              text-sm font-medium text-muted-foreground transition-colors
-              hover:bg-accent hover:text-black
-              disabled:pointer-events-none disabled:opacity-50
-            "
+            className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-black disabled:pointer-events-none disabled:opacity-50"
           >
             {isLoadingMore ? 'Cargando...' : 'Ver más posts'}
           </button>

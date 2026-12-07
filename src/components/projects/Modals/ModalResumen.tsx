@@ -1,9 +1,5 @@
 'use client';
 
-import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
-
-import Image from 'next/image';
-
 import { useUser } from '@clerk/nextjs';
 import {
   Calendar,
@@ -19,15 +15,17 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaWandMagicSparkles } from 'react-icons/fa6';
 import useSWR from 'swr';
 import useSWRMutation from 'swr/mutation';
-
 import AddCustomSectionModal from '~/components/estudiantes/projects/AddCustomSectionModal';
 import AddSectionDropdown from '~/components/estudiantes/projects/AddSectionDropdown';
 import ModalIntegrantesProyectoInfo from '~/components/projects/Modals/ModalIntegrantesProyectoInfo';
 import ModalInvitarIntegrante from '~/components/projects/Modals/ModalInvitarIntegrante';
+import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
 import {
   Select,
   SelectContent,
@@ -44,9 +42,6 @@ import {
   normalizeRequirementLine,
 } from '~/lib/projects/projectAiText';
 import { ObjetivosInput, SpecificObjective } from '~/types/objectives';
-
-import type { ProjectAiSeed } from '~/components/projects/Modals/ProjectModeChooser';
-
 import '~/styles/select-custom.css';
 import '~/styles/ai-generate-loader.css';
 
@@ -1057,15 +1052,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 },
               });
             }}
-            className="
-              mb-2 flex h-9 w-full rounded-md border border-input
-              bg-background/50 px-3 py-2 text-sm font-semibold
-              ring-offset-background
-              placeholder:text-muted-foreground
-              focus-visible:ring-2 focus-visible:ring-ring
-              focus-visible:ring-offset-2 focus-visible:outline-none
-              disabled:cursor-not-allowed disabled:opacity-50
-            "
+            className="mb-2 flex h-9 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm font-semibold ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             placeholder="Nombre de la sección"
           />
           <div className="text-xs text-muted-foreground">
@@ -1079,28 +1066,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             delete next[sectionId];
             updateLocalSections(next);
           }}
-          className="
-            ml-2 inline-flex size-8 items-center justify-center gap-2 rounded-md
-            text-sm font-medium text-muted-foreground transition-colors
-            hover:bg-destructive/20 hover:text-destructive
-            focus-visible:ring-2 focus-visible:ring-ring
-            focus-visible:ring-offset-2 focus-visible:outline-none
-            disabled:pointer-events-none disabled:opacity-50
-          "
+          className="ml-2 inline-flex size-8 items-center justify-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
           title="Eliminar sección"
         >
           <X className="size-4" />
         </button>
       </div>
       <textarea
-        className="
-          flex min-h-[120px] w-full rounded-md border border-input
-          bg-background/50 px-3 py-2 text-sm ring-offset-background
-          placeholder:text-muted-foreground
-          focus-visible:ring-2 focus-visible:ring-ring
-          focus-visible:ring-offset-2 focus-visible:outline-none
-          disabled:cursor-not-allowed disabled:opacity-50
-        "
+        className="flex min-h-[120px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         placeholder={`Contenido de ${section.name}...`}
         value={section.content}
         onChange={(e) => {
@@ -2202,19 +2175,9 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
       case 1:
         return (
           <div className="space-y-4">
-            <div
-              className="
-                mb-4 rounded-[16px] border border-[#22c4d34d] bg-[#22c4d31a]
-                from-accent/10 via-primary/10 to-accent/10 p-4
-              "
-            >
+            <div className="mb-4 rounded-[16px] border border-[#22c4d34d] bg-[#22c4d31a] from-accent/10 via-primary/10 to-accent/10 p-4">
               <div className="flex items-start gap-3">
-                <div
-                  className="
-                    flex size-10 shrink-0 items-center justify-center
-                    rounded-full bg-[#22c4d333]
-                  "
-                >
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#22c4d333]">
                   <FaWandMagicSparkles className="size-5 text-[#22c4d3]" />
                 </div>
                 <div className="flex-1">
@@ -2222,16 +2185,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     <h4 className="text-sm font-semibold text-foreground">
                       Asistente de IA
                     </h4>
-                    <div
-                      className="
-                        inline-flex items-center rounded-full border
-                        border-[#22c4d34d] bg-[#22c4d333] px-2.5 py-0.5 text-xs
-                        font-semibold text-accent transition-colors
-                        hover:bg-primary/80
-                        focus:ring-2 focus:ring-ring focus:ring-offset-2
-                        focus:outline-none
-                      "
-                    >
+                    <div className="inline-flex items-center rounded-full border border-[#22c4d34d] bg-[#22c4d333] px-2.5 py-0.5 text-xs font-semibold text-accent transition-colors hover:bg-primary/80 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none">
                       Nuevo
                     </div>
                   </div>
@@ -2244,18 +2198,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                       runGenerate('descripcion-card', handleGenerateDescripcion)
                     }
                     disabled={isGenerating}
-                    className="
-                      inline-flex h-9 items-center justify-center gap-2
-                      rounded-[14px] border border-[#22c4d3]/30 bg-[#22c4d3]/10
-                      px-3 text-sm font-medium whitespace-nowrap text-accent
-                      ring-offset-background transition-colors
-                      hover:bg-[#22c4d3]/20 hover:text-accent
-                      focus-visible:ring-2 focus-visible:ring-ring
-                      focus-visible:ring-offset-2 focus-visible:outline-none
-                      disabled:pointer-events-none disabled:opacity-50
-                      [&_svg]:pointer-events-none [&_svg]:size-4
-                      [&_svg]:shrink-0
-                    "
+                    className="inline-flex h-9 items-center justify-center gap-2 rounded-[14px] border border-[#22c4d3]/30 bg-[#22c4d3]/10 px-3 text-sm font-medium whitespace-nowrap text-accent ring-offset-background transition-colors hover:bg-[#22c4d3]/20 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                   >
                     {isGeneratingFor('descripcion-card') ? (
                       <span className="ai-generate-loader" aria-hidden />
@@ -2281,27 +2224,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             </div>
             <div className="space-y-2">
               <label
-                className="
-                  mb-2 block text-sm font-medium
-                  peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                "
+                className="mb-2 block text-sm font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 htmlFor="title"
               >
                 Título del proyecto *
               </label>
               <div className="flex gap-2">
                 <input
-                  className="
-                    flex h-10 w-full flex-1 rounded-md border border-input
-                    bg-background/50 px-3 py-2 text-base ring-offset-background
-                    file:border-0 file:bg-transparent file:text-sm
-                    file:font-medium file:text-foreground
-                    placeholder:text-muted-foreground
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    md:text-sm
-                  "
+                  className="flex h-10 w-full flex-1 rounded-md border border-input bg-background/50 px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                   id="title"
                   placeholder="Ej: Landing Page Responsiva"
                   value={formData.titulo}
@@ -2314,17 +2244,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   disabled={isGenerating || !formData.titulo.trim()}
                   type="button"
                   title="Generar títulos alternativos con IA basados en tu título"
-                  className="
-                    inline-flex size-10 shrink-0 items-center justify-center
-                    gap-2 rounded-md border border-accent/30 bg-accent/10
-                    text-sm font-medium whitespace-nowrap text-accent
-                    ring-offset-background transition-colors
-                    hover:bg-accent/20 hover:text-accent
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-md border border-accent/30 bg-accent/10 text-sm font-medium whitespace-nowrap text-accent ring-offset-background transition-colors hover:bg-accent/20 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {isGeneratingFor('titulo') ? (
                     <RefreshCw className="size-4 animate-spin transition-transform" />
@@ -2333,12 +2253,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   )}
                 </button>
               </div>
-              <div
-                className="
-                  mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs
-                  text-muted-foreground
-                "
-              >
+              <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs text-muted-foreground">
                 <Pencil className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
                 <span>
                   Escribe tu título manualmente. Usa el botón 🔄 para generar
@@ -2349,10 +2264,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label
-                  className="
-                    text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   htmlFor="description"
                 >
                   Descripción *
@@ -2363,16 +2275,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     runGenerate('descripcion-field', handleGenerateDescripcion)
                   }
                   disabled={!formData.titulo.trim()}
-                  className="
-                    inline-flex h-7 items-center justify-center gap-2 rounded-md
-                    px-3 text-xs font-medium whitespace-nowrap text-primary
-                    ring-offset-background transition-colors
-                    hover:bg-primary/10 hover:text-primary
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap text-primary ring-offset-background transition-colors hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {isGeneratingFor('descripcion-field') ? (
                     <span className="ai-generate-loader" aria-hidden />
@@ -2393,14 +2296,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 </button>
               </div>
               <textarea
-                className="
-                  flex min-h-[120px] w-full rounded-md border border-input
-                  bg-background/50 px-3 py-2 text-sm ring-offset-background
-                  placeholder:text-muted-foreground
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:cursor-not-allowed disabled:opacity-50
-                "
+                className="flex min-h-[120px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 id="description"
                 placeholder="Escribe una idea básica y Artie te ayudará a completarla. Ej: Quiero crear una app para gestionar tareas..."
                 value={formData.description}
@@ -2410,21 +2306,13 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 }}
               />
               {generationError && (
-                <div
-                  className="
-                    mt-2 rounded-md border border-destructive/30
-                    bg-destructive/10 p-2 text-xs text-destructive
-                  "
-                >
+                <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
                   <div className="flex items-start gap-2">
                     <span className="font-semibold">Error:</span>
                     <span>{generationError}</span>
                     <button
                       onClick={clearError}
-                      className="
-                        ml-auto text-destructive
-                        hover:text-destructive/80
-                      "
+                      className="ml-auto text-destructive hover:text-destructive/80"
                     >
                       ✕
                     </button>
@@ -2433,22 +2321,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
               )}
             </div>
             {isCreateStep && creationError && (
-              <div
-                className="
-                  rounded-md border border-destructive/30 bg-destructive/10 p-3
-                  text-sm text-destructive
-                "
-              >
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                 {creationError}
               </div>
             )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label
-                  className="
-                    text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   htmlFor="category"
                 >
                   Categoría del Proyecto
@@ -2477,10 +2357,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                         <SelectItem
                           key={cat.id}
                           value={cat.id.toString()}
-                          className="
-                            cursor-pointer px-4 py-2 text-base text-white
-                            hover:bg-[#22c4d3] hover:text-black
-                          "
+                          className="cursor-pointer px-4 py-2 text-base text-white hover:bg-[#22c4d3] hover:text-black"
                         >
                           {cat.name}
                         </SelectItem>
@@ -2491,10 +2368,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
               </div>
               <div className="space-y-2">
                 <label
-                  className="
-                    text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   htmlFor="projectType"
                 >
                   Tipo de proyecto
@@ -2521,28 +2395,19 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     >
                       <SelectItem
                         value="AI-Assistant"
-                        className="
-                          cursor-pointer px-4 py-2 text-base text-white
-                          hover:bg-[#22c4d3] hover:text-black
-                        "
+                        className="cursor-pointer px-4 py-2 text-base text-white hover:bg-[#22c4d3] hover:text-black"
                       >
                         AI-Assistant
                       </SelectItem>
                       <SelectItem
                         value="Individual"
-                        className="
-                          cursor-pointer px-4 py-2 text-base text-white
-                          hover:bg-[#22c4d3] hover:text-black
-                        "
+                        className="cursor-pointer px-4 py-2 text-base text-white hover:bg-[#22c4d3] hover:text-black"
                       >
                         Individual
                       </SelectItem>
                       <SelectItem
                         value="Grupal"
-                        className="
-                          cursor-pointer px-4 py-2 text-base text-white
-                          hover:bg-[#22c4d3] hover:text-black
-                        "
+                        className="cursor-pointer px-4 py-2 text-base text-white hover:bg-[#22c4d3] hover:text-black"
                       >
                         Grupal
                       </SelectItem>
@@ -2555,29 +2420,15 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             {/* Switches: Público y Colaboradores */}
             <div className="space-y-4 border-t border-border/50 pt-4">
               {/* Switch: ¿Proyecto Público? */}
-              <div
-                className="
-                  flex items-center justify-between rounded-lg border
-                  border-border/50 bg-muted/30 p-3
-                "
-              >
+              <div className="flex items-center justify-between rounded-lg border border-border/50 bg-muted/30 p-3">
                 <div className="flex items-center gap-3">
-                  <div
-                    className="
-                      flex size-8 items-center justify-center rounded-full
-                      bg-accent/10
-                    "
-                  >
+                  <div className="flex size-8 items-center justify-center rounded-full bg-accent/10">
                     <Globe className="size-4 text-accent" />
                   </div>
                   <div>
                     <label
                       htmlFor="isPublic"
-                      className="
-                        cursor-pointer text-sm font-medium
-                        peer-disabled:cursor-not-allowed
-                        peer-disabled:opacity-70
-                      "
+                      className="cursor-pointer text-sm font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
                       ¿Deseas que el proyecto sea público?
                     </label>
@@ -2592,18 +2443,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   aria-checked={formData.isPublic ?? false}
                   data-state={formData.isPublic ? 'checked' : 'unchecked'}
                   value="on"
-                  className="
-                    peer inline-flex h-6 w-11 shrink-0 cursor-pointer
-                    items-center rounded-full border-2 border-transparent
-                    transition-colors
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2
-                    focus-visible:ring-offset-background
-                    focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    data-[state=checked]:bg-primary
-                    data-[state=unchecked]:bg-input
-                  "
+                  className="peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input"
                   id="isPublic"
                   onClick={() =>
                     setFormData({
@@ -2614,40 +2454,21 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 >
                   <span
                     data-state={formData.isPublic ? 'checked' : 'unchecked'}
-                    className="
-                      pointer-events-none block size-5 rounded-full
-                      bg-background shadow-lg ring-0 transition-transform
-                      data-[state=checked]:translate-x-5
-                      data-[state=unchecked]:translate-x-0
-                    "
+                    className="pointer-events-none block size-5 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
                   />
                 </button>
               </div>
 
               {/* Switch: ¿Necesitas Colaboradores? */}
-              <div
-                className="
-                  flex items-center justify-between rounded-lg border
-                  border-border/50 bg-muted/30 p-3
-                "
-              >
+              <div className="flex items-center justify-between rounded-lg border border-border/50 bg-muted/30 p-3">
                 <div className="flex items-center gap-3">
-                  <div
-                    className="
-                      flex size-8 items-center justify-center rounded-full
-                      bg-accent/10
-                    "
-                  >
+                  <div className="flex size-8 items-center justify-center rounded-full bg-accent/10">
                     <Users className="size-4 text-accent" />
                   </div>
                   <div>
                     <label
                       htmlFor="needsCollaborators"
-                      className="
-                        cursor-pointer text-sm font-medium
-                        peer-disabled:cursor-not-allowed
-                        peer-disabled:opacity-70
-                      "
+                      className="cursor-pointer text-sm font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
                       ¿Necesitas colaboradores?
                     </label>
@@ -2664,18 +2485,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     formData.needsCollaborators ? 'checked' : 'unchecked'
                   }
                   value="on"
-                  className="
-                    peer inline-flex h-6 w-11 shrink-0 cursor-pointer
-                    items-center rounded-full border-2 border-transparent
-                    transition-colors
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2
-                    focus-visible:ring-offset-background
-                    focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    data-[state=checked]:bg-primary
-                    data-[state=unchecked]:bg-input
-                  "
+                  className="peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input"
                   id="needsCollaborators"
                   onClick={() =>
                     setFormData({
@@ -2688,24 +2498,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     data-state={
                       formData.needsCollaborators ? 'checked' : 'unchecked'
                     }
-                    className="
-                      pointer-events-none block size-5 rounded-full
-                      bg-background shadow-lg ring-0 transition-transform
-                      data-[state=checked]:translate-x-5
-                      data-[state=unchecked]:translate-x-0
-                    "
+                    className="pointer-events-none block size-5 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
                   />
                 </button>
               </div>
 
               {formData.needsCollaborators && (
                 <div className="rounded-lg border border-border/50 bg-muted/20 p-4">
-                  <div
-                    className="
-                      flex flex-col gap-3
-                      sm:flex-row sm:items-center sm:justify-between
-                    "
-                  >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm font-semibold text-foreground">
                         Invitar colaboradores
@@ -2719,13 +2519,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                       type="button"
                       onClick={() => setShowInviteModal(true)}
                       disabled={!currentProjectId}
-                      className="
-                        inline-flex h-9 items-center justify-center rounded-md
-                        bg-accent px-3 text-xs font-semibold text-background
-                        transition-colors
-                        hover:bg-accent/90
-                        disabled:pointer-events-none disabled:opacity-50
-                      "
+                      className="inline-flex h-9 items-center justify-center rounded-md bg-accent px-3 text-xs font-semibold text-background transition-colors hover:bg-accent/90 disabled:pointer-events-none disabled:opacity-50"
                     >
                       Buscar colaboradores
                     </button>
@@ -2738,11 +2532,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   {currentProjectId && (
                     <div className="mt-4 space-y-2">
                       <div className="flex items-center justify-between">
-                        <p
-                          className="
-                            text-xs font-semibold text-muted-foreground
-                          "
-                        >
+                        <p className="text-xs font-semibold text-muted-foreground">
                           Colaboradores agregados
                         </p>
                         {collaborators.filter((c) => !c.esResponsable).length >
@@ -2750,15 +2540,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowCollaboratorsModal(true)}
-                            className="
-                              inline-flex h-7 items-center justify-center
-                              rounded-md px-2 text-xs font-semibold text-accent
-                              transition-colors
-                              hover:bg-accent/10
-                              focus-visible:ring-2 focus-visible:ring-ring
-                              focus-visible:ring-offset-2
-                              focus-visible:outline-none
-                            "
+                            className="inline-flex h-7 items-center justify-center rounded-md px-2 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                           >
                             Ver todos
                           </button>
@@ -2776,11 +2558,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                             .map((colab) => (
                               <div
                                 key={colab.id}
-                                className="
-                                  flex items-center justify-between rounded-md
-                                  border border-border/50 bg-background/40 px-3
-                                  py-2 text-xs
-                                "
+                                className="flex items-center justify-between rounded-md border border-border/50 bg-background/40 px-3 py-2 text-xs"
                               >
                                 <div className="min-w-0">
                                   <p className="font-medium text-foreground">
@@ -2790,13 +2568,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                     {colab.email || 'Sin email'}
                                   </p>
                                 </div>
-                                <span
-                                  className="
-                                    rounded-full border border-accent/40
-                                    bg-accent/10 px-2 py-0.5 text-[11px]
-                                    font-semibold text-accent
-                                  "
-                                >
+                                <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
                                   Colaborador
                                 </span>
                               </div>
@@ -2814,21 +2586,10 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
 
               {/* Contenido Multimedia */}
               <div className="space-y-3 border-t border-border/50 pt-4">
-                <label
-                  className="
-                    text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
-                >
+                <label className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                   Contenido multimedia (opcional)
                 </label>
-                <div
-                  className="
-                    rounded-lg border-2 border-dashed border-border/50 p-6
-                    text-center transition-colors
-                    hover:border-primary/50
-                  "
-                >
+                <div className="rounded-lg border-2 border-dashed border-border/50 p-6 text-center transition-colors hover:border-primary/50">
                   <input
                     type="file"
                     id="file-upload"
@@ -2839,12 +2600,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   />
                   <label htmlFor="file-upload" className="cursor-pointer">
                     <div className="flex flex-col items-center gap-2">
-                      <div
-                        className="
-                          flex size-12 items-center justify-center rounded-full
-                          bg-muted
-                        "
-                      >
+                      <div className="flex size-12 items-center justify-center rounded-full bg-muted">
                         <Upload className="size-6 text-muted-foreground" />
                       </div>
                       <div>
@@ -2864,12 +2620,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     <div className="mt-4 grid grid-cols-2 gap-3">
                       {formData.multimedia.map((file, index) => (
                         <div key={index} className="group relative">
-                          <div
-                            className="
-                              flex aspect-video items-center justify-center
-                              overflow-hidden rounded-lg bg-muted
-                            "
-                          >
+                          <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-muted">
                             {file.type.startsWith('image') ? (
                               <Image
                                 src={file.url}
@@ -2879,19 +2630,9 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                 height={225}
                               />
                             ) : (
-                              <div
-                                className="
-                                  flex size-full flex-col items-center
-                                  justify-center
-                                "
-                              >
+                              <div className="flex size-full flex-col items-center justify-center">
                                 <FileText className="mb-2 size-8 text-muted-foreground" />
-                                <span
-                                  className="
-                                    px-2 text-center text-xs
-                                    text-muted-foreground
-                                  "
-                                >
+                                <span className="px-2 text-center text-xs text-muted-foreground">
                                   {file.name}
                                 </span>
                               </div>
@@ -2900,12 +2641,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRemoveMultimedia(index)}
-                            className="
-                              absolute top-2 right-2 rounded-full bg-destructive
-                              p-1 text-destructive-foreground opacity-0
-                              transition-opacity
-                              group-hover:opacity-100
-                            "
+                            className="absolute top-2 right-2 rounded-full bg-destructive p-1 text-destructive-foreground opacity-0 transition-opacity group-hover:opacity-100"
                           >
                             <X className="size-4" />
                           </button>
@@ -2965,16 +2701,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                       }
                     })
                   }
-                  className="
-                    inline-flex h-7 items-center justify-center gap-2 rounded-md
-                    px-3 text-xs font-medium whitespace-nowrap text-accent
-                    ring-offset-background transition-colors
-                    hover:bg-accent/10 hover:text-accent
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap text-accent ring-offset-background transition-colors hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {isGeneratingFor('problema') ? (
                     <span className="ai-generate-loader" aria-hidden />
@@ -2995,14 +2722,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 </button>
               </div>
               <textarea
-                className="
-                  flex min-h-[120px] w-full rounded-md border border-input
-                  bg-background/50 px-3 py-2 text-sm ring-offset-background
-                  placeholder:text-muted-foreground
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:cursor-not-allowed disabled:opacity-50
-                "
+                className="flex min-h-[120px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 value={formData.planteamiento}
                 onChange={(e) => {
                   stopTyping('planteamiento');
@@ -3010,12 +2730,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 }}
                 placeholder="Describe el problema que resolverá el proyecto..."
               />
-              <div
-                className="
-                  mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs
-                  text-muted-foreground
-                "
-              >
+              <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs text-muted-foreground">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -3085,16 +2800,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     }
                   })
                 }
-                className="
-                  inline-flex h-7 items-center justify-center gap-2 rounded-md
-                  px-3 text-xs font-medium whitespace-nowrap text-accent
-                  ring-offset-background transition-colors
-                  hover:bg-accent/10 hover:text-accent
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap text-accent ring-offset-background transition-colors hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               >
                 {isGeneratingFor('objetivoGen') ? (
                   <span className="ai-generate-loader" aria-hidden />
@@ -3115,14 +2821,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
               </button>
             </div>
             <textarea
-              className="
-                flex min-h-[120px] w-full rounded-md border border-input
-                bg-background/50 px-3 py-2 text-sm ring-offset-background
-                placeholder:text-muted-foreground
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:ring-offset-2 focus-visible:outline-none
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
+              className="flex min-h-[120px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="Describa el objetivo general del proyecto..."
               value={formData.objetivoGen}
               onChange={(e) => {
@@ -3130,12 +2829,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 setFormData({ ...formData, objetivoGen: e.target.value });
               }}
             />
-            <div
-              className="
-                mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs
-                text-muted-foreground
-              "
-            >
+            <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs text-muted-foreground">
               <Pencil className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
               <span>
                 El objetivo general debe ser claro, alcanzable y alineado con el
@@ -3209,16 +2903,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     }
                   })
                 }
-                className="
-                  inline-flex h-7 items-center justify-center gap-2 rounded-md
-                  px-3 text-xs font-medium whitespace-nowrap text-accent
-                  ring-offset-background transition-colors
-                  hover:bg-accent/10 hover:text-accent
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap text-accent ring-offset-background transition-colors hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               >
                 {isGeneratingFor('requisitos') ? (
                   <span className="ai-generate-loader" aria-hidden />
@@ -3243,10 +2928,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 formData.requirements.map((requisito, idx) => (
                   <div
                     key={idx}
-                    className="
-                      flex items-center gap-2 rounded-lg border border-border/50
-                      bg-card/30 p-3
-                    "
+                    className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/30 p-3"
                   >
                     <span className="text-sm text-muted-foreground">
                       {idx + 1}.
@@ -3270,22 +2952,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                         );
                         setFormData({ ...formData, requirements: updated });
                       }}
-                      className="
-                        text-xs text-muted-foreground
-                        hover:text-foreground
-                      "
+                      className="text-xs text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-4" />
                     </button>
                   </div>
                 ))
               ) : (
-                <div
-                  className="
-                    rounded-lg border-2 border-dashed border-border/50 p-6
-                    text-center
-                  "
-                >
+                <div className="rounded-lg border-2 border-dashed border-border/50 p-6 text-center">
                   <p className="text-sm text-muted-foreground">
                     No hay requisitos definidos aún.
                   </p>
@@ -3299,28 +2973,13 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     requirements: [...(formData.requirements || []), ''],
                   });
                 }}
-                className="
-                  inline-flex h-9 w-full items-center justify-center gap-2
-                  rounded-md border border-accent/30 bg-accent/10 px-3 text-sm
-                  font-medium text-accent ring-offset-background
-                  transition-colors
-                  hover:bg-accent/20 hover:text-accent
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-accent/30 bg-accent/10 px-3 text-sm font-medium text-accent ring-offset-background transition-colors hover:bg-accent/20 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               >
                 <Plus className="size-4" />
                 Agregar requisito
               </button>
             </div>
-            <div
-              className="
-                mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs
-                text-muted-foreground
-              "
-            >
+            <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs text-muted-foreground">
               <Pencil className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
               <span>
                 Los requisitos deben ser específicos, medibles y alineados con
@@ -3363,28 +3022,13 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
 
             {/* Tiempo estimado */}
             <div className="space-y-2">
-              <label
-                className="
-                  text-sm leading-none font-medium
-                  peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                "
-              >
+              <label className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 Tiempo estimado *
               </label>
               <div className="flex gap-3 pt-2">
                 <input
                   type="number"
-                  className="
-                    mt-1 flex h-10 w-24 rounded-md border border-input
-                    bg-background/50 px-3 py-2 text-base ring-offset-background
-                    file:border-0 file:bg-transparent file:text-sm
-                    file:font-medium file:text-foreground
-                    placeholder:text-muted-foreground
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    md:text-sm
-                  "
+                  className="mt-1 flex h-10 w-24 rounded-md border border-input bg-background/50 px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                   min="1"
                   placeholder="Cantidad"
                   value={formData.durationEstimate}
@@ -3441,36 +3085,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             </div>
 
             {/* Fechas de inicio y fin */}
-            <div
-              className="
-                grid grid-cols-1 gap-4
-                sm:grid-cols-2 sm:gap-6
-              "
-            >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               <div className="mt-3 space-y-2">
-                <label
-                  className="
-                    text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
-                >
+                <label className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                   Fecha de inicio
                 </label>
                 <input
                   type="date"
-                  className="
-                    mt-2 flex h-10 w-full rounded-md border border-input
-                    bg-background/50 px-4 py-2 pr-10 text-left text-sm
-                    font-normal text-foreground ring-offset-background
-                    transition-colors
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    sm:pr-4
-                    [&::-webkit-calendar-picker-indicator]:-translate-x-1
-                    [&::-webkit-calendar-picker-indicator]:opacity-90
-                    [&::-webkit-calendar-picker-indicator]:invert
-                    sm:[&::-webkit-calendar-picker-indicator]:translate-x-0
-                  "
+                  className="mt-2 flex h-10 w-full rounded-md border border-input bg-background/50 px-4 py-2 pr-10 text-left text-sm font-normal text-foreground ring-offset-background transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:pr-4 [&::-webkit-calendar-picker-indicator]:-translate-x-1 [&::-webkit-calendar-picker-indicator]:opacity-90 [&::-webkit-calendar-picker-indicator]:invert sm:[&::-webkit-calendar-picker-indicator]:translate-x-0"
                   value={formData.fechaInicio || ''}
                   onChange={(e) =>
                     setFormData((prev) => {
@@ -3492,29 +3114,12 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 />
               </div>
               <div className="mt-3 space-y-2">
-                <label
-                  className="
-                    text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
-                >
+                <label className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                   Fecha de fin
                 </label>
                 <input
                   type="date"
-                  className="
-                    mt-2 flex h-10 w-full rounded-md border border-input
-                    bg-background/50 px-4 py-2 pr-10 text-left text-sm
-                    font-normal text-foreground ring-offset-background
-                    transition-colors
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    sm:pr-4
-                    [&::-webkit-calendar-picker-indicator]:-translate-x-1
-                    [&::-webkit-calendar-picker-indicator]:opacity-90
-                    [&::-webkit-calendar-picker-indicator]:invert
-                    sm:[&::-webkit-calendar-picker-indicator]:translate-x-0
-                  "
+                  className="mt-2 flex h-10 w-full rounded-md border border-input bg-background/50 px-4 py-2 pr-10 text-left text-sm font-normal text-foreground ring-offset-background transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:pr-4 [&::-webkit-calendar-picker-indicator]:-translate-x-1 [&::-webkit-calendar-picker-indicator]:opacity-90 [&::-webkit-calendar-picker-indicator]:invert sm:[&::-webkit-calendar-picker-indicator]:translate-x-0"
                   value={formData.fechaFin || ''}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -3527,12 +3132,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             </div>
 
             {/* Tip */}
-            <div
-              className="
-                mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs
-                text-muted-foreground
-              "
-            >
+            <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/30 p-2 text-xs text-muted-foreground">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -3560,12 +3160,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
         return (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <label
-                className="
-                  text-sm leading-none font-medium
-                  peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                "
-              >
+              <label className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 Objetivos específicos y actividades *
               </label>
               <button
@@ -3672,16 +3267,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     }
                   })
                 }
-                className="
-                  inline-flex h-7 items-center justify-center gap-2 rounded-md
-                  px-3 text-xs font-medium whitespace-nowrap text-accent
-                  ring-offset-background transition-colors
-                  hover:bg-accent/10 hover:text-accent
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap text-accent ring-offset-background transition-colors hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               >
                 {isGeneratingFor('objetivosEsp') ? (
                   <span className="ai-generate-loader" aria-hidden />
@@ -3706,18 +3292,12 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 ? formData.objetivosEsp.map((objetivo, idx) => (
                     <div
                       key={idx}
-                      className="
-                        rounded-lg border border-border/50 bg-card/30 p-4
-                      "
+                      className="rounded-lg border border-border/50 bg-card/30 p-4"
                     >
                       <div className="mb-3 flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <Target className="size-4 text-accent" />
-                          <span
-                            className="
-                              text-sm font-medium text-muted-foreground
-                            "
-                          >
+                          <span className="text-sm font-medium text-muted-foreground">
                             Objetivo {idx + 1}
                           </span>
                         </div>
@@ -3730,28 +3310,14 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                             );
                             setFormData({ ...formData, objetivosEsp: updated });
                           }}
-                          className="
-                            text-xs text-muted-foreground
-                            hover:text-foreground
-                          "
+                          className="text-xs text-muted-foreground hover:text-foreground"
                         >
                           <X className="size-4" />
                         </button>
                       </div>
                       <input
                         type="text"
-                        className="
-                          mb-3 flex h-10 w-full rounded-md border border-input
-                          bg-background/50 px-3 py-2 text-base
-                          ring-offset-background
-                          file:border-0 file:bg-transparent file:text-sm
-                          file:font-medium file:text-foreground
-                          placeholder:text-muted-foreground
-                          focus-visible:ring-2 focus-visible:ring-ring
-                          focus-visible:ring-offset-2 focus-visible:outline-none
-                          disabled:cursor-not-allowed disabled:opacity-50
-                          md:text-sm
-                        "
+                        className="mb-3 flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                         placeholder="Título del objetivo específico"
                         value={objetivo.title || ''}
                         onChange={(e) => {
@@ -3771,32 +3337,13 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                 key={actIdx}
                                 className="flex items-start gap-2"
                               >
-                                <span
-                                  className="
-                                    mt-2.5 text-xs text-muted-foreground
-                                  "
-                                >
+                                <span className="mt-2.5 text-xs text-muted-foreground">
                                   {actIdx + 1}.
                                 </span>
                                 <div className="flex-1 space-y-2">
                                   <input
                                     type="text"
-                                    className="
-                                      flex h-8 w-full rounded-md border
-                                      border-input bg-background/50 px-3 py-2
-                                      text-sm ring-offset-background
-                                      file:border-0 file:bg-transparent
-                                      file:text-sm file:font-medium
-                                      file:text-foreground
-                                      placeholder:text-muted-foreground
-                                      focus-visible:ring-2
-                                      focus-visible:ring-ring
-                                      focus-visible:ring-offset-2
-                                      focus-visible:outline-none
-                                      disabled:cursor-not-allowed
-                                      disabled:opacity-50
-                                      md:text-sm
-                                    "
+                                    className="flex h-8 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                                     placeholder="Título de la actividad"
                                     value={activity.title || ''}
                                     onChange={(e) => {
@@ -3815,22 +3362,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                   <div className="grid grid-cols-2 gap-2">
                                     <input
                                       type="date"
-                                      className="
-                                        flex h-8 w-full rounded-md border
-                                        border-input bg-background/50 px-3 py-2
-                                        text-sm ring-offset-background
-                                        file:border-0 file:bg-transparent
-                                        file:text-sm file:font-medium
-                                        file:text-foreground
-                                        placeholder:text-muted-foreground
-                                        focus-visible:ring-2
-                                        focus-visible:ring-ring
-                                        focus-visible:ring-offset-2
-                                        focus-visible:outline-none
-                                        disabled:cursor-not-allowed
-                                        disabled:opacity-50
-                                        md:text-sm
-                                      "
+                                      className="flex h-8 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                                       placeholder="Inicio"
                                       value={activity.startDate || ''}
                                       onChange={(e) => {
@@ -3849,22 +3381,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                     />
                                     <input
                                       type="date"
-                                      className="
-                                        flex h-8 w-full rounded-md border
-                                        border-input bg-background/50 px-3 py-2
-                                        text-sm ring-offset-background
-                                        file:border-0 file:bg-transparent
-                                        file:text-sm file:font-medium
-                                        file:text-foreground
-                                        placeholder:text-muted-foreground
-                                        focus-visible:ring-2
-                                        focus-visible:ring-ring
-                                        focus-visible:ring-offset-2
-                                        focus-visible:outline-none
-                                        disabled:cursor-not-allowed
-                                        disabled:opacity-50
-                                        md:text-sm
-                                      "
+                                      className="flex h-8 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                                       placeholder="Fin"
                                       value={activity.endDate || ''}
                                       onChange={(e) => {
@@ -3896,10 +3413,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                       objetivosEsp: updated,
                                     });
                                   }}
-                                  className="
-                                    text-xs text-muted-foreground
-                                    hover:text-foreground
-                                  "
+                                  className="text-xs text-muted-foreground hover:text-foreground"
                                 >
                                   <X className="size-3" />
                                 </button>
@@ -3921,19 +3435,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                             });
                             setFormData({ ...formData, objetivosEsp: updated });
                           }}
-                          className="
-                            inline-flex h-7 items-center justify-center gap-2
-                            rounded-md px-3 text-xs font-medium
-                            whitespace-nowrap ring-offset-background
-                            transition-colors
-                            hover:bg-accent hover:text-accent-foreground
-                            focus-visible:ring-2 focus-visible:ring-ring
-                            focus-visible:ring-offset-2
-                            focus-visible:outline-none
-                            disabled:pointer-events-none disabled:opacity-50
-                            [&_svg]:pointer-events-none [&_svg]:size-4
-                            [&_svg]:shrink-0
-                          "
+                          className="inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                         >
                           <Plus className="mr-1 size-3" />
                           Agregar actividad
@@ -3955,16 +3457,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   ],
                 });
               }}
-              className="
-                inline-flex h-9 items-center justify-center gap-2 rounded-md
-                border border-input bg-background px-3 text-sm font-medium
-                whitespace-nowrap ring-offset-background transition-colors
-                hover:bg-accent hover:text-accent-foreground
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:ring-offset-2 focus-visible:outline-none
-                disabled:pointer-events-none disabled:opacity-50
-                [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-              "
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium whitespace-nowrap ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
             >
               <Plus className="mr-2 size-4" />
               Agregar objetivo específico
@@ -4039,54 +3532,27 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
           };
 
           return (
-            <div
-              className="
-                min-w-0 rounded-xl border border-border/50 bg-card/50 p-5
-              "
-            >
+            <div className="min-w-0 rounded-xl border border-border/50 bg-card/50 p-5">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-3">
-                  <div
-                    className="
-                      flex size-8 items-center justify-center rounded-lg
-                      bg-purple-500/20
-                    "
-                  >
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-purple-500/20">
                     <Calendar className="size-4 text-purple-400" />
                   </div>
                   <h3 className="text-lg font-semibold text-foreground">
                     Cronograma
                   </h3>
                 </div>
-                <div
-                  className="
-                    ml-auto flex items-center gap-1 rounded-lg bg-muted/30 p-1
-                  "
-                >
+                <div className="ml-auto flex items-center gap-1 rounded-lg bg-muted/30 p-1">
                   {(['dias', 'semanas', 'meses'] as const).map((view) => (
                     <button
                       key={view}
                       type="button"
                       onClick={() => setTimelineView(view)}
-                      className={`
-                        inline-flex h-7 items-center justify-center gap-2
-                        rounded-md px-3 text-xs font-medium whitespace-nowrap
-                        ring-offset-background transition-colors
-                        focus-visible:ring-2 focus-visible:ring-ring
-                        focus-visible:ring-offset-2 focus-visible:outline-none
-                        disabled:pointer-events-none disabled:opacity-50
-                        ${
-                          timelineView === view
-                            ? `
-                              bg-accent text-background
-                              hover:bg-accent/90
-                            `
-                            : `
-                              text-muted-foreground
-                              hover:bg-accent hover:text-foreground
-                            `
-                        }
-                      `}
+                      className={`inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap ring-offset-background transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${
+                        timelineView === view
+                          ? `bg-accent text-background hover:bg-accent/90`
+                          : `text-muted-foreground hover:bg-accent hover:text-foreground`
+                      } `}
                     >
                       {view === 'dias'
                         ? 'Días'
@@ -4107,18 +3573,10 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 <div className="max-w-full min-w-0 overflow-hidden">
                   <div className="flex max-w-full min-w-0 overflow-hidden">
                     <div
-                      className="
-                        shrink-0 border-r border-border/30 bg-[#061c37] px-3
-                        sm:bg-transparent sm:px-0
-                      "
+                      className="shrink-0 border-r border-border/30 bg-[#061c37] px-3 sm:bg-transparent sm:px-0"
                       style={{ width: labelColumnWidth }}
                     >
-                      <div
-                        className="
-                          mb-2 flex h-10 items-end border-b border-border/50
-                          pr-3 pb-2
-                        "
-                      >
+                      <div className="mb-2 flex h-10 items-end border-b border-border/50 pr-3 pb-2">
                         <span className="text-xs font-medium text-muted-foreground">
                           Actividad
                         </span>
@@ -4134,18 +3592,10 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                 {row.key}
                               </span>
                               <span
-                                className="
-                                  max-w-[110px] text-xs text-foreground
-                                  sm:max-w-[180px]
-                                "
+                                className="max-w-[110px] text-xs text-foreground sm:max-w-[180px]"
                                 title={row.title}
                               >
-                                <span
-                                  className="
-                                    block overflow-x-auto pr-2 whitespace-nowrap
-                                    sm:truncate sm:overflow-hidden sm:pr-0
-                                  "
-                                >
+                                <span className="block overflow-x-auto pr-2 whitespace-nowrap sm:truncate sm:overflow-hidden sm:pr-0">
                                   {row.title}
                                 </span>
                               </span>
@@ -4155,58 +3605,27 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                       </div>
                     </div>
 
-                    <div
-                      className="
-                        w-0 min-w-0 flex-1 pl-1
-                        sm:pl-0
-                      "
-                    >
+                    <div className="w-0 min-w-0 flex-1 pl-1 sm:pl-0">
                       <div className="max-w-full min-w-0">
                         <div
-                          className="
-                            relative w-full max-w-full touch-pan-x
-                            scrollbar-thin [scrollbar-gutter:stable] overflow-x-scroll
-                            overflow-y-hidden overscroll-x-contain pb-2
-                            [&::-webkit-scrollbar]:h-2
-                            [&::-webkit-scrollbar-thumb]:rounded-full
-                            [&::-webkit-scrollbar-thumb]:bg-border/60
-                            hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40
-                            [&::-webkit-scrollbar-track]:bg-transparent
-                          "
+                          className="relative w-full max-w-full touch-pan-x scrollbar-thin [scrollbar-gutter:stable] overflow-x-scroll overflow-y-hidden overscroll-x-contain pb-2 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/60 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40 [&::-webkit-scrollbar-track]:bg-transparent"
                           onWheel={handleTimelineWheel}
                         >
                           <div
                             className="min-w-max"
                             style={{ minWidth: gridWidth }}
                           >
-                            <div
-                              className="
-                                mb-2 flex h-10 border-b border-border/50
-                              "
-                            >
+                            <div className="mb-2 flex h-10 border-b border-border/50">
                               {columns.map((column, index) => (
                                 <div
                                   key={`${column.label}-${index}`}
-                                  className="
-                                    flex flex-col justify-end border-l
-                                    border-border/30 px-1 pb-2 text-center
-                                    first:border-l-0
-                                  "
+                                  className="flex flex-col justify-end border-l border-border/30 px-1 pb-2 text-center first:border-l-0"
                                   style={{ width: columnWidth }}
                                 >
-                                  <div
-                                    className="
-                                      truncate text-xs text-muted-foreground
-                                    "
-                                  >
+                                  <div className="truncate text-xs text-muted-foreground">
                                     {column.label}
                                   </div>
-                                  <div
-                                    className="
-                                      truncate text-xs font-medium
-                                      text-foreground
-                                    "
-                                  >
+                                  <div className="truncate text-xs font-medium text-foreground">
                                     {column.sublabel}
                                   </div>
                                 </div>
@@ -4276,29 +3695,19 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                                 return (
                                   <div
                                     key={`row-${row.key}`}
-                                    className="
-                                      group relative h-6 rounded bg-muted/20
-                                    "
+                                    className="group relative h-6 rounded bg-muted/20"
                                   >
                                     <div className="absolute inset-0 flex">
                                       {columns.map((_, index) => (
                                         <div
                                           key={`grid-${row.key}-${index}`}
-                                          className="
-                                            border-l border-border/20
-                                            first:border-l-0
-                                          "
+                                          className="border-l border-border/20 first:border-l-0"
                                           style={{ width: columnWidth }}
                                         />
                                       ))}
                                     </div>
                                     <div
-                                      className={`
-                                        absolute top-1 h-4 rounded-full
-                                        transition-all
-                                        group-hover:opacity-80
-                                        ${getStatusClass(row)}
-                                      `}
+                                      className={`absolute top-1 h-4 rounded-full transition-all group-hover:opacity-80 ${getStatusClass(row)} `}
                                       title={`${row.title}: ${formatShortDate(
                                         startDate
                                       )} - ${formatShortDate(endDate)}`}
@@ -4319,12 +3728,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 </div>
               )}
 
-              <div
-                className="
-                  mt-4 flex flex-wrap items-center gap-4 border-t
-                  border-border/50 pt-4
-                "
-              >
+              <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-border/50 pt-4">
                 <span className="text-xs text-muted-foreground">Estado:</span>
                 <div className="flex items-center gap-1">
                   <div className="size-3 rounded-full bg-green-500" />
@@ -4388,12 +3792,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     renderSectionCard(sectionId, section)
                   )
                 ) : (
-                  <div
-                    className="
-                      rounded-lg border-2 border-dashed border-border/50 p-4
-                      text-center
-                    "
-                  >
+                  <div className="rounded-lg border-2 border-dashed border-border/50 p-4 text-center">
                     <p className="text-sm text-muted-foreground">
                       No hay secciones predefinidas agregadas.
                     </p>
@@ -4415,12 +3814,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                     renderSectionCard(sectionId, section)
                   )
                 ) : (
-                  <div
-                    className="
-                      rounded-lg border-2 border-dashed border-border/50 p-4
-                      text-center
-                    "
-                  >
+                  <div className="rounded-lg border-2 border-dashed border-border/50 p-4 text-center">
                     <p className="text-sm text-muted-foreground">
                       No hay secciones personalizadas agregadas aún.
                     </p>
@@ -4439,75 +3833,30 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
 
   return createPortal(
     <div
-      className="
-        fixed inset-0 z-[100020] flex items-end justify-center bg-black/80
-        duration-200 animate-in fade-in-0
-        sm:items-center sm:p-4
-      "
+      className="fixed inset-0 z-[100020] flex items-end justify-center bg-black/80 duration-200 animate-in fade-in-0 sm:items-center sm:p-4"
       onClick={handleOverlayClick}
     >
       <div
         role="dialog"
         aria-labelledby="modal-title"
         aria-describedby="modal-description"
-        className="
-          relative flex h-[88vh] max-h-[88vh] w-full max-w-full
-          flex-col gap-0 overflow-hidden rounded-t-2xl border bg-background p-0
-          shadow-lg duration-300 animate-in slide-in-from-bottom
-          sm:h-[80vh] sm:max-h-[80vh] sm:w-[95vw] sm:max-w-6xl
-          sm:flex-row sm:gap-4 sm:rounded-[16px] sm:slide-in-from-bottom-2
-          xl:max-w-7xl
-        "
+        className="relative flex h-[88vh] max-h-[88vh] w-full max-w-full flex-col gap-0 overflow-hidden rounded-t-2xl border bg-background p-0 shadow-lg duration-300 animate-in slide-in-from-bottom sm:h-[80vh] sm:max-h-[80vh] sm:w-[95vw] sm:max-w-6xl sm:flex-row sm:gap-4 sm:rounded-[16px] sm:slide-in-from-bottom-2 xl:max-w-7xl"
       >
         {/* Layout principal con sidebar y contenido */}
-        <div
-          className="
-            flex min-h-0 flex-1 flex-col
-            sm:flex-row
-          "
-        >
+        <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
           {/* Sidebar de navegación */}
-          <div
-            className="
-              relative flex w-full shrink-0 flex-row items-center justify-center
-              gap-3 border-b border-border/50 bg-muted/30 px-3 py-2 pr-12
-              sm:w-12 sm:flex-col sm:justify-between sm:gap-2 sm:border-r
-              sm:border-b-0 sm:px-0 sm:py-4 sm:pr-0
-            "
-          >
+          <div className="relative flex w-full shrink-0 flex-row items-center justify-center gap-3 border-b border-border/50 bg-muted/30 px-3 py-2 pr-12 sm:w-12 sm:flex-col sm:justify-between sm:gap-2 sm:border-r sm:border-b-0 sm:px-0 sm:py-4 sm:pr-0">
             <button
               onClick={handlePrevious}
               disabled={currentStep === 1 || isAutoSaving}
-              className="
-                inline-flex size-8 shrink-0 transform items-center
-                justify-center gap-2 rounded-md text-sm font-medium
-                whitespace-nowrap text-muted-foreground ring-offset-background
-                transition-transform duration-150
-                hover:scale-110 hover:bg-transparent hover:text-[#1eaab7]
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:ring-offset-2 focus-visible:outline-none
-                active:scale-95
-                disabled:pointer-events-none disabled:opacity-30
-                [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-              "
+              className="inline-flex size-8 shrink-0 transform items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground ring-offset-background transition-transform duration-150 hover:scale-110 hover:bg-transparent hover:text-[#1eaab7] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:pointer-events-none disabled:opacity-30 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               title="Paso anterior"
             >
-              <ChevronLeft
-                className="
-                  size-4
-                  sm:rotate-90
-                "
-              />
+              <ChevronLeft className="size-4 sm:rotate-90" />
             </button>
 
             {/* Indicadores de pasos */}
-            <div
-              className="
-                flex w-full flex-1 flex-row items-center justify-center gap-2
-                overflow-x-auto p-2
-                sm:w-auto sm:flex-col sm:overflow-visible sm:px-0 sm:py-4
-              "
-            >
+            <div className="flex w-full flex-1 flex-row items-center justify-center gap-2 overflow-x-auto p-2 sm:w-auto sm:flex-col sm:overflow-visible sm:px-0 sm:py-4">
               {steps.map((step) => (
                 <button
                   key={step.id}
@@ -4519,17 +3868,11 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   disabled={
                     isAutoSaving || (!isProjectCreated && step.id !== 1)
                   }
-                  className={`
-                    size-2.5 rounded-full transition-all
-                    ${
-                      step.id === currentStep
-                        ? 'scale-125 bg-[#22c4d3]'
-                        : `
-                          bg-muted-foreground/30
-                          hover:bg-muted-foreground/50
-                        `
-                    }
-                  `}
+                  className={`size-2.5 rounded-full transition-all ${
+                    step.id === currentStep
+                      ? 'scale-125 bg-[#22c4d3]'
+                      : `bg-muted-foreground/30 hover:bg-muted-foreground/50`
+                  } `}
                   title={step.title}
                 />
               ))}
@@ -4542,67 +3885,30 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                 (!isProjectCreated && currentStep === 1) ||
                 isAutoSaving
               }
-              className="
-                inline-flex size-8 shrink-0 transform items-center
-                justify-center gap-2 rounded-md text-sm font-medium
-                whitespace-nowrap text-muted-foreground ring-offset-background
-                transition-transform duration-150
-                hover:scale-110 hover:bg-transparent hover:text-[#1eaab7]
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:ring-offset-2 focus-visible:outline-none
-                active:scale-95
-                disabled:pointer-events-none disabled:opacity-30
-                [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-              "
+              className="inline-flex size-8 shrink-0 transform items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground ring-offset-background transition-transform duration-150 hover:scale-110 hover:bg-transparent hover:text-[#1eaab7] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:pointer-events-none disabled:opacity-30 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               title="Paso siguiente"
             >
-              <ChevronRight
-                className="
-                  size-4
-                  sm:rotate-90
-                "
-              />
+              <ChevronRight className="size-4 sm:rotate-90" />
             </button>
           </div>
 
           {/* Área de contenido */}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {/* Header del modal */}
-            <div
-              className="
-                relative shrink-0 border-b border-border/50 p-4 pb-3
-                sm:p-6 sm:pb-4
-              "
-            >
+            <div className="relative shrink-0 border-b border-border/50 p-4 pb-3 sm:p-6 sm:pb-4">
               <div className="flex flex-col space-y-1.5 text-center sm:text-left">
                 <h2
                   id="modal-title"
-                  className="
-                    flex items-center gap-2 text-lg leading-none font-semibold
-                    tracking-tight
-                  "
+                  className="flex items-center gap-2 text-lg leading-none font-semibold tracking-tight"
                 >
                   <FileText className="size-5 text-accent" />
                   {steps[currentStep - 1].title}
-                  <div
-                    className="
-                      ml-2 inline-flex items-center rounded-full border px-2.5
-                      py-0.5 text-xs font-semibold text-foreground
-                      transition-colors
-                      focus:ring-2 focus:ring-ring focus:ring-offset-2
-                      focus:outline-none
-                    "
-                  >
+                  <div className="ml-2 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none">
                     {currentStep}/{steps.length}
                   </div>
                   {/* Indicador de guardado */}
                   {isProjectCreated && (
-                    <div
-                      className="
-                        absolute top-3 right-10 flex items-center
-                        sm:top-4 sm:right-12
-                      "
-                    >
+                    <div className="absolute top-3 right-10 flex items-center sm:top-4 sm:right-12">
                       {isAutoSaving ? (
                         <RefreshCw className="size-4 animate-spin text-muted-foreground" />
                       ) : (
@@ -4640,10 +3946,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={progress}
-                  className="
-                    relative h-1.5 w-full overflow-hidden rounded-full
-                    bg-[#1A2333]
-                  "
+                  className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#1A2333]"
                 >
                   <div
                     className="size-full flex-1 bg-primary transition-all"
@@ -4654,66 +3957,26 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
             </div>
 
             {/* Contenido del paso actual */}
-            <div
-              className="
-                min-h-0 flex-1 overflow-y-auto p-4
-                sm:p-6
-              "
-            >
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
               {renderStepContent()}
             </div>
 
             {/* Footer con botones de navegación */}
-            <div
-              className="
-                flex flex-row items-center justify-between gap-2 border-t
-                border-border/50 bg-card/50 p-3
-                sm:p-4
-              "
-            >
+            <div className="flex flex-row items-center justify-between gap-2 border-t border-border/50 bg-card/50 p-3 sm:p-4">
               <button
                 onClick={handlePrevious}
                 disabled={currentStep === 1 || isAutoSaving}
-                className="
-                  inline-flex h-8 flex-1 items-center justify-center gap-2
-                  rounded-[14px] bg-[#22c4d3] px-3 py-2 text-xs font-semibold
-                  whitespace-nowrap text-[#080c16] ring-offset-background
-                  transition-all
-                  hover:bg-[#1eaab7] hover:text-black
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  active:scale-95
-                  disabled:pointer-events-none disabled:opacity-50
-                  sm:h-10 sm:flex-none sm:rounded-[16px] sm:px-4 sm:text-sm
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-8 flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#22c4d3] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[#080c16] ring-offset-background transition-all hover:bg-[#1eaab7] hover:text-black focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:pointer-events-none disabled:opacity-50 sm:h-10 sm:flex-none sm:rounded-[16px] sm:px-4 sm:text-sm [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               >
                 <ChevronLeft className="size-4" />
                 <span className="relative mr-1 mb-1">Anterior</span>
               </button>
 
-              <div
-                className="
-                  flex flex-1 items-center gap-2
-                  sm:flex-none
-                "
-              >
+              <div className="flex flex-1 items-center gap-2 sm:flex-none">
                 <button
                   onClick={handleMainButtonClick}
                   disabled={nextDisabled || isAutoSaving}
-                  className="
-                    inline-flex h-8 flex-1 items-center justify-center gap-2
-                    rounded-[14px] bg-[#22c4d3] px-3 py-2 text-xs font-semibold
-                    whitespace-nowrap text-[#080c16] ring-offset-background
-                    transition-all
-                    hover:bg-[#1eaab7] hover:text-black
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    active:scale-95
-                    disabled:pointer-events-none disabled:opacity-50
-                    sm:h-10 sm:flex-none sm:rounded-[16px] sm:px-4 sm:text-sm
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#22c4d3] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[#080c16] ring-offset-background transition-all hover:bg-[#1eaab7] hover:text-black focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:pointer-events-none disabled:opacity-50 sm:h-10 sm:flex-none sm:rounded-[16px] sm:px-4 sm:text-sm [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {isCreateStep ? (
                     <>
@@ -4739,15 +4002,7 @@ const ModalResumen: React.FC<ModalResumenProps> = ({
           type="button"
           onClick={onClose}
           disabled={isAutoSaving}
-          className="
-            absolute top-3 right-2 inline-flex rounded-sm opacity-70
-            ring-offset-background transition-opacity
-            hover:opacity-100
-            focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none
-            disabled:pointer-events-none disabled:opacity-40
-            data-[state=open]:bg-accent data-[state=open]:text-muted-foreground
-            sm:top-4 sm:right-4
-          "
+          className="absolute top-3 right-2 inline-flex rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-accent data-[state=open]:text-muted-foreground sm:top-4 sm:right-4"
         >
           <X className="size-4" />
           <span className="sr-only">Cerrar</span>

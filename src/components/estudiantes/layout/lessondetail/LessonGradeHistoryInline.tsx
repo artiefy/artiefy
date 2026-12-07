@@ -1,6 +1,5 @@
 import { ImHappy } from 'react-icons/im';
 import { PiSmileySad } from 'react-icons/pi';
-
 import { formatScore } from '~/utils/formatScore';
 
 interface LessonGradeHistoryInlineProps {
@@ -52,14 +51,11 @@ export function LessonGradeHistoryInline({
     <div className="my-6 space-y-4">
       {/* Final grade summary - moved to top */}
       <div
-        className={`
-          rounded-2xl border p-5 transition-all
-          ${
-            gradeSummary.finalGrade >= 3
-              ? 'border-green-500/20 bg-green-500/10'
-              : 'border-red-500/20 bg-red-500/10'
-          }
-        `}
+        className={`rounded-2xl border p-5 transition-all ${
+          gradeSummary.finalGrade >= 3
+            ? 'border-green-500/20 bg-green-500/10'
+            : 'border-red-500/20 bg-red-500/10'
+        } `}
       >
         <div className="flex items-start justify-between">
           <div className="min-w-0 flex-1">
@@ -72,16 +68,12 @@ export function LessonGradeHistoryInline({
           </div>
           <div className="ml-4 shrink-0 text-right">
             <div
-              className={`
-                text-2xl font-bold tabular-nums
-                ${gradeSummary.finalGrade >= 3 ? 'text-green-400' : 'text-red-400'}`}
+              className={`text-2xl font-bold tabular-nums ${gradeSummary.finalGrade >= 3 ? 'text-green-400' : 'text-red-400'}`}
             >
               {formatScore(gradeSummary.finalGrade)}
             </div>
             <p
-              className={`
-                mt-0.5 text-xs font-medium
-                ${gradeSummary.finalGrade >= 3 ? 'text-green-400' : 'text-red-400'}`}
+              className={`mt-0.5 text-xs font-medium ${gradeSummary.finalGrade >= 3 ? 'text-green-400' : 'text-red-400'}`}
             >
               {gradeSummary.finalGrade >= 3 ? 'Aprobado' : 'Reprobado'}
             </p>
@@ -89,9 +81,7 @@ export function LessonGradeHistoryInline({
         </div>
         <div className="mt-4 flex items-start gap-3 border-t border-border/30 pt-4">
           <div
-            className={`
-              flex size-8 shrink-0 items-center justify-center rounded-full
-              ${gradeSummary.finalGrade >= 3 ? 'bg-green-500/20' : 'bg-red-500/20'}`}
+            className={`flex size-8 shrink-0 items-center justify-center rounded-full ${gradeSummary.finalGrade >= 3 ? 'bg-green-500/20' : 'bg-red-500/20'}`}
           >
             {gradeSummary.finalGrade >= 3 ? (
               <ImHappy className="size-4 text-green-400" />
@@ -120,12 +110,7 @@ export function LessonGradeHistoryInline({
             return (
               <div
                 key={actIndex}
-                className={`
-                  rounded-2xl border p-5 transition-all
-                  bg-${color}-500/10
-                  
-                  border-${color}-500/20
-                `}
+                className={`rounded-2xl border p-5 transition-all bg-${color}-500/10 border-${color}-500/20 `}
               >
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
@@ -138,18 +123,12 @@ export function LessonGradeHistoryInline({
                   </div>
                   <div className="ml-4 shrink-0 text-right">
                     <div
-                      className={`
-                        text-2xl font-bold tabular-nums
-                        text-${color}-400
-                      `}
+                      className={`text-2xl font-bold tabular-nums text-${color}-400 `}
                     >
                       {formatScore(activity.grade)}
                     </div>
                     <p
-                      className={`
-                        mt-0.5 text-xs font-medium
-                        text-${color}-400
-                      `}
+                      className={`mt-0.5 text-xs font-medium text-${color}-400 `}
                     >
                       {getGradeText(activity.grade)}
                     </p>

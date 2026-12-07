@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors';
 import {
@@ -13,11 +11,10 @@ import {
   Loader2,
   XCircle,
 } from 'lucide-react';
-
+import { useState } from 'react';
 import { Button } from '~/components/estudiantes/ui/button';
 import { Input } from '~/components/estudiantes/ui/input';
 import { cn } from '~/lib/utils';
-
 import type { TokenizedPaymentResult } from '~/types/checkout';
 
 interface ResultStepProps {

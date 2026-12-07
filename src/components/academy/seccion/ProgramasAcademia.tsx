@@ -1,12 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import { Layers, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import {
   ConfirmarEliminar,
   enviar,
@@ -16,8 +14,6 @@ import {
   useCursosAcademia,
   useDatosAcademia,
 } from './comun';
-
-import type { Route } from 'next';
 
 // Programas de la academia (como "Todos los programas" de Artiefy): tarjetas
 // con sus cursos, crear/editar en un modal y eliminar con confirmación.

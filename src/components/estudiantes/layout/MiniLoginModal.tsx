@@ -1,18 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import Image from 'next/image';
-
 import { useAuth, useClerk, useSignIn } from '@clerk/nextjs';
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors';
 import { type ClerkAPIError, type OAuthStrategy } from '@clerk/shared/types';
 import { Eye, EyeOff } from 'lucide-react';
+import Image from 'next/image';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-
 import { Icons } from '~/components/estudiantes/ui/icons';
 import { getSafeRedirectPath } from '~/utils/safeRedirect';
-
 import '../../../styles/mini-login-uiverse.css';
 
 const toClerkApiErrors = (error: unknown): ClerkAPIError[] => {
@@ -727,25 +723,11 @@ export default function MiniLoginModal({
   };
 
   const modalContent = (
-    <div
-      className="
-        pointer-events-auto fixed inset-0 z-[1200] overflow-y-auto bg-black/50
-      "
-    >
+    <div className="pointer-events-auto fixed inset-0 z-[1200] overflow-y-auto bg-black/50">
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           role="dialog"
-          className="
-            relative
-            z-50 grid
-            max-h-[calc(100dvh-2rem)]
-            w-full
-            max-w-lg
-            gap-4 overflow-y-auto rounded-[32px] border border-border/50 bg-background/95 p-8
-            shadow-lg backdrop-blur-xl duration-200 data-[state=closed]:animate-out
-            data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95
-            sm:max-w-md
-          "
+          className="relative z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-4 overflow-y-auto rounded-[32px] border border-border/50 bg-background/95 p-8 shadow-lg backdrop-blur-xl duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-md"
           tabIndex={-1}
           style={{ pointerEvents: 'auto' }}
         >
@@ -755,26 +737,17 @@ export default function MiniLoginModal({
             {STAR_DECORATIONS.map((star, i) => (
               <div
                 key={`star-${i}`}
-                className="
-                  absolute size-1 animate-pulse rounded-full bg-accent/40
-                "
+                className="absolute size-1 animate-pulse rounded-full bg-accent/40"
                 style={star}
               />
             ))}
 
             {/* Floating rockets */}
-            <div
-              className="
-                animate-float absolute top-1/2 right-4 h-28 w-20
-                -translate-y-1/2 opacity-20
-              "
-            >
+            <div className="animate-float absolute top-1/2 right-4 h-28 w-20 -translate-y-1/2 opacity-20">
               <div className="relative size-full rotate-[-15deg]">
                 <svg
                   viewBox="0 0 64 80"
-                  className="
-                    size-full drop-shadow-[0_0_15px_hsl(180_100%_50%/0.4)]
-                  "
+                  className="size-full drop-shadow-[0_0_15px_hsl(180_100%_50%/0.4)]"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                 >
@@ -841,17 +814,13 @@ export default function MiniLoginModal({
             </div>
 
             <div
-              className="
-                animate-float absolute bottom-20 left-6 h-16 w-12 opacity-15
-              "
+              className="animate-float absolute bottom-20 left-6 h-16 w-12 opacity-15"
               style={{ animationDelay: '1.5s' }}
             >
               <div className="relative size-full rotate-[20deg]">
                 <svg
                   viewBox="0 0 64 80"
-                  className="
-                    size-full drop-shadow-[0_0_10px_hsl(180_100%_50%/0.3)]
-                  "
+                  className="size-full drop-shadow-[0_0_10px_hsl(180_100%_50%/0.3)]"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                 >
@@ -878,10 +847,7 @@ export default function MiniLoginModal({
             {PARTICLE_DECORATIONS.map((particle, i) => (
               <div
                 key={`particle-${i}`}
-                className="
-                  animate-rise absolute size-1.5 rounded-full bg-gradient-to-b
-                  from-accent/60 to-orange-400/40
-                "
+                className="animate-rise absolute size-1.5 rounded-full bg-gradient-to-b from-accent/60 to-orange-400/40"
                 style={particle}
               />
             ))}
@@ -891,16 +857,7 @@ export default function MiniLoginModal({
           <button
             type="button"
             onClick={handleModalClose}
-            className="
-              absolute top-4 right-4 rounded-sm opacity-70
-              ring-offset-background transition-opacity
-              hover:opacity-100
-              focus:ring-2 focus:ring-ring focus:ring-offset-2
-              focus:outline-none
-              disabled:pointer-events-none
-              data-[state=open]:bg-accent
-              data-[state=open]:text-muted-foreground
-            "
+            className="absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -921,17 +878,8 @@ export default function MiniLoginModal({
           </button>
 
           {/* Header */}
-          <div
-            className="
-              relative z-10 flex flex-col items-center space-y-3 text-center
-              sm:text-left
-            "
-          >
-            <h2
-              className="
-                sr-only text-lg leading-none font-semibold tracking-tight
-              "
-            >
+          <div className="relative z-10 flex flex-col items-center space-y-3 text-center sm:text-left">
+            <h2 className="sr-only text-lg leading-none font-semibold tracking-tight">
               Iniciar sesión
             </h2>
             <p className="text-sm text-muted-foreground">Inicia sesión en:</p>
@@ -947,12 +895,7 @@ export default function MiniLoginModal({
 
           {/* Info message (e.g., new account created) */}
           {infoMessage && (
-            <div
-              className="
-                relative z-10 rounded-lg border border-accent/30 bg-accent/10
-                px-4 py-3 text-sm text-accent
-              "
-            >
+            <div className="relative z-10 rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent">
               {infoMessage}
             </div>
           )}
@@ -973,12 +916,7 @@ export default function MiniLoginModal({
               e.code === 'identifier_not_found'
           ) &&
             onSwitchToSignUp && (
-              <div
-                className="
-                  relative z-10 mt-4 rounded-lg border border-amber-500/20
-                  bg-amber-500/10 p-4
-                "
-              >
+              <div className="relative z-10 mt-4 rounded-lg border border-amber-500/20 bg-amber-500/10 p-4">
                 <p className="mb-2 text-sm text-amber-400">
                   No encontramos una cuenta con ese correo electrónico.
                 </p>
@@ -987,10 +925,7 @@ export default function MiniLoginModal({
                   onClick={() => {
                     switchToSignUp();
                   }}
-                  className="
-                    text-sm font-semibold text-primary
-                    hover:underline
-                  "
+                  className="text-sm font-semibold text-primary hover:underline"
                 >
                   Crear cuenta nueva →
                 </button>
@@ -1005,10 +940,7 @@ export default function MiniLoginModal({
               <div className="space-y-2">
                 <label
                   htmlFor="email"
-                  className="
-                    sr-only text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="sr-only text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   Correo electrónico
                 </label>
@@ -1020,36 +952,16 @@ export default function MiniLoginModal({
                   value={effectiveEmail}
                   placeholder="Correo electrónico"
                   required
-                  className={`
-                    flex h-12 w-full rounded-full border border-border/50
-                    bg-[#1d283a]/80 px-3 py-2 text-base ring-offset-background
-                    file:border-0 file:bg-transparent file:text-sm
-                    file:font-medium file:text-foreground
-                    placeholder:text-muted-foreground/60
-                    focus:border-primary/50
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    md:text-sm
-                    ${
-                      emailError
-                        ? `
-                          border-red-300
-                          focus:border-red-500
-                        `
-                        : ''
-                    }
-                  `}
+                  className={`flex h-12 w-full rounded-full border border-border/50 bg-[#1d283a]/80 px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground/60 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm ${
+                    emailError ? `border-red-300 focus:border-red-500` : ''
+                  } `}
                 />
               </div>
 
               <div className="space-y-2">
                 <label
                   htmlFor="password"
-                  className="
-                    sr-only text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="sr-only text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   Contraseña
                 </label>
@@ -1062,27 +974,9 @@ export default function MiniLoginModal({
                     value={password}
                     placeholder="Contraseña"
                     required
-                    className={`
-                      flex h-12 w-full rounded-full border border-border/50
-                      bg-[#1d283a]/80 px-3 py-2 pr-12 text-base
-                      ring-offset-background
-                      file:border-0 file:bg-transparent file:text-sm
-                      file:font-medium file:text-foreground
-                      placeholder:text-muted-foreground/60
-                      focus:border-primary/50
-                      focus-visible:ring-2 focus-visible:ring-ring
-                      focus-visible:ring-offset-2 focus-visible:outline-none
-                      disabled:cursor-not-allowed disabled:opacity-50
-                      md:text-sm
-                      ${
-                        passwordError
-                          ? `
-                            border-red-300
-                            focus:border-red-500
-                          `
-                          : ''
-                      }
-                    `}
+                    className={`flex h-12 w-full rounded-full border border-border/50 bg-[#1d283a]/80 px-3 py-2 pr-12 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground/60 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm ${
+                      passwordError ? `border-red-300 focus:border-red-500` : ''
+                    } `}
                   />
                   <button
                     type="button"
@@ -1090,14 +984,7 @@ export default function MiniLoginModal({
                       showPassword ? 'Ocultar contraseña' : 'Ver contraseña'
                     }
                     aria-pressed={showPassword}
-                    className="
-                      absolute top-1/2 right-3 inline-flex size-8
-                      -translate-y-1/2 items-center justify-center
-                      rounded-full text-muted-foreground transition
-                      hover:bg-white/5 hover:text-primary
-                      focus-visible:ring-2 focus-visible:ring-ring
-                      focus-visible:ring-offset-2 focus-visible:outline-none
-                    "
+                    className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                     onClick={() => setShowPassword((current) => !current)}
                   >
                     {showPassword ? (
@@ -1111,17 +998,7 @@ export default function MiniLoginModal({
 
               <button
                 type="submit"
-                className="
-                  inline-flex h-12 w-full items-center justify-center gap-2
-                  rounded-full bg-gradient-to-r from-primary/80 to-primary px-4
-                  py-2 text-sm font-semibold tracking-wide whitespace-nowrap
-                  text-[#080c16] ring-offset-background transition-all
-                  hover:from-primary hover:to-primary/90
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary/80 to-primary px-4 py-2 text-sm font-semibold tracking-wide whitespace-nowrap text-[#080c16] ring-offset-background transition-all hover:from-primary hover:to-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -1134,12 +1011,7 @@ export default function MiniLoginModal({
               {/* Divider */}
               <div className="relative my-6">
                 <div className="h-[1px] w-full shrink-0 bg-border/50" />
-                <span
-                  className="
-                    absolute top-1/2 left-1/2 -translate-1/2 bg-background px-3
-                    text-xs text-muted-foreground
-                  "
-                >
+                <span className="absolute top-1/2 left-1/2 -translate-1/2 bg-background px-3 text-xs text-muted-foreground">
                   o continúa con
                 </span>
               </div>
@@ -1149,18 +1021,7 @@ export default function MiniLoginModal({
                 <button
                   type="button"
                   onClick={() => signInWith('oauth_google')}
-                  className="
-                    inline-flex size-12 items-center justify-center gap-2
-                    rounded-full border border-border/50 bg-background text-sm
-                    font-medium whitespace-nowrap ring-offset-background
-                    transition-all
-                    hover:border-primary/50 hover:bg-muted/50
-                    hover:text-accent-foreground
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex size-12 items-center justify-center gap-2 rounded-full border border-border/50 bg-background text-sm font-medium whitespace-nowrap ring-offset-background transition-all hover:border-primary/50 hover:bg-muted/50 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                   disabled={isSubmitting || !!loadingProvider}
                   aria-label="Continuar con Google"
                 >
@@ -1173,18 +1034,7 @@ export default function MiniLoginModal({
                 <button
                   type="button"
                   onClick={() => signInWith('oauth_facebook')}
-                  className="
-                    inline-flex size-12 items-center justify-center gap-2
-                    rounded-full border border-border/50 bg-background text-sm
-                    font-medium whitespace-nowrap ring-offset-background
-                    transition-all
-                    hover:border-primary/50 hover:bg-muted/50
-                    hover:text-accent-foreground
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex size-12 items-center justify-center gap-2 rounded-full border border-border/50 bg-background text-sm font-medium whitespace-nowrap ring-offset-background transition-all hover:border-primary/50 hover:bg-muted/50 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                   disabled={isSubmitting || !!loadingProvider}
                   aria-label="Continuar con Facebook"
                 >
@@ -1197,18 +1047,7 @@ export default function MiniLoginModal({
                 <button
                   type="button"
                   onClick={() => signInWith('oauth_github')}
-                  className="
-                    inline-flex size-12 items-center justify-center gap-2
-                    rounded-full border border-border/50 bg-background text-sm
-                    font-medium whitespace-nowrap ring-offset-background
-                    transition-all
-                    hover:border-primary/50 hover:bg-muted/50
-                    hover:text-accent-foreground
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:pointer-events-none disabled:opacity-50
-                    [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                  "
+                  className="inline-flex size-12 items-center justify-center gap-2 rounded-full border border-border/50 bg-background text-sm font-medium whitespace-nowrap ring-offset-background transition-all hover:border-primary/50 hover:bg-muted/50 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                   disabled={isSubmitting || !!loadingProvider}
                   aria-label="Continuar con GitHub"
                 >
@@ -1228,10 +1067,7 @@ export default function MiniLoginModal({
                   </span>
                   <button
                     type="button"
-                    className="
-                      font-medium text-primary transition-colors
-                      hover:text-primary/80
-                    "
+                    className="font-medium text-primary transition-colors hover:text-primary/80"
                     onClick={() => {
                       setShowPassword(false);
                       setIsForgotPassword(true);
@@ -1247,10 +1083,7 @@ export default function MiniLoginModal({
                     </span>
                     <button
                       type="button"
-                      className="
-                        font-medium text-primary transition-colors
-                        hover:text-primary/80
-                      "
+                      className="font-medium text-primary transition-colors hover:text-primary/80"
                       onClick={() => {
                         switchToSignUp();
                       }}
@@ -1269,10 +1102,7 @@ export default function MiniLoginModal({
               <div className="space-y-2">
                 <label
                   htmlFor="new-password"
-                  className="
-                    sr-only text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="sr-only text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   Nueva contraseña
                 </label>
@@ -1285,19 +1115,7 @@ export default function MiniLoginModal({
                     value={password}
                     placeholder="Nueva contraseña"
                     required
-                    className="
-                      flex h-12 w-full rounded-full border border-border/50
-                      bg-[#1d283a]/80 px-3 py-2 pr-12 text-base
-                      ring-offset-background
-                      file:border-0 file:bg-transparent file:text-sm
-                      file:font-medium file:text-foreground
-                      placeholder:text-muted-foreground/60
-                      focus:border-primary/50
-                      focus-visible:ring-2 focus-visible:ring-ring
-                      focus-visible:ring-offset-2 focus-visible:outline-none
-                      disabled:cursor-not-allowed disabled:opacity-50
-                      md:text-sm
-                    "
+                    className="flex h-12 w-full rounded-full border border-border/50 bg-[#1d283a]/80 px-3 py-2 pr-12 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground/60 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                   />
                   <button
                     type="button"
@@ -1305,14 +1123,7 @@ export default function MiniLoginModal({
                       showPassword ? 'Ocultar contraseña' : 'Ver contraseña'
                     }
                     aria-pressed={showPassword}
-                    className="
-                      absolute top-1/2 right-3 inline-flex size-8
-                      -translate-y-1/2 items-center justify-center
-                      rounded-full text-muted-foreground transition
-                      hover:bg-white/5 hover:text-primary
-                      focus-visible:ring-2 focus-visible:ring-ring
-                      focus-visible:ring-offset-2 focus-visible:outline-none
-                    "
+                    className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                     onClick={() => setShowPassword((current) => !current)}
                   >
                     {showPassword ? (
@@ -1326,10 +1137,7 @@ export default function MiniLoginModal({
               <div className="space-y-2">
                 <label
                   htmlFor="reset-code"
-                  className="
-                    sr-only text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="sr-only text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   Código de restablecimiento
                 </label>
@@ -1341,33 +1149,12 @@ export default function MiniLoginModal({
                   value={code}
                   placeholder="Código de restablecimiento"
                   required
-                  className="
-                    flex h-12 w-full rounded-full border border-border/50
-                    bg-[#1d283a]/80 px-3 py-2 text-base ring-offset-background
-                    file:border-0 file:bg-transparent file:text-sm
-                    file:font-medium file:text-foreground
-                    placeholder:text-muted-foreground/60
-                    focus:border-primary/50
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    md:text-sm
-                  "
+                  className="flex h-12 w-full rounded-full border border-border/50 bg-[#1d283a]/80 px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground/60 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="
-                  inline-flex h-12 w-full items-center justify-center gap-2
-                  rounded-full bg-gradient-to-r from-primary/80 to-primary px-4
-                  py-2 text-sm font-semibold tracking-wide whitespace-nowrap
-                  text-primary-foreground ring-offset-background transition-all
-                  hover:from-primary hover:to-primary/90
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary/80 to-primary px-4 py-2 text-sm font-semibold tracking-wide whitespace-nowrap text-primary-foreground ring-offset-background transition-all hover:from-primary hover:to-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -1379,10 +1166,7 @@ export default function MiniLoginModal({
               <div className="text-center">
                 <button
                   type="button"
-                  className="
-                    text-sm font-medium text-primary transition-colors
-                    hover:text-primary/80
-                  "
+                  className="text-sm font-medium text-primary transition-colors hover:text-primary/80"
                   onClick={() => {
                     setShowPassword(false);
                     setIsForgotPassword(false);
@@ -1402,10 +1186,7 @@ export default function MiniLoginModal({
               <div className="space-y-2">
                 <label
                   htmlFor="forgot-email"
-                  className="
-                    sr-only text-sm leading-none font-medium
-                    peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
+                  className="sr-only text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   Correo electrónico
                 </label>
@@ -1417,33 +1198,12 @@ export default function MiniLoginModal({
                   value={email}
                   placeholder="Correo electrónico"
                   required
-                  className="
-                    flex h-12 w-full rounded-full border border-border/50
-                    bg-[#1d283a]/80 px-3 py-2 text-base ring-offset-background
-                    file:border-0 file:bg-transparent file:text-sm
-                    file:font-medium file:text-foreground
-                    placeholder:text-muted-foreground/60
-                    focus:border-primary/50
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    md:text-sm
-                  "
+                  className="flex h-12 w-full rounded-full border border-border/50 bg-[#1d283a]/80 px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground/60 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="
-                  inline-flex h-12 w-full items-center justify-center gap-2
-                  rounded-full bg-gradient-to-r from-primary/80 to-primary px-4
-                  py-2 text-sm font-semibold tracking-wide whitespace-nowrap
-                  text-primary-foreground ring-offset-background transition-all
-                  hover:from-primary hover:to-primary/90
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                  disabled:pointer-events-none disabled:opacity-50
-                  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-                "
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary/80 to-primary px-4 py-2 text-sm font-semibold tracking-wide whitespace-nowrap text-primary-foreground ring-offset-background transition-all hover:from-primary hover:to-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -1455,10 +1215,7 @@ export default function MiniLoginModal({
               <div className="text-center">
                 <button
                   type="button"
-                  className="
-                    text-sm font-medium text-primary transition-colors
-                    hover:text-primary/80
-                  "
+                  className="text-sm font-medium text-primary transition-colors hover:text-primary/80"
                   onClick={() => {
                     setShowPassword(false);
                     setIsForgotPassword(false);

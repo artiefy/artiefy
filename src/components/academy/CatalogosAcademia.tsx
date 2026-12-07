@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
-import { useSearchParams } from 'next/navigation';
-
 import { Edit, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import {
   FiAward,
   FiClock,
@@ -14,7 +12,6 @@ import {
   FiTrendingUp,
 } from 'react-icons/fi';
 import useSWR from 'swr';
-
 import { cn } from '~/lib/utils';
 
 // Configuraciones de cursos de una academia: el mismo diseño de

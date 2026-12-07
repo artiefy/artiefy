@@ -1,7 +1,6 @@
 'use client';
 
 import { FaBookOpen, FaUsers } from 'react-icons/fa';
-
 import {
   Carousel,
   CarouselContent,
@@ -9,7 +8,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '~/components/estudiantes/ui/carousel';
-
 import { educators } from './data';
 
 export function Educators() {

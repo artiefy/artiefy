@@ -1,16 +1,4 @@
 'use client';
-import React, {
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-
 import { Show, useAuth, useUser } from '@clerk/nextjs';
 import { type OAuthStrategy } from '@clerk/shared/types';
 import {
@@ -25,10 +13,19 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import React, {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { FaCrown } from 'react-icons/fa';
 import { IoSettingsOutline } from 'react-icons/io5';
 import useSWR from 'swr';
-
 import MiniLoginModal from '~/components/estudiantes/layout/MiniLoginModal';
 import MiniSignUpModal from '~/components/estudiantes/layout/MiniSignUpModal';
 import { Button } from '~/components/estudiantes/ui/button';
@@ -38,22 +35,18 @@ import {
   getCreateEntryRoute,
   requestCreateEntry,
 } from '~/lib/creation/createEntryBus';
+import type { EnrolledCourse } from '~/server/actions/estudiantes/courses/getEnrolledCourses';
+import type { CatalogSearchResult } from '~/server/actions/estudiantes/search/searchCatalogPreview';
 import { ensureCurrentUserStudentRole, getUserRole } from '~/utils/roles';
-
 import { UserButtonWrapper } from '../auth/UserButtonWrapper';
-
+import { ComingSoonDialog } from './ComingSoonDialog';
+import { MobileBottomNav } from './MobileBottomNav';
+import { NotificationHeader } from './NotificationHeader';
 import { AnimatedPlaceholder } from './search/AnimatedPlaceholder';
 import { ArtieSearchDropdown } from './search/ArtieSearchDropdown';
 import { NeonSearchShell } from './search/NeonSearchShell';
 import { useArtieSearch } from './search/useArtieSearch';
 import { useRotatingPlaceholder } from './search/useRotatingPlaceholder';
-import { ComingSoonDialog } from './ComingSoonDialog';
-import { MobileBottomNav } from './MobileBottomNav';
-import { NotificationHeader } from './NotificationHeader';
-
-import type { EnrolledCourse } from '~/server/actions/estudiantes/courses/getEnrolledCourses';
-import type { CatalogSearchResult } from '~/server/actions/estudiantes/search/searchCatalogPreview';
-
 import '~/styles/barsicon.css';
 
 const SEARCH_PLACEHOLDERS = [
@@ -146,9 +139,11 @@ export function Header({
 
   const planType = user?.publicMetadata?.planType as string | undefined;
   const subscriptionStatus = user?.publicMetadata?.subscriptionStatus as
-    string | undefined;
+    | string
+    | undefined;
   const subscriptionEndDate = user?.publicMetadata?.subscriptionEndDate as
-    string | undefined;
+    | string
+    | undefined;
 
   useEffect(() => {
     if (!user || userRole) return;
@@ -199,50 +194,26 @@ export function Header({
     <Link
       href="/estudiantes/perfil"
       title="Ir a mi perfil"
-      className="
-        group/profile relative flex min-w-0 items-center rounded-lg
-        transition-all duration-200
-        hover:bg-muted/50
-        focus-visible:ring-2 focus-visible:ring-primary
-        focus-visible:outline-none
-      "
+      className="group/profile relative flex min-w-0 items-center rounded-lg transition-all duration-200 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
     >
-      <span
-        className="
-          pointer-events-none flex min-w-0 items-center gap-2 px-1.5 py-1
-          text-muted-foreground transition-colors
-          group-hover/profile:text-foreground
-        "
-      >
+      <span className="pointer-events-none flex min-w-0 items-center gap-2 px-1.5 py-1 text-muted-foreground transition-colors group-hover/profile:text-foreground">
         {user?.imageUrl ? (
           <Image
             src={user.imageUrl}
             alt=""
             width={28}
             height={28}
-            className="
-              size-7 shrink-0 rounded-full border border-border/30 object-cover
-              shadow-[0_0_10px_rgb(34_196_211/0.15)]
-            "
+            className="size-7 shrink-0 rounded-full border border-border/30 object-cover shadow-[0_0_10px_rgb(34_196_211/0.15)]"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="
-              flex size-7 shrink-0 items-center justify-center rounded-full
-              border border-border/30 bg-primary/15 text-xs font-semibold
-              text-primary
-            "
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border/30 bg-primary/15 text-xs font-semibold text-primary"
           >
             {profileName.charAt(0).toUpperCase()}
           </span>
         )}
-        <span
-          className="
-            hidden max-w-[96px] truncate text-xs font-medium
-            xl:block
-          "
-        >
+        <span className="hidden max-w-[96px] truncate text-xs font-medium xl:block">
           {profileName}
         </span>
         {hasActivePremiumPlan ? (
@@ -264,34 +235,17 @@ export function Header({
     <div
       className={
         variant === 'inline'
-          ? `
-            group/account relative flex size-7 shrink-0 items-center
-            justify-center overflow-hidden rounded-lg transition-colors
-            focus-within:ring-2 focus-within:ring-primary
-            hover:bg-muted/50
-          `
-          : `
-            group/account liquid-glass mobile-header-floating-control relative
-            flex size-10 shrink-0 items-center justify-center overflow-hidden
-            rounded-full border border-white/10 !bg-[#01152d]/55
-            !backdrop-blur-2xl !backdrop-saturate-150 transition-colors
-            focus-within:ring-2 focus-within:ring-primary
-            focus-within:ring-offset-2 focus-within:ring-offset-background
-            hover:!border-primary hover:!bg-primary
-          `
+          ? `group/account relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-colors focus-within:ring-2 focus-within:ring-primary hover:bg-muted/50`
+          : `group/account liquid-glass mobile-header-floating-control relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 !bg-[#01152d]/55 !backdrop-blur-2xl !backdrop-saturate-150 transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background hover:!border-primary hover:!bg-primary`
       }
       title="Abrir menú de cuenta"
     >
       <span
-        className={`
-          pointer-events-none absolute inset-0 z-[1] flex items-center
-          justify-center text-muted-foreground transition-colors
-          ${
-            variant === 'inline'
-              ? 'group-hover/account:text-foreground'
-              : 'group-hover/account:text-slate-950'
-          }
-        `}
+        className={`pointer-events-none absolute inset-0 z-[1] flex items-center justify-center text-muted-foreground transition-colors ${
+          variant === 'inline'
+            ? 'group-hover/account:text-foreground'
+            : 'group-hover/account:text-slate-950'
+        } `}
       >
         <IoSettingsOutline
           className={variant === 'inline' ? 'size-4' : 'size-[22px]'}
@@ -383,12 +337,7 @@ export function Header({
   const navUnderline = (isActive: boolean) => (
     <span
       aria-hidden="true"
-      className={`
-        absolute inset-x-2 -bottom-0.5 h-px bg-primary transition-transform
-        duration-200
-        group-hover/nav:scale-x-100 group-focus-visible/nav:scale-x-100
-        ${isActive ? 'scale-x-100' : 'scale-x-0'}
-      `}
+      className={`absolute inset-x-2 -bottom-0.5 h-px bg-primary transition-transform duration-200 group-hover/nav:scale-x-100 group-focus-visible/nav:scale-x-100 ${isActive ? 'scale-x-100' : 'scale-x-0'} `}
     />
   );
 
@@ -415,33 +364,13 @@ export function Header({
               {navUnderline(isActive)}
             </Link>
 
-            <div
-              className="
-                            invisible absolute top-full left-0 z-50 mt-3
-                            w-[360px] rounded-xl border border-border/60
-                            bg-[#061c37] p-3 opacity-0 shadow-2xl transition-all
-                            duration-200
-                            group-focus-within:visible
-                            group-focus-within:opacity-100
-                            group-hover:visible group-hover:opacity-100
-                          "
-            >
+            <div className="invisible absolute top-full left-0 z-50 mt-3 w-[360px] rounded-xl border border-border/60 bg-[#061c37] p-3 opacity-0 shadow-2xl transition-all duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
               <div className="space-y-1">
                 <Link
                   href="/estudiantes/myaccount"
-                  className="
-                                group/item flex items-center gap-3 rounded-lg
-                                px-3 py-2.5 transition-colors
-                                hover:bg-primary/10
-                              "
+                  className="group/item flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-primary/10"
                 >
-                  <div
-                    className="
-                                  flex size-8 items-center justify-center
-                                  rounded-lg bg-primary/15 transition-colors
-                                  group-hover/item:bg-primary/25
-                                "
-                  >
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-primary/15 transition-colors group-hover/item:bg-primary/25">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="24"
@@ -460,11 +389,7 @@ export function Header({
                     </svg>
                   </div>
                   <div>
-                    <p
-                      className="
-                                    text-sm font-medium text-foreground
-                                  "
-                    >
+                    <p className="text-sm font-medium text-foreground">
                       Mis Cursos
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -475,12 +400,7 @@ export function Header({
 
                 <div className="mx-2 my-1 h-px bg-border/40" />
 
-                <p
-                  className="
-                                px-3 pt-1 pb-1.5 text-[10px] font-semibold
-                                tracking-wider text-muted-foreground uppercase
-                              "
-                >
+                <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Continuar viendo
                 </p>
 
@@ -502,18 +422,9 @@ export function Header({
                       <Link
                         key={course.id}
                         href={courseHref}
-                        className="
-                                      group/item flex items-center gap-3
-                                      rounded-lg px-3 py-2 transition-colors
-                                      hover:bg-secondary/60
-                                    "
+                        className="group/item flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-secondary/60"
                       >
-                        <div
-                          className="
-                                        size-10 shrink-0 overflow-hidden
-                                        rounded-lg border border-border/30
-                                      "
-                        >
+                        <div className="size-10 shrink-0 overflow-hidden rounded-lg border border-border/30">
                           <Image
                             src={getCourseImageUrl(course.coverImageKey)}
                             alt={course.title ?? 'Curso'}
@@ -523,39 +434,19 @@ export function Header({
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p
-                            className="
-                                          truncate text-xs font-medium
-                                          text-foreground
-                                        "
-                          >
+                          <p className="truncate text-xs font-medium text-foreground">
                             {course.title ?? 'Curso'}
                           </p>
-                          <div
-                            className="
-                                          mt-0.5 flex items-center gap-2
-                                        "
-                          >
-                            <div
-                              className="
-                                            h-1 flex-1 overflow-hidden
-                                            rounded-full bg-muted
-                                          "
-                            >
+                          <div className="mt-0.5 flex items-center gap-2">
+                            <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
                               <div
-                                className="
-                                              h-full rounded-full bg-primary
-                                            "
+                                className="h-full rounded-full bg-primary"
                                 style={{
                                   width: `${progress}%`,
                                 }}
                               />
                             </div>
-                            <span
-                              className="
-                                            text-[10px] text-muted-foreground
-                                          "
-                            >
+                            <span className="text-[10px] text-muted-foreground">
                               {progress}%
                             </span>
                           </div>
@@ -570,11 +461,7 @@ export function Header({
                           strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="
-                                        size-3.5 text-primary opacity-0
-                                        transition-opacity
-                                        group-hover/item:opacity-100
-                                      "
+                          className="size-3.5 text-primary opacity-0 transition-opacity group-hover/item:opacity-100"
                         >
                           <polygon points="6 3 20 12 6 21 6 3" />
                         </svg>
@@ -582,11 +469,7 @@ export function Header({
                     );
                   })
                 ) : (
-                  <div
-                    className="
-                                  px-3 py-2 text-xs text-muted-foreground
-                                "
-                  >
+                  <div className="px-3 py-2 text-xs text-muted-foreground">
                     Aún no tienes cursos en progreso.
                   </div>
                 )}
@@ -595,12 +478,7 @@ export function Header({
 
                 <Link
                   href="/estudiantes/myaccount"
-                  className="
-                                flex items-center justify-center gap-1.5
-                                rounded-lg px-3 py-2 text-xs font-medium
-                                text-primary transition-colors
-                                hover:bg-primary/10
-                              "
+                  className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                 >
                   Ver todos mis cursos
                   <svg
@@ -658,17 +536,7 @@ export function Header({
                     same handler, which opens the modal on phones and routes to
                     the sign-in page on desktop. */}
                 <Button
-                  className="
-                    ml-2 hidden h-10 cursor-pointer items-center justify-center
-                    gap-2 rounded-full border border-primary bg-primary px-5
-                    text-sm font-semibold whitespace-nowrap text-background
-                    transition-[transform,box-shadow] duration-200 ease-out
-                    hover:scale-105
-                    hover:shadow-[0_0_24px_2px_rgba(0,189,216,0.55)]
-                    active:scale-95
-                    motion-reduce:transition-none
-                    md:inline-flex
-                  "
+                  className="ml-2 hidden h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-primary bg-primary px-5 text-sm font-semibold whitespace-nowrap text-background transition-[transform,box-shadow] duration-200 ease-out hover:scale-105 hover:shadow-[0_0_24px_2px_rgba(0,189,216,0.55)] active:scale-95 motion-reduce:transition-none md:inline-flex"
                   type="button"
                   onClick={handleOpenLoginModal}
                 >
@@ -678,15 +546,7 @@ export function Header({
 
                 {/* Phones keep the skewed neon treatment. */}
                 <Button
-                  className="
-                    relative skew-x-[-15deg] cursor-pointer rounded-none border
-                    border-primary bg-primary p-5 text-xl font-light
-                    text-background italic transition-all duration-200
-                    hover:bg-background hover:text-primary
-                    hover:shadow-[0_0_30px_5px_rgba(0,189,216,0.815)]
-                    active:scale-95
-                    md:hidden
-                  "
+                  className="relative skew-x-[-15deg] cursor-pointer rounded-none border border-primary bg-primary p-5 text-xl font-light text-background italic transition-all duration-200 hover:bg-background hover:text-primary hover:shadow-[0_0_30px_5px_rgba(0,189,216,0.815)] active:scale-95 md:hidden"
                   style={{
                     transition: '0.5s',
                     width: '180px',
@@ -694,11 +554,7 @@ export function Header({
                   type="button"
                   onClick={handleOpenLoginModal}
                 >
-                  <span
-                    className="
-                      relative skew-x-[15deg] overflow-hidden font-semibold
-                    "
-                  >
+                  <span className="relative skew-x-[15deg] overflow-hidden font-semibold">
                     Iniciar Sesión
                   </span>
                 </Button>
@@ -801,17 +657,11 @@ export function Header({
     <>
       <nav
         data-site-header=""
-        className={`
-          fixed inset-x-0 z-[100] mb-0 w-full border-b border-transparent
-          bg-transparent transition-[background-color,border-color] duration-300
-          ${
-            isScrolled
-              ? `
-                md:border-border/30 md:bg-background/60 md:backdrop-blur-md
-              `
-              : ''
-          }
-        `}
+        className={`fixed inset-x-0 z-[100] mb-0 w-full border-b border-transparent bg-transparent transition-[background-color,border-color] duration-300 ${
+          isScrolled
+            ? `md:border-border/30 md:bg-background/60 md:backdrop-blur-md`
+            : ''
+        } `}
         style={{ top: 'var(--subscription-banner-height, 0px)' }}
       >
         {/* Espacios is listed but not built yet: it only opens this notice. */}
@@ -822,29 +672,11 @@ export function Header({
         />
         <div
           aria-hidden="true"
-          className={`
-          absolute inset-x-0 top-0 hidden h-px bg-gradient-to-r
-          from-transparent via-primary/60 to-transparent transition-opacity
-          duration-300
-          md:block
-          ${isScrolled ? 'opacity-100' : 'opacity-0'}
-        `}
+          className={`absolute inset-x-0 top-0 hidden h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent transition-opacity duration-300 md:block ${isScrolled ? 'opacity-100' : 'opacity-0'} `}
         />
-        <div
-          className="
-          container mx-auto flex h-16 max-w-screen-2xl items-center px-4
-          sm:px-6
-          md:h-14
-        "
-        >
+        <div className="container mx-auto flex h-16 max-w-screen-2xl items-center px-4 sm:px-6 md:h-14">
           {!isMobileViewport ? (
-            <div
-              className="
-              hidden w-full grid-cols-[minmax(max-content,1fr)_minmax(220px,430px)_minmax(max-content,1fr)]
-              items-center gap-5
-              md:grid
-            "
-            >
+            <div className="hidden w-full grid-cols-[minmax(max-content,1fr)_minmax(220px,430px)_minmax(max-content,1fr)] items-center gap-5 md:grid">
               <div className="flex min-w-0 items-center gap-1">
                 <Link href="/" className="mr-2 flex shrink-0 items-center">
                   {marca.esAcademia ? (
@@ -871,12 +703,7 @@ export function Header({
                     />
                   )}
                 </Link>
-                <ul
-                  className="
-                hidden min-w-0 items-center gap-0.5
-                lg:flex
-              "
-                >
+                <ul className="hidden min-w-0 items-center gap-0.5 lg:flex">
                   {leftNavItems.map(renderNavItem)}
                 </ul>
               </div>
@@ -889,11 +716,7 @@ export function Header({
                 <NeonSearchShell>
                   <Search
                     aria-hidden="true"
-                    className="
-                  size-3.5 shrink-0 text-muted-foreground transition-colors
-                  duration-300
-                  group-focus-within:text-primary
-                "
+                    className="size-3.5 shrink-0 text-muted-foreground transition-colors duration-300 group-focus-within:text-primary"
                   />
                   <div className="relative ml-2.5 flex h-full min-w-0 flex-1 items-center text-xs">
                     <input
@@ -905,10 +728,7 @@ export function Header({
                         openSearch();
                       }}
                       onFocus={openSearch}
-                      className="
-                    neon-search-input size-full bg-transparent text-xs
-                    text-foreground outline-none
-                  "
+                      className="neon-search-input size-full bg-transparent text-xs text-foreground outline-none"
                       autoComplete="off"
                     />
                     {placeholderOverlay}
@@ -927,12 +747,7 @@ export function Header({
               </form>
 
               <div className="flex min-w-0 items-center justify-end gap-0.5">
-                <ul
-                  className="
-                mr-1 hidden min-w-0 items-center gap-0.5
-                lg:flex
-              "
-                >
+                <ul className="mr-1 hidden min-w-0 items-center gap-0.5 lg:flex">
                   {rightNavItems.map(renderNavItem)}
                   <li>
                     <button
@@ -958,25 +773,11 @@ export function Header({
           {isMobileViewport && showMobileSearch ? (
             <div
               aria-hidden
-              className="
-              pointer-events-none fixed inset-x-0
-              top-[var(--subscription-banner-height,0px)]
-              z-[99990] h-[calc(env(safe-area-inset-top,0px)+4rem)]
-              bg-[#01152d]
-              md:hidden
-            "
+              className="pointer-events-none fixed inset-x-0 top-[var(--subscription-banner-height,0px)] z-[99990] h-[calc(env(safe-area-inset-top,0px)+4rem)] bg-[#01152d] md:hidden"
             />
           ) : null}
           {isMobileViewport ? (
-            <div
-              className="
-              pointer-events-none fixed inset-x-0
-              top-[calc(var(--subscription-banner-height,0px)+env(safe-area-inset-top,0px)+0.75rem)]
-              z-[100000] flex h-16 items-center justify-between gap-2
-              bg-transparent px-4
-              md:hidden
-            "
-            >
+            <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--subscription-banner-height,0px)+env(safe-area-inset-top,0px)+0.75rem)] z-[100000] flex h-16 items-center justify-between gap-2 bg-transparent px-4 md:hidden">
               {/* Brand button: opens the mobile menu with the same routes as
                   the desktop bar, plus Planes and Espacios. */}
               <div ref={brandMenuRef} className="pointer-events-auto relative">
@@ -985,11 +786,7 @@ export function Header({
                   aria-label={`Menú ${marca.nombre}`}
                   aria-expanded={brandMenuOpen}
                   aria-controls="mobile-brand-menu"
-                  className="
-                  liquid-glass mobile-header-floating-control flex items-center
-                  gap-2 rounded-full !bg-[#01152d]/55 py-1.5 pr-3
-                  pl-1.5 !backdrop-blur-2xl !backdrop-saturate-150 transition-transform active:scale-95
-                "
+                  className="liquid-glass mobile-header-floating-control flex items-center gap-2 rounded-full !bg-[#01152d]/55 py-1.5 pr-3 pl-1.5 !backdrop-blur-2xl !backdrop-saturate-150 transition-transform active:scale-95"
                   onClick={() => {
                     setBrandMenuOpen((prev) => {
                       const next = !prev;
@@ -998,13 +795,7 @@ export function Header({
                     });
                   }}
                 >
-                  <span
-                    className="
-                    flex size-7 items-center justify-center overflow-hidden
-                    rounded-full bg-primary
-                    shadow-[0_0_10px_color-mix(in_oklab,var(--color-primary)_40%,transparent)]
-                  "
-                  >
+                  <span className="flex size-7 items-center justify-center overflow-hidden rounded-full bg-primary shadow-[0_0_10px_color-mix(in_oklab,var(--color-primary)_40%,transparent)]">
                     {marca.logoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -1022,19 +813,13 @@ export function Header({
                     className={
                       marca.esAcademia
                         ? 'text-sm font-bold text-primary'
-                        : `
-                    bg-gradient-to-r from-primary to-[#3AF4EF] bg-clip-text
-                    text-sm font-bold text-transparent
-                  `
+                        : `bg-gradient-to-r from-primary to-[#3AF4EF] bg-clip-text text-sm font-bold text-transparent`
                     }
                   >
                     {marca.nombre}
                   </span>
                   <ChevronDown
-                    className={`
-                    size-3.5 text-muted-foreground transition-transform
-                    ${brandMenuOpen ? 'rotate-180' : ''}
-                  `}
+                    className={`size-3.5 text-muted-foreground transition-transform ${brandMenuOpen ? 'rotate-180' : ''} `}
                   />
                 </button>
 
@@ -1042,11 +827,7 @@ export function Header({
                   <div
                     id="mobile-brand-menu"
                     role="menu"
-                    className="
-                    absolute top-full left-0 z-50 mt-2 min-w-[180px]
-                    rounded-2xl border border-white/10 bg-[rgba(1,21,45,0.7)]
-                    p-1.5 shadow-2xl backdrop-blur-lg backdrop-saturate-150
-                  "
+                    className="absolute top-full left-0 z-50 mt-2 min-w-[180px] rounded-2xl border border-white/10 bg-[rgba(1,21,45,0.7)] p-1.5 shadow-2xl backdrop-blur-lg backdrop-saturate-150"
                   >
                     {[...leftNavItems, ...rightNavItems].map((item) => {
                       const Icon = item.icon;
@@ -1058,12 +839,7 @@ export function Header({
                           role="menuitem"
                           aria-current={isActive ? 'page' : undefined}
                           onClick={() => setBrandMenuOpen(false)}
-                          className={`
-                            flex items-center gap-3 rounded-xl px-3 py-2.5
-                            text-sm font-medium transition-colors
-                            hover:bg-primary/10 hover:text-primary
-                            ${isActive ? 'bg-primary/10 text-primary' : 'text-foreground'}
-                          `}
+                          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary ${isActive ? 'bg-primary/10 text-primary' : 'text-foreground'} `}
                         >
                           <Icon className="size-4" />
                           {item.label}
@@ -1078,12 +854,7 @@ export function Header({
                         setBrandMenuOpen(false);
                         handleEspaciosClick(e);
                       }}
-                      className="
-                      flex w-full items-center gap-3 rounded-xl px-3 py-2.5
-                      text-left text-sm font-medium text-foreground
-                      transition-colors
-                      hover:bg-primary/10 hover:text-primary
-                    "
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                     >
                       <MapPin className="size-4" />
                       Espacios
@@ -1101,11 +872,7 @@ export function Header({
                     <button
                       type="button"
                       aria-label="Iniciar sesión"
-                      className="
-                      pointer-events-auto flex h-10 items-center gap-2
-                      rounded-full bg-[#22c4d3] px-4 text-[#080c16]
-                      transition-all active:scale-95
-                    "
+                      className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-[#22c4d3] px-4 text-[#080c16] transition-all active:scale-95"
                       style={{
                         boxShadow: '0 10px 24px rgba(0, 0, 0, 0.22)',
                       }}
@@ -1120,15 +887,7 @@ export function Header({
 
                   <Show when="signed-in">
                     <div className="pointer-events-auto flex items-center gap-2">
-                      <div
-                        className="
-                        campana-header liquid-glass
-                        mobile-header-floating-control relative
-                        flex
-                        size-10 items-center justify-center rounded-full
-                        !bg-[#01152d]/55 !backdrop-blur-2xl !backdrop-saturate-150
-                      "
-                      >
+                      <div className="campana-header liquid-glass mobile-header-floating-control relative flex size-10 items-center justify-center rounded-full !bg-[#01152d]/55 !backdrop-blur-2xl !backdrop-saturate-150">
                         <NotificationHeader />
                       </div>
                       {renderAccountMenuButton()}
@@ -1140,13 +899,7 @@ export function Header({
           ) : null}
         </div>
         {isMobileViewport && showMobileSearch && (
-          <div
-            className="
-            fixed inset-x-0
-            top-[calc(var(--subscription-banner-height,0px)+4rem)] z-[99999] border-b border-gray-700 bg-[#01152d] p-4
-            md:hidden
-          "
-          >
+          <div className="fixed inset-x-0 top-[calc(var(--subscription-banner-height,0px)+4rem)] z-[99999] border-b border-gray-700 bg-[#01152d] p-4 md:hidden">
             <form
               ref={searchContainerRef}
               onSubmit={handleCreateWithArtie}
@@ -1174,10 +927,7 @@ export function Header({
                       openSearch();
                     }}
                     onFocus={openSearch}
-                    className="
-                    neon-search-input size-full bg-transparent text-sm
-                    text-foreground outline-none
-                  "
+                    className="neon-search-input size-full bg-transparent text-sm text-foreground outline-none"
                     autoComplete="off"
                   />
                   {placeholderOverlay}

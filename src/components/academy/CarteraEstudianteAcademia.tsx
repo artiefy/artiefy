@@ -1,14 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-
 import { FileText, Loader2, Plus, X } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { useMarca } from '~/components/marca/MarcaProvider';
 import { type CarteraEstudiante } from '~/server/academy/cartera';
-
 import { enviar } from './seccion/comun';
 
 // Cartera de un estudiante de la academia, como la de Builders en Artiefy:

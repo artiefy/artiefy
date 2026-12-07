@@ -1,7 +1,5 @@
 'use client';
 
-import { useId, useState } from 'react';
-
 import {
   ChevronRight,
   CircleCheck,
@@ -11,20 +9,18 @@ import {
   Lightbulb,
   Send,
 } from 'lucide-react';
-
+import { useId, useState } from 'react';
 import { formatPlanRange } from '~/lib/projects/planDates';
-
-import {
-  PlanDeliveryDialog,
-  type PlanDeliveryPanel,
-} from './PlanDeliveryDialog';
-
 import type { ShownStatus } from '~/lib/projects/projectPlan';
 import type {
   PlanActivityView,
   PlanDeliveryView,
   ProjectPlanView,
 } from '~/lib/projects/projectPlanView';
+import {
+  PlanDeliveryDialog,
+  type PlanDeliveryPanel,
+} from './PlanDeliveryDialog';
 
 const STATUS_LABEL: Record<ShownStatus, string> = {
   pendiente: 'Pendiente',
@@ -103,11 +99,7 @@ interface ProjectPlanBoardProps {
 function StatusBadge({ status }: { status: ShownStatus }) {
   return (
     <span
-      className={`
-        inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs
-        font-medium
-        ${STATUS_CLASS[status]}
-      `}
+      className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_CLASS[status]} `}
     >
       {STATUS_LABEL[status]}
     </span>
@@ -164,23 +156,15 @@ export function ProjectPlanBoard({ plan, actions }: ProjectPlanBoardProps) {
                 <summary className={`${summaryClass} p-4`}>
                   <ChevronRight
                     aria-hidden="true"
-                    className={`
-                      ${chevronClass}
-                      mt-1
-                      group-open/objective:rotate-90
-                    `}
+                    className={` ${chevronClass} mt-1 group-open/objective:rotate-90`}
                   />
                   <span
                     aria-hidden="true"
-                    className={`
-                      flex size-7 shrink-0 items-center justify-center
-                      rounded-full text-xs font-semibold
-                      ${
-                        isDone
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-white/[0.06] text-foreground'
-                      }
-                    `}
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      isDone
+                        ? 'bg-emerald-500/15 text-emerald-300'
+                        : 'bg-white/[0.06] text-foreground'
+                    } `}
                   >
                     {isDone ? (
                       <CircleCheck className="size-4" />
@@ -268,23 +252,16 @@ function ActivityItem({
   return (
     <details
       open={isCurrent || undefined}
-      className={`
-        group/activity rounded-lg border
-        ${
-          isCurrent
-            ? 'border-primary/40 bg-primary/[0.04] shadow-[inset_3px_0_0_var(--color-primary)]'
-            : 'border-border/40'
-        }
-      `}
+      className={`group/activity rounded-lg border ${
+        isCurrent
+          ? 'border-primary/40 bg-primary/[0.04] shadow-[inset_3px_0_0_var(--color-primary)]'
+          : 'border-border/40'
+      } `}
     >
       <summary className={`${summaryClass} px-3 py-2.5`}>
         <ChevronRight
           aria-hidden="true"
-          className={`
-            ${chevronClass}
-            mt-0.5
-            group-open/activity:rotate-90
-          `}
+          className={` ${chevronClass} mt-0.5 group-open/activity:rotate-90`}
         />
         <span className="w-7 shrink-0 pt-px text-xs font-semibold text-primary/80 tabular-nums">
           {activity.number}

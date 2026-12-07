@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import gsap from 'gsap';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { FaArrowRight, FaSearch } from 'react-icons/fa';
-
 import { Button } from '~/components/estudiantes/ui/button';
 import { Input } from '~/components/estudiantes/ui/input';
 

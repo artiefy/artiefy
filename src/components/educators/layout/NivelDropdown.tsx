@@ -68,10 +68,7 @@ const NivelDropdown: React.FC<NivelDropdownProps> = ({
             const selectedId = Number(e.target.value);
             setNivel(selectedId);
           }}
-          className={`
-            mb-5 w-60 rounded border bg-background p-2 text-white outline-hidden
-            ${errors.nivel ? 'border-red-500' : 'border-primary'}
-          `}
+          className={`mb-5 w-60 rounded border bg-background p-2 text-white outline-hidden ${errors.nivel ? 'border-red-500' : 'border-primary'} `}
         >
           <option value="">Selecciona un nivel</option>
           {niveles.map((nivel) => (

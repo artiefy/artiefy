@@ -1,10 +1,5 @@
 'use client';
 
-import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
-
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-
 import {
   ChevronDown,
   Flame,
@@ -18,8 +13,10 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
 import {
   Dialog,
   DialogContent,
@@ -28,9 +25,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '~/components/estudiantes/ui/dialog';
-
-import type { CommunityFeedPost } from '../types';
 import type { PublishableProject } from '~/server/actions/project/getPublishableProjects';
+import type { CommunityFeedPost } from '../types';
 
 type PostKind = 'none' | 'update' | 'milestone' | 'request';
 
@@ -343,12 +339,7 @@ export function CreatePostModal({
 
             <div className="relative ml-auto">
               {isDestinationLocked ? (
-                <span
-                  className="
-                    flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5
-                    text-xs font-medium text-foreground
-                  "
-                >
+                <span className="flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5 text-xs font-medium text-foreground">
                   {selectedProject ? (
                     <FolderKanban className="size-3.5 text-muted-foreground" />
                   ) : (
@@ -364,21 +355,14 @@ export function CreatePostModal({
                   aria-haspopup="menu"
                   aria-expanded={isSelectorOpen}
                   onClick={() => setIsSelectorOpen((prev) => !prev)}
-                  className="
-                    flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5
-                    text-xs font-medium text-foreground transition-colors
-                    hover:bg-secondary
-                  "
+                  className="flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                 >
                   <Globe className="size-3.5 text-muted-foreground" />
                   <span className="max-w-40 truncate">
                     Publicando en {destinationLabel}
                   </span>
                   <ChevronDown
-                    className={`
-                      size-3.5 text-muted-foreground transition-transform
-                      ${isSelectorOpen ? 'rotate-180' : ''}
-                    `}
+                    className={`size-3.5 text-muted-foreground transition-transform ${isSelectorOpen ? 'rotate-180' : ''} `}
                   />
                 </button>
               )}
@@ -387,18 +371,12 @@ export function CreatePostModal({
                 <div
                   role="menu"
                   aria-label="Elegir dónde publicar"
-                  className="
-                    absolute top-full right-0 z-10 mt-2 w-72 overflow-hidden
-                    rounded-xl border border-border/50 bg-card shadow-xl
-                  "
+                  className="absolute top-full right-0 z-10 mt-2 w-72 overflow-hidden rounded-xl border border-border/50 bg-card shadow-xl"
                 >
                   <div className="border-b border-border/50 p-2">
                     <div className="relative">
                       <Search
-                        className={`
-                          absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2
-                          text-muted-foreground
-                        `}
+                        className={`absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground`}
                       />
                       <input
                         type="text"
@@ -407,12 +385,7 @@ export function CreatePostModal({
                           setProjectQuery(event.target.value)
                         }
                         placeholder="Buscar proyecto..."
-                        className="
-                          w-full rounded-lg bg-secondary/40 py-1.5 pr-2 pl-8
-                          text-xs text-foreground
-                          placeholder:text-muted-foreground
-                          focus:outline-none
-                        "
+                        className="w-full rounded-lg bg-secondary/40 py-1.5 pr-2 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                       />
                     </div>
                   </div>
@@ -425,11 +398,7 @@ export function CreatePostModal({
                         setSelectedProject(null);
                         setIsSelectorOpen(false);
                       }}
-                      className="
-                        flex w-full items-center gap-2 px-3 py-2 text-left
-                        text-sm text-foreground transition-colors
-                        hover:bg-secondary/50
-                      "
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-secondary/50"
                     >
                       <Globe className="size-4 shrink-0 text-muted-foreground" />
                       <span className="truncate">{GENERAL_LABEL}</span>
@@ -449,11 +418,7 @@ export function CreatePostModal({
                             setSelectedProject(project);
                             setIsSelectorOpen(false);
                           }}
-                          className="
-                            flex w-full items-center gap-2 px-3 py-2 text-left
-                            text-sm text-foreground transition-colors
-                            hover:bg-secondary/50
-                          "
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-secondary/50"
                         >
                           <FolderKanban className="size-4 shrink-0 text-muted-foreground" />
                           <span className="truncate">{project.name}</span>
@@ -473,18 +438,11 @@ export function CreatePostModal({
                 type="button"
                 onClick={() => setKind(option.value)}
                 aria-pressed={kind === option.value}
-                className={`
-                  flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs
-                  font-medium transition-colors
-                  ${
-                    kind === option.value
-                      ? 'bg-primary text-[#080c16]'
-                      : `
-                        bg-secondary/50 text-muted-foreground
-                        hover:text-foreground
-                      `
-                  }
-                `}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  kind === option.value
+                    ? 'bg-primary text-[#080c16]'
+                    : `bg-secondary/50 text-muted-foreground hover:text-foreground`
+                } `}
               >
                 {option.icon ? <option.icon className="size-3.5" /> : null}
                 {option.label}
@@ -496,20 +454,12 @@ export function CreatePostModal({
             value={content}
             onChange={(event) => setContent(event.target.value)}
             placeholder="¿Qué quieres compartir con la comunidad?"
-            className="
-              min-h-[120px] w-full resize-none rounded-xl bg-secondary/30 p-3
-              text-sm text-foreground
-              placeholder:text-muted-foreground
-              focus:ring-2 focus:ring-primary/50 focus:outline-none
-            "
+            className="min-h-[120px] w-full resize-none rounded-xl bg-secondary/30 p-3 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none"
           />
 
           {imageFileName ? (
             <div
-              className={`
-                flex items-center gap-2 rounded-lg bg-secondary/30 px-3 py-2
-                text-xs text-muted-foreground
-              `}
+              className={`flex items-center gap-2 rounded-lg bg-secondary/30 px-3 py-2 text-xs text-muted-foreground`}
             >
               <ImageIcon className="size-3.5 shrink-0" />
               <span className="truncate">{imageFileName}</span>
@@ -531,12 +481,7 @@ export function CreatePostModal({
                 value={linkUrl}
                 onChange={(event) => setLinkUrl(event.target.value)}
                 placeholder="https://..."
-                className="
-                  w-full rounded-lg bg-secondary/30 px-3 py-2 text-sm
-                  text-foreground
-                  placeholder:text-muted-foreground
-                  focus:ring-2 focus:ring-primary/50 focus:outline-none
-                "
+                className="w-full rounded-lg bg-secondary/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none"
               />
               <button
                 type="button"
@@ -553,18 +498,11 @@ export function CreatePostModal({
           ) : null}
 
           <div
-            className={`
-              flex items-center justify-between border-t border-border/50 pt-4
-            `}
+            className={`flex items-center justify-between border-t border-border/50 pt-4`}
           >
             <div className="flex items-center gap-2">
               <label
-                className={`
-                  flex cursor-pointer items-center gap-1.5 rounded-lg p-2
-                  text-muted-foreground transition-colors
-                  hover:bg-secondary/50 hover:text-foreground
-                  aria-disabled:pointer-events-none aria-disabled:opacity-50
-                `}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50`}
                 aria-disabled={isUploadingImage}
               >
                 <ImageIcon className="size-4" />
@@ -581,10 +519,7 @@ export function CreatePostModal({
                 onClick={() => setIsLinkInputOpen((prev) => !prev)}
                 aria-pressed={isLinkInputOpen}
                 aria-label="Adjuntar enlace"
-                className={`
-                  rounded-lg p-2 text-muted-foreground transition-colors
-                  hover:bg-secondary/50 hover:text-foreground
-                `}
+                className={`rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground`}
               >
                 <Link2 className="size-4" />
               </button>
@@ -594,12 +529,7 @@ export function CreatePostModal({
               type="button"
               onClick={openPreview}
               disabled={!content.trim() || isSubmitting || isUploadingImage}
-              className={`
-                rounded-lg bg-primary px-4 py-2 text-sm font-semibold
-                text-[#080c16] transition-colors
-                hover:bg-primary/90
-                disabled:cursor-not-allowed disabled:opacity-50
-              `}
+              className={`rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-[#080c16] transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50`}
             >
               Previsualizar
             </button>
@@ -636,10 +566,7 @@ export function CreatePostModal({
                   <span>
                     Publicando en{' '}
                     <span
-                      className={`
-                        bg-gradient-to-r from-primary to-cyan-400 bg-clip-text
-                        font-semibold text-transparent
-                      `}
+                      className={`bg-gradient-to-r from-primary to-cyan-400 bg-clip-text font-semibold text-transparent`}
                     >
                       {selectedProject.name}
                     </span>
@@ -655,10 +582,7 @@ export function CreatePostModal({
 
           {imagePreviewUrl ? (
             <div
-              className={`
-                relative h-56 w-full overflow-hidden rounded-xl border
-                border-border/50
-              `}
+              className={`relative h-56 w-full overflow-hidden rounded-xl border border-border/50`}
             >
               <Image
                 src={imagePreviewUrl}
@@ -674,11 +598,7 @@ export function CreatePostModal({
             <button
               type="button"
               onClick={() => setIsPreviewOpen(false)}
-              className={`
-                rounded-lg border border-border/60 px-4 py-2 text-sm
-                font-semibold text-foreground transition-colors
-                hover:bg-secondary/50
-              `}
+              className={`rounded-lg border border-border/60 px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary/50`}
             >
               Editar
             </button>
@@ -686,13 +606,7 @@ export function CreatePostModal({
               type="button"
               onClick={handlePublish}
               disabled={isSubmitting}
-              className={`
-                inline-flex items-center justify-center gap-2 rounded-lg
-                bg-primary px-4 py-2 text-sm font-semibold text-[#080c16]
-                transition-colors
-                hover:bg-primary/90
-                disabled:cursor-not-allowed disabled:opacity-50
-              `}
+              className={`inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-[#080c16] transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <Send className="size-4" />
               {isSubmitting ? 'Publicando...' : 'Publicar'}

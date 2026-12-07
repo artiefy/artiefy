@@ -1,11 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-
 import { toast } from 'sonner';
 
 export type ContentType =
-  'lesson' | 'meeting' | 'project' | 'objective' | 'activity';
+  | 'lesson'
+  | 'meeting'
+  | 'project'
+  | 'objective'
+  | 'activity';
 
 type Status = 'processing' | 'completed' | 'failed' | 'none';
 
@@ -177,13 +180,7 @@ export function TranscribeVideoButton({
         type="button"
         onClick={() => void handleClick()}
         disabled={isStarting || isProcessing}
-        className={`
-          inline-block w-full rounded-lg bg-[#22C4D3] px-2 py-1.5 text-center
-          text-xs font-medium text-black transition duration-300
-          hover:bg-[#00A5C0]
-          disabled:cursor-not-allowed disabled:opacity-60
-          ${className}
-        `}
+        className={`inline-block w-full rounded-lg bg-[#22C4D3] px-2 py-1.5 text-center text-xs font-medium text-black transition duration-300 hover:bg-[#00A5C0] disabled:cursor-not-allowed disabled:opacity-60 ${className} `}
       >
         {text}
       </button>
@@ -299,14 +296,7 @@ function TranscribeGroupButton({
         type="button"
         onClick={() => void handleClick()}
         disabled={isStarting}
-        className={`
-          rounded-full border border-[#22C4D3]/40 bg-[#22C4D3]/10 px-3 py-1.5
-          text-xs font-semibold whitespace-nowrap text-[#22C4D3]
-          transition-colors
-          hover:bg-[#22C4D3]/20
-          disabled:cursor-not-allowed disabled:opacity-60
-          ${className}
-        `}
+        className={`rounded-full border border-[#22C4D3]/40 bg-[#22C4D3]/10 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-[#22C4D3] transition-colors hover:bg-[#22C4D3]/20 disabled:cursor-not-allowed disabled:opacity-60 ${className} `}
       >
         {isStarting ? '⏳ Encolando...' : `🎙️ ${label}`}
       </button>

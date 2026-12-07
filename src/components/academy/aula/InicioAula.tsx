@@ -1,10 +1,5 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import {
   BookOpen,
   CalendarDays,
@@ -12,12 +7,15 @@ import {
   Layers,
   PanelsTopLeft,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
 import { FaStar } from 'react-icons/fa';
 import { FaArrowTrendUp } from 'react-icons/fa6';
 import { GrOverview } from 'react-icons/gr';
 import { HiLibrary } from 'react-icons/hi';
 import { IoLibrarySharp } from 'react-icons/io5';
-
 import StudentGradientText from '~/components/estudiantes/layout/studentdashboard/StudentGradientText';
 import {
   Carousel,
@@ -33,10 +31,7 @@ import {
   type InicioEstudiante,
   type TarjetaPrograma,
 } from '~/server/academy/aula';
-
 import { EVENTO_PREGUNTA } from './AsistenteAula';
-
-import type { Route } from 'next';
 
 // Inicio del estudiante de una academia: el mismo /estudiantes de Artiefy
 // (StudentDetails + MyCoursesPreview + StudentListCourses) con los cursos de

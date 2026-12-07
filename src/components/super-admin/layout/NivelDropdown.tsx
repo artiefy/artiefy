@@ -54,7 +54,7 @@ const NivelDropdown: React.FC<NivelDropdownProps> = ({
     <div className="flex flex-col gap-2">
       <label
         htmlFor="category-select"
-        className="text-primary text-lg font-medium"
+        className="text-lg font-medium text-primary"
       >
         Selecciona una Nivel:
       </label>
@@ -68,13 +68,9 @@ const NivelDropdown: React.FC<NivelDropdownProps> = ({
             const selectedId = Number(e.target.value);
             setNivel(selectedId);
           }}
-          className={`
-            bg-background mb-5 w-60 rounded border p-2 text-[#3AF4EF]
-            outline-hidden
-            ${
+          className={`mb-5 w-60 rounded border bg-background p-2 text-[#3AF4EF] outline-hidden ${
             errors.nivel ? 'border-red-500' : 'border-primary'
-          }
-          `}
+          } `}
         >
           <option value="">Selecciona una nivel</option>
           {niveles.map((nivelItem) => (

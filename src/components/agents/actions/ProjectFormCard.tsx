@@ -1,15 +1,11 @@
 'use client';
 
-import { type FormEvent, useId } from 'react';
-
 import { CircleCheck, ClipboardList, Send } from 'lucide-react';
-
+import { type FormEvent, useId } from 'react';
 import { MODE_OPTIONS } from '~/components/projects/Modals/ProjectModeChooser';
-
-import { ActionCard } from './ActionCard';
-
-import type { ArtieFormAnswers } from './types';
 import type { ArtieChatMode } from '~/lib/agents/artieActions';
+import { ActionCard } from './ActionCard';
+import type { ArtieFormAnswers } from './types';
 
 const DONE_OPTIONS = [
   {
@@ -209,17 +205,7 @@ export function ProjectFormCard({
                     />
                     <label
                       htmlFor={optionId}
-                      className="
-                        flex cursor-pointer gap-3 rounded-xl border
-                        border-white/10 bg-white/[0.03] p-3 transition-colors
-                        peer-checked:border-primary/60 peer-checked:bg-primary/10
-                        peer-focus-visible:outline-2
-                        peer-focus-visible:outline-offset-2
-                        peer-focus-visible:outline-primary
-                        peer-disabled:cursor-not-allowed
-                        peer-disabled:opacity-50
-                        hover:bg-white/[0.06]
-                      "
+                      className="flex cursor-pointer gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition-colors peer-checked:border-primary/60 peer-checked:bg-primary/10 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-50 hover:bg-white/[0.06]"
                     >
                       <Icon
                         aria-hidden="true"
@@ -270,12 +256,7 @@ export function ProjectFormCard({
             autoComplete="off"
             enterKeyHint="next"
             aria-describedby={`${id}-client-hint`}
-            className="
-              artie-chat-input w-full rounded-xl px-3 py-2 text-base
-              text-foreground
-              placeholder:text-muted-foreground
-              lg:text-sm
-            "
+            className="artie-chat-input w-full rounded-xl px-3 py-2 text-base text-foreground placeholder:text-muted-foreground lg:text-sm"
           />
           <p
             id={`${id}-client-hint`}
@@ -327,17 +308,7 @@ export function ProjectFormCard({
                   />
                   <label
                     htmlFor={optionId}
-                    className="
-                      flex min-h-10 cursor-pointer items-center justify-center
-                      rounded-xl border border-white/10 bg-white/[0.03] px-2
-                      text-sm text-foreground transition-colors
-                      peer-checked:border-primary/60 peer-checked:bg-primary/10
-                      peer-checked:text-primary
-                      peer-focus-visible:outline-2
-                      peer-focus-visible:outline-offset-2
-                      peer-focus-visible:outline-primary
-                      hover:bg-white/[0.06]
-                    "
+                    className="flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-2 text-sm text-foreground transition-colors peer-checked:border-primary/60 peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:bg-white/[0.06]"
                   >
                     {option.label}
                   </label>
@@ -361,26 +332,14 @@ export function ProjectFormCard({
             id={`${id}-date`}
             name="date"
             type="date"
-            className="
-              artie-chat-input w-full rounded-xl px-3 py-2 text-base
-              text-foreground [color-scheme:dark]
-              lg:text-sm
-            "
+            className="artie-chat-input w-full rounded-xl px-3 py-2 text-base text-foreground [color-scheme:dark] lg:text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={disabled}
-          className="
-            inline-flex h-10 w-full items-center justify-center gap-2
-            rounded-xl bg-primary px-4 text-sm font-semibold text-slate-950
-            transition-colors
-            hover:bg-primary/90
-            focus-visible:outline-2 focus-visible:outline-offset-2
-            focus-visible:outline-primary
-            disabled:cursor-not-allowed disabled:opacity-50
-          "
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-slate-950 transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send aria-hidden="true" className="size-4" />
           Enviar respuestas

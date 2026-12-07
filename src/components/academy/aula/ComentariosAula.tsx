@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   Loader2,
   MessageCircle,
@@ -10,9 +8,9 @@ import {
   Star,
   Trash2,
 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { cn } from '~/lib/utils';
 
 // Comentarios de una clase y opiniones de un curso del aula de una academia

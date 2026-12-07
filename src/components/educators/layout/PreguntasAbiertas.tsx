@@ -1,15 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
-
 import { useRouter } from 'next/navigation';
-
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import { Input } from '~/components/educators/ui/input';
 import { Label } from '~/components/educators/ui/label';
 import { Progress } from '~/components/educators/ui/progress';
-
 import type { Completado } from '~/types/typesActi';
 
 interface PreguntasAbiertasProps {
@@ -127,19 +123,9 @@ const PreguntasAbiertas: React.FC<PreguntasAbiertasProps> = ({
   if (!isVisible) return null;
 
   return (
-    <div
-      className="
-        container my-4 max-w-4xl rounded-2xl border border-cyan-500/20
-        bg-slate-800 p-6 shadow-[0_0_15px_rgba(34,211,238,0.06)]
-      "
-    >
+    <div className="container my-4 max-w-4xl rounded-2xl border border-cyan-500/20 bg-slate-800 p-6 shadow-[0_0_15px_rgba(34,211,238,0.06)]">
       <form onSubmit={handleSubmit} className="space-y-6">
-        <h2
-          className="
-            bg-gradient-to-r from-cyan-300 to-white bg-clip-text text-xl
-            font-bold text-transparent
-          "
-        >
+        <h2 className="bg-gradient-to-r from-cyan-300 to-white bg-clip-text text-xl font-bold text-transparent">
           {editingQuestion ? 'Editar Pregunta' : 'Nueva Pregunta de Completado'}
         </h2>
 
@@ -152,20 +138,11 @@ const PreguntasAbiertas: React.FC<PreguntasAbiertasProps> = ({
             onChange={handleChange}
             placeholder="Escribe la pregunta aquí..."
             required
-            className="
-              mt-1 w-full rounded-md border border-cyan-500/20 bg-slate-900 p-2
-              text-black shadow-sm outline-none
-              placeholder:text-black/40
-            "
+            className="mt-1 w-full rounded-md border border-cyan-500/20 bg-slate-900 p-2 text-black shadow-sm outline-none placeholder:text-black/40"
           />
         </div>
 
-        <div
-          className="
-            grid grid-cols-1 gap-4
-            md:grid-cols-2
-          "
-        >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <Label htmlFor="correctAnswer">Palabra que completa</Label>
             <Input
@@ -208,20 +185,14 @@ const PreguntasAbiertas: React.FC<PreguntasAbiertasProps> = ({
           <Button
             type="button"
             variant="outline"
-            className="
-              border-cyan-500/30 text-cyan-300
-              hover:bg-cyan-950/40 hover:text-black
-            "
+            className="border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/40 hover:text-black"
             onClick={handleCancel}
           >
             Cancelar
           </Button>
           <Button
             type="submit"
-            className="
-              bg-cyan-600 text-black
-              hover:bg-cyan-700
-            "
+            className="bg-cyan-600 text-black hover:bg-cyan-700"
           >
             {editingQuestion ? 'Actualizar' : 'Guardar'}
           </Button>

@@ -1,11 +1,8 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
-
 import { ArrowUpRight, Video } from 'lucide-react';
-
+import React, { useCallback, useMemo, useState } from 'react';
 import { ScheduledMeeting } from '../modals/ModalScheduleMeeting';
-
 import { ConfirmarAccion } from './ConfirmarAccion';
 import { ModalLinkExterno } from './ModalLinkExterno';
 
@@ -430,11 +427,7 @@ export const ScheduledMeetingsList = ({
             return (
               <div
                 key={mainTitle}
-                className="
-                rounded-2xl border border-gray-800 bg-gradient-to-br
-                from-[#0f172a] to-[#1e293b] p-6 shadow-2xl transition-all
-                duration-500
-              "
+                className="rounded-2xl border border-gray-800 bg-gradient-to-br from-[#0f172a] to-[#1e293b] p-6 shadow-2xl transition-all duration-500"
               >
                 <div className="flex items-center justify-between">
                   <div>
@@ -468,11 +461,7 @@ export const ScheduledMeetingsList = ({
                       onClick={() =>
                         setOpenGroup(openGroup === mainTitle ? null : mainTitle)
                       }
-                      className="
-                      rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold
-                      text-white shadow-md transition
-                      hover:bg-blue-500
-                    "
+                      className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow-md transition hover:bg-blue-500"
                     >
                       {openGroup === mainTitle ? 'Ocultar' : 'Ver más'}
                     </button>
@@ -486,10 +475,7 @@ export const ScheduledMeetingsList = ({
                           accion: () => handleDeleteGroup(groupMeetings),
                         })
                       }
-                      className="
-                      rounded bg-red-600 px-3 py-1 text-sm text-white
-                      hover:bg-red-500
-                    "
+                      className="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-500"
                     >
                       🗑 Eliminar todas las clases
                     </button>
@@ -511,10 +497,7 @@ export const ScheduledMeetingsList = ({
                       .map(([fullTitle, classes]) => (
                         <div
                           key={fullTitle}
-                          className="
-                          rounded-xl border border-gray-700 bg-[#111827] p-5
-                          shadow-md
-                        "
+                          className="rounded-xl border border-gray-700 bg-[#111827] p-5 shadow-md"
                         >
                           <p className="mb-2 text-base font-semibold text-white">
                             {fullTitle}
@@ -596,13 +579,7 @@ export const ScheduledMeetingsList = ({
                                         columnas iguales: así comparten ancho
                                         además de alto, y se leen como un
                                         conjunto y no como botones sueltos. */}
-                                    <div
-                                      className="
-                                        mt-3 grid grid-cols-1 gap-2
-                                        sm:grid-cols-2
-                                        lg:grid-cols-3
-                                      "
-                                    >
+                                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                       {meeting.joinUrl && (
                                         <a
                                           href={linkTeamsNuevo(meeting.joinUrl)}
@@ -612,14 +589,7 @@ export const ScheduledMeetingsList = ({
                                         >
                                           <Video className="size-4" />
                                           Ver y grabar clase
-                                          <ArrowUpRight
-                                            className="
-                                            size-4 transition-transform
-                                            duration-200
-                                            group-hover/clase:translate-x-0.5
-                                            group-hover/clase:-translate-y-0.5
-                                          "
-                                          />
+                                          <ArrowUpRight className="size-4 transition-transform duration-200 group-hover/clase:translate-x-0.5 group-hover/clase:-translate-y-0.5" />
                                         </a>
                                       )}
 
@@ -701,37 +671,19 @@ export const ScheduledMeetingsList = ({
                                             handleDeleteSingle(meeting),
                                         })
                                       }
-                                      className="
-                                      mt-2 ml-2 rounded bg-red-600 px-3 py-1
-                                      text-sm text-white
-                                      hover:bg-red-500
-                                    "
+                                      className="mt-2 ml-2 rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-500"
                                     >
                                       🗑 Eliminar clase
                                     </button>
 
                                     {editingLinkId === meeting.id && (
-                                      <div
-                                        className="
-                                        mt-3 space-y-3 rounded-xl border
-                                        border-cyan-700/40 bg-[#0d1726] p-4
-                                      "
-                                      >
-                                        <p
-                                          className="
-                                        text-xs font-semibold tracking-wide
-                                        text-cyan-400 uppercase
-                                      "
-                                        >
+                                      <div className="mt-3 space-y-3 rounded-xl border border-cyan-700/40 bg-[#0d1726] p-4">
+                                        <p className="text-xs font-semibold tracking-wide text-cyan-400 uppercase">
                                           Datos de la clase
                                         </p>
 
                                         <div>
-                                          <label
-                                            className="
-                                          mb-1 block text-xs text-gray-400
-                                        "
-                                          >
+                                          <label className="mb-1 block text-xs text-gray-400">
                                             Título de la clase
                                           </label>
                                           <input
@@ -744,23 +696,12 @@ export const ScheduledMeetingsList = ({
                                               }))
                                             }
                                             placeholder="Ej: Clase 1 - Introducción"
-                                            className="
-                                            w-full rounded-lg border
-                                            border-cyan-700/30 bg-slate-900 px-3
-                                            py-2 text-sm text-white
-                                            placeholder:text-white/30
-                                            focus:border-cyan-500
-                                            focus:outline-none
-                                          "
+                                            className="w-full rounded-lg border border-cyan-700/30 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-cyan-500 focus:outline-none"
                                           />
                                         </div>
 
                                         <div>
-                                          <label
-                                            className="
-                                          mb-1 block text-xs text-gray-400
-                                        "
-                                          >
+                                          <label className="mb-1 block text-xs text-gray-400">
                                             Número de semana
                                           </label>
                                           <input
@@ -774,23 +715,12 @@ export const ScheduledMeetingsList = ({
                                               }))
                                             }
                                             placeholder="Ej: 3"
-                                            className="
-                                            w-full rounded-lg border
-                                            border-cyan-700/30 bg-slate-900 px-3
-                                            py-2 text-sm text-white
-                                            placeholder:text-white/30
-                                            focus:border-cyan-500
-                                            focus:outline-none
-                                          "
+                                            className="w-full rounded-lg border border-cyan-700/30 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-cyan-500 focus:outline-none"
                                           />
                                         </div>
 
                                         <div>
-                                          <label
-                                            className="
-                                          mb-1 block text-xs text-gray-400
-                                        "
-                                          >
+                                          <label className="mb-1 block text-xs text-gray-400">
                                             Link de grabación externa{' '}
                                             <span className="text-cyan-400">
                                               *
@@ -806,14 +736,7 @@ export const ScheduledMeetingsList = ({
                                               }))
                                             }
                                             placeholder="https://zoom.us/rec/... o https://loom.com/..."
-                                            className="
-                                            w-full rounded-lg border
-                                            border-cyan-700/30 bg-slate-900 px-3
-                                            py-2 text-sm text-white
-                                            placeholder:text-white/30
-                                            focus:border-cyan-500
-                                            focus:outline-none
-                                          "
+                                            className="w-full rounded-lg border border-cyan-700/30 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-cyan-500 focus:outline-none"
                                           />
                                         </div>
 
@@ -827,13 +750,7 @@ export const ScheduledMeetingsList = ({
                                               savingLink ||
                                               !linkForm.videoUrlExt.trim()
                                             }
-                                            className="
-                                            rounded-lg bg-cyan-600 px-4 py-2
-                                            text-sm font-semibold text-white
-                                            transition
-                                            hover:bg-cyan-500
-                                            disabled:opacity-50
-                                          "
+                                            className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-50"
                                           >
                                             {savingLink
                                               ? 'Guardando...'
@@ -844,12 +761,7 @@ export const ScheduledMeetingsList = ({
                                             onClick={() =>
                                               setEditingLinkId(null)
                                             }
-                                            className="
-                                            rounded-lg border border-white/20
-                                            px-4 py-2 text-sm text-white/60
-                                            transition
-                                            hover:text-white
-                                          "
+                                            className="rounded-lg border border-white/20 px-4 py-2 text-sm text-white/60 transition hover:text-white"
                                           >
                                             Cancelar
                                           </button>
@@ -871,25 +783,16 @@ export const ScheduledMeetingsList = ({
         {/* ── Modal de video ── */}
         {videoToShow && (
           <div
-            className="
-            fixed inset-0 z-[999999] flex items-center justify-center
-            bg-black/80
-          "
+            className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/80"
             onClick={() => setVideoToShow(null)}
           >
             <div
-              className="
-              relative w-[92%] max-w-4xl rounded-xl bg-[#0f172a] p-5 shadow-2xl
-            "
+              className="relative w-[92%] max-w-4xl rounded-xl bg-[#0f172a] p-5 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 onClick={() => setVideoToShow(null)}
-                className="
-                absolute top-3 right-3 z-[999999] rounded-full bg-black/40 px-2
-                py-1 text-white
-                hover:text-red-400
-              "
+                className="absolute top-3 right-3 z-[999999] rounded-full bg-black/40 px-2 py-1 text-white hover:text-red-400"
                 aria-label="Cerrar video"
                 type="button"
               >
@@ -955,11 +858,7 @@ export const ScheduledMeetingsList = ({
                       href={videoToShow}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="
-                      rounded-lg bg-cyan-600 px-6 py-2.5 text-sm font-semibold
-                      text-white
-                      hover:bg-cyan-500
-                    "
+                      className="rounded-lg bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-cyan-500"
                     >
                       🔗 Abrir grabación →
                     </a>

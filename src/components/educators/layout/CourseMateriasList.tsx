@@ -1,5 +1,4 @@
 import { useRouter } from 'next/navigation';
-
 import { Button } from '~/components/educators/ui/button';
 import {
   Card,
@@ -24,13 +23,7 @@ const CourseMateriasList: React.FC<CourseMateriasListProps> = ({
   };
 
   return (
-    <div
-      className="
-        grid grid-cols-1 gap-4
-        md:grid-cols-2
-        lg:grid-cols-3
-      "
-    >
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {materias.map((materia) => (
         <Card key={materia.id} className="p-4">
           <CardHeader>

@@ -1,16 +1,15 @@
 'use client';
 
+import type { ArtieAction, ArtieChatMode } from '~/lib/agents/artieActions';
 import { CreateProjectCard } from './CreateProjectCard';
 import { EvaluationCard } from './EvaluationCard';
 import { ProblemCard } from './ProblemCard';
 import { ProjectFormCard } from './ProjectFormCard';
-
 import type {
   ArtieActionState,
   ArtieFormAnswers,
   ArtieProblemChoice,
 } from './types';
-import type { ArtieAction, ArtieChatMode } from '~/lib/agents/artieActions';
 
 interface ArtieActionCardsProps {
   actions: ArtieAction[];

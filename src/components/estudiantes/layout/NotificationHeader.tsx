@@ -1,15 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import { Bell, BellRing } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'react-toastify';
 import useSWR from 'swr';
-
 import { Dialog } from '~/components/estudiantes/ui/dialog';
 import ModalInvitaciones from '~/components/projects/Modals/ModalInvitaciones';
 import ModalSolicitudesParticipacion from '~/components/projects/Modals/ModalSolicitudesParticipacion';
@@ -19,13 +16,11 @@ import {
 } from '~/server/actions/estudiantes/notifications/getNotifications';
 import { markNotificationsAsRead } from '~/server/actions/estudiantes/notifications/markNotificationsAsRead';
 import { checkProjectActivitiesDueForUser } from '~/server/actions/estudiantes/projects/checkProjectActivitiesDue';
-
 import type {
   Notification as BaseNotification,
   NotificationMetadata as BaseNotificationMetadata,
   NotificationType as BaseNotificationType,
 } from '~/types';
-
 import '~/styles/menuNotification.css';
 
 function formatRelativeTime(date: Date) {
@@ -376,20 +371,12 @@ export function NotificationHeader({
   const unreadLabel = unreadCount > 99 ? '99+' : unreadCount;
 
   const notificationsPanel = (
-    <div
-      className={`
-          notification-options
-          ${isOpen ? 'show' : ''}
-        `}
-    >
+    <div className={`notification-options ${isOpen ? 'show' : ''} `}>
       {uniqueNotifications.length > 0 ? (
         uniqueNotifications.map((notification) => (
           <div
             key={notification.id}
-            className={`
-                notification-item group
-                ${!notification.isRead ? 'notification-unread' : ''}
-              `}
+            className={`notification-item group ${!notification.isRead ? 'notification-unread' : ''} `}
             onClick={() => handleNotificationClick(notification)}
             role="button"
             tabIndex={0}
@@ -413,11 +400,7 @@ export function NotificationHeader({
             </div>
             {/* Icono de basura visible solo al hacer hover */}
             <button
-              className="
-                  absolute top-1/2 right-2 -translate-y-1/2 opacity-0
-                  transition-opacity
-                  group-hover:opacity-100
-                "
+              className="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
               title="Eliminar notificación"
               onClick={(e) => {
                 e.stopPropagation();
@@ -426,10 +409,7 @@ export function NotificationHeader({
               type="button"
             >
               <svg
-                className="
-                    size-5 text-red-500
-                    hover:text-red-700
-                  "
+                className="size-5 text-red-500 hover:text-red-700"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -461,14 +441,7 @@ export function NotificationHeader({
     <div className="notification-menu">
       {compact ? (
         <button
-          className={`
-            notification-button relative rounded-lg p-1.5
-            text-muted-foreground transition-colors
-            hover:bg-muted/50 hover:text-foreground
-            focus-visible:ring-2 focus-visible:ring-primary
-            focus-visible:outline-none
-            ${isAnimating ? 'active' : ''}
-          `}
+          className={`notification-button relative rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${isAnimating ? 'active' : ''} `}
           type="button"
           aria-label={
             unreadCount > 0
@@ -479,29 +452,14 @@ export function NotificationHeader({
         >
           <Bell className="size-4" />
           {unreadCount > 0 && (
-            <span
-              className="
-                absolute -top-1 -right-1 flex h-4 min-w-4 items-center
-                justify-center rounded-full bg-primary px-0.5 text-[9px]
-                font-bold text-primary-foreground
-              "
-            >
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold text-primary-foreground">
               {unreadLabel}
             </span>
           )}
         </button>
       ) : (
         <button
-          className={`
-            group notification-button relative flex size-10 items-center
-            justify-center rounded-full border border-border/50 p-0 text-primary
-            transition-colors hover:border-primary hover:bg-primary
-            focus-visible:ring-2 focus-visible:ring-primary
-            focus-visible:ring-offset-2 focus-visible:ring-offset-background
-            focus-visible:outline-none
-            md:ml-2
-            ${isAnimating ? 'active' : ''}
-          `}
+          className={`group notification-button relative flex size-10 items-center justify-center rounded-full border border-border/50 p-0 text-primary transition-colors hover:border-primary hover:bg-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none md:ml-2 ${isAnimating ? 'active' : ''} `}
           type="button"
           aria-label={
             unreadCount > 0
@@ -512,30 +470,13 @@ export function NotificationHeader({
         >
           {unreadCount > 0 ? (
             <>
-              <BellRing
-                className="
-                  notification-icon size-6 text-primary transition-colors
-                  group-hover:text-slate-950
-                "
-              />
-              <span
-                className="
-                  absolute -top-1 -right-1 z-10 flex h-5 min-w-5
-                  items-center justify-center rounded-full border
-                  border-[#01152d] bg-red-500 px-1 text-[10px] leading-none
-                  font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.35)]
-                "
-              >
+              <BellRing className="notification-icon size-6 text-primary transition-colors group-hover:text-slate-950" />
+              <span className="absolute -top-1 -right-1 z-10 flex h-5 min-w-5 items-center justify-center rounded-full border border-[#01152d] bg-red-500 px-1 text-[10px] leading-none font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
                 {unreadLabel}
               </span>
             </>
           ) : (
-            <Bell
-              className="
-                notification-icon size-6 text-primary transition-colors
-                group-hover:text-slate-950
-              "
-            />
+            <Bell className="notification-icon size-6 text-primary transition-colors group-hover:text-slate-950" />
           )}
         </button>
       )}
@@ -549,13 +490,7 @@ export function NotificationHeader({
       {/* Modal de confirmación para eliminar notificación */}
       {deleteId !== null && (
         <Dialog open={true} onOpenChange={(open) => !open && setDeleteId(null)}>
-          <div
-            className="
-              fixed inset-0 z-50 flex items-start justify-center bg-black/40
-              pt-24
-              sm:pt-32
-            "
-          >
+          <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24 sm:pt-32">
             <div className="w-full max-w-xs rounded-lg bg-white p-6 shadow-lg">
               <h2 className="mb-4 text-lg font-bold text-gray-900">
                 Eliminar notificación
@@ -565,10 +500,7 @@ export function NotificationHeader({
               </p>
               <div className="flex justify-end gap-2">
                 <button
-                  className="
-                    rounded bg-gray-200 px-4 py-2 text-gray-700
-                    hover:bg-gray-300
-                  "
+                  className="rounded bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300"
                   onClick={() => setDeleteId(null)}
                   disabled={isDeleting}
                   type="button"
@@ -576,10 +508,7 @@ export function NotificationHeader({
                   Cancelar
                 </button>
                 <button
-                  className="
-                    rounded bg-red-500 px-4 py-2 text-white
-                    hover:bg-red-600
-                  "
+                  className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
                   onClick={() => deleteId && handleDeleteNotification(deleteId)}
                   disabled={isDeleting}
                   type="button"

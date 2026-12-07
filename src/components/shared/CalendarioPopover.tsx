@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-
 import {
   addMonths,
   eachDayOfInterval,
@@ -17,6 +15,7 @@ import {
 } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];

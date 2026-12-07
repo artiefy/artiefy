@@ -1,19 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-
-import Image from 'next/image';
-
 import { useUser } from '@clerk/nextjs';
 import { MessageSquare, Send } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { useConfirm } from '~/components/estudiantes/ui/confirm-dialog';
-import { getUserRole } from '~/utils/roles';
-
-import type { CommunityPostComment } from '../types';
 import type { Roles } from '~/types/globals';
+import { getUserRole } from '~/utils/roles';
+import type { CommunityPostComment } from '../types';
 
 // Staff de la plataforma, el mismo conjunto que `STAFF_ROLES` en
 // `GET /api/community-posts` y que `isStaff` en el endpoint de borrado. El
@@ -183,30 +179,17 @@ function CommentNode({
     <div className="min-w-0">
       <div className="flex items-start gap-2.5">
         {comment.isDeleted ? (
-          <div
-            className="
-              size-8 shrink-0 rounded-full border border-dashed
-              border-border/50
-            "
-          />
+          <div className="size-8 shrink-0 rounded-full border border-dashed border-border/50" />
         ) : avatarUrl ? (
           <Image
             src={avatarUrl}
             alt={authorName}
             width={32}
             height={32}
-            className="
-              size-8 shrink-0 rounded-full object-cover ring-1 ring-border/30
-            "
+            className="size-8 shrink-0 rounded-full object-cover ring-1 ring-border/30"
           />
         ) : (
-          <div
-            className="
-              flex size-8 shrink-0 items-center justify-center rounded-full
-              bg-primary/20 text-[11px] font-bold text-primary ring-1
-              ring-border/30
-            "
-          >
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[11px] font-bold text-primary ring-1 ring-border/30">
             {getInitial(authorName)}
           </div>
         )}
@@ -256,26 +239,14 @@ function CommentNode({
                     }
                     rows={2}
                     autoFocus
-                    className="
-                      min-h-[64px] w-full resize-none rounded-xl bg-secondary/30
-                      p-2.5 text-xs text-foreground
-                      placeholder:text-muted-foreground
-                      focus:ring-2 focus:ring-primary/50 focus:outline-none
-                    "
+                    className="min-h-[64px] w-full resize-none rounded-xl bg-secondary/30 p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => onToggleEdit(comment)}
                       disabled={isSubmittingEdit}
-                      className="
-                        rounded-lg px-3 py-1.5 text-xs font-semibold
-                        text-muted-foreground transition-colors
-                        hover:bg-accent hover:text-black
-                        focus-visible:ring-2 focus-visible:ring-ring
-                        focus-visible:ring-offset-2 focus-visible:outline-none
-                        disabled:cursor-not-allowed disabled:opacity-50
-                      "
+                      className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-black focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Cancelar
                     </button>
@@ -283,14 +254,7 @@ function CommentNode({
                       type="button"
                       onClick={() => onSubmitEdit(comment.id)}
                       disabled={!editContent.trim() || isSubmittingEdit}
-                      className="
-                        rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold
-                        text-primary-foreground transition-colors
-                        hover:bg-primary/90
-                        focus-visible:ring-2 focus-visible:ring-ring
-                        focus-visible:ring-offset-2 focus-visible:outline-none
-                        disabled:cursor-not-allowed disabled:opacity-50
-                      "
+                      className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isSubmittingEdit ? 'Guardando...' : 'Guardar'}
                     </button>
@@ -312,13 +276,7 @@ function CommentNode({
                   onClick={() => onToggleReply(comment.id)}
                   aria-expanded={isReplyOpen}
                   aria-controls={isReplyOpen ? replyRegionId : undefined}
-                  className="
-                    inline-flex items-center gap-1 text-[11px] font-semibold
-                    text-muted-foreground transition-colors
-                    hover:text-primary
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                  "
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   <MessageSquare className="size-3" />
                   Responder
@@ -328,13 +286,7 @@ function CommentNode({
                 <button
                   type="button"
                   onClick={() => onToggleEdit(comment)}
-                  className="
-                    text-[11px] font-semibold text-muted-foreground
-                    transition-colors
-                    hover:text-primary
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                  "
+                  className="text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   Editar
                 </button>
@@ -344,14 +296,7 @@ function CommentNode({
                   type="button"
                   onClick={() => onDelete(comment.id)}
                   disabled={deletingId === comment.id}
-                  className="
-                    text-[11px] font-semibold text-muted-foreground
-                    transition-colors
-                    hover:text-red-400
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="text-[11px] font-semibold text-muted-foreground transition-colors hover:text-red-400 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {deletingId === comment.id ? 'Eliminando...' : 'Eliminar'}
                 </button>
@@ -376,26 +321,14 @@ function CommentNode({
                 placeholder="Escribe tu respuesta..."
                 rows={2}
                 autoFocus
-                className="
-                  min-h-[64px] w-full resize-none rounded-xl bg-secondary/30
-                  p-2.5 text-xs text-foreground
-                  placeholder:text-muted-foreground
-                  focus:ring-2 focus:ring-primary/50 focus:outline-none
-                "
+                className="min-h-[64px] w-full resize-none rounded-xl bg-secondary/30 p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => onToggleReply(comment.id)}
                   disabled={isSubmittingReply}
-                  className="
-                    rounded-lg px-3 py-1.5 text-xs font-semibold
-                    text-muted-foreground transition-colors
-                    hover:bg-accent hover:text-black
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-black focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -403,15 +336,7 @@ function CommentNode({
                   type="button"
                   onClick={() => onSubmitReply(comment.id)}
                   disabled={!replyContent.trim() || isSubmittingReply}
-                  className="
-                    inline-flex items-center gap-1.5 rounded-lg bg-primary
-                    px-3 py-1.5 text-xs font-semibold text-primary-foreground
-                    transition-colors
-                    hover:bg-primary/90
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Send className="size-3" />
                   {isSubmittingReply ? 'Enviando...' : 'Enviar'}
@@ -427,13 +352,7 @@ function CommentNode({
                 onClick={() => setAreRepliesOpen((current) => !current)}
                 aria-expanded={areRepliesOpen}
                 aria-controls={areRepliesOpen ? repliesRegionId : undefined}
-                className="
-                  mt-2 text-[11px] font-semibold text-primary
-                  transition-colors
-                  hover:text-primary/80
-                  focus-visible:ring-2 focus-visible:ring-ring
-                  focus-visible:ring-offset-2 focus-visible:outline-none
-                "
+                className="mt-2 text-[11px] font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 {areRepliesOpen
                   ? 'Ocultar respuestas'
@@ -696,27 +615,14 @@ export function CommunityPostComments({
             onChange={(event) => setRootContent(event.target.value)}
             placeholder="Escribe un comentario..."
             rows={2}
-            className="
-              min-h-[64px] w-full resize-none rounded-xl bg-secondary/30 p-2.5
-              text-xs text-foreground
-              placeholder:text-muted-foreground
-              focus:ring-2 focus:ring-primary/50 focus:outline-none
-            "
+            className="min-h-[64px] w-full resize-none rounded-xl bg-secondary/30 p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none"
           />
           <div className="flex justify-end">
             <button
               type="button"
               onClick={handleSubmitRoot}
               disabled={!rootContent.trim() || isSubmittingRoot}
-              className="
-                inline-flex items-center gap-1.5 rounded-lg bg-primary px-3
-                py-1.5 text-xs font-semibold text-primary-foreground
-                transition-colors
-                hover:bg-primary/90
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:ring-offset-2 focus-visible:outline-none
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send className="size-3" />
               {isSubmittingRoot ? 'Publicando...' : 'Comentar'}

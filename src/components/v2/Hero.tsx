@@ -1,5 +1,4 @@
 import { Reveal } from '~/components/estudiantes/ui/Reveal';
-
 import { SearchBar } from './SearchBar';
 
 export function Hero() {

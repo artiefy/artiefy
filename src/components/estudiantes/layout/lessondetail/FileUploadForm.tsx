@@ -1,12 +1,8 @@
-import { useState } from 'react';
-
 import { FileUp, Upload } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
 import { Icons } from '~/components/estudiantes/ui/icons';
-
 import type { Question } from '~/types';
-
 import '~/styles/activityupload.css';
 
 interface FileUploadFormProps {

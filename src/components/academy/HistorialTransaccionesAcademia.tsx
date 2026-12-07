@@ -1,7 +1,5 @@
 'use client';
 
-import { useRef, useState } from 'react';
-
 import {
   AlertCircle,
   CheckCircle2,
@@ -19,12 +17,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { TarjetaResumen } from '~/components/finanzas/TarjetaResumen';
 import { subirLogo } from '~/lib/academy/subir-logo';
-
 import { enviar, useEstudiantesAcademia } from './seccion/comun';
 import { RegistrarPago } from './seccion/FinanzasAcademia';
 

@@ -1,13 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Loader2, Search, Star, Trophy } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { normalizeSearch } from '~/lib/utils';
-
 import { EncabezadoArtiefy } from './seccion/comun';
 
 // "Top / Destacados" de una academia (como el de Artiefy): buscador, lista de

@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import { Loader2, Rocket } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 // "Inscribirme" del aula del estudiante (como "Empezar Ahora" de Artiefy):

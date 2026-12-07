@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import Image from 'next/image';
-
 import { ImageUp, Loader2, UserRound, X } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface PersonaResumen {
@@ -127,26 +125,17 @@ export function FotoBiometricaModal({ abierto, persona, onCerrar }: Props) {
 
   return (
     <div
-      className="
-        fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4
-        backdrop-blur-sm
-      "
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       onClick={onCerrar}
     >
       <div
-        className="
-          relative w-full max-w-md rounded-2xl border border-[#22C4D3]/30
-          bg-[#061c37] p-6 shadow-2xl
-        "
+        className="relative w-full max-w-md rounded-2xl border border-[#22C4D3]/30 bg-[#061c37] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onCerrar}
-          className="
-            absolute top-4 right-4 text-white/50 transition-colors
-            hover:text-white
-          "
+          className="absolute top-4 right-4 text-white/50 transition-colors hover:text-white"
           aria-label="Cerrar"
         >
           <X className="size-5" />
@@ -171,12 +160,7 @@ export function FotoBiometricaModal({ abierto, persona, onCerrar }: Props) {
         </div>
 
         {/* Foto actual */}
-        <div
-          className="
-            relative mx-auto flex aspect-square w-48 items-center justify-center
-            overflow-hidden rounded-xl border border-white/10 bg-black/30
-          "
-        >
+        <div className="relative mx-auto flex aspect-square w-48 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black/30">
           {cargando ? (
             <Loader2 className="size-6 animate-spin text-white/40" />
           ) : fotoActual ? (
@@ -207,14 +191,7 @@ export function FotoBiometricaModal({ abierto, persona, onCerrar }: Props) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={subiendo}
-          className="
-            mt-5 flex w-full items-center justify-center gap-2 rounded-xl
-            bg-[#22C4D3] px-4 py-2.5 text-sm font-semibold text-[#04101f]
-            transition-colors
-            hover:bg-[#3ad4e2]
-            focus:ring-2 focus:ring-[#22C4D3]/50 focus:outline-none
-            disabled:cursor-not-allowed disabled:opacity-50
-          "
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#22C4D3] px-4 py-2.5 text-sm font-semibold text-[#04101f] transition-colors hover:bg-[#3ad4e2] focus:ring-2 focus:ring-[#22C4D3]/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         >
           {subiendo ? (
             <>

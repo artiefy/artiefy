@@ -1,11 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Building2, ExternalLink, Loader2, Send, X } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { urlAcademia } from '~/lib/academy/host';
 
 // "Enviar a academia" desde el panel de Artiefy: elige la academia y envía

@@ -1,20 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-
 import { FiPlus } from 'react-icons/fi';
 import useSWR from 'swr';
-
 import CourseListAdmin from '~/app/dashboard/super-admin/components/CourseListAdmin';
 import { SkeletonCard } from '~/components/super-admin/layout/SkeletonCard';
 import { normalizeSearch } from '~/lib/utils';
-
+import type { CourseData } from '~/server/queries/queries';
 import {
   type CursoAcademiaApi,
   ModalCursoAcademia,
 } from './ModalCursoAcademia';
-
-import type { CourseData } from '~/server/queries/queries';
 
 // "Gestión de Cursos" de una academia: la misma pantalla de Artiefy (lista
 // CourseListAdmin + modal ModalFormCourse), con los datos de academy_courses y

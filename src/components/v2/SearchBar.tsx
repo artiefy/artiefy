@@ -1,11 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
-
+import { useState } from 'react';
 import { FaArrowRight, FaSearch } from 'react-icons/fa';
-
 import { Button } from '~/components/estudiantes/ui/button';
 import { Input } from '~/components/estudiantes/ui/input';
 

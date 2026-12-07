@@ -1,15 +1,11 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-
-import Image from 'next/image';
-
 import { Edit, Trash } from 'lucide-react';
+import Image from 'next/image';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import FormActCompletado from '~/components/educators/layout/FormActCompletado';
 import { Button } from '~/components/educators/ui/button';
 import { Card, CardContent, CardFooter } from '~/components/educators/ui/card';
-
 import type { QuestionFilesSubida } from '~/types/typesActi';
 
 interface QuestionListProps {
@@ -139,11 +135,7 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
   return (
     <div className="my-4 space-y-6">
       {!onEdit && (
-        <div
-          className="
-            rounded-2xl border border-cyan-500/20 bg-slate-900 p-8 shadow-2xl
-          "
-        >
+        <div className="rounded-2xl border border-cyan-500/20 bg-slate-900 p-8 shadow-2xl">
           <FormActCompletado
             activityId={activityId}
             onSubmit={handleFormSubmit}
@@ -154,17 +146,10 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
         questions.map((question) => (
           <Card
             key={question.id}
-            className="
-              rounded-2xl border-none bg-slate-900 text-white shadow-xl
-            "
+            className="rounded-2xl border-none bg-slate-900 text-white shadow-xl"
           >
             {editingQuestion?.id === question.id ? (
-              <div
-                className="
-                  rounded-2xl border border-cyan-500/20 bg-slate-900 p-8
-                  shadow-2xl
-                "
-              >
+              <div className="rounded-2xl border border-cyan-500/20 bg-slate-900 p-8 shadow-2xl">
                 <FormActCompletado
                   activityId={activityId}
                   editingQuestion={editingQuestion}
@@ -175,12 +160,7 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
             ) : (
               <>
                 <CardContent className="space-y-4 pt-6">
-                  <h3
-                    className="
-                      mb-2 bg-gradient-to-r from-cyan-400 to-white bg-clip-text
-                      text-xl font-extrabold tracking-tight text-transparent
-                    "
-                  >
+                  <h3 className="mb-2 bg-gradient-to-r from-cyan-400 to-white bg-clip-text text-xl font-extrabold tracking-tight text-transparent">
                     Pregunta de subida de archivo
                   </h3>
 
@@ -209,10 +189,7 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
                         alt="Imagen complementaria"
                         width={800}
                         height={450}
-                        className="
-                          max-h-60 w-full rounded-md border border-cyan-500/30
-                          object-cover shadow
-                        "
+                        className="max-h-60 w-full rounded-md border border-cyan-500/30 object-cover shadow"
                         style={{ objectFit: 'cover' }}
                       />
                     </div>
@@ -233,21 +210,14 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
                       ) : /\.(pdf|docx?|pptx?)$/i.exec(question.archivoKey) ? (
                         <iframe
                           src={`https://docs.google.com/gview?url=${process.env.NEXT_PUBLIC_AWS_S3_URL}/${question.archivoKey}&embedded=true`}
-                          className="
-                            h-60 w-full rounded-md border border-cyan-500/30
-                            bg-slate-800 shadow
-                          "
+                          className="h-60 w-full rounded-md border border-cyan-500/30 bg-slate-800 shadow"
                         />
                       ) : (
                         <a
                           href={`${process.env.NEXT_PUBLIC_AWS_S3_URL}/${question.archivoKey}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="
-                            inline-block rounded bg-cyan-600 px-4 py-2
-                            text-white transition-all duration-150
-                            hover:bg-cyan-700
-                          "
+                          className="inline-block rounded bg-cyan-600 px-4 py-2 text-white transition-all duration-150 hover:bg-cyan-700"
                         >
                           Abrir archivo
                         </a>
@@ -260,11 +230,7 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
                   <Button
                     onClick={() => handleEdit(question)}
                     variant="outline"
-                    className="
-                      border-cyan-500/30 text-cyan-300 transition-all
-                      duration-150
-                      hover:bg-cyan-950/40 hover:text-white
-                    "
+                    className="border-cyan-500/30 text-cyan-300 transition-all duration-150 hover:bg-cyan-950/40 hover:text-white"
                     size="sm"
                   >
                     <Edit className="mr-2 size-4" /> Editar
@@ -272,10 +238,7 @@ const QuestionSubidaList: React.FC<QuestionListProps> = ({
                   <Button
                     onClick={() => handleDelete(question.id)}
                     variant="outline"
-                    className="
-                      border-red-600/30 text-red-400 transition-all duration-150
-                      hover:bg-red-900/40 hover:text-white
-                    "
+                    className="border-red-600/30 text-red-400 transition-all duration-150 hover:bg-red-900/40 hover:text-white"
                     size="sm"
                   >
                     <Trash className="mr-2 size-4" /> Eliminar

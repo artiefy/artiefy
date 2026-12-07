@@ -1,7 +1,6 @@
 'use client';
 
 import { FaTrophy } from 'react-icons/fa';
-
 import {
   Dialog,
   DialogContent,
@@ -61,10 +60,7 @@ export function ProgramGradesModal({
               <Icons.spinner className="mx-auto size-6 text-background" />
             ) : (
               <span
-                className={`
-                  text-3xl font-bold
-                  ${finalGrade >= 3 ? 'text-green-600' : 'text-red-600'}
-                `}
+                className={`text-3xl font-bold ${finalGrade >= 3 ? 'text-green-600' : 'text-red-600'} `}
               >
                 {formatScore(finalGrade)}
               </span>
@@ -72,11 +68,7 @@ export function ProgramGradesModal({
           </div>
 
           {/* Tabla de Calificaciones por Curso */}
-          <div
-            className="
-              mt-4 max-h-80 overflow-hidden overflow-y-auto rounded-lg border
-            "
-          >
+          <div className="mt-4 max-h-80 overflow-hidden overflow-y-auto rounded-lg border">
             <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4">
               <div className="font-semibold text-background">Curso</div>
               <div className="text-center font-semibold text-background">
@@ -99,14 +91,11 @@ export function ProgramGradesModal({
                     </div>
                     <div className="text-center">
                       <span
-                        className={`
-                          font-semibold
-                          ${
-                            course.finalGrade >= 3
-                              ? 'text-green-600'
-                              : 'text-red-600'
-                          }
-                        `}
+                        className={`font-semibold ${
+                          course.finalGrade >= 3
+                            ? 'text-green-600'
+                            : 'text-red-600'
+                        } `}
                       >
                         {formatScore(course.finalGrade)}
                       </span>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-
+import type * as React from 'react';
 import {
   FaArrowUpRightFromSquare,
   FaEnvelope,
@@ -11,10 +11,7 @@ import {
 } from 'react-icons/fa6';
 import { GoShieldCheck } from 'react-icons/go';
 import { getCountries, getCountryCallingCode } from 'react-phone-number-input';
-
 import { Icons } from '~/components/estudiantes/ui/icons';
-
-import type * as React from 'react';
 
 function countryCodeToFlagEmoji(countryCode: string): string {
   return countryCode
@@ -162,20 +159,14 @@ export default function BuyerInfoForm({
 
   return (
     <div
-      className={`
-        grid grid-cols-1
-        ${isInlineCompactCard ? 'gap-y-2' : 'gap-y-4'}
-      `}
+      className={`grid grid-cols-1 ${isInlineCompactCard ? 'gap-y-2' : 'gap-y-4'} `}
     >
       {!shouldHideInlineIdentityFields ? (
         <div
           className={
             isInlineCourseCard
               ? 'grid grid-cols-2 gap-2'
-              : `
-                grid grid-cols-1 gap-3
-                sm:grid-cols-2
-              `
+              : `grid grid-cols-1 gap-3 sm:grid-cols-2`
           }
         >
           <div className="relative grid gap-1">
@@ -185,14 +176,11 @@ export default function BuyerInfoForm({
               ) : null}
               {readOnly ? (
                 <div
-                  className={`
-                    input-field flex items-center
-                    ${
-                      !formData.buyerFirstName && showErrors
-                        ? 'border-2 border-red-400'
-                        : ''
-                    }
-                  `}
+                  className={`input-field flex items-center ${
+                    !formData.buyerFirstName && showErrors
+                      ? 'border-2 border-red-400'
+                      : ''
+                  } `}
                   role="textbox"
                   aria-readonly="true"
                 >
@@ -205,18 +193,11 @@ export default function BuyerInfoForm({
                   placeholder="Nombre"
                   value={formData.buyerFirstName}
                   onChange={onChangeAction}
-                  className={`
-                    input-field
-                    ${!formData.buyerFirstName && showErrors ? 'border-2 border-red-400' : ''}`}
+                  className={`input-field ${!formData.buyerFirstName && showErrors ? 'border-2 border-red-400' : ''}`}
                   required
                 />
               )}
-              <FaUser
-                className="
-                  absolute top-1/2 right-3 -translate-y-1/2 transform
-                  text-gray-400
-                "
-              />
+              <FaUser className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400" />
             </label>
             {!formData.buyerFirstName && showErrors && (
               <span className="error-message text-[10px]">
@@ -232,14 +213,11 @@ export default function BuyerInfoForm({
               ) : null}
               {readOnly ? (
                 <div
-                  className={`
-                    input-field flex items-center
-                    ${
-                      !formData.buyerLastName && showErrors
-                        ? 'border-2 border-red-400'
-                        : ''
-                    }
-                  `}
+                  className={`input-field flex items-center ${
+                    !formData.buyerLastName && showErrors
+                      ? 'border-2 border-red-400'
+                      : ''
+                  } `}
                   role="textbox"
                   aria-readonly="true"
                 >
@@ -252,18 +230,11 @@ export default function BuyerInfoForm({
                   placeholder="Apellidos"
                   value={formData.buyerLastName}
                   onChange={onChangeAction}
-                  className={`
-                    input-field
-                    ${!formData.buyerLastName && showErrors ? 'border-2 border-red-400' : ''}`}
+                  className={`input-field ${!formData.buyerLastName && showErrors ? 'border-2 border-red-400' : ''}`}
                   required
                 />
               )}
-              <FaUser
-                className="
-                  absolute top-1/2 right-3 -translate-y-1/2 transform
-                  text-gray-400
-                "
-              />
+              <FaUser className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400" />
             </label>
             {!formData.buyerLastName && showErrors && (
               <span className="error-message text-[10px]">
@@ -282,14 +253,11 @@ export default function BuyerInfoForm({
             ) : null}
             {readOnly ? (
               <div
-                className={`
-                  input-field flex items-center
-                  ${
-                    !formData.buyerEmail && showErrors
-                      ? 'border-2 border-red-400'
-                      : ''
-                  }
-                `}
+                className={`input-field flex items-center ${
+                  !formData.buyerEmail && showErrors
+                    ? 'border-2 border-red-400'
+                    : ''
+                } `}
                 role="textbox"
                 aria-readonly="true"
               >
@@ -302,18 +270,11 @@ export default function BuyerInfoForm({
                 placeholder="ejemplo@correo.com"
                 value={formData.buyerEmail}
                 onChange={onChangeAction}
-                className={`
-                  input-field
-                  ${!formData.buyerEmail && showErrors ? 'border-2 border-red-400' : ''}`}
+                className={`input-field ${!formData.buyerEmail && showErrors ? 'border-2 border-red-400' : ''}`}
                 required
               />
             )}
-            <FaEnvelope
-              className="
-                absolute top-1/2 right-3 -translate-y-1/2 transform
-                text-gray-400
-              "
-            />
+            <FaEnvelope className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400" />
           </label>
           {!formData.buyerEmail && showErrors && (
             <span className="error-message text-[10px]">
@@ -369,17 +330,10 @@ export default function BuyerInfoForm({
                     onChange={handleLocalPhoneChange}
                     maxLength={maxLocalDigits}
                     inputMode="numeric"
-                    className={`
-                      input-field course-card-phone-input
-                      ${showErrors && (errors.telephone || !formData.telephone) ? 'border-2 border-red-400' : ''}`}
+                    className={`input-field course-card-phone-input ${showErrors && (errors.telephone || !formData.telephone) ? 'border-2 border-red-400' : ''}`}
                     required
                   />
-                  <FaPhone
-                    className="
-                      absolute top-1/2 right-3 -translate-y-1/2 transform
-                      text-gray-400
-                    "
-                  />
+                  <FaPhone className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400" />
                 </div>
               </div>
             ) : (
@@ -393,17 +347,10 @@ export default function BuyerInfoForm({
                   maxLength={16}
                   inputMode="numeric"
                   pattern="\\+\\d{7,15}"
-                  className={`
-                    input-field
-                    ${showErrors && (errors.telephone || !formData.telephone) ? 'border-2 border-red-400' : ''}`}
+                  className={`input-field ${showErrors && (errors.telephone || !formData.telephone) ? 'border-2 border-red-400' : ''}`}
                   required
                 />
-                <FaPhone
-                  className="
-                    absolute top-1/2 right-3 -translate-y-1/2 transform
-                    text-gray-400
-                  "
-                />
+                <FaPhone className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400" />
               </>
             )}
           </label>
@@ -417,12 +364,7 @@ export default function BuyerInfoForm({
           )}
         </div>
       ) : null}
-      <div
-        className={`
-          grid
-          ${isInlineCompactCard ? 'gap-1.5' : 'gap-2'}
-        `}
-      >
+      <div className={`grid ${isInlineCompactCard ? 'gap-1.5' : 'gap-2'} `}>
         {isInlineCompactCard ? (
           <>
             {isInlineCourseCard ? (
@@ -447,24 +389,18 @@ export default function BuyerInfoForm({
                 required
               />
               <span
-                className={`
-                  checkbox-title checkbox-title--inline
-                  ${
-                    showTermsValidation && !termsAndConditions
-                      ? 'text-red-300'
-                      : ''
-                  }
-                `}
+                className={`checkbox-title checkbox-title--inline ${
+                  showTermsValidation && !termsAndConditions
+                    ? 'text-red-300'
+                    : ''
+                } `}
               >
                 Acepto los{' '}
                 <a
                   href="/terminos"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="
-                    text-[#22C4D3]
-                    hover:underline
-                  "
+                  className="text-[#22C4D3] hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   Términos y Condiciones
@@ -474,10 +410,7 @@ export default function BuyerInfoForm({
                   href="/privacidad"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="
-                    text-[#22C4D3]
-                    hover:underline
-                  "
+                  className="text-[#22C4D3] hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   Política de Privacidad
@@ -506,20 +439,14 @@ export default function BuyerInfoForm({
                 required
               />
               <span
-                className={`
-                  checkbox-title
-                  ${showTermsValidation && !termsAndConditions ? 'text-red-300' : ''}
-                `}
+                className={`checkbox-title ${showTermsValidation && !termsAndConditions ? 'text-red-300' : ''} `}
               >
                 Acepto los{' '}
                 <a
                   href="/terminos"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="
-                    text-[#22C4D3]
-                    hover:underline
-                  "
+                  className="text-[#22C4D3] hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   términos y condiciones
@@ -529,10 +456,7 @@ export default function BuyerInfoForm({
                   href="/privacidad"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="
-                    text-[#22C4D3]
-                    hover:underline
-                  "
+                  className="text-[#22C4D3] hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   política de privacidad
@@ -550,11 +474,7 @@ export default function BuyerInfoForm({
       </div>
       <button
         type="button"
-        className={`
-          checkout-btn
-          ${isInlineCompactCard ? 'checkout-btn--inline' : ''}
-          ${shouldDisableSubmitButton ? 'cursor-not-allowed opacity-50' : ''}
-        `}
+        className={`checkout-btn ${isInlineCompactCard ? 'checkout-btn--inline' : ''} ${shouldDisableSubmitButton ? 'cursor-not-allowed opacity-50' : ''} `}
         onClick={onSubmitAction}
         disabled={shouldDisableSubmitButton}
         title={
@@ -581,12 +501,7 @@ export default function BuyerInfoForm({
       </button>
       {isInlineCompactCard ? (
         <>
-          <p
-            className="
-              flex items-center justify-center gap-1.5 text-center text-[11px]
-              text-[#94A3B8]
-            "
-          >
+          <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-[#94A3B8]">
             <GoShieldCheck className="size-3.5 text-green-400" />
             {isInlinePlanCard
               ? 'Pago seguro · Payu · Datos encriptados'

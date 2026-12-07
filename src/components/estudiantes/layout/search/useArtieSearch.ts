@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-
 import type { CatalogSearchResult } from '~/server/actions/estudiantes/search/searchCatalogPreview';
 
 const DEBOUNCE_MS = 250;

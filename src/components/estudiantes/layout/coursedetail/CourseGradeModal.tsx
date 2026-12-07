@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
 import { FaTrophy } from 'react-icons/fa';
 import { toast } from 'sonner';
-
 import {
   Dialog,
   DialogContent,
@@ -125,10 +123,7 @@ export function GradeModal({
           <Icons.spinner className="size-4 text-gray-600" />
         ) : (
           <span
-            className={`
-              font-semibold
-              ${materia.grade >= 3 ? 'text-green-600' : 'text-red-600'}
-            `}
+            className={`font-semibold ${materia.grade >= 3 ? 'text-green-600' : 'text-red-600'} `}
           >
             {formatScore(materia.grade)}
           </span>
@@ -154,14 +149,11 @@ export function GradeModal({
               <Icons.spinner className="mx-auto size-6 text-background" />
             ) : (
               <span
-                className={`
-                  text-3xl font-bold
-                  ${
-                    (calculatedFinalGrade ?? 0) >= 3
-                      ? 'text-green-600'
-                      : 'text-red-600'
-                  }
-                `}
+                className={`text-3xl font-bold ${
+                  (calculatedFinalGrade ?? 0) >= 3
+                    ? 'text-green-600'
+                    : 'text-red-600'
+                } `}
               >
                 {formatScore(calculatedFinalGrade ?? 0)}
               </span>

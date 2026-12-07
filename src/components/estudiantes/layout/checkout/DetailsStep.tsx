@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
 import {
   ChevronDown,
   ChevronLeft,
@@ -13,15 +11,13 @@ import {
   Phone,
   User,
 } from 'lucide-react';
-
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '~/components/estudiantes/ui/button';
 import { Checkbox } from '~/components/estudiantes/ui/checkbox';
 import { Input } from '~/components/estudiantes/ui/input';
 import { cn } from '~/lib/utils';
-
-import { CHECKOUT_COUNTRIES, findCountryByDialCode } from './countries';
-
 import type { CheckoutBuyer, CheckoutPaymentMethod } from '~/types/checkout';
+import { CHECKOUT_COUNTRIES, findCountryByDialCode } from './countries';
 
 // The placeholder sits at half the muted tone on purpose: at full strength it
 // lands within six points of lightness of a real typed value, so buyers read

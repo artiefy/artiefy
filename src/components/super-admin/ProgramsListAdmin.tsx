@@ -1,13 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import { ArrowRightIcon, StarIcon } from '@heroicons/react/24/solid';
 import { Building2, MoreVertical } from 'lucide-react';
-
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
 import { AspectRatio } from '~/components/educators/ui/aspect-ratio';
 import { Badge } from '~/components/educators/ui/badge';
 import {
@@ -76,13 +73,7 @@ export default function ProgramListAdmin({
 
   return (
     <div className="flex flex-col space-y-6">
-      <div
-        className="
-          grid grid-cols-1 gap-4 px-8
-          sm:grid-cols-2
-          lg:grid-cols-3 lg:px-5
-        "
-      >
+      <div className="grid grid-cols-1 gap-4 px-8 sm:grid-cols-2 lg:grid-cols-3 lg:px-5">
         {currentItems.map((program) => (
           <div key={program.id} className="group relative">
             <Checkbox
@@ -127,22 +118,8 @@ export default function ProgramListAdmin({
                 </>
               )}
             </div>
-            <div
-              className="
-                absolute -inset-0.5 animate-gradient rounded-xl bg-gradient-to-r
-                from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur
-                transition duration-500
-                group-hover:opacity-100
-              "
-            />
-            <Card
-              className="
-                relative flex h-full flex-col justify-between overflow-hidden
-                border-0 bg-gray-800 px-2 pt-2 text-white transition-transform
-                duration-300 ease-in-out zoom-in
-                hover:scale-[1.02]
-              "
-            >
+            <div className="absolute -inset-0.5 animate-gradient rounded-xl bg-gradient-to-r from-[#3AF4EF] via-[#00BDD8] to-[#01142B] opacity-0 blur transition duration-500 group-hover:opacity-100" />
+            <Card className="relative flex h-full flex-col justify-between overflow-hidden border-0 bg-gray-800 px-2 pt-2 text-white transition-transform duration-300 ease-in-out zoom-in hover:scale-[1.02]">
               <CardHeader>
                 <AspectRatio ratio={16 / 9}>
                   <div className="relative size-full">
@@ -153,10 +130,7 @@ export default function ProgramListAdmin({
                           : '/placeholder.svg'
                       }
                       alt={program.title || 'Imagen del programa'}
-                      className="
-                        object-cover px-2 pt-2 transition-transform duration-300
-                        hover:scale-105
-                      "
+                      className="object-cover px-2 pt-2 transition-transform duration-300 hover:scale-105"
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       quality={75}
@@ -165,22 +139,14 @@ export default function ProgramListAdmin({
                 </AspectRatio>
               </CardHeader>
 
-              <CardContent
-                className="
-                  flex grow flex-col items-center justify-between space-y-2 px-2
-                  text-center
-                "
-              >
+              <CardContent className="flex grow flex-col items-center justify-between space-y-2 px-2 text-center">
                 <CardTitle className="w-full rounded-lg text-lg text-background">
                   <div className="font-bold text-primary">{program.title}</div>
                 </CardTitle>
                 <div className="flex items-center justify-center">
                   <Badge
                     variant="outline"
-                    className="
-                      border-primary bg-background text-primary
-                      hover:bg-black/70
-                    "
+                    className="border-primary bg-background text-primary hover:bg-black/70"
                   >
                     {getCategoryName(program.categoryid)}
                   </Badge>
@@ -191,11 +157,7 @@ export default function ProgramListAdmin({
               </CardContent>
               <CardFooter className="flex flex-col items-center space-y-2 px-2">
                 <div className="flex w-full justify-center gap-4">
-                  <p
-                    className="
-                      text-center text-sm font-bold text-gray-300 italic
-                    "
-                  >
+                  <p className="text-center text-sm font-bold text-gray-300 italic">
                     <span className="font-bold italic">
                       {program.instructor}
                     </span>
@@ -215,13 +177,7 @@ export default function ProgramListAdmin({
                   <Button asChild className="h-8 w-[95px] px-0">
                     <Link
                       href={`/dashboard/super-admin/programs/${program.id}`}
-                      className="
-                        group/button inline-flex size-full items-center
-                        justify-center gap-1.5 rounded-md border border-white/20
-                        bg-background px-2 text-[10px] text-primary
-                        transition-all
-                        hover:bg-primary/10
-                      "
+                      className="group/button inline-flex size-full items-center justify-center gap-1.5 rounded-md border border-white/20 bg-background px-2 text-[10px] text-primary transition-all hover:bg-primary/10"
                     >
                       <span className="relative z-10">Ver Programa</span>
                       <ArrowRightIcon className="relative z-10 size-3" />

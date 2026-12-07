@@ -1,16 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useAuth, useClerk, useSignIn } from '@clerk/nextjs';
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors';
 import { type ClerkAPIError, type OAuthStrategy } from '@clerk/shared/types';
 import { Eye, EyeOff } from 'lucide-react';
-
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Loading from '~/app/loading';
 import { AspectRatio } from '~/components/estudiantes/ui/aspect-ratio';
 import { Icons } from '~/components/estudiantes/ui/icons';
@@ -632,14 +629,7 @@ export function InicioSesion({
   const isBusy = isSubmitting || fetchStatus === 'fetching';
 
   return (
-    <div
-      className="
-        relative flex min-h-screen flex-col items-center justify-center
-        overflow-hidden px-4 text-white
-        sm:px-6
-        lg:px-8
-      "
-    >
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 text-white sm:px-6 lg:px-8">
       {fondoSrc ? (
         <Image
           src={fondoSrc}
@@ -665,22 +655,8 @@ export function InicioSesion({
         />
       )}
 
-      <div
-        className="
-          relative z-10 flex w-full flex-col items-center justify-center
-          lg:flex-row lg:items-start lg:justify-between
-        "
-      >
-        <div
-          className="
-            mb-8 w-full max-w-3/4
-            max-md:mt-10
-            md:max-w-2/4
-            md:max-xl:mt-0
-            lg:mb-0 lg:ml-30 lg:max-w-[700px] lg:self-center
-            lg:max-xl:ml-5
-          "
-        >
+      <div className="relative z-10 flex w-full flex-col items-center justify-center lg:flex-row lg:items-start lg:justify-between">
+        <div className="mb-8 w-full max-w-3/4 max-md:mt-10 md:max-w-2/4 md:max-xl:mt-0 lg:mb-0 lg:ml-30 lg:max-w-[700px] lg:self-center lg:max-xl:ml-5">
           <AspectRatio ratio={16 / 9} className="relative size-full">
             {logo ?? (
               <Image
@@ -696,21 +672,8 @@ export function InicioSesion({
           </AspectRatio>
         </div>
 
-        <div
-          className="
-            -mt-20 w-full max-w-md
-            sm:-mt-16
-            md:-mt-12
-            lg:mt-0 lg:mr-15 lg:w-1/2 lg:max-w-[400px]
-            xl:max-w-[500px]
-          "
-        >
-          <div
-            className="
-              mx-auto w-full max-w-sm space-y-10 rounded-2xl px-8 py-10
-              sm:max-w-md
-            "
-          >
+        <div className="-mt-20 w-full max-w-md sm:-mt-16 md:-mt-12 lg:mt-0 lg:mr-15 lg:w-1/2 lg:max-w-[400px] xl:max-w-[500px]">
+          <div className="mx-auto w-full max-w-sm space-y-10 rounded-2xl px-8 py-10 sm:max-w-md">
             <div className="mb-6 text-center">
               <h1 className="text-3xl font-bold">INICIAR SESIÓN</h1>
             </div>
@@ -766,14 +729,7 @@ export function InicioSesion({
                         showPassword ? 'Ocultar contraseña' : 'Ver contraseña'
                       }
                       aria-pressed={showPassword}
-                      className="
-                        absolute top-1/2 right-3 inline-flex size-8
-                        -translate-y-1/2 items-center justify-center
-                        text-white/65 transition hover:text-primary
-                        focus-visible:outline-[1.5px]
-                        focus-visible:outline-offset-2
-                        focus-visible:outline-primary
-                      "
+                      className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center text-white/65 transition hover:text-primary focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-primary"
                       onClick={() => setShowPassword((current) => !current)}
                     >
                       {showPassword ? (
@@ -793,27 +749,13 @@ export function InicioSesion({
                   >
                     <span
                       aria-hidden="true"
-                      className="
-                        pointer-events-none absolute inset-0 -skew-x-[18deg]
-                        border border-white/20 bg-transparent transition-colors
-                        duration-200 group-hover:border-white/30
-                        group-hover:bg-white/10
-                      "
+                      className="pointer-events-none absolute inset-0 -skew-x-[18deg] border border-white/20 bg-transparent transition-colors duration-200 group-hover:border-white/30 group-hover:bg-white/10"
                     />
-                    <span
-                      className="
-                        relative flex w-full skew-x-[18deg] items-center
-                        justify-center gap-3
-                      "
-                    >
+                    <span className="relative flex w-full skew-x-[18deg] items-center justify-center gap-3">
                       {isBusy ? (
                         <Icons.spinner className="size-5" />
                       ) : (
-                        <span
-                          className="
-                            inline-flex -skew-x-[8deg] items-center gap-2.5
-                          "
-                        >
+                        <span className="inline-flex -skew-x-[8deg] items-center gap-2.5">
                           <span>COMIENZA YA</span>
                           <span className="text-[1.2em] leading-none">→</span>
                         </span>
@@ -846,14 +788,7 @@ export function InicioSesion({
                         showPassword ? 'Ocultar contraseña' : 'Ver contraseña'
                       }
                       aria-pressed={showPassword}
-                      className="
-                        absolute top-1/2 right-3 inline-flex size-8
-                        -translate-y-1/2 items-center justify-center
-                        text-white/65 transition hover:text-primary
-                        focus-visible:outline-[1.5px]
-                        focus-visible:outline-offset-2
-                        focus-visible:outline-primary
-                      "
+                      className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center text-white/65 transition hover:text-primary focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-primary"
                       onClick={() => setShowPassword((current) => !current)}
                     >
                       {showPassword ? (

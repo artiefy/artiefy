@@ -1,10 +1,8 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
-
 import { Copy, ExternalLink, Trash2 } from 'lucide-react';
+import { useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
-
 import {
   ConfirmarEliminar,
   enviar,

@@ -1,10 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-
 import { FiChevronDown, FiRepeat } from 'react-icons/fi';
 import useSWR from 'swr';
-
 import { urlAcademia } from '~/lib/academy/host';
 import { cn } from '~/lib/utils';
 

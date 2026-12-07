@@ -22,11 +22,7 @@ export default function CourseSearchResults({ results }: Props) {
           {/* <span className="text-xs text-gray-500">{course.category.name}</span> */}
           <Link
             href={`/curso/${course.id}`}
-            className="
-              bg-primary
-              hover:bg-primary/80
-              mt-2 inline-block rounded px-4 py-2 text-white
-            "
+            className="mt-2 inline-block rounded bg-primary px-4 py-2 text-white hover:bg-primary/80"
           >
             Ir al curso
           </Link>

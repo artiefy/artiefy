@@ -1,17 +1,12 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-
 import { useUser } from '@clerk/nextjs';
 import { PDFDownloadLink } from '@react-pdf/renderer';
-
+import Image from 'next/image';
+import Link from 'next/link';
 import { formatDate } from '~/lib/utils2';
-
-import { CertificationStudentPDF } from './CertificationStudentPDF';
-
 import type { Course } from '~/types';
-
+import { CertificationStudentPDF } from './CertificationStudentPDF';
 import '~/styles/confetti.css';
 
 interface StudentCertificationProps {
@@ -56,12 +51,7 @@ export function CertificationStudent({
           ))}
         </div>
         {/* Certificate Content */}
-        <div
-          className="
-            mb-8 text-center
-            print:hidden
-          "
-        >
+        <div className="mb-8 text-center print:hidden">
           <h1 className="mb-2 text-4xl font-bold text-primary">
             Constancia de Participación
           </h1>
@@ -70,10 +60,7 @@ export function CertificationStudent({
           </p>
         </div>
         <div
-          className="
-            certificate relative mb-8 overflow-hidden rounded-lg border-8
-            border-amber-200 bg-white p-8 shadow-2xl
-          "
+          className="certificate relative mb-8 overflow-hidden rounded-lg border-8 border-amber-200 bg-white p-8 shadow-2xl"
           style={{ minHeight: 0, minWidth: 0 }}
         >
           {/* ...existing code... */}
@@ -151,10 +138,7 @@ export function CertificationStudent({
                       <p className="text-sm text-gray-600">Verificado en:</p>
                       <Link
                         href={certificateUrl}
-                        className="
-                          inline-block max-w-full truncate text-sm text-blue-500
-                          hover:underline
-                        "
+                        className="inline-block max-w-full truncate text-sm text-blue-500 hover:underline"
                       >
                         {certificateUrl}
                       </Link>
@@ -187,12 +171,7 @@ export function CertificationStudent({
 
           {/* Decorative Background */}
           <div className="absolute inset-0 opacity-5">
-            <div
-              className="
-                absolute inset-0 bg-gradient-to-r from-primary via-amber-500
-                to-primary
-              "
-            />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary via-amber-500 to-primary" />
           </div>
         </div>
         {/* Download Button */}
@@ -225,10 +204,7 @@ export function CertificationStudent({
               />
             }
             fileName={`certificado-${course?.title || 'curso'}.pdf`}
-            className="
-              rounded bg-primary px-4 py-2 font-semibold text-background
-              hover:bg-primary/90
-            "
+            className="rounded bg-primary px-4 py-2 font-semibold text-background hover:bg-primary/90"
           >
             {({ loading }) => (loading ? 'Generando PDF...' : 'Descargar PDF')}
           </PDFDownloadLink>

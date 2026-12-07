@@ -1,23 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
 import MiniLoginModal from '~/components/estudiantes/layout/MiniLoginModal';
 import { Dialog, DialogContent } from '~/components/estudiantes/ui/dialog';
-import { toPayUExpirationDate } from '~/utils/paygateway/cardFormat';
-import { products } from '~/utils/paygateway/products';
-import { redirectToWebCheckout } from '~/utils/paygateway/webcheckoutRedirect';
-
-import { CardStep } from './CardStep';
-import { CheckoutStepper } from './CheckoutStepper';
-import { DetailsStep } from './DetailsStep';
-import { ProductStep } from './ProductStep';
-import { ResultStep } from './ResultStep';
-
 import type {
   CheckoutBuyer,
   CheckoutCardInput,
@@ -27,6 +15,14 @@ import type {
   CheckoutStep,
   TokenizedPaymentResult,
 } from '~/types/checkout';
+import { toPayUExpirationDate } from '~/utils/paygateway/cardFormat';
+import { products } from '~/utils/paygateway/products';
+import { redirectToWebCheckout } from '~/utils/paygateway/webcheckoutRedirect';
+import { CardStep } from './CardStep';
+import { CheckoutStepper } from './CheckoutStepper';
+import { DetailsStep } from './DetailsStep';
+import { ProductStep } from './ProductStep';
+import { ResultStep } from './ResultStep';
 
 /**
  * Four-step checkout.

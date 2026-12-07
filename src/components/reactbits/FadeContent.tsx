@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -21,7 +21,7 @@ const FadeContent: React.FC<FadeContentProps> = ({
   delay = 0,
   threshold = 0.1,
   initialOpacity = 0,
-  className = ''
+  className = '',
 }) => {
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -54,7 +54,7 @@ const FadeContent: React.FC<FadeContentProps> = ({
       style={{
         opacity: inView ? 1 : initialOpacity,
         transition: `opacity ${duration}ms ${easing}, filter ${duration}ms ${easing}`,
-        filter: blur ? (inView ? 'blur(0px)' : 'blur(10px)') : 'none'
+        filter: blur ? (inView ? 'blur(0px)' : 'blur(10px)') : 'none',
       }}
     >
       {children}

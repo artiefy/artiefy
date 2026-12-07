@@ -1,9 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-
 import { CheckCircle2, Loader2 } from 'lucide-react';
-
+import { useState } from 'react';
 import { enviar, estilos } from './seccion/comun';
 
 // Formulario de inscripción público de una academia

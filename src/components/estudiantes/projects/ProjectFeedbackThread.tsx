@@ -1,16 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useUser } from '@clerk/nextjs';
 import { MessageSquare, Send } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { cn } from '~/lib/utils';
-import { getUserRole } from '~/utils/roles';
-
 import type { Roles } from '~/types/globals';
+import { getUserRole } from '~/utils/roles';
 
 interface FeedbackAuthor {
   id: string;
@@ -209,24 +206,9 @@ export default function ProjectFeedbackThread({
   return (
     <div className="space-y-4">
       {canStartThread && (
-        <div
-          className="
-            overflow-hidden rounded-2xl border border-border/60
-            bg-gradient-to-br from-card/80 to-card/40 shadow-sm
-          "
-        >
-          <div
-            className="
-              flex items-center gap-3 border-b border-border/50 px-4 py-3
-              sm:px-5
-            "
-          >
-            <div
-              className="
-                flex size-9 shrink-0 items-center justify-center rounded-xl
-                bg-primary/15 text-primary
-              "
-            >
+        <div className="overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-card/80 to-card/40 shadow-sm">
+          <div className="flex items-center gap-3 border-b border-border/50 px-4 py-3 sm:px-5">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <MessageSquare className="size-4.5" />
             </div>
             <div className="min-w-0">
@@ -240,14 +222,7 @@ export default function ProjectFeedbackThread({
           </div>
 
           <div className="flex gap-3 p-4 sm:p-5">
-            <div
-              className="
-                hidden size-9 shrink-0 items-center justify-center rounded-full
-                bg-primary/20 text-xs font-bold text-primary ring-1
-                ring-border/30
-                sm:flex
-              "
-            >
+            <div className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary ring-1 ring-border/30 sm:flex">
               {getInitial(user?.fullName ?? user?.firstName ?? 'U')}
             </div>
             <div className="min-w-0 flex-1">
@@ -260,14 +235,7 @@ export default function ProjectFeedbackThread({
                 onChange={(event) => setRootContent(event.target.value)}
                 placeholder="Escribe una observación para el equipo del proyecto..."
                 rows={3}
-                className="
-                  min-h-[92px] w-full resize-none rounded-xl border
-                  border-border/50 bg-background/40 p-3 text-sm text-foreground
-                  transition-colors
-                  placeholder:text-muted-foreground
-                  focus:border-primary/40 focus:ring-2 focus:ring-primary/30
-                  focus:outline-none
-                "
+                className="min-h-[92px] w-full resize-none rounded-xl border border-border/50 bg-background/40 p-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary/40 focus:ring-2 focus:ring-primary/30 focus:outline-none"
               />
               <div className="mt-3 flex items-center justify-between gap-3">
                 <span className="text-xs text-muted-foreground">
@@ -279,17 +247,7 @@ export default function ProjectFeedbackThread({
                   type="button"
                   onClick={() => void handleSubmitRoot()}
                   disabled={!rootContent.trim() || isSubmittingRoot}
-                  className="
-                    inline-flex items-center gap-1.5 rounded-lg bg-primary px-4
-                    py-2 text-sm font-semibold text-primary-foreground shadow-sm
-                    transition-all
-                    hover:bg-primary/90
-                    focus-visible:ring-2 focus-visible:ring-ring
-                    focus-visible:ring-offset-2 focus-visible:outline-none
-                    active:scale-95
-                    disabled:cursor-not-allowed disabled:opacity-50
-                    disabled:active:scale-100
-                  "
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
                 >
                   <Send className="size-3.5" />
                   {isSubmittingRoot ? 'Publicando...' : 'Publicar'}
@@ -305,19 +263,8 @@ export default function ProjectFeedbackThread({
           Cargando retroalimentación...
         </p>
       ) : threads.length === 0 ? (
-        <div
-          className="
-            flex flex-col items-center gap-3 rounded-2xl border border-dashed
-            border-border/60 bg-card/30 px-4 py-10 text-center
-            sm:px-6
-          "
-        >
-          <div
-            className="
-              flex size-12 items-center justify-center rounded-full
-              bg-primary/10 text-primary
-            "
-          >
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/30 px-4 py-10 text-center sm:px-6">
+          <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <MessageSquare className="size-6" />
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">
@@ -335,21 +282,10 @@ export default function ProjectFeedbackThread({
             return (
               <div
                 key={thread.id}
-                className="
-                  rounded-2xl border border-border/50 bg-card/50 p-4
-                  transition-colors
-                  hover:border-border
-                  sm:p-5
-                "
+                className="rounded-2xl border border-border/50 bg-card/50 p-4 transition-colors hover:border-border sm:p-5"
               >
                 <div className="flex items-start gap-3">
-                  <div
-                    className="
-                      flex size-9 shrink-0 items-center justify-center
-                      rounded-full bg-primary/20 text-xs font-bold
-                      text-primary ring-1 ring-border/30
-                    "
-                  >
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary ring-1 ring-border/30">
                     {getInitial(thread.author.name)}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -372,14 +308,7 @@ export default function ProjectFeedbackThread({
                         onClick={() => toggleReply(thread.id)}
                         aria-expanded={isReplyOpen}
                         aria-controls={replyRegionId}
-                        className="
-                          mt-2 inline-flex items-center gap-1 text-[11px]
-                          font-semibold text-muted-foreground
-                          transition-colors
-                          hover:text-primary
-                          focus-visible:ring-2 focus-visible:ring-ring
-                          focus-visible:ring-offset-2 focus-visible:outline-none
-                        "
+                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                       >
                         <MessageSquare className="size-3" />
                         Responder
@@ -393,13 +322,7 @@ export default function ProjectFeedbackThread({
                             key={reply.id}
                             className="flex items-start gap-2.5"
                           >
-                            <div
-                              className="
-                                flex size-7 shrink-0 items-center justify-center
-                                rounded-full bg-secondary/60 text-[11px]
-                                font-bold text-foreground ring-1 ring-border/30
-                              "
-                            >
+                            <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary/60 text-[11px] font-bold text-foreground ring-1 ring-border/30">
                               {getInitial(reply.author.name)}
                             </div>
                             <div className="min-w-0 flex-1">
@@ -443,26 +366,14 @@ export default function ProjectFeedbackThread({
                           placeholder="Escribe tu respuesta..."
                           rows={2}
                           autoFocus
-                          className="
-                            min-h-[64px] w-full resize-none rounded-xl
-                            bg-secondary/30 p-2.5 text-xs text-foreground
-                            placeholder:text-muted-foreground
-                            focus:ring-2 focus:ring-primary/50 focus:outline-none
-                          "
+                          className="min-h-[64px] w-full resize-none rounded-xl bg-secondary/30 p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => toggleReply(thread.id)}
                             disabled={isSubmittingReply}
-                            className="
-                              rounded-lg px-3 py-1.5 text-xs font-semibold
-                              text-muted-foreground transition-colors
-                              hover:bg-accent hover:text-black
-                              focus-visible:ring-2 focus-visible:ring-ring
-                              focus-visible:ring-offset-2 focus-visible:outline-none
-                              disabled:cursor-not-allowed disabled:opacity-50
-                            "
+                            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-black focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Cancelar
                           </button>
@@ -470,15 +381,7 @@ export default function ProjectFeedbackThread({
                             type="button"
                             onClick={() => void handleSubmitReply(thread.id)}
                             disabled={!replyContent.trim() || isSubmittingReply}
-                            className="
-                              inline-flex items-center gap-1.5 rounded-lg
-                              bg-primary px-3 py-1.5 text-xs font-semibold
-                              text-primary-foreground transition-colors
-                              hover:bg-primary/90
-                              focus-visible:ring-2 focus-visible:ring-ring
-                              focus-visible:ring-offset-2 focus-visible:outline-none
-                              disabled:cursor-not-allowed disabled:opacity-50
-                            "
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Send className="size-3" />
                             {isSubmittingReply ? 'Enviando...' : 'Enviar'}

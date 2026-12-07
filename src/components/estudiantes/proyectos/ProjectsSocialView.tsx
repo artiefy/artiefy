@@ -1,12 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import { Search, SlidersHorizontal } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
 import { useConfirm } from '~/components/estudiantes/ui/confirm-dialog';
 import ModalResumen from '~/components/projects/Modals/ModalResumen';
 import { ProjectModeChooser } from '~/components/projects/Modals/ProjectModeChooser';
@@ -19,7 +16,7 @@ import {
 } from '~/lib/creation/createEntryBus';
 import { ensureCanCreateProject } from '~/lib/projects/ensureCanCreateProject';
 import { generateProjectFromIdea } from '~/lib/projects/generateProjectFromIdea';
-
+import { getPublishHref, getWorkHref } from './projectHrefs';
 import { CommunityPostCard } from './subcomponents/CommunityPostCard';
 import { CreatePostModal } from './subcomponents/CreatePostModal';
 import { ProjectFeedCard } from './subcomponents/ProjectFeedCard';
@@ -29,8 +26,6 @@ import {
 } from './subcomponents/ProjectsLeftRail';
 import { ProjectsRightRail } from './subcomponents/ProjectsRightRail';
 import { ProjectWorkspaceCard } from './subcomponents/ProjectWorkspaceCard';
-import { getPublishHref, getWorkHref } from './projectHrefs';
-
 import type {
   CommunityFeedPost,
   ProjectSocialCollaborator,
@@ -438,54 +433,27 @@ export function ProjectsSocialView({
 
   return (
     <div
-      className={`
-        relative min-h-screen overflow-hidden bg-background pb-24
-        lg:pb-0
-      `}
+      className={`relative min-h-screen overflow-hidden bg-background pb-24 lg:pb-0`}
     >
       <div className="pointer-events-none fixed inset-0">
         <div
-          className={`
-            absolute top-0 left-1/4 size-96 rounded-full bg-primary/5
-            blur-[120px]
-          `}
+          className={`absolute top-0 left-1/4 size-96 rounded-full bg-primary/5 blur-[120px]`}
         />
         <div
-          className={`
-            absolute right-1/4 bottom-1/4 size-80 rounded-full bg-cyan-500/5
-            blur-[100px]
-          `}
+          className={`absolute right-1/4 bottom-1/4 size-80 rounded-full bg-cyan-500/5 blur-[100px]`}
         />
         <div
-          className={`
-            absolute top-1/2 left-1/2 size-[600px] -translate-1/2 rounded-full
-            bg-primary/5 blur-[150px]
-          `}
+          className={`absolute top-1/2 left-1/2 size-[600px] -translate-1/2 rounded-full bg-primary/5 blur-[150px]`}
         />
       </div>
 
-      <main
-        className={`
-          relative px-4 pt-10 pb-12
-          sm:px-6
-          md:pt-28
-        `}
-      >
+      <main className={`relative px-4 pt-10 pb-12 sm:px-6 md:pt-28`}>
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 text-center">
-            <h1
-              className={`
-                text-3xl font-bold
-                sm:text-4xl
-              `}
-            >
+            <h1 className={`text-3xl font-bold sm:text-4xl`}>
               <span className="text-foreground">Descubre </span>
               <span
-                className={`
-                  animate-[shimmerGradient_3s_linear_infinite] bg-gradient-to-r
-                  from-primary via-cyan-400 to-primary bg-[length:200%_100%]
-                  bg-clip-text text-transparent
-                `}
+                className={`animate-[shimmerGradient_3s_linear_infinite] bg-gradient-to-r from-primary via-cyan-400 to-primary bg-[length:200%_100%] bg-clip-text text-transparent`}
               >
                 Proyectos
               </span>
@@ -511,46 +479,26 @@ export function ProjectsSocialView({
               <div className="mb-6 space-y-4">
                 <div className="relative">
                   <Search
-                    className={`
-                      absolute top-1/2 left-4 size-5 -translate-y-1/2
-                      text-muted-foreground
-                    `}
+                    className={`absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground`}
                   />
                   <input
                     type="text"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Busca proyectos, categorías o personas..."
-                    className={`
-                      w-full rounded-xl bg-[#1A2333] py-3 pr-4 pl-12 text-sm
-                      text-foreground
-                      placeholder:text-muted-foreground
-                      focus:ring-2 focus:ring-primary/50 focus:outline-none
-                    `}
+                    className={`w-full rounded-xl bg-[#1A2333] py-3 pr-4 pl-12 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:outline-none`}
                   />
                 </div>
 
-                <div
-                  className={`
-                    hidden flex-wrap items-center gap-2
-                    lg:flex
-                  `}
-                >
+                <div className={`hidden flex-wrap items-center gap-2 lg:flex`}>
                   <button
                     type="button"
                     onClick={() => setActiveStage('all')}
-                    className={`
-                      rounded-lg px-3 py-1.5 text-xs font-medium
-                      transition-colors
-                      ${
-                        activeStage === 'all'
-                          ? 'bg-primary text-[#080c16]'
-                          : `
-                            bg-[#1A2333] text-muted-foreground
-                            hover:text-foreground
-                          `
-                      }
-                    `}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                      activeStage === 'all'
+                        ? 'bg-primary text-[#080c16]'
+                        : `bg-[#1A2333] text-muted-foreground hover:text-foreground`
+                    } `}
                   >
                     Todos
                   </button>
@@ -559,18 +507,11 @@ export function ProjectsSocialView({
                       key={stage}
                       type="button"
                       onClick={() => setActiveStage(stage)}
-                      className={`
-                        rounded-lg px-3 py-1.5 text-xs font-medium
-                        transition-colors
-                        ${
-                          activeStage === stage
-                            ? 'bg-primary text-[#080c16]'
-                            : `
-                              bg-[#1A2333] text-muted-foreground
-                              hover:text-foreground
-                            `
-                        }
-                      `}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                        activeStage === stage
+                          ? 'bg-primary text-[#080c16]'
+                          : `bg-[#1A2333] text-muted-foreground hover:text-foreground`
+                      } `}
                     >
                       {stage}
                     </button>
@@ -581,18 +522,11 @@ export function ProjectsSocialView({
                     onClick={() =>
                       setNeedsCollaboratorsFilter((current) => !current)
                     }
-                    className={`
-                      rounded-lg px-3 py-1.5 text-xs font-medium
-                      transition-colors
-                      ${
-                        needsCollaboratorsFilter
-                          ? 'bg-primary text-[#080c16]'
-                          : `
-                            bg-[#1A2333] text-muted-foreground
-                            hover:text-foreground
-                          `
-                      }
-                    `}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                      needsCollaboratorsFilter
+                        ? 'bg-primary text-[#080c16]'
+                        : `bg-[#1A2333] text-muted-foreground hover:text-foreground`
+                    } `}
                   >
                     🤝 Colaboradores
                   </button>
@@ -601,11 +535,7 @@ export function ProjectsSocialView({
                 <div className="lg:hidden">
                   <button
                     type="button"
-                    className={`
-                      flex items-center gap-2 rounded-xl bg-[#1A2333] px-4 py-2
-                      text-sm text-muted-foreground transition-colors
-                      hover:text-foreground
-                    `}
+                    className={`flex items-center gap-2 rounded-xl bg-[#1A2333] px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground`}
                   >
                     <SlidersHorizontal className="size-4" />
                     Filtros
@@ -646,10 +576,7 @@ export function ProjectsSocialView({
                     )
                   ) : (
                     <div
-                      className={`
-                        rounded-2xl border border-border/50 bg-card/50 p-8
-                        text-center
-                      `}
+                      className={`rounded-2xl border border-border/50 bg-card/50 p-8 text-center`}
                     >
                       <p className="text-sm text-muted-foreground">
                         No encontramos proyectos ni publicaciones con esos
@@ -681,10 +608,7 @@ export function ProjectsSocialView({
                   )
                 ) : (
                   <div
-                    className={`
-                      rounded-2xl border border-border/50 bg-card/50 p-8
-                      text-center
-                    `}
+                    className={`rounded-2xl border border-border/50 bg-card/50 p-8 text-center`}
                   >
                     <p className="text-sm text-muted-foreground">
                       No encontramos proyectos con esos filtros.
@@ -695,18 +619,10 @@ export function ProjectsSocialView({
                 {activeView === 'explorar' && exploreFeed.length > 0 ? (
                   <button
                     type="button"
-                    className={`
-                      group relative w-full overflow-hidden rounded-xl py-3.5
-                      font-semibold transition-all duration-300
-                      hover:scale-[1.01]
-                      hover:shadow-[0_0_30px_hsl(185_72%_48%/0.28)]
-                    `}
+                    className={`group relative w-full overflow-hidden rounded-xl py-3.5 font-semibold transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_0_30px_hsl(185_72%_48%/0.28)]`}
                   >
                     <span
-                      className={`
-                        absolute inset-0 bg-gradient-to-r from-[#1A2333]
-                        via-primary/20 to-[#1A2333]
-                      `}
+                      className={`absolute inset-0 bg-gradient-to-r from-[#1A2333] via-primary/20 to-[#1A2333]`}
                     />
                     <span className="relative text-foreground">
                       Cargar más proyectos <span>⚡</span>

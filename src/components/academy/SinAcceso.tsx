@@ -1,5 +1,4 @@
 import { SignOutButton } from '@clerk/nextjs';
-
 import { LogoAcademia } from './LogoAcademia';
 
 /**

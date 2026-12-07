@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-
 import FormModal from '~/app/dashboard/formulario/FormModal';
 
 // Formulario de inscripción de la academia: la misma página que

@@ -1,8 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import { Card, CardContent } from '~/components/educators/ui/card';
 import { Input } from '~/components/educators/ui/input';
@@ -48,13 +46,7 @@ function PaginatedGrid({ items, emptyMsg, renderItem }: PaginatedGridProps) {
 
   return (
     <>
-      <div
-        className="
-          grid gap-4
-          md:grid-cols-2
-          xl:grid-cols-3
-        "
-      >
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {paginated.map(renderItem)}
       </div>
       {totalPages > 1 && (
@@ -64,12 +56,7 @@ function PaginatedGrid({ items, emptyMsg, renderItem }: PaginatedGridProps) {
             size="sm"
             disabled={page === 0}
             onClick={() => setPage((p) => p - 1)}
-            className="
-              h-8 rounded-lg border-slate-700 bg-slate-800 text-xs
-              text-slate-300
-              hover:bg-slate-700
-              disabled:opacity-40
-            "
+            className="h-8 rounded-lg border-slate-700 bg-slate-800 text-xs text-slate-300 hover:bg-slate-700 disabled:opacity-40"
           >
             Anterior
           </Button>
@@ -81,12 +68,7 @@ function PaginatedGrid({ items, emptyMsg, renderItem }: PaginatedGridProps) {
             size="sm"
             disabled={page >= totalPages - 1}
             onClick={() => setPage((p) => p + 1)}
-            className="
-              h-8 rounded-lg border-slate-700 bg-slate-800 text-xs
-              text-slate-300
-              hover:bg-slate-700
-              disabled:opacity-40
-            "
+            className="h-8 rounded-lg border-slate-700 bg-slate-800 text-xs text-slate-300 hover:bg-slate-700 disabled:opacity-40"
           >
             Siguiente
           </Button>
@@ -337,22 +319,11 @@ export default function VerRespuestasArchivos({
   const renderCard = ([key, respuesta]: [string, RespuestaArchivo]) => (
     <Card
       key={key}
-      className="
-        group/card overflow-hidden rounded-2xl border border-slate-700/50
-        bg-gradient-to-br from-slate-800/80 to-slate-900/80 shadow-md
-        backdrop-blur-sm transition-all duration-300
-        hover:-translate-y-0.5 hover:border-cyan-500/30
-        hover:shadow-[0_8px_30px_rgba(0,200,255,0.08)]
-      "
+      className="group/card overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-slate-800/80 to-slate-900/80 shadow-md backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-500/30 hover:shadow-[0_8px_30px_rgba(0,200,255,0.08)]"
     >
       <CardContent className="space-y-4 p-5">
         {/* Header: nombre + badge */}
-        <div
-          className="
-            flex flex-col gap-3
-            sm:flex-row sm:items-start sm:justify-between
-          "
-        >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base font-semibold text-white">
               {respuesta.userName && respuesta.userName !== 'user'
@@ -364,14 +335,11 @@ export default function VerRespuestasArchivos({
             </p>
           </div>
           <span
-            className={`
-              shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold
-              ${
-                respuesta.grade !== null && respuesta.grade > 0
-                  ? 'bg-green-500/20 text-green-400'
-                  : 'bg-yellow-500/20 text-yellow-400'
-              }
-            `}
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              respuesta.grade !== null && respuesta.grade > 0
+                ? 'bg-green-500/20 text-green-400'
+                : 'bg-yellow-500/20 text-yellow-400'
+            } `}
           >
             {respuesta.grade !== null && respuesta.grade > 0
               ? `${respuesta.grade}/5`
@@ -380,11 +348,7 @@ export default function VerRespuestasArchivos({
         </div>
 
         {/* Archivo o URL */}
-        <div
-          className="
-            rounded-lg border border-slate-700/40 bg-slate-800/60 px-3 py-2
-          "
-        >
+        <div className="rounded-lg border border-slate-700/40 bg-slate-800/60 px-3 py-2">
           {respuesta.fileContent?.startsWith('http') &&
           !respuesta.fileContent.includes('amazonaws.com') ? (
             <p className="truncate text-sm">
@@ -393,11 +357,7 @@ export default function VerRespuestasArchivos({
                 href={respuesta.fileContent}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="
-                  text-blue-400 underline decoration-blue-400/30
-                  underline-offset-2
-                  hover:text-blue-300 hover:decoration-blue-300
-                "
+                className="text-blue-400 underline decoration-blue-400/30 underline-offset-2 hover:text-blue-300 hover:decoration-blue-300"
               >
                 {respuesta.fileContent}
               </a>
@@ -419,14 +379,7 @@ export default function VerRespuestasArchivos({
           </label>
           <textarea
             rows={2}
-            className="
-              w-full resize-none rounded-lg border border-slate-700/40
-              bg-slate-800/60 px-3 py-2 text-sm text-white shadow-sm
-              transition-colors
-              placeholder:text-slate-500
-              focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30
-              focus:outline-none
-            "
+            className="w-full resize-none rounded-lg border border-slate-700/40 bg-slate-800/60 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-slate-500 focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 focus:outline-none"
             value={comments[key] ?? ''}
             onChange={(e) => handleCommentChange(key, e.target.value)}
             placeholder="Escribe un comentario..."
@@ -439,12 +392,7 @@ export default function VerRespuestasArchivos({
         )}
 
         {/* Calificación + acciones en fila compacta */}
-        <div
-          className="
-            flex flex-col gap-2
-            md:flex-row md:items-end
-          "
-        >
+        <div className="flex flex-col gap-2 md:flex-row md:items-end">
           <div className="flex-1">
             <label className="mb-1 block text-xs font-medium text-slate-400">
               Nota (0-5)
@@ -453,31 +401,18 @@ export default function VerRespuestasArchivos({
               type="text"
               inputMode="decimal"
               placeholder="0-5"
-              className="
-                h-9 w-full rounded-lg border-slate-700/40 bg-slate-800/60
-                text-center text-sm text-white
-                placeholder:text-slate-500
-              "
+              className="h-9 w-full rounded-lg border-slate-700/40 bg-slate-800/60 text-center text-sm text-white placeholder:text-slate-500"
               value={grades[key] ?? ''}
               onChange={(e) => handleGradeChange(key, e.target.value)}
             />
           </div>
           <Button
             onClick={() => handleSubmitGrade(key)}
-            className={`
-              h-9 rounded-lg px-4 text-sm font-medium transition-all
-              ${
-                respuesta.status === 'calificado'
-                  ? `
-                    bg-blue-500 text-white
-                    hover:bg-blue-600
-                  `
-                  : `
-                    bg-green-500 text-white
-                    hover:bg-green-600
-                  `
-              }
-            `}
+            className={`h-9 rounded-lg px-4 text-sm font-medium transition-all ${
+              respuesta.status === 'calificado'
+                ? `bg-blue-500 text-white hover:bg-blue-600`
+                : `bg-green-500 text-white hover:bg-green-600`
+            } `}
           >
             {respuesta.status === 'calificado' ? 'Actualizar' : 'Calificar'}
           </Button>
@@ -490,10 +425,7 @@ export default function VerRespuestasArchivos({
             >
               <Button
                 type="button"
-                className="
-                  h-9 rounded-lg bg-blue-600 px-4 text-sm text-white
-                  hover:bg-blue-700
-                "
+                className="h-9 rounded-lg bg-blue-600 px-4 text-sm text-white hover:bg-blue-700"
               >
                 Abrir
               </Button>
@@ -501,10 +433,7 @@ export default function VerRespuestasArchivos({
           ) : (
             <Button
               onClick={() => descargarArchivo(key)}
-              className="
-                h-9 rounded-lg bg-slate-600 px-4 text-sm text-white
-                hover:bg-slate-700
-              "
+              className="h-9 rounded-lg bg-slate-600 px-4 text-sm text-white hover:bg-slate-700"
             >
               Descargar
             </Button>
@@ -525,11 +454,7 @@ export default function VerRespuestasArchivos({
           placeholder="Buscar por nombre de estudiante..."
           value={searchFilter}
           onChange={(e) => setSearchFilter(e.target.value)}
-          className="
-            h-9 max-w-sm rounded-lg border-slate-700/40 bg-slate-800/60 text-sm
-            text-white
-            placeholder:text-slate-500
-          "
+          className="h-9 max-w-sm rounded-lg border-slate-700/40 bg-slate-800/60 text-sm text-white placeholder:text-slate-500"
         />
       </div>
       <Tabs defaultValue="pendientes" className="px-2 pb-4">

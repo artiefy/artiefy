@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-
 import { Header } from '~/components/estudiantes/layout/Header';
 
 // Desktop with a real hover pointer. Touch screens and small viewports keep

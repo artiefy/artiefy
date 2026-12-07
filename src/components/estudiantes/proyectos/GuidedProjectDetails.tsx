@@ -1,10 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import Image, { getImageProps } from 'next/image';
-import { useRouter } from 'next/navigation';
-
 import { useAuth, useUser } from '@clerk/nextjs';
 import {
   Award,
@@ -32,6 +27,10 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import Image, { getImageProps } from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import {
   FaCheck,
   FaCrown,
@@ -43,7 +42,6 @@ import {
 import { IoPlayOutline } from 'react-icons/io5';
 import { MdErrorOutline } from 'react-icons/md';
 import { toast } from 'sonner';
-
 import CourseComments from '~/components/estudiantes/layout/coursedetail/CourseComments';
 import { CourseForum } from '~/components/estudiantes/layout/coursedetail/CourseForum';
 import MiniLoginModal from '~/components/estudiantes/layout/MiniLoginModal';
@@ -66,11 +64,9 @@ import { openAgentChatFor } from '~/lib/agents/agentChatBus';
 import { cn } from '~/lib/utils';
 import { enrollInGuidedProject } from '~/server/actions/estudiantes/guided-projects/enrollInGuidedProject';
 import { unenrollFromGuidedProject } from '~/server/actions/estudiantes/guided-projects/unenrollFromGuidedProject';
+import type { GuidedProject } from '~/types/guided-projects';
 import { plansPersonas } from '~/types/plans';
 import { createProductFromGuidedProject } from '~/utils/paygateway/products';
-
-import type { GuidedProject } from '~/types/guided-projects';
-import type { KeyboardEvent, ReactNode } from 'react';
 
 type NavKey =
   | 'proyecto'
@@ -252,9 +248,12 @@ export function GuidedProjectDetails({
   // Lógica de Suscripción (Clonada de cursos)
   const userPlanType = user?.publicMetadata?.planType as string | undefined;
   const subscriptionStatus = user?.publicMetadata?.subscriptionStatus as
-    string | undefined;
+    | string
+    | undefined;
   const subscriptionEndDate = user?.publicMetadata?.subscriptionEndDate as
-    string | null | undefined;
+    | string
+    | null
+    | undefined;
 
   const isSubscriptionValid =
     subscriptionStatus === 'active' &&
@@ -840,7 +839,9 @@ export function GuidedProjectDetails({
             CONSTANCIA
           </div>
           <p className="text-sm leading-relaxed text-[#94A3B8]">
-            Artiefy certifica a <span className="text-white">[Tu nombre]</span>{' '}
+            Artiefy certifica a <span className="text-white">
+              [Tu nombre]
+            </span>{' '}
             por participar y finalizar el proyecto formativo aplicado:
           </p>
           <p className="mt-2 mb-4 font-semibold text-white">{project.title}</p>
@@ -1514,10 +1515,7 @@ export function GuidedProjectDetails({
                       ref={carouselRef}
                       role="tablist"
                       aria-label="Secciones del proyecto guiado"
-                      className="
-                      workspace-menu flex w-max max-w-full
-                      [scrollbar-width:none] items-center gap-1 overflow-x-auto
-                    "
+                      className="workspace-menu flex w-max max-w-full [scrollbar-width:none] items-center gap-1 overflow-x-auto"
                     >
                       {navItems.map((item, index) => {
                         const isActive = activePill === item.key;
@@ -1719,34 +1717,17 @@ export function GuidedProjectDetails({
 
       {/* --- MODAL DE PAGO PARA PROYECTO GUIADO INDIVIDUAL --- */}
       {showPaymentModal && projectProduct && (
-        <div
-          className="
-            pointer-events-auto fixed inset-0 z-[1000] flex items-center
-            justify-center bg-black/50 p-4
-          "
-        >
-          <div
-            className="
-              relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg
-              bg-white p-4
-            "
-          >
+        <div className="pointer-events-auto fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4">
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-4">
             <div className="relative mb-4 flex items-center justify-between">
-              <h3
-                className="
-                  w-full text-center text-xl font-semibold text-gray-900
-                "
-              >
+              <h3 className="w-full text-center text-xl font-semibold text-gray-900">
                 Llena este formulario
                 <br />
                 <span className="font-bold">{projectProduct.name}</span>
               </h3>
               <button
                 onClick={() => setShowPaymentModal(false)}
-                className="
-                  absolute top-0 right-0 z-[1010] mt-2 mr-2 text-gray-500
-                  hover:text-gray-700
-                "
+                className="absolute top-0 right-0 z-[1010] mt-2 mr-2 text-gray-500 hover:text-gray-700"
                 type="button"
                 aria-label="Cerrar"
               >

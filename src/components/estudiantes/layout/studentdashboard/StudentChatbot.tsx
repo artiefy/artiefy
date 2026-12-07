@@ -1,21 +1,18 @@
 'use client';
-// By Jean
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-
 import { useAuth, useUser } from '@clerk/nextjs';
 import { TrashIcon } from '@heroicons/react/24/solid';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { Brain } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+// By Jean
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HiMiniCpuChip } from 'react-icons/hi2';
 import { IoClose } from 'react-icons/io5';
 import { MdArrowBack, MdSupportAgent } from 'react-icons/md';
 import { ResizableBox } from 'react-resizable';
 import { toast } from 'sonner';
-
 import { useExtras } from '~/app/estudiantes/StudentContext';
 import { Card } from '~/components/estudiantes/ui/card';
 import { useKeyboardViewport } from '~/hooks/useKeyboardViewport';
@@ -26,11 +23,9 @@ import {
   getUserOpenTicket,
   SaveTicketMessage,
 } from '~/server/actions/estudiantes/chats/suportChatBot';
-
 import { ChatList } from './ChatList';
 import { ChatNavigation } from './ChatNavigation';
 import { ChatMessages } from './StudentChat';
-
 import 'react-resizable/css/styles.css';
 import '~/styles/chatmodal.css';
 import '~/styles/ticketSupportButton.css';
@@ -2805,9 +2800,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
             <div className="max-w-[90%] rounded-2xl bg-background p-4 shadow">
               {title && (
                 <h3
-                  className={`
-                    mb-2 text-xl leading-tight font-extrabold text-white
-                  `}
+                  className={`mb-2 text-xl leading-tight font-extrabold text-white`}
                 >
                   {title}
                 </h3>
@@ -3052,29 +3045,17 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
               coursesData={message.coursesData}
             />
             <button
-              className={`
-                group relative mt-3 w-full overflow-hidden rounded-lg border
-                border-cyan-500 bg-gradient-to-br from-cyan-600 via-cyan-500
-                to-cyan-400 py-2 text-sm font-semibold text-white shadow-md
-                transition-all duration-300 ease-in-out
-                hover:scale-105 hover:shadow-cyan-500/50
-              `}
+              className={`group relative mt-3 w-full overflow-hidden rounded-lg border border-cyan-500 bg-gradient-to-br from-cyan-600 via-cyan-500 to-cyan-400 py-2 text-sm font-semibold text-white shadow-md transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-cyan-500/50`}
               onClick={() => {
                 // lógica del proyecto
               }}
             >
               <span className="relative z-10">+ Agregar proyecto</span>
               <span
-                className={`
-                  absolute inset-0 bg-cyan-400/10 blur-md transition-all
-                  duration-500 ease-in-out
-                  group-hover:blur-lg
-                `}
+                className={`absolute inset-0 bg-cyan-400/10 blur-md transition-all duration-500 ease-in-out group-hover:blur-lg`}
               />
               <span
-                className={`
-                  absolute top-0 left-0 h-full w-1 animate-pulse bg-cyan-500
-                `}
+                className={`absolute top-0 left-0 h-full w-1 animate-pulse bg-cyan-500`}
               />
             </button>
           </div>
@@ -3101,23 +3082,11 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                 return (
                   <button
                     key={btn.action}
-                    className={`
-                      ${
-                        isWhatsAppButton
-                          ? `
-                            flex items-center gap-2 rounded border
-                            border-[#128C7E] bg-[#25D366] px-4 py-2
-                            font-semibold text-white shadow-md
-                            shadow-[#128C7E]/40 transition
-                            hover:bg-[#1ebe5d]
-                          `
-                          : `
-                            rounded bg-cyan-600 px-3 py-1 font-semibold
-                            text-white transition
-                            hover:bg-cyan-700
-                          `
-                      }
-                    `}
+                    className={` ${
+                      isWhatsAppButton
+                        ? `flex items-center gap-2 rounded border border-[#128C7E] bg-[#25D366] px-4 py-2 font-semibold text-white shadow-md shadow-[#128C7E]/40 transition hover:bg-[#1ebe5d]`
+                        : `rounded bg-cyan-600 px-3 py-1 font-semibold text-white transition hover:bg-cyan-700`
+                    } `}
                     onClick={() => handleBotButtonClick(btn.action)}
                     type="button"
                   >
@@ -3324,32 +3293,17 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
     <>
       <Tooltip.Provider>
         <div
-          className={`
-            ${className ?? ''}
-            fixed
-          `}
+          className={` ${className ?? ''} fixed`}
           style={{ zIndex: floatingRootZIndex }}
         >
           {isAlwaysVisible && !isProjectModalOpen && (
             <div
-              className={`
-                ${floatingMainWrapperClass}
-                js-floating-launcher
-                js-artie-orchestrator-launcher
-              `}
+              className={` ${floatingMainWrapperClass} js-floating-launcher js-artie-orchestrator-launcher`}
               style={mainFloatingButtonStyle}
             >
               <div className="relative">
                 <button
-                  className={`
-                    liquid-glass relative flex size-[52px] items-center
-                    justify-center rounded-full border border-white/15
-                    !bg-[#01152d]/55 text-primary shadow-lg
-                    shadow-cyan-500/10 !backdrop-blur-2xl
-                    !backdrop-saturate-150 transition-all duration-300 ease-out
-                    hover:scale-105 hover:bg-[#01152d]/70
-                    ${isOpen ? 'minimized' : ''}
-                  `}
+                  className={`liquid-glass relative flex size-[52px] items-center justify-center rounded-full border border-white/15 !bg-[#01152d]/55 text-primary shadow-lg shadow-cyan-500/10 !backdrop-blur-2xl !backdrop-saturate-150 transition-all duration-300 ease-out hover:scale-105 hover:bg-[#01152d]/70 ${isOpen ? 'minimized' : ''} `}
                   onMouseEnter={() => {
                     if (hideTimeoutRef.current) {
                       window.clearTimeout(hideTimeoutRef.current);
@@ -3430,31 +3384,15 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                         );
                       }
                     }}
-                    className={`
-                      relative flex items-center rounded-full border
-                      border-blue-400 text-white shadow-md transition-all
-                      duration-300 ease-in-out
-                      hover:from-cyan-500 hover:to-blue-600
-                      hover:shadow-[0_0_20px_#38bdf8]
-                      ${
-                        isDesktop
-                          ? `
-                            gap-2 bg-gradient-to-r from-blue-500 to-cyan-600
-                            px-5 py-2
-                            hover:scale-105
-                          `
-                          : `
-                            size-12 justify-center bg-gradient-to-br
-                            from-blue-500 to-cyan-600
-                            hover:scale-110
-                          `
-                      }
-                    `}
+                    className={`relative flex items-center rounded-full border border-blue-400 text-white shadow-md transition-all duration-300 ease-in-out hover:from-cyan-500 hover:to-blue-600 hover:shadow-[0_0_20px_#38bdf8] ${
+                      isDesktop
+                        ? `gap-2 bg-gradient-to-r from-blue-500 to-cyan-600 px-5 py-2 hover:scale-105`
+                        : `size-12 justify-center bg-gradient-to-br from-blue-500 to-cyan-600 hover:scale-110`
+                    } `}
                     aria-label="Soporte técnico"
                   >
                     <MdSupportAgent
-                      className={`
-                        ${isDesktop ? 'text-xl' : 'text-2xl'} text-white opacity-90`}
+                      className={` ${isDesktop ? 'text-xl' : 'text-2xl'} text-white opacity-90`}
                     />
                     {isDesktop ? (
                       <span className="hidden font-medium tracking-wide sm:inline">
@@ -3471,13 +3409,11 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
 
           {isOpen && (
             <div
-              className={`
-                fixed
-                ${
-                  isDesktop
-                    ? 'top-0 right-0 bottom-0 left-auto'
-                    : 'inset-x-0 top-[calc(var(--subscription-banner-height,0px)+4rem)] bottom-0'
-                } z-[100000]`}
+              className={`fixed ${
+                isDesktop
+                  ? 'top-0 right-0 bottom-0 left-auto'
+                  : 'inset-x-0 top-[calc(var(--subscription-banner-height,0px)+4rem)] bottom-0'
+              } z-[100000]`}
               ref={chatContainerRef}
               style={
                 isDesktop
@@ -3517,10 +3453,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                   isDesktop ? window.innerHeight : mobileBoxHeight,
                 ]}
                 resizeHandles={isDesktop ? ['sw'] : []}
-                className={`
-                  chat-resizable
-                  ${isDesktop ? 'ml-auto' : ''}
-                `}
+                className={`chat-resizable ${isDesktop ? 'ml-auto' : ''} `}
                 style={
                   !isDesktop
                     ? {
@@ -3537,19 +3470,12 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                 }
               >
                 <div
-                  className={`
-                    relative flex size-full min-h-0 flex-col
-                    ${isDesktop ? 'justify-end rounded-lg border border-gray-700' : ''} bg-[#071024]`}
+                  className={`relative flex size-full min-h-0 flex-col ${isDesktop ? 'justify-end rounded-lg border border-gray-700' : ''} bg-[#071024]`}
                   style={isDesktop ? { height: '100%' } : undefined}
                 >
                   {/* Header */}
                   <div
-                    className={`
-                      z-50 flex flex-col border-b border-gray-800
-                      bg-[#071024]/95 shadow-[0_10px_30px_rgba(0,0,0,0.55)]
-                      backdrop-blur-sm
-                      ${isDesktop ? '' : 'relative'}
-                    `}
+                    className={`z-50 flex flex-col border-b border-gray-800 bg-[#071024]/95 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-sm ${isDesktop ? '' : 'relative'} `}
                     style={
                       isDesktop
                         ? undefined
@@ -3557,11 +3483,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                     }
                   >
                     <div
-                      className={`
-                        grid grid-cols-3 items-center gap-1 border-b
-                        border-gray-800 px-3 py-2
-                        md:px-4 md:py-4
-                      `}
+                      className={`grid grid-cols-3 items-center gap-1 border-b border-gray-800 px-3 py-2 md:px-4 md:py-4`}
                     >
                       <div className="flex items-center">
                         <HiMiniCpuChip className="text-3xl text-white md:text-4xl" />
@@ -3570,34 +3492,20 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                       <div className="flex items-center justify-center">
                         <div className="flex flex-col items-center">
                           <h2
-                            className={`
-                              flex items-center gap-2 text-base font-semibold
-                              text-white
-                              md:text-lg
-                            `}
+                            className={`flex items-center gap-2 text-base font-semibold text-white md:text-lg`}
                           >
                             Artie IA
                             <span
-                              className={`
-                                status-dot
-                                ${isSignedIn ? 'glow-pulse' : ''}
-                                inline-flex
-                              `}
+                              className={`status-dot ${isSignedIn ? 'glow-pulse' : ''} inline-flex`}
                             >
                               <span
-                                className={`
-                                  size-2 rounded-full
-                                  ${isSignedIn ? 'bg-green-500' : 'bg-gray-500'}
-                                `}
+                                className={`size-2 rounded-full ${isSignedIn ? 'bg-green-500' : 'bg-gray-500'} `}
                               />
                             </span>
                           </h2>
 
                           <em
-                            className={`
-                              mt-0.5 text-xs font-semibold text-white/70
-                              md:text-sm
-                            `}
+                            className={`mt-0.5 text-xs font-semibold text-white/70 md:text-sm`}
                           >
                             {user?.fullName}
                           </em>
@@ -3606,20 +3514,13 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
 
                       <div className="flex items-center justify-end gap-2">
                         <button
-                          className={`
-                            rounded-full p-1.5 transition-all duration-200
-                            hover:bg-white/6
-                            active:scale-95
-                          `}
+                          className={`rounded-full p-1.5 transition-all duration-200 hover:bg-white/6 active:scale-95`}
                           aria-label="Minimizar chatbot"
                         >
                           {/* Mostrar flecha atrás solo cuando estamos dentro de un chat (idChat distinto de null) */}
                           {chatMode.idChat !== null ? (
                             <MdArrowBack
-                              className={`
-                                text-lg text-white/70
-                                md:text-xl
-                              `}
+                              className={`text-lg text-white/70 md:text-xl`}
                               onClick={() => {
                                 setChatMode({
                                   idChat: null,
@@ -3634,18 +3535,12 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
 
                         <button
                           onClick={handleDeleteHistory}
-                          className={`
-                            rounded-full p-1.5 transition-colors
-                            hover:bg-white/6
-                          `}
+                          className={`rounded-full p-1.5 transition-colors hover:bg-white/6`}
                           aria-label="Borrar historial"
                           title="Borrar historial"
                         >
                           <TrashIcon
-                            className={`
-                              text-lg text-red-400
-                              md:text-xl
-                            `}
+                            className={`text-lg text-red-400 md:text-xl`}
                           />
                         </button>
 
@@ -3657,28 +3552,16 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                               new CustomEvent('close-chatbot')
                             );
                           }}
-                          className={`
-                            rounded-full p-1.5 transition-all duration-200
-                            hover:bg-white/6
-                            active:scale-95
-                          `}
+                          className={`rounded-full p-1.5 transition-all duration-200 hover:bg-white/6 active:scale-95`}
                           aria-label="Cerrar chatbot"
                         >
                           <IoClose
-                            className={`
-                              text-lg text-white/70
-                              md:text-xl
-                            `}
+                            className={`text-lg text-white/70 md:text-xl`}
                           />
                         </button>
                       </div>
                     </div>
-                    <div
-                      className={`
-                        px-2 py-0
-                        md:px-3
-                      `}
-                    >
+                    <div className={`px-2 py-0 md:px-3`}>
                       <ChatNavigation
                         activeSection={activeSection}
                         onSectionChange={setActiveSection}
@@ -3694,10 +3577,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                         showLoginNotice &&
                         !isSignedIn && (
                           <div
-                            className={`
-                              mx-3 mt-3 rounded-lg border border-foreground/10
-                              bg-background/60 p-4 text-center
-                            `}
+                            className={`mx-3 mt-3 rounded-lg border border-foreground/10 bg-background/60 p-4 text-center`}
                           >
                             <p className="text-sm text-white">
                               Debes iniciar sesión para seguir la conversación
@@ -3711,13 +3591,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                                   `/sign-in?redirect_url=${currentUrl}`
                                 );
                               }}
-                              className={`
-                                mt-3 rounded-lg bg-background px-4 py-2 text-sm
-                                font-medium text-white transition-colors
-                                hover:bg-background/90
-                                focus:ring-2 focus:ring-background
-                                focus:ring-offset-2 focus:outline-none
-                              `}
+                              className={`mt-3 rounded-lg bg-background px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-background/90 focus:ring-2 focus:ring-background focus:ring-offset-2 focus:outline-none`}
                             >
                               Iniciar sesión
                             </button>
@@ -3736,18 +3610,11 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                               />
                             ) : !isSignedIn ? (
                               <div
-                                className={`
-                                  flex size-full flex-col items-center
-                                  justify-center p-8 text-center
-                                `}
+                                className={`flex size-full flex-col items-center justify-center p-8 text-center`}
                               >
                                 <div className="mb-6">
                                   <div
-                                    className={`
-                                      mx-auto mb-4 flex size-16 items-center
-                                      justify-center rounded-full
-                                      bg-background/20
-                                    `}
+                                    className={`mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-background/20`}
                                   >
                                     <svg
                                       className="size-8 text-[#3AF4EF]"
@@ -3764,9 +3631,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                                     </svg>
                                   </div>
                                   <h3
-                                    className={`
-                                      mb-2 text-xl font-bold text-white
-                                    `}
+                                    className={`mb-2 text-xl font-bold text-white`}
                                   >
                                     Acceso restringido
                                   </h3>
@@ -3784,16 +3649,7 @@ Responde siempre en Español. Sé consultivo y amable. Descubre qué busca el us
                                       `/sign-in?redirect_url=${currentUrl}`
                                     );
                                   }}
-                                  className={`
-                                    rounded-lg bg-gradient-to-r from-[#3AF4EF]
-                                    to-[#00BDD8] px-6 py-3 font-semibold
-                                    text-[#071024] shadow-lg transition-all
-                                    hover:from-[#1FE0DD] hover:to-[#00A5C0]
-                                    hover:shadow-xl
-                                    focus:ring-2 focus:ring-[#3AF4EF]
-                                    focus:ring-offset-2 focus:outline-none
-                                    active:scale-95
-                                  `}
+                                  className={`rounded-lg bg-gradient-to-r from-[#3AF4EF] to-[#00BDD8] px-6 py-3 font-semibold text-[#071024] shadow-lg transition-all hover:from-[#1FE0DD] hover:to-[#00A5C0] hover:shadow-xl focus:ring-2 focus:ring-[#3AF4EF] focus:ring-offset-2 focus:outline-none active:scale-95`}
                                 >
                                   Iniciar sesión
                                 </button>
@@ -4058,11 +3914,7 @@ const CoursesCardsWithModalidad = React.memo(
           return (
             <Card
               key={course.id}
-              className={`
-                max-w-[260px] min-w-[300px] overflow-hidden rounded-lg
-                bg-[#0b2433] text-primary transition-all
-                hover:scale-[1.02]
-              `}
+              className={`max-w-[260px] min-w-[300px] overflow-hidden rounded-lg bg-[#0b2433] text-primary transition-all hover:scale-[1.02]`}
             >
               <div className="flex flex-col items-start px-4 py-3">
                 <h4 className="mb-1 font-bold text-white">{course.title}</h4>
@@ -4071,14 +3923,7 @@ const CoursesCardsWithModalidad = React.memo(
                 </span>
                 <Link
                   href={`/estudiantes/cursos/${course.id}`}
-                  className={`
-                    group/button relative mt-auto inline-flex h-10 w-full
-                    items-center justify-center overflow-hidden rounded-md
-                    border border-white bg-[#01142B] p-2 text-sm font-semibold
-                    text-[#3AF4EF] transition
-                    hover:bg-gray-600
-                    active:scale-95
-                  `}
+                  className={`group/button relative mt-auto inline-flex h-10 w-full items-center justify-center overflow-hidden rounded-md border border-white bg-[#01142B] p-2 text-sm font-semibold text-[#3AF4EF] transition hover:bg-gray-600 active:scale-95`}
                 >
                   <span className="font-bold">Ir al Curso</span>
                   <svg

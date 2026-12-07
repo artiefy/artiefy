@@ -1,9 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import {
   BookOpen,
   CalendarDays,
@@ -25,15 +21,14 @@ import {
   Star,
   Video,
 } from 'lucide-react';
-
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useState } from 'react';
 import { cn } from '~/lib/utils';
 import { type CursoEstudiante } from '~/server/academy/aula';
-
 import { BotonInscribirse } from './BotonInscribirse';
 import { OpinionesCurso } from './ComentariosAula';
 import { ForoCurso, ProyectosCurso } from './ForoProyectosAula';
-
-import type { Route } from 'next';
 
 // Detalle del curso para el estudiante de una academia, con el diseño del
 // detalle de curso de Artiefy: migas, tarjeta principal con chips, pestañas

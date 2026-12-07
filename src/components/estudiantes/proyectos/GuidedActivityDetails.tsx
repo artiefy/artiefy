@@ -1,10 +1,5 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
 import {
   CalendarDays,
   CheckCircle2,
@@ -20,7 +15,10 @@ import {
   Send,
   X,
 } from 'lucide-react';
-
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import LessonTranscription from '~/components/estudiantes/layout/lessondetail/LessonTranscription';
 import VideoPlayer from '~/components/estudiantes/layout/lessondetail/LessonVideo';
 import { GuidedActivitySubmissionDialog } from '~/components/estudiantes/proyectos/GuidedActivitySubmissionDialog';
@@ -33,8 +31,6 @@ import {
   DialogTitle,
 } from '~/components/estudiantes/ui/dialog';
 import { cn } from '~/lib/utils';
-
-import type { KeyboardEvent } from 'react';
 
 interface GuidedActivityNavigationItem {
   id: number;

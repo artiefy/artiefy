@@ -1,7 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import {
   BookOpen,
   Check,
@@ -11,8 +9,8 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
 import { ImportarDesdeExcel } from './importar/ImportarDesdeExcel';
 
 interface AssignUser {
@@ -518,26 +516,10 @@ export function AssignStudentsModal({
           : 'Asignar Estudiantes';
 
   return (
-    <div
-      className="
-        fixed inset-0 z-[100] flex items-center justify-center bg-black/50
-        p-4 backdrop-blur-md
-      "
-    >
-      <div
-        className="
-          flex max-h-[90vh] w-full max-w-6xl flex-col rounded-xl bg-gray-900
-          shadow-2xl
-        "
-      >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
+      <div className="flex max-h-[90vh] w-full max-w-6xl flex-col rounded-xl bg-gray-900 shadow-2xl">
         {/* Header fijo */}
-        <div
-          className="
-            flex items-center justify-between border-b border-gray-700
-            bg-gray-800 px-4 py-2
-            sm:px-6
-          "
-        >
+        <div className="flex items-center justify-between border-b border-gray-700 bg-gray-800 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-bold text-white sm:text-base">
               Asignar a Curso o Programa
@@ -548,10 +530,7 @@ export function AssignStudentsModal({
           </div>
           <button
             onClick={handleClose}
-            className="
-              rounded-lg bg-white/10 p-1.5 transition-colors
-              hover:bg-white/20
-            "
+            className="rounded-lg bg-white/10 p-1.5 transition-colors hover:bg-white/20"
           >
             <X className="size-4 text-white" />
           </button>
@@ -607,21 +586,9 @@ export function AssignStudentsModal({
         )}
 
         {/* Contenido: dos columnas en escritorio */}
-        <div
-          className="
-            grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4
-            sm:p-6
-            lg:grid-cols-2
-            lg:overflow-hidden
-          "
-        >
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 sm:p-6 lg:grid-cols-2 lg:overflow-hidden">
           {/* Columna izquierda: estudiantes */}
-          <div
-            className="
-              scrollbar-marca flex min-h-0 flex-col overflow-y-auto rounded-lg
-              bg-gray-800 p-4
-            "
-          >
+          <div className="scrollbar-marca flex min-h-0 flex-col overflow-y-auto rounded-lg bg-gray-800 p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-white sm:text-base">
                 <UserIcon className="size-4 text-cyan-400" />
@@ -672,23 +639,13 @@ export function AssignStudentsModal({
               <input
                 type="text"
                 placeholder="Buscar estudiante..."
-                className="
-                  w-full rounded-lg border border-gray-700 bg-gray-900 py-2
-                  pr-3 pl-8 text-sm text-white
-                  placeholder:text-gray-500
-                "
+                className="w-full rounded-lg border border-gray-700 bg-gray-900 py-2 pr-3 pl-8 text-sm text-white placeholder:text-gray-500"
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
               />
             </div>
 
-            <label
-              className="
-                mb-2 flex cursor-pointer items-center justify-between
-                rounded-lg bg-gray-700 px-3 py-2 text-sm text-white
-                hover:bg-gray-600
-              "
-            >
+            <label className="mb-2 flex cursor-pointer items-center justify-between rounded-lg bg-gray-700 px-3 py-2 text-sm text-white hover:bg-gray-600">
               <span>Seleccionar todos los resultados</span>
               <input
                 type="checkbox"
@@ -703,12 +660,7 @@ export function AssignStudentsModal({
               />
             </label>
 
-            <div
-              className="
-                scrollbar-marca max-h-[40vh] min-h-[9rem] shrink-0
-                overflow-y-auto rounded-lg border border-gray-700 bg-gray-900
-              "
-            >
+            <div className="scrollbar-marca max-h-[40vh] min-h-[9rem] shrink-0 overflow-y-auto rounded-lg border border-gray-700 bg-gray-900">
               {users.length === 0 ? (
                 <p className="p-4 text-center text-sm text-gray-500">
                   No hay usuarios disponibles.
@@ -726,23 +678,13 @@ export function AssignStudentsModal({
                         <button
                           type="button"
                           onClick={() => toggleStudent(user.id)}
-                          className={`
-                            flex h-[52px] w-full items-center gap-2 border-l-2
-                            px-3 text-left transition-colors
-                            ${
-                              isSelected
-                                ? 'border-cyan-400 bg-cyan-500/10'
-                                : 'border-transparent hover:bg-gray-800'
-                            }
-                          `}
+                          className={`flex h-[52px] w-full items-center gap-2 border-l-2 px-3 text-left transition-colors ${
+                            isSelected
+                              ? 'border-cyan-400 bg-cyan-500/10'
+                              : 'border-transparent hover:bg-gray-800'
+                          } `}
                         >
-                          <div
-                            className="
-                              flex size-8 shrink-0 items-center justify-center
-                              rounded-full bg-cyan-500/20 text-xs
-                              font-semibold text-cyan-300
-                            "
-                          >
+                          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-xs font-semibold text-cyan-300">
                             {user.firstName[0]}
                             {user.lastName[0]}
                           </div>
@@ -775,15 +717,11 @@ export function AssignStudentsModal({
               <button
                 type="button"
                 onClick={() => setAssignContentTab('courses')}
-                className={`
-                  flex flex-1 items-center justify-center gap-1.5
-                  rounded-lg px-3 py-1.5 text-xs font-medium transition-colors
-                  ${
-                    assignContentTab === 'courses'
-                      ? 'bg-cyan-500 text-black'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }
-                `}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  assignContentTab === 'courses'
+                    ? 'bg-cyan-500 text-black'
+                    : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                } `}
               >
                 <BookOpen className="size-3.5" />
                 Cursos · {coursesTabCount}
@@ -791,15 +729,11 @@ export function AssignStudentsModal({
               <button
                 type="button"
                 onClick={() => setAssignContentTab('programs')}
-                className={`
-                  flex flex-1 items-center justify-center gap-1.5
-                  rounded-lg px-3 py-1.5 text-xs font-medium transition-colors
-                  ${
-                    assignContentTab === 'programs'
-                      ? 'bg-cyan-500 text-black'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }
-                `}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  assignContentTab === 'programs'
+                    ? 'bg-cyan-500 text-black'
+                    : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                } `}
               >
                 <Layers className="size-3.5" />
                 Programas · {programsTabCount}
@@ -842,11 +776,7 @@ export function AssignStudentsModal({
                       placeholder="Buscar curso..."
                       value={courseSearch}
                       onChange={(e) => setCourseSearch(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-900
-                        py-2 pr-3 pl-8 text-sm text-white
-                        placeholder:text-gray-500
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-900 py-2 pr-3 pl-8 text-sm text-white placeholder:text-gray-500"
                     />
                   </div>
                   <div className="max-h-[380px] min-h-[220px] flex-1 overflow-y-auto rounded-lg border border-gray-700 bg-gray-900">
@@ -881,15 +811,11 @@ export function AssignStudentsModal({
                               <button
                                 type="button"
                                 onClick={() => handleSelectCourse(course.id)}
-                                className={`
-                                  flex w-full items-center gap-2 border-l-2
-                                  px-3 py-2 text-left transition-colors
-                                  ${
-                                    isSelected
-                                      ? 'border-cyan-400 bg-cyan-500/10'
-                                      : 'border-transparent hover:bg-gray-800'
-                                  }
-                                `}
+                                className={`flex w-full items-center gap-2 border-l-2 px-3 py-2 text-left transition-colors ${
+                                  isSelected
+                                    ? 'border-cyan-400 bg-cyan-500/10'
+                                    : 'border-transparent hover:bg-gray-800'
+                                } `}
                               >
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-medium text-white">
@@ -930,11 +856,7 @@ export function AssignStudentsModal({
                       placeholder="Buscar programa..."
                       value={programSearch}
                       onChange={(e) => setProgramSearch(e.target.value)}
-                      className="
-                        w-full rounded-lg border border-gray-700 bg-gray-900
-                        py-2 pr-3 pl-8 text-sm text-white
-                        placeholder:text-gray-500
-                      "
+                      className="w-full rounded-lg border border-gray-700 bg-gray-900 py-2 pr-3 pl-8 text-sm text-white placeholder:text-gray-500"
                     />
                   </div>
                   <div className="max-h-[380px] min-h-[220px] flex-1 overflow-y-auto rounded-lg border border-gray-700 bg-gray-900">
@@ -969,15 +891,11 @@ export function AssignStudentsModal({
                               <button
                                 type="button"
                                 onClick={() => handleSelectProgram(program.id)}
-                                className={`
-                                  flex w-full items-center gap-2 border-l-2
-                                  px-3 py-2 text-left transition-colors
-                                  ${
-                                    isSelected
-                                      ? 'border-cyan-400 bg-cyan-500/10'
-                                      : 'border-transparent hover:bg-gray-800'
-                                  }
-                                `}
+                                className={`flex w-full items-center gap-2 border-l-2 px-3 py-2 text-left transition-colors ${
+                                  isSelected
+                                    ? 'border-cyan-400 bg-cyan-500/10'
+                                    : 'border-transparent hover:bg-gray-800'
+                                } `}
                               >
                                 <span className="min-w-0 flex-1 truncate text-sm text-white">
                                   {program.title}
@@ -1002,13 +920,7 @@ export function AssignStudentsModal({
         </div>
 
         {/* Footer fijo */}
-        <div
-          className="
-            flex flex-col gap-2 border-t border-gray-700 bg-gray-800 px-4
-            py-3
-            sm:flex-row sm:items-center sm:justify-between sm:px-6
-          "
-        >
+        <div className="flex flex-col gap-2 border-t border-gray-700 bg-gray-800 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="text-xs text-gray-400">
             {selectedStudents.length} estudiante(s) · Plan {selectedPlanType} ·{' '}
             {summaryText}
@@ -1016,23 +928,14 @@ export function AssignStudentsModal({
           <div className="flex gap-2">
             <button
               onClick={handleClose}
-              className="
-                rounded-lg bg-gray-700 px-4 py-2 text-sm font-semibold
-                text-white
-                hover:bg-gray-600
-              "
+              className="rounded-lg bg-gray-700 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-600"
             >
               Cancelar
             </button>
             <button
               onClick={() => void handleAssign()}
               disabled={!canAssign}
-              className="
-                flex items-center justify-center gap-2 rounded-lg
-                bg-cyan-500 px-4 py-2 text-sm font-semibold text-black
-                hover:bg-cyan-400
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
+              className="flex items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-black hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {assigningStudents ? (
                 <Loader2 className="size-4 animate-spin" />

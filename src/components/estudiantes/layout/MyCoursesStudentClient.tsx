@@ -15,12 +15,7 @@ export default function MyCoursesStudentClient({
   programs,
 }: MyCoursesStudentClientProps) {
   return (
-    <div
-      className="
-        mx-auto max-w-6xl px-4 pt-24 pb-8
-        sm:px-6
-      "
-    >
+    <div className="mx-auto max-w-6xl px-4 pt-24 pb-8 sm:px-6">
       <div className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-foreground">
           Mi Aprendizaje

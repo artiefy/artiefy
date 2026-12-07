@@ -1,10 +1,5 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import {
   ChevronRight,
   Loader2,
@@ -13,11 +8,13 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
-
 import { normalizeSearch } from '~/lib/utils';
 import { type CursoDetalle } from '~/server/academy/cursos';
-
 import {
   type CursoAcademiaApi,
   ModalCursoAcademia,
@@ -25,8 +22,6 @@ import {
 } from './ModalCursoAcademia';
 import { PestanasCursoAcademia } from './PestanasCursoAcademia';
 import { usePanelAcademia } from './usePanelAcademia';
-
-import type { Route } from 'next';
 
 // Detalle de un curso para el super-admin de la academia, con la misma
 // estructura que el detalle de super-admin de Artiefy: migas, tarjeta con

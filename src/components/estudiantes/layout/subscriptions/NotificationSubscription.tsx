@@ -1,15 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import { X } from 'lucide-react';
-
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { checkSubscriptionStatus } from '~/server/actions/estudiantes/subscriptions/checkSubscriptionStatus';
-
 import './notificationSubscription.css';
 
 type NotificationSeverity = 'medium' | 'high' | 'grace' | 'expired';
@@ -188,27 +184,10 @@ export function NotificationSubscription() {
         className={`artiefy-subscription-root tone-${tone}`}
         role="alert"
       >
-        <div
-          className="
-            relative container flex flex-nowrap items-center justify-between
-            gap-2 py-1
-            sm:gap-3
-          "
-        >
-          <p
-            className="
-              min-w-0 truncate text-xs leading-none font-semibold
-              text-foreground
-              sm:text-[13px]
-            "
-          >
+        <div className="relative container flex flex-nowrap items-center justify-between gap-2 py-1 sm:gap-3">
+          <p className="min-w-0 truncate text-xs leading-none font-semibold text-foreground sm:text-[13px]">
             <span className="sm:hidden">{notificationCopy.compactMessage}</span>
-            <span
-              className="
-                hidden
-                sm:inline
-              "
-            >
+            <span className="hidden sm:inline">
               {notificationCopy.desktopMessage}
             </span>
           </p>
@@ -216,23 +195,14 @@ export function NotificationSubscription() {
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <Link
               href="/planes"
-              className="
-                subscription-banner__cta text-xs leading-none font-semibold
-                whitespace-nowrap underline-offset-4
-                hover:underline
-                sm:text-[13px]
-              "
+              className="subscription-banner__cta text-xs leading-none font-semibold whitespace-nowrap underline-offset-4 hover:underline sm:text-[13px]"
             >
               {notificationCopy.ctaLabel}
             </Link>
 
             <button
               type="button"
-              className="
-                flex size-5 items-center justify-center rounded-full
-                text-muted-foreground transition-colors
-                hover:bg-white/10 hover:text-foreground
-              "
+              className="flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
               aria-label="Cerrar"
               onClick={() => {
                 setIsDismissed(true);

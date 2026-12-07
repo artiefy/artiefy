@@ -1,7 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import {
   ChevronLeft,
   CreditCard,
@@ -10,7 +8,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
-
+import { useMemo } from 'react';
 import { Button } from '~/components/estudiantes/ui/button';
 import { Input } from '~/components/estudiantes/ui/input';
 import {
@@ -21,6 +19,7 @@ import {
   SelectValue,
 } from '~/components/estudiantes/ui/select';
 import { cn } from '~/lib/utils';
+import type { CheckoutCardInput } from '~/types/checkout';
 import {
   detectCardNetwork,
   formatCardNumberForDisplay,
@@ -30,10 +29,7 @@ import {
   securityCodeLength,
   toPayUExpirationDate,
 } from '~/utils/paygateway/cardFormat';
-
 import { formatCop } from './format';
-
-import type { CheckoutCardInput } from '~/types/checkout';
 
 // Matches DetailsStep: a full-strength placeholder reads as an already-filled
 // value, which is worse here where the example is a card number.

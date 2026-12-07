@@ -1,9 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-
 import { Button } from '~/components/educators/ui/button';
 import { Card, CardContent, CardFooter } from '~/components/educators/ui/card';
-
 import type { Question } from '~/types/typesActi';
 
 interface QuestionListProps {
@@ -133,14 +131,11 @@ const VerQuestionList: React.FC<QuestionListProps> = ({
             </ul>
             {feedback[question.id] && (
               <p
-                className={`
-                  mt-2
-                  ${
+                className={`mt-2 ${
                   feedback[question.id].isCorrect
                     ? 'text-green-600'
                     : 'text-red-600'
-                }
-                `}
+                } `}
               >
                 {feedback[question.id].message}
               </p>

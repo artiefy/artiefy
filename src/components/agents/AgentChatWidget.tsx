@@ -1,22 +1,5 @@
 'use client';
 
-import {
-  type ComponentType,
-  type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
-  type UIEvent as ReactUIEvent,
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -42,11 +25,31 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  type ComponentType,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type UIEvent as ReactUIEvent,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { ArtieActionCards } from '~/components/agents/actions/ArtieActionCards';
+import type {
+  ArtieActionState,
+  ArtieFormAnswers,
+  ArtieProblemChoice,
+} from '~/components/agents/actions/types';
 import {
   AgentOptionsContext,
   messageHasCode,
@@ -69,26 +72,18 @@ import {
   toAgentProject,
   type UserProjectDetails,
 } from '~/lib/agents/agentProject';
-import { readProjectMode } from '~/lib/agents/projectMode';
-import { createProjectFromArtie } from '~/lib/projects/createProjectFromArtie';
-import {
-  claimPendingArtieDraft,
-  savePendingArtieDraft,
-} from '~/lib/projects/pendingArtieDraft';
-
-import type {
-  ArtieActionState,
-  ArtieFormAnswers,
-  ArtieProblemChoice,
-} from '~/components/agents/actions/types';
 import type {
   ArtieAction,
   ArtieChatMode,
   ArtieOrigin,
   ArtieProjectDraft,
 } from '~/lib/agents/artieActions';
-import type { Route } from 'next';
-
+import { readProjectMode } from '~/lib/agents/projectMode';
+import { createProjectFromArtie } from '~/lib/projects/createProjectFromArtie';
+import {
+  claimPendingArtieDraft,
+  savePendingArtieDraft,
+} from '~/lib/projects/pendingArtieDraft';
 import '~/styles/artie-chat.css';
 
 export type {
@@ -2150,22 +2145,14 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 <button
                   type="button"
                   onClick={deleteAllConversations}
-                  className="
-                    rounded-lg px-2 py-1 text-[11px] font-semibold
-                    text-red-400 transition-colors
-                    hover:bg-red-500/10
-                  "
+                  className="rounded-lg px-2 py-1 text-[11px] font-semibold text-red-400 transition-colors hover:bg-red-500/10"
                 >
                   Borrar todo
                 </button>
                 <button
                   type="button"
                   onClick={() => setPendingDeleteId(null)}
-                  className="
-                    rounded-lg px-2 py-1 text-[11px] font-medium
-                    text-muted-foreground transition-colors
-                    hover:bg-white/[0.06]
-                  "
+                  className="rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-white/[0.06]"
                 >
                   Cancelar
                 </button>
@@ -2210,13 +2197,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
               return (
                 <li key={conversation.id}>
-                  <div
-                    className="
-                      flex items-center gap-1 rounded-xl px-1
-                      transition-colors
-                      hover:bg-white/[0.04]
-                    "
-                  >
+                  <div className="flex items-center gap-1 rounded-xl px-1 transition-colors hover:bg-white/[0.04]">
                     <button
                       type="button"
                       onClick={() => openConversation(conversation)}
@@ -2240,10 +2221,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                           </p>
                           {badge && (
                             <span
-                              className="
-                                shrink-0 rounded-full px-2 py-0.5
-                                text-[10px] leading-none font-medium
-                              "
+                              className="shrink-0 rounded-full px-2 py-0.5 text-[10px] leading-none font-medium"
                               style={{
                                 backgroundColor: `${badge.color}1f`,
                                 color: badge.color,
@@ -2269,11 +2247,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                           type="button"
                           aria-label={`Confirmar eliminar ${conversation.title}`}
                           onClick={() => deleteConversation(conversation.id)}
-                          className="
-                            rounded-lg px-2 py-1 text-[11px] font-semibold
-                            text-red-400 transition-colors
-                            hover:bg-red-500/10
-                          "
+                          className="rounded-lg px-2 py-1 text-[11px] font-semibold text-red-400 transition-colors hover:bg-red-500/10"
                         >
                           Borrar
                         </button>
@@ -2281,10 +2255,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                           type="button"
                           aria-label="Cancelar"
                           onClick={() => setPendingDeleteId(null)}
-                          className="
-                            rounded-lg p-1.5 transition-colors
-                            hover:bg-white/[0.06]
-                          "
+                          className="rounded-lg p-1.5 transition-colors hover:bg-white/[0.06]"
                         >
                           <X className="size-3.5 text-muted-foreground" />
                         </button>
@@ -2294,10 +2265,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                         type="button"
                         aria-label={`Eliminar ${conversation.title}`}
                         onClick={() => setPendingDeleteId(conversation.id)}
-                        className="
-                          shrink-0 rounded-lg p-2 transition-colors
-                          hover:bg-white/[0.06]
-                        "
+                        className="shrink-0 rounded-lg p-2 transition-colors hover:bg-white/[0.06]"
                       >
                         <Trash2 className="size-3.5 text-muted-foreground" />
                       </button>
@@ -2323,12 +2291,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                               onClick={() =>
                                 openConversationThread(conversation, thread)
                               }
-                              className="
-                                flex w-full min-w-0 items-center gap-2
-                                rounded-lg px-2 py-1.5 text-left
-                                transition-colors
-                                hover:bg-white/[0.04]
-                              "
+                              className="flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
                             >
                               <Target
                                 className="size-3 shrink-0"
@@ -2363,13 +2326,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       <button
         type="button"
         onClick={startNewConversation}
-        className="
-          absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full
-          py-2.5 pr-4 pl-3 text-sm font-semibold whitespace-nowrap
-          transition-transform
-          hover:scale-105
-          active:scale-95
-        "
+        className="absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full py-2.5 pr-4 pl-3 text-sm font-semibold whitespace-nowrap transition-transform hover:scale-105 active:scale-95"
         style={{
           background: `linear-gradient(135deg, ${agent.color}, ${agent.color}bf)`,
           boxShadow: `0 10px 24px -8px ${agent.color}99`,
@@ -2405,12 +2362,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 // opens this chat while the wizard stays open on the next
                 // step, and a panel behind it would be invisible. The mobile
                 // sheet keeps its own stacking, below the site header.
-                `
-                js-agent-chat-panel artie-chat-panel fixed inset-0 z-60
-                md:inset-auto md:right-6 md:bottom-6 md:z-[100040]
-                md:h-[min(70dvh,620px)] md:w-[440px]
-                md:max-w-[calc(100vw-48px)]
-              `
+                `js-agent-chat-panel artie-chat-panel fixed inset-0 z-60 md:inset-auto md:right-6 md:bottom-6 md:z-[100040] md:h-[min(70dvh,620px)] md:w-[440px] md:max-w-[calc(100vw-48px)]`
       }
       style={
         panelRect && !isPoppedOut && !isFullWindow
@@ -2436,16 +2388,13 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
       <div
         ref={panelRef}
-        className={`
-          artie-holo-glass absolute inset-0 flex flex-col overflow-hidden
-          ${
-            isPoppedOut || isFullWindow
-              ? 'rounded-none'
-              : hasPanelRect
-                ? 'rounded-[18px]'
-                : 'rounded-none md:relative md:inset-auto md:h-full md:rounded-[20px]'
-          }
-        `}
+        className={`artie-holo-glass absolute inset-0 flex flex-col overflow-hidden ${
+          isPoppedOut || isFullWindow
+            ? 'rounded-none'
+            : hasPanelRect
+              ? 'rounded-[18px]'
+              : 'rounded-none md:relative md:inset-auto md:h-full md:rounded-[20px]'
+        } `}
         style={{
           boxShadow:
             'rgba(4, 6, 11, 0.6) 0px 8px 40px, rgba(34, 196, 211, 0.15) 0px 0px 1px',
@@ -2476,14 +2425,11 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
           // Only the controls take clicks, so the fade never blocks the
           // thread under it, except on the floating card, where the whole
           // bar is the handle to move it.
-          className={`
-            relative z-20 -mb-5 shrink-0 px-3 pt-3 pb-5
-            ${
-              canMovePanel
-                ? 'cursor-grab touch-none active:cursor-grabbing'
-                : 'pointer-events-none'
-            }
-          `}
+          className={`relative z-20 -mb-5 shrink-0 px-3 pt-3 pb-5 ${
+            canMovePanel
+              ? 'cursor-grab touch-none active:cursor-grabbing'
+              : 'pointer-events-none'
+          } `}
           style={{ background: TOP_BAR_FADE }}
         >
           {/* Grab handle: drag it down to dismiss. Bottom-sheet sizes only. */}
@@ -2520,10 +2466,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 aria-haspopup="true"
                 aria-expanded={isAgentMenuOpen}
                 onClick={() => setIsAgentMenuOpen((prev) => !prev)}
-                className="
-                  chat-icon-btn flex h-8 w-full min-w-0 items-center gap-2
-                  rounded-full pr-2.5 pl-3 text-left
-                "
+                className="chat-icon-btn flex h-8 w-full min-w-0 items-center gap-2 rounded-full pr-2.5 pl-3 text-left"
               >
                 <AgentIcon
                   aria-hidden="true"
@@ -2547,10 +2490,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
               {isAgentMenuOpen && (
                 <div
-                  className="
-                    holo-glass absolute top-full right-0 left-0 z-[75] mt-2
-                    min-w-56 overflow-hidden rounded-xl border
-                  "
+                  className="holo-glass absolute top-full right-0 left-0 z-[75] mt-2 min-w-56 overflow-hidden rounded-xl border"
                   style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}
                 >
                   {AGENT_ORDER.map((optionId) => {
@@ -2566,17 +2506,10 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                           setAgentId(optionId);
                           setIsAgentMenuOpen(false);
                         }}
-                        className="
-                          flex w-full items-center gap-2.5 px-3 py-2.5 text-left
-                          transition-colors
-                          hover:bg-white/[0.06]
-                        "
+                        className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-white/[0.06]"
                       >
                         <span
-                          className="
-                            flex size-7 shrink-0 items-center justify-center
-                            rounded-lg
-                          "
+                          className="flex size-7 shrink-0 items-center justify-center rounded-lg"
                           style={{ background: `${option.color}26` }}
                         >
                           <OptionIcon
@@ -2906,10 +2839,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 project chat has to survive that. */}
             {activeThread && (
               <div
-                className="
-                  sticky top-5 z-10 mx-3 mt-3 mb-1 flex items-center gap-2.5
-                  rounded-xl border bg-card px-3 py-2
-                "
+                className="sticky top-5 z-10 mx-3 mt-3 mb-1 flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2"
                 style={{
                   borderColor: `${agent.color}40`,
                   // Tint as a background IMAGE so the opaque `bg-card` layer
@@ -2934,11 +2864,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                 <button
                   type="button"
                   onClick={returnToRootThread}
-                  className="
-                    shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold
-                    whitespace-nowrap transition-colors
-                    hover:bg-white/[0.06]
-                  "
+                  className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold whitespace-nowrap transition-colors hover:bg-white/[0.06]"
                   style={{ color: agent.color }}
                 >
                   Volver al proyecto
@@ -3042,13 +2968,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                           {message.action ? (
                             <Link
                               href={message.action.href}
-                              className="
-                              mt-3 flex items-center gap-3 rounded-xl border
-                              px-3 py-2.5 transition-colors
-                              hover:bg-white/5
-                              focus-visible:ring-2 focus-visible:ring-ring
-                              focus-visible:outline-none
-                            "
+                              className="mt-3 flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                               style={{
                                 borderColor: `${messageAgent.color}66`,
                                 backgroundColor: `${messageAgent.color}14`,
@@ -3163,13 +3083,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                   : 'Ir al último mensaje'
               }
               // Above the composer, whose fade overlaps the thread.
-              className="
-                absolute bottom-10 left-1/2 z-30 flex -translate-x-1/2 items-center
-                gap-1.5 rounded-full py-1.5 pr-2.5 pl-2 text-xs font-semibold
-                shadow-lg transition-transform
-                hover:scale-105
-                active:scale-95
-              "
+              className="absolute bottom-10 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full py-1.5 pr-2.5 pl-2 text-xs font-semibold shadow-lg transition-transform hover:scale-105 active:scale-95"
               style={{
                 backgroundColor: agent.color,
                 color: 'rgb(8, 12, 22)',
@@ -3219,11 +3133,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
               {quotaNotice.primary && (
                 <Link
                   href={quotaNotice.primary.href}
-                  className="
-                    flex w-full items-center justify-center rounded-xl px-4
-                    py-2.5 text-sm font-semibold transition-transform
-                    hover:scale-[1.02]
-                  "
+                  className="flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-transform hover:scale-[1.02]"
                   style={{
                     backgroundColor: LAUNCHER_COLOR,
                     color: 'rgb(8, 12, 22)',
@@ -3235,10 +3145,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
               {quotaNotice.secondary && (
                 <Link
                   href={quotaNotice.secondary.href}
-                  className="
-                    mt-2.5 block text-xs font-medium text-muted-foreground
-                    underline-offset-4 hover:underline
-                  "
+                  className="mt-2.5 block text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
                 >
                   {quotaNotice.secondary.label}
                 </Link>
@@ -3253,10 +3160,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                     type="button"
                     onClick={() => void sendMessage(chip)}
                     disabled={isSending}
-                    className="
-                      chat-icon-btn shrink-0 rounded-full px-3 py-1.5 text-xs
-                      font-medium
-                    "
+                    className="chat-icon-btn shrink-0 rounded-full px-3 py-1.5 text-xs font-medium"
                   >
                     {chip}
                   </button>
@@ -3276,10 +3180,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                   aria-label="Nuevo chat"
                   title="Nuevo chat"
                   onClick={startNewConversation}
-                  className="
-                    chat-icon-btn absolute top-1/2 left-1.5 flex size-7
-                    -translate-y-1/2 items-center justify-center rounded-full
-                  "
+                  className="chat-icon-btn absolute top-1/2 left-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full"
                 >
                   <Plus aria-hidden="true" className="size-4" />
                 </button>
@@ -3296,27 +3197,13 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                   aria-label="Mensaje de chat"
                   autoComplete="off"
                   enterKeyHint="send"
-                  className="
-                    artie-chat-input w-full rounded-full py-2.5 pr-12 pl-11
-                    text-base text-foreground
-                    placeholder:text-muted-foreground
-                    lg:text-sm
-                  "
+                  className="artie-chat-input w-full rounded-full py-2.5 pr-12 pl-11 text-base text-foreground placeholder:text-muted-foreground lg:text-sm"
                 />
                 <button
                   type="submit"
                   disabled={!draft.trim() || isSending}
                   aria-label="Enviar mensaje"
-                  className="
-                    absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2
-                    items-center justify-center rounded-full bg-primary
-                    text-slate-950 transition-colors
-                    hover:bg-primary/90
-                    focus-visible:outline-2 focus-visible:outline-offset-2
-                    focus-visible:outline-primary
-                    disabled:cursor-not-allowed disabled:bg-white/15
-                    disabled:text-white/60
-                  "
+                  className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-slate-950 transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/60"
                 >
                   <ArrowUp aria-hidden="true" className="size-4" />
                 </button>
@@ -3341,10 +3228,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             onPointerUp={handleResizeEnd}
             onPointerCancel={handleResizeEnd}
             // Docked from `lg` up, the panel has no free edge to pull.
-            className={`
-              absolute z-[80] touch-none ${RESIZE_HANDLES[edge].className}
-              ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block lg:hidden'}
-            `}
+            className={`absolute z-[80] touch-none ${RESIZE_HANDLES[edge].className} ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block lg:hidden'} `}
           />
         ))}
 
@@ -3352,11 +3236,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       {!isFullWindow && (
         <span
           aria-hidden
-          className={`
-            pointer-events-none absolute right-1.5 bottom-1.5 z-[79] size-2.5
-            rounded-tl-sm border-r-2 border-b-2 border-white/25
-            ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block lg:hidden'}
-          `}
+          className={`pointer-events-none absolute right-1.5 bottom-1.5 z-[79] size-2.5 rounded-tl-sm border-r-2 border-b-2 border-white/25 ${hasPanelRect || isPoppedOut ? 'block' : 'hidden md:block lg:hidden'} `}
         />
       )}
     </div>

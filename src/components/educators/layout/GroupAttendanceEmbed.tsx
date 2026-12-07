@@ -1,7 +1,6 @@
 'use client';
 
 import { lazy, Suspense, useState } from 'react';
-
 import { GrupoAttendanceEmbedContext } from './GrupoAttendanceEmbedContext';
 
 const GrupoDetallePage = lazy(

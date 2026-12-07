@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import TypeActDropdown from '~/components/educators/layout/TypesActDropdown';
 import { Button } from '~/components/educators/ui/button';
 import {

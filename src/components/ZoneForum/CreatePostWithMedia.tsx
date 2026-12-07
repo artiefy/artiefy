@@ -1,9 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 // Update the import path below to the correct location of your Textarea component.
 // For example, if the correct path is '~/components/ui/textarea', use:
@@ -108,33 +106,19 @@ export function CreatePostWithMedia({
           placeholder="Escribe tu mensaje aquí..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="
-            min-h-24 resize-none border-gray-600 bg-black/40 text-white
-            placeholder:text-gray-500
-          "
+          className="min-h-24 resize-none border-gray-600 bg-black/40 text-white placeholder:text-gray-500"
           disabled={isLoading}
         />
       </div>
 
       {/* Inputs para media */}
-      <div
-        className="
-          grid grid-cols-1 gap-4
-          sm:grid-cols-3
-        "
-      >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Imagen */}
         <div>
           <label className="mb-1 block text-xs font-medium text-primary">
             Imagen (máx 5MB)
           </label>
-          <label
-            className="
-              flex cursor-pointer items-center justify-center rounded-md border
-              border-dashed border-gray-600 bg-black/20 p-3 transition
-              hover:bg-black/30
-            "
-          >
+          <label className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-gray-600 bg-black/20 p-3 transition hover:bg-black/30">
             <input
               type="file"
               accept="image/*"
@@ -153,13 +137,7 @@ export function CreatePostWithMedia({
           <label className="mb-1 block text-xs font-medium text-primary">
             Audio (máx 50MB)
           </label>
-          <label
-            className="
-              flex cursor-pointer items-center justify-center rounded-md border
-              border-dashed border-gray-600 bg-black/20 p-3 transition
-              hover:bg-black/30
-            "
-          >
+          <label className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-gray-600 bg-black/20 p-3 transition hover:bg-black/30">
             <input
               type="file"
               accept="audio/*"
@@ -178,13 +156,7 @@ export function CreatePostWithMedia({
           <label className="mb-1 block text-xs font-medium text-primary">
             Video (máx 200MB)
           </label>
-          <label
-            className="
-              flex cursor-pointer items-center justify-center rounded-md border
-              border-dashed border-gray-600 bg-black/20 p-3 transition
-              hover:bg-black/30
-            "
-          >
+          <label className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-gray-600 bg-black/20 p-3 transition hover:bg-black/30">
             <input
               type="file"
               accept="video/*"
@@ -215,10 +187,7 @@ export function CreatePostWithMedia({
       <Button
         type="submit"
         disabled={isLoading || isSubmitting || !content.trim()}
-        className="
-          w-full bg-primary font-semibold text-black
-          hover:bg-primary/90
-        "
+        className="w-full bg-primary font-semibold text-black hover:bg-primary/90"
       >
         {isLoading ? `Enviando... ${uploadProgress}%` : 'Publicar Post'}
       </Button>

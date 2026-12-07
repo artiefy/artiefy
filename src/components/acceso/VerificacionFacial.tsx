@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { UMBRAL_COINCIDENCIA, useFaceApi } from './useFaceApi';
 
 export type MotivoRechazo = 'sin_rostro' | 'sin_referencia' | 'no_coincide';
@@ -183,12 +182,7 @@ export function VerificacionFacial({
         disabled={
           estado !== 'listo' || camara !== 'encendida' || verificando || ocupado
         }
-        className="
-          w-full max-w-sm rounded-lg bg-cyan-500 px-4 py-2.5 font-semibold
-          text-slate-900 transition-colors
-          hover:bg-cyan-400
-          disabled:cursor-not-allowed disabled:opacity-50
-        "
+        className="w-full max-w-sm rounded-lg bg-cyan-500 px-4 py-2.5 font-semibold text-slate-900 transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {verificando ? 'Verificando…' : 'Verificar rostro'}
       </button>

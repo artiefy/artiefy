@@ -1,7 +1,5 @@
 'use client';
 
-import { useId, useState } from 'react';
-
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   CircleAlert,
@@ -14,7 +12,7 @@ import {
   PenLine,
   XIcon,
 } from 'lucide-react';
-
+import { useId, useState } from 'react';
 import { DialogOverlay } from '~/components/estudiantes/ui/dialog';
 import {
   getGuidedSubmissionFileError,
@@ -26,7 +24,6 @@ import {
   PLAN_DELIVERY_LIMITS,
   type PlanDeliveryResponse,
 } from '~/lib/projects/planDelivery';
-
 import type { PlanActivityView } from '~/lib/projects/projectPlanView';
 
 export type PlanDeliveryPanel = {
@@ -88,16 +85,7 @@ export function PlanDeliveryDialog({
     >
       <DialogPrimitive.Portal>
         <DialogOverlay />
-        <DialogPrimitive.Content
-          className="
-            fixed top-1/2 left-1/2 z-[100011] flex max-h-[min(90dvh,48rem)]
-            w-[calc(100%-2rem)] max-w-3xl -translate-1/2
-            flex-col overflow-hidden rounded-xl border border-border/60
-            bg-background shadow-2xl
-            data-[state=closed]:animate-out data-[state=closed]:fade-out-0
-            data-[state=open]:animate-in data-[state=open]:fade-in-0
-          "
-        >
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-[100011] flex max-h-[min(90dvh,48rem)] w-[calc(100%-2rem)] max-w-3xl -translate-1/2 flex-col overflow-hidden rounded-xl border border-border/60 bg-background shadow-2xl data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0">
           {panel ? (
             <>
               <div className="flex items-start justify-between gap-4 border-b border-border/50 px-5 py-4">
@@ -111,13 +99,7 @@ export function PlanDeliveryDialog({
                     {panel.activity.number} · {panel.activity.title}
                   </DialogPrimitive.Description>
                 </div>
-                <DialogPrimitive.Close
-                  className="
-                    -mt-1 -mr-1 rounded-md p-1.5 text-muted-foreground
-                    transition-colors hover:bg-white/[0.06] hover:text-foreground
-                    focus-visible:outline-2 focus-visible:outline-primary
-                  "
-                >
+                <DialogPrimitive.Close className="-mt-1 -mr-1 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
                   <XIcon aria-hidden="true" className="size-4" />
                   <span className="sr-only">Cerrar</span>
                 </DialogPrimitive.Close>
@@ -285,15 +267,7 @@ function DeliverForm({
             {MODES.map(({ value, label, icon: Icon }) => (
               <label
                 key={value}
-                className="
-                  flex cursor-pointer items-center justify-center gap-1.5
-                  rounded-md p-2 text-xs font-medium text-muted-foreground
-                  transition-colors
-                  hover:text-foreground has-[:checked]:bg-primary/15
-                  has-[:checked]:text-primary
-                  has-[:focus-visible]:outline-2
-                  has-[:focus-visible]:outline-primary sm:text-sm
-                "
+                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md p-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-primary/15 has-[:checked]:text-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary sm:text-sm"
               >
                 <input
                   type="radio"
@@ -330,12 +304,7 @@ function DeliverForm({
                 setFile(event.target.files?.[0] ?? null);
                 setError(null);
               }}
-              className="
-                mt-1.5 block w-full text-sm text-muted-foreground
-                file:mr-3 file:rounded-md file:border-0 file:bg-white/[0.08]
-                file:px-3 file:py-2 file:text-sm file:font-medium
-                file:text-foreground hover:file:bg-white/[0.12]
-              "
+              className="mt-1.5 block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-white/[0.08] file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-white/[0.12]"
             />
             <p
               id={`${formId}-file-hint`}

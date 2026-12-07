@@ -1,10 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import {
   CalendarDays,
   ChevronRight,
@@ -15,8 +10,16 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
+import { ModalLeccionAcademia } from './ClasesCursoAcademia';
+import {
+  type ActividadAcademia,
+  ModalActividadAcademia,
+} from './ModalActividadAcademia';
 import {
   ConfirmarEliminar,
   enviar,
@@ -25,14 +28,7 @@ import {
   fmtFechaHora,
   useDatosAcademia,
 } from './seccion/comun';
-import { ModalLeccionAcademia } from './ClasesCursoAcademia';
-import {
-  type ActividadAcademia,
-  ModalActividadAcademia,
-} from './ModalActividadAcademia';
 import { usePanelAcademia } from './usePanelAcademia';
-
-import type { Route } from 'next';
 
 // Página de una clase de un curso de la academia (como la página de clase del
 // super-admin de Artiefy): datos y video de la clase y sus actividades

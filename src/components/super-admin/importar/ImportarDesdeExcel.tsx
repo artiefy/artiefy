@@ -1,9 +1,7 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
-
 import { Download, FileSpreadsheet, Search, X } from 'lucide-react';
-
+import { useCallback, useRef, useState } from 'react';
 import { buscarCandidatos, type Candidato } from './emparejar-nombres';
 
 export interface EstudianteBuscable {
@@ -196,13 +194,7 @@ export function ImportarDesdeExcel({
           type="button"
           onClick={() => archivoRef.current?.click()}
           disabled={leyendo}
-          className="
-            flex items-center gap-2 rounded-lg border border-cyan-500/40
-            bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300
-            transition-colors
-            hover:bg-cyan-500/20
-            disabled:opacity-50
-          "
+          className="flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20 disabled:opacity-50"
         >
           <FileSpreadsheet className="size-4" />
           {leyendo ? 'Leyendo…' : 'Importar lista desde Excel'}
@@ -211,11 +203,7 @@ export function ImportarDesdeExcel({
         <button
           type="button"
           onClick={() => void descargarFormato()}
-          className="
-            flex items-center gap-1.5 rounded-lg border border-gray-600 px-3
-            py-1.5 text-xs font-medium text-gray-300 transition-colors
-            hover:bg-white/5
-          "
+          className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:bg-white/5"
         >
           <Download className="size-3.5" />
           Descargar formato
@@ -225,10 +213,7 @@ export function ImportarDesdeExcel({
           <button
             type="button"
             onClick={() => setPersonas([])}
-            className="
-              flex items-center gap-1 text-xs text-gray-400
-              hover:text-white
-            "
+            className="flex items-center gap-1 text-xs text-gray-400 hover:text-white"
           >
             <X className="size-3" />
             Limpiar
@@ -246,12 +231,7 @@ export function ImportarDesdeExcel({
       )}
 
       {personas.length > 0 && (
-        <div
-          className="
-            scrollbar-marca max-h-[26vh] min-h-0 flex-1 space-y-2
-            overflow-y-auto pr-1
-          "
-        >
+        <div className="scrollbar-marca max-h-[26vh] min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
           {personas.map((persona) => (
             <div
               key={persona.fila}
@@ -275,11 +255,7 @@ export function ImportarDesdeExcel({
                     type="button"
                     onClick={() => onBuscarManual(persona.nombreOriginal)}
                     title="Buscar este nombre en la lista completa"
-                    className="
-                      flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5
-                      text-[11px] text-gray-400 transition-colors
-                      hover:bg-white/5 hover:text-cyan-300
-                    "
+                    className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-gray-400 transition-colors hover:bg-white/5 hover:text-cyan-300"
                   >
                     <Search className="size-3" />
                     Buscar
@@ -298,18 +274,11 @@ export function ImportarDesdeExcel({
                     return (
                       <label
                         key={c.registro.id}
-                        className={`
-                          flex cursor-pointer items-center gap-2 rounded px-2
-                          py-1 text-xs transition-colors
-                          ${
-                            marcado
-                              ? 'bg-cyan-500/15 text-cyan-200'
-                              : `
-                                text-gray-300
-                                hover:bg-white/5
-                              `
-                          }
-                        `}
+                        className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs transition-colors ${
+                          marcado
+                            ? 'bg-cyan-500/15 text-cyan-200'
+                            : `text-gray-300 hover:bg-white/5`
+                        } `}
                       >
                         <input
                           type="checkbox"

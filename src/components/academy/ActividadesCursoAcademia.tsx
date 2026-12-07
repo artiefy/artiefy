@@ -1,16 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-
+import type { Route } from 'next';
 import Link from 'next/link';
-
+import { useState } from 'react';
 import {
   type ActividadAcademia,
   ModalActividadAcademia,
 } from './ModalActividadAcademia';
 import { usePanelAcademia } from './usePanelAcademia';
-
-import type { Route } from 'next';
 
 // Pestaña "Actividades" del detalle de un curso de la academia, igual a la de
 // Artiefy: "Actividades del curso" con "Crear actividad", agrupadas por clase

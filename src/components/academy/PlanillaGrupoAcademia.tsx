@@ -1,16 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import { ArrowLeft, CalendarPlus, Loader2, Trash2, X } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { cn } from '~/lib/utils';
-
-import type { Route } from 'next';
 
 // Planilla de asistencia de un grupo de la academia, como la de Artiefy:
 // encabezado con los datos del curso, una fila por estudiante, una columna

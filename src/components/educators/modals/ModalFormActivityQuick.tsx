@@ -1,10 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-
 import { ClipboardList } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import {
   Dialog,

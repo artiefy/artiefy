@@ -1,7 +1,5 @@
-import React, { useEffect, useState } from 'react';
-
 import { RefreshCw } from 'lucide-react';
-
+import React, { useEffect, useState } from 'react';
 import { Avatar, AvatarFallback } from '~/components/projects/ui/avatar';
 import { Badge } from '~/components/projects/ui/badge';
 import { Button } from '~/components/projects/ui/button';
@@ -309,20 +307,14 @@ const ModalInvitaciones: React.FC<ModalInvitacionesProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              className={`
-                text-white
-                hover:bg-white/10
-              `}
+              className={`text-white hover:bg-white/10`}
               onClick={fetchInvitaciones}
               aria-label="Recargar lista"
               title="Recargar lista"
               disabled={loading}
             >
               <RefreshCw
-                className={`
-                  size-6
-                  ${loading ? 'animate-spin' : ''}
-                `}
+                className={`size-6 ${loading ? 'animate-spin' : ''} `}
               />
             </Button>
             {invitaciones.length > 0 && (
@@ -366,10 +358,7 @@ const ModalInvitaciones: React.FC<ModalInvitacionesProps> = ({
                     className="relative border-slate-700 bg-slate-800/70"
                   >
                     <CardContent
-                      className={`
-                        flex flex-col gap-3 p-4
-                        sm:flex-row sm:items-center sm:gap-4
-                      `}
+                      className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4`}
                     >
                       {/* Avatar y datos */}
                       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -389,9 +378,7 @@ const ModalInvitaciones: React.FC<ModalInvitacionesProps> = ({
                           </div>
                           {inv.message && (
                             <div
-                              className={`
-                                mt-1 text-xs break-words text-slate-300
-                              `}
+                              className={`mt-1 text-xs break-words text-slate-300`}
                             >
                               Mensaje: {inv.message}
                             </div>
@@ -400,21 +387,13 @@ const ModalInvitaciones: React.FC<ModalInvitacionesProps> = ({
                         </div>
                       </div>
                       {/* Estado y acciones */}
-                      <div
-                        className={`
-                          flex flex-col items-end gap-2
-                          sm:ml-4
-                        `}
-                      >
+                      <div className={`flex flex-col items-end gap-2 sm:ml-4`}>
                         {inv.status === 'pending' && (
                           <div className="flex gap-2">
                             <Button
                               size="sm"
                               variant="outline"
-                              className={`
-                                border-green-400 text-green-400
-                                hover:bg-green-400/10
-                              `}
+                              className={`border-green-400 text-green-400 hover:bg-green-400/10`}
                               disabled={actionLoading === inv.id}
                               onClick={() => handleAceptar(inv.id)}
                             >
@@ -425,10 +404,7 @@ const ModalInvitaciones: React.FC<ModalInvitacionesProps> = ({
                             <Button
                               size="sm"
                               variant="outline"
-                              className={`
-                                border-red-400 text-red-400
-                                hover:bg-red-400/10
-                              `}
+                              className={`border-red-400 text-red-400 hover:bg-red-400/10`}
                               disabled={actionLoading === inv.id}
                               onClick={() => handleRechazar(inv.id)}
                             >
@@ -442,12 +418,7 @@ const ModalInvitaciones: React.FC<ModalInvitacionesProps> = ({
                       {/* Botón eliminar individual */}
                       <button
                         type="button"
-                        className={`
-                          absolute top-0 right-0 flex size-8 items-center
-                          justify-center rounded-tr-lg bg-slate-800 text-xl
-                          text-cyan-400 transition-all
-                          hover:bg-cyan-900/80 hover:text-cyan-300
-                        `}
+                        className={`absolute top-0 right-0 flex size-8 items-center justify-center rounded-tr-lg bg-slate-800 text-xl text-cyan-400 transition-all hover:bg-cyan-900/80 hover:text-cyan-300`}
                         style={{ zIndex: 10 }}
                         title="Eliminar invitación"
                         disabled={actionLoading === inv.id}

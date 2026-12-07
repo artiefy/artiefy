@@ -1,11 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import { Progress } from '~/components/educators/ui/progress';
-
 import type { QuestionFilesSubida } from '~/types/typesActi';
 
 interface formSubida {
@@ -162,18 +159,8 @@ const FormActCompletado: React.FC<formSubida> = ({
   };
 
   return (
-    <div
-      className="
-        mt-8 space-y-8 rounded-2xl border border-[#22C4D3]/40 bg-[#01142B] p-8
-        shadow-2xl
-      "
-    >
-      <h2
-        className="
-          mb-4 bg-gradient-to-r from-[#22C4D3] to-[#00BDD8] bg-clip-text
-          text-center text-2xl font-extrabold tracking-tight text-transparent
-        "
-      >
+    <div className="mt-8 space-y-8 rounded-2xl border border-[#22C4D3]/40 bg-[#01142B] p-8 shadow-2xl">
+      <h2 className="mb-4 bg-gradient-to-r from-[#22C4D3] to-[#00BDD8] bg-clip-text text-center text-2xl font-extrabold tracking-tight text-transparent">
         {editingQuestion ? 'Actualizar' : 'Crear'} Pregunta del tipo:
         Presentación de trabajo
       </h2>
@@ -181,13 +168,7 @@ const FormActCompletado: React.FC<formSubida> = ({
         <div className="space-y-2">
           <label className="block font-bold text-[#22C4D3]">Pregunta</label>
           <textarea
-            className="
-              w-full rounded-lg border border-[#1d283a]/40 bg-[#1e2939] p-3
-              text-white shadow-md transition-all duration-200 outline-none
-              placeholder:text-[#00BDD8]
-              focus:border focus:border-[#22C4D3]
-              focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-            "
+            className="w-full rounded-lg border border-[#1d283a]/40 bg-[#1e2939] p-3 text-white shadow-md transition-all duration-200 outline-none placeholder:text-[#00BDD8] focus:border focus:border-[#22C4D3] focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]"
             placeholder="Digite aquí la descripción del trabajo"
             name="text"
             value={formData.text}
@@ -200,13 +181,7 @@ const FormActCompletado: React.FC<formSubida> = ({
             Criterios de evaluación
           </label>
           <textarea
-            className="
-              w-full rounded-lg border border-[#1d283a]/40 bg-[#1e2939] p-3
-              text-white shadow-md transition-all duration-200 outline-none
-              placeholder:text-[#00BDD8]
-              focus:border focus:border-[#22C4D3]
-              focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-            "
+            className="w-full rounded-lg border border-[#1d283a]/40 bg-[#1e2939] p-3 text-white shadow-md transition-all duration-200 outline-none placeholder:text-[#00BDD8] focus:border focus:border-[#22C4D3] focus:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]"
             placeholder="Parámetros de evaluación"
             name="parametros"
             value={formData.parametros}
@@ -219,26 +194,12 @@ const FormActCompletado: React.FC<formSubida> = ({
           <label className="block font-bold text-[#22C4D3]">
             Archivo de ayuda
           </label>
-          <div
-            className="
-              relative flex items-center justify-between rounded-lg border
-              border-[#1d283a]/40 bg-[#1e2939] px-4 py-2 shadow transition-all
-              duration-200
-              focus-within:border-[#22C4D3]
-              focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-            "
-          >
+          <div className="relative flex items-center justify-between rounded-lg border border-[#1d283a]/40 bg-[#1e2939] px-4 py-2 shadow transition-all duration-200 focus-within:border-[#22C4D3] focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]">
             <span className="truncate text-sm text-[#00BDD8]">
               {file1?.name ??
                 'Selecciona un archivo de ayuda (PDF, Word, video...)'}
             </span>
-            <label
-              className="
-                cursor-pointer rounded-md bg-[#00BDD8] px-3 py-1 text-sm
-                font-bold text-[#01142B] transition-all duration-150
-                hover:bg-[#00A5C0]
-              "
-            >
+            <label className="cursor-pointer rounded-md bg-[#00BDD8] px-3 py-1 text-sm font-bold text-[#01142B] transition-all duration-150 hover:bg-[#00A5C0]">
               Seleccionar
               <input
                 type="file"
@@ -255,25 +216,11 @@ const FormActCompletado: React.FC<formSubida> = ({
           <label className="block font-bold text-[#22C4D3]">
             Recurso complementario (imagen)
           </label>
-          <div
-            className="
-              relative flex items-center justify-between rounded-lg border
-              border-[#1d283a]/40 bg-[#1e2939] px-4 py-2 shadow transition-all
-              duration-200
-              focus-within:border-[#22C4D3]
-              focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]
-            "
-          >
+          <div className="relative flex items-center justify-between rounded-lg border border-[#1d283a]/40 bg-[#1e2939] px-4 py-2 shadow transition-all duration-200 focus-within:border-[#22C4D3] focus-within:shadow-[0_0_0_2px_rgba(34,196,211,0.15)]">
             <span className="truncate text-sm text-[#00BDD8]">
               {file2?.name ?? 'Selecciona una imagen complementaria'}
             </span>
-            <label
-              className="
-                cursor-pointer rounded-md bg-[#22C4D3] px-3 py-1 text-sm
-                font-bold text-[#01142B] transition-all duration-150
-                hover:bg-[#00A5C0]
-              "
-            >
+            <label className="cursor-pointer rounded-md bg-[#22C4D3] px-3 py-1 text-sm font-bold text-[#01142B] transition-all duration-150 hover:bg-[#00A5C0]">
               Seleccionar
               <input
                 type="file"
@@ -299,10 +246,7 @@ const FormActCompletado: React.FC<formSubida> = ({
             <Button
               type="button"
               variant="outline"
-              className="
-                border-[#22C4D3] text-[#22C4D3] transition-all duration-150
-                hover:bg-[#01142B] hover:text-white
-              "
+              className="border-[#22C4D3] text-[#22C4D3] transition-all duration-150 hover:bg-[#01142B] hover:text-white"
               onClick={onCancel}
             >
               Cancelar
@@ -310,11 +254,7 @@ const FormActCompletado: React.FC<formSubida> = ({
           )}
           <Button
             type="submit"
-            className="
-              border-none bg-[#22C4D3] font-bold text-[#01142B] transition-all
-              duration-150
-              hover:bg-[#00A5C0]
-            "
+            className="border-none bg-[#22C4D3] font-bold text-[#01142B] transition-all duration-150 hover:bg-[#00A5C0]"
           >
             {editingQuestion ? 'Actualizar' : 'Enviar'}
           </Button>

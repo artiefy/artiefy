@@ -1,11 +1,5 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import {
   Bookmark,
@@ -20,13 +14,14 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
 import { useConfirm } from '~/components/estudiantes/ui/confirm-dialog';
-
-import { CommunityPostComments } from './CommunityPostComments';
-
 import type { CommunityFeedPost, CommunityPostKind } from '../types';
+import { CommunityPostComments } from './CommunityPostComments';
 
 // Same "hace X" formatting `ProjectFeedbackThread.tsx` uses, duplicated
 // locally per this codebase's own convention (`ProjectFeedCard.tsx` and
@@ -175,21 +170,8 @@ export function CommunityPostCard({
   };
 
   return (
-    <article
-      className="
-        feed-card group relative overflow-hidden rounded-2xl border
-        border-border/50 bg-card/70 p-5 backdrop-blur-sm transition-all
-        duration-300
-        hover:border-primary/40 hover:shadow-[0_0_30px_hsl(185_72%_48%/0.22)]
-      "
-    >
-      <div
-        className="
-          pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/0
-          via-primary/5 to-cyan-500/5 opacity-0 transition-opacity duration-500
-          group-hover:opacity-100
-        "
-      />
+    <article className="feed-card group relative overflow-hidden rounded-2xl border border-border/50 bg-card/70 p-5 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:shadow-[0_0_30px_hsl(185_72%_48%/0.22)]">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-cyan-500/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
       <div className="relative mb-4 flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
@@ -200,31 +182,14 @@ export function CommunityPostCard({
                 alt={post.author.name}
                 width={44}
                 height={44}
-                className="
-                size-11 rounded-full object-cover ring-2 ring-primary/20
-                transition-all duration-300
-                group-hover:ring-primary/40
-              "
+                className="size-11 rounded-full object-cover ring-2 ring-primary/20 transition-all duration-300 group-hover:ring-primary/40"
               />
             ) : (
-              <div
-                className="
-                flex size-11 items-center justify-center rounded-full
-                bg-gradient-to-br from-primary/25 to-cyan-500/30
-                font-semibold text-primary ring-2 ring-primary/20 transition-all
-                duration-300
-                group-hover:ring-primary/40
-              "
-              >
+              <div className="flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-primary/25 to-cyan-500/30 font-semibold text-primary ring-2 ring-primary/20 transition-all duration-300 group-hover:ring-primary/40">
                 {getInitial(post.author.name)}
               </div>
             )}
-            <span
-              className="
-              absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border
-              border-card bg-emerald-500
-            "
-            />
+            <span className="absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border border-card bg-emerald-500" />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -235,21 +200,13 @@ export function CommunityPostCard({
                 are subtracted, so forcing one line there would truncate it
                 away to nothing. `min-w-0` on every ancestor is what lets
                 `truncate` work inside these nested flex rows. */}
-            <div
-              className="
-                flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5
-                sm:flex-nowrap
-              "
-            >
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap">
               {/* A general post has no project competing for the row, so the
                   author only gets capped when there is one. */}
               <span
                 className={
                   post.project
-                    ? `
-                      max-w-full min-w-0 truncate font-semibold text-foreground
-                      sm:max-w-[45%]
-                    `
+                    ? `max-w-full min-w-0 truncate font-semibold text-foreground sm:max-w-[45%]`
                     : 'min-w-0 truncate font-semibold text-foreground'
                 }
               >
@@ -257,21 +214,13 @@ export function CommunityPostCard({
               </span>
               {post.project ? (
                 <>
-                  <span
-                    className="
-                      shrink-0 text-sm whitespace-nowrap text-muted-foreground
-                    "
-                  >
+                  <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground">
                     publicó en
                   </span>
                   <Link
                     href={`/proyectos/${post.project.id}`}
                     title={post.project.name}
-                    className="
-                      min-w-0 flex-1 truncate bg-gradient-to-r from-primary
-                      to-cyan-400 bg-clip-text font-semibold text-transparent
-                      hover:underline
-                    "
+                    className="min-w-0 flex-1 truncate bg-gradient-to-r from-primary to-cyan-400 bg-clip-text font-semibold text-transparent hover:underline"
                   >
                     {post.project.name}
                   </Link>
@@ -281,11 +230,7 @@ export function CommunityPostCard({
             <div className="mt-1 flex items-center gap-2">
               {badge && BadgeIcon ? (
                 <span
-                  className={`
-                  inline-flex items-center gap-1 rounded-full border
-                  px-2.5 py-0.5 text-[10px] font-semibold
-                  ${badge.className}
-                `}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${badge.className} `}
                 >
                   <BadgeIcon className="size-3" />
                   {badge.label}
@@ -306,20 +251,14 @@ export function CommunityPostCard({
               aria-haspopup="menu"
               aria-expanded={isMenuOpen}
               aria-label="Opciones de la publicación"
-              className="
-                rounded-xl p-2 text-muted-foreground transition-all
-                hover:scale-105 hover:bg-secondary/80 hover:text-foreground
-              "
+              className="rounded-xl p-2 text-muted-foreground transition-all hover:scale-105 hover:bg-secondary/80 hover:text-foreground"
             >
               <Ellipsis className="size-4" />
             </button>
             {isMenuOpen ? (
               <div
                 role="menu"
-                className="
-                  absolute right-0 z-20 mt-2 w-40 rounded-xl border
-                  border-border/60 bg-card p-1 shadow-xl shadow-black/30
-                "
+                className="absolute right-0 z-20 mt-2 w-40 rounded-xl border border-border/60 bg-card p-1 shadow-xl shadow-black/30"
               >
                 <button
                   type="button"
@@ -328,11 +267,7 @@ export function CommunityPostCard({
                     setIsMenuOpen(false);
                     onEdit(post);
                   }}
-                  className="
-                    flex w-full items-center gap-2 rounded-lg px-3 py-2
-                    text-sm text-foreground transition-colors
-                    hover:bg-secondary/80
-                  "
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground transition-colors hover:bg-secondary/80"
                 >
                   <Pencil className="size-4 text-primary" />
                   Editar
@@ -342,12 +277,7 @@ export function CommunityPostCard({
                   role="menuitem"
                   disabled={isDeleting}
                   onClick={() => void handleDelete()}
-                  className="
-                    flex w-full items-center gap-2 rounded-lg px-3 py-2
-                    text-sm text-red-400 transition-colors
-                    hover:bg-secondary/80
-                    disabled:cursor-not-allowed disabled:opacity-50
-                  "
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-400 transition-colors hover:bg-secondary/80 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 className="size-4" />
                   {isDeleting ? 'Eliminando...' : 'Eliminar'}
@@ -374,10 +304,7 @@ export function CommunityPostCard({
             type="button"
             onClick={() => setIsContentExpanded((current) => !current)}
             aria-expanded={isContentExpanded}
-            className="
-              mt-1 text-xs font-semibold text-primary transition-colors
-              hover:text-primary/80
-            "
+            className="mt-1 text-xs font-semibold text-primary transition-colors hover:text-primary/80"
           >
             {isContentExpanded ? 'Ver menos' : 'Ver más'}
           </button>
@@ -389,11 +316,7 @@ export function CommunityPostCard({
           href={post.linkUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="
-            mb-4 inline-flex max-w-full items-center gap-1.5 truncate text-xs
-            font-medium text-primary
-            hover:underline
-          "
+          className="mb-4 inline-flex max-w-full items-center gap-1.5 truncate text-xs font-medium text-primary hover:underline"
         >
           <Link2 className="size-3.5 shrink-0" />
           <span className="truncate">{post.linkUrl}</span>
@@ -401,42 +324,21 @@ export function CommunityPostCard({
       ) : null}
 
       {post.imageUrl ? (
-        <div
-          className="
-            group/media relative mb-4 overflow-hidden rounded-xl border
-            border-border/50
-          "
-        >
+        <div className="group/media relative mb-4 overflow-hidden rounded-xl border border-border/50">
           <Image
             src={post.imageUrl}
             alt="Imagen de la publicación"
             width={980}
             height={520}
-            className="
-              h-48 w-full object-cover transition-transform duration-500
-              group-hover/media:scale-105
-              sm:h-64
-            "
+            className="h-48 w-full object-cover transition-transform duration-500 group-hover/media:scale-105 sm:h-64"
           />
-          <div
-            className="
-              absolute inset-0 bg-gradient-to-t from-black/30 to-transparent
-              opacity-0 transition-opacity duration-300
-              group-hover/media:opacity-100
-            "
-          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-300 group-hover/media:opacity-100" />
         </div>
       ) : null}
 
       {post.project?.needsCollaborators ? (
         <div className="mb-4 flex flex-wrap gap-2">
-          <span
-            className="
-              inline-flex items-center gap-1 rounded-full border
-              border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1
-              text-[11px] font-semibold text-emerald-300
-            "
-          >
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
             <Users className="size-3" />
             Busca colaboradores
           </span>
@@ -447,21 +349,13 @@ export function CommunityPostCard({
           reusing the project-level one would corrupt project counts). No
           post-level like/save/share tables exist yet, so those three stay
           disabled rather than wired to fake data or a project endpoint. */}
-      <div
-        className="
-          relative flex items-center justify-between border-t
-          border-border/50 pt-3
-        "
-      >
+      <div className="relative flex items-center justify-between border-t border-border/50 pt-3">
         <div className="flex items-center gap-1">
           <button
             type="button"
             disabled
             title="Los me gusta en publicaciones llegarán pronto"
-            className="
-              action-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2
-              text-sm font-medium text-muted-foreground/50
-            "
+            className="action-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground/50"
           >
             <Heart className="size-5" />
           </button>
@@ -474,11 +368,7 @@ export function CommunityPostCard({
             aria-expanded={isCommentsOpen}
             aria-controls={isCommentsOpen ? commentsRegionId : undefined}
             title={isCommentsOpen ? 'Ocultar comentarios' : 'Ver comentarios'}
-            className="
-              action-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2
-              text-sm font-medium text-muted-foreground transition-colors
-              hover:text-primary
-            "
+            className="action-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             <MessageCircle className="size-5" />
             {commentCount > 0 ? commentCount : null}
@@ -487,10 +377,7 @@ export function CommunityPostCard({
             type="button"
             disabled
             title="Guardar publicaciones llegará pronto"
-            className="
-              action-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2
-              text-sm font-medium text-muted-foreground/50
-            "
+            className="action-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground/50"
           >
             <Bookmark className="size-5" />
           </button>

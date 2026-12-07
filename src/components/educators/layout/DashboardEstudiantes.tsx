@@ -1,9 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import { Dialog } from '@headlessui/react';
 import {
   BarElement,
@@ -22,10 +18,11 @@ import {
   Loader2,
   UserMinus,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
-
 import { GroupAttendanceEmbed } from '~/components/educators/layout/GroupAttendanceEmbed';
 import { ModalFormActivityQuick } from '~/components/educators/modals/ModalFormActivityQuick';
 import {
@@ -180,28 +177,17 @@ function UserModal({ user, isOpen, onClose }: UserModalProps) {
     <Dialog
       open={isOpen}
       onClose={onClose}
-      className="
-        fixed inset-0 z-50 flex items-center justify-center bg-black/60
-        backdrop-blur-sm
-      "
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
     >
       <div className="min-h-screen px-4 text-center">
         <span className="inline-block h-screen align-middle" aria-hidden="true">
           &#8203;
         </span>
 
-        <div
-          className="
-            inline-block w-full max-w-2xl transform overflow-hidden rounded-xl
-            bg-gray-900 p-6 text-left align-middle shadow-2xl transition-all
-          "
-        >
+        <div className="inline-block w-full max-w-2xl transform overflow-hidden rounded-xl bg-gray-900 p-6 text-left align-middle shadow-2xl transition-all">
           <Dialog.Title
             as="h3"
-            className="
-              mb-4 border-b border-gray-700 pb-3 text-2xl font-semibold
-              text-white
-            "
+            className="mb-4 border-b border-gray-700 pb-3 text-2xl font-semibold text-white"
           >
             👤 Detalles del Estudiante
           </Dialog.Title>
@@ -257,10 +243,7 @@ function UserModal({ user, isOpen, onClose }: UserModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="
-                rounded-md bg-blue-600 px-5 py-2 text-sm text-white transition
-                hover:bg-blue-700
-              "
+              className="rounded-md bg-blue-600 px-5 py-2 text-sm text-white transition hover:bg-blue-700"
             >
               Cerrar
             </button>
@@ -350,9 +333,7 @@ function MobileUserCard({
                   ? 'tutorial-first-grade-input'
                   : undefined
               }
-              className="
-                w-12 rounded bg-gray-600 p-[2px] text-center text-xs text-white
-              "
+              className="w-12 rounded bg-gray-600 p-[2px] text-center text-xs text-white"
               value={grades[user.id]?.[activity.id] ?? ''}
               placeholder="--"
               onChange={(e) =>
@@ -380,21 +361,13 @@ function MobileUserCard({
       <div className="mt-2 flex justify-end gap-2">
         <button
           onClick={() => onViewDetails(user)}
-          className="
-            inline-flex items-center gap-1 rounded bg-blue-600 px-2 py-1 text-xs
-            font-medium text-white
-            hover:bg-blue-700
-          "
+          className="inline-flex items-center gap-1 rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700"
         >
           <Eye size={14} /> Ver
         </button>
         <button
           onClick={() => onRemove(user)}
-          className="
-            inline-flex items-center gap-1 rounded bg-red-700 px-2 py-1 text-xs
-            font-medium text-white
-            hover:bg-red-800
-          "
+          className="inline-flex items-center gap-1 rounded bg-red-700 px-2 py-1 text-xs font-medium text-white hover:bg-red-800"
         >
           <UserMinus size={14} /> Desmatricular
         </button>
@@ -909,29 +882,11 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
       </AlertDialog>
 
       <div ref={containerRef} className="group relative">
-        <div
-          className="
-            absolute -inset-0.5 rounded-xl bg-gradient-to-r from-[#3AF4EF]
-            opacity-0 blur-sm transition duration-500
-          "
-        />
+        <div className="absolute -inset-0.5 rounded-xl bg-gradient-to-r from-[#3AF4EF] opacity-0 blur-sm transition duration-500" />
 
         {/* Header */}
-        <header
-          className="
-            relative z-20 flex flex-col rounded-2xl border border-cyan-500/20
-            bg-gradient-to-r from-slate-800 via-slate-800/95 to-cyan-950/30 p-6
-            text-center shadow-[0_0_20px_rgba(34,211,238,0.1)]
-            sm:flex-row sm:items-center sm:justify-between sm:text-left
-          "
-        >
-          <h1
-            className="
-              bg-gradient-to-r from-cyan-300 to-white bg-clip-text text-2xl
-              font-bold text-transparent
-              sm:text-3xl
-            "
-          >
+        <header className="relative z-20 flex flex-col rounded-2xl border border-cyan-500/20 bg-gradient-to-r from-slate-800 via-slate-800/95 to-cyan-950/30 p-6 text-center shadow-[0_0_20px_rgba(34,211,238,0.1)] sm:flex-row sm:items-center sm:justify-between sm:text-left">
+          <h1 className="bg-gradient-to-r from-cyan-300 to-white bg-clip-text text-2xl font-bold text-transparent sm:text-3xl">
             Estadísticas de Estudiantes
           </h1>
         </header>
@@ -949,22 +904,11 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                 setActiveTab(tab);
                 setCurrentPage(1);
               }}
-              className={`
-                rounded-full px-5 py-2 text-sm font-medium transition-all
-                duration-200
-                ${
-                  activeTab === tab
-                    ? `
-                      bg-cyan-500/15 text-cyan-300
-                      shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1
-                      ring-cyan-400/40
-                    `
-                    : `
-                      text-white/80
-                      hover:bg-white/5
-                    `
-                }
-              `}
+              className={`rounded-full px-5 py-2 text-sm font-medium transition-all duration-200 ${
+                activeTab === tab
+                  ? `bg-cyan-500/15 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] ring-1 ring-cyan-400/40`
+                  : `text-white/80 hover:bg-white/5`
+              } `}
             >
               {tab === 'actuales'
                 ? 'Estudiantes Actuales'
@@ -1009,19 +953,9 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
             </div>
           )
         ) : (
-          <div
-            className="
-              relative z-20 mt-4 rounded-2xl border border-cyan-500/10
-              bg-slate-800 p-6
-            "
-          >
+          <div className="relative z-20 mt-4 rounded-2xl border border-cyan-500/10 bg-slate-800 p-6">
             {error && currentUsers.length === 0 && (
-              <div
-                className="
-                mb-6 rounded border border-red-400 bg-red-100 px-4 py-3
-                text-red-700
-              "
-              >
+              <div className="mb-6 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
                 <p>{error}</p>
               </div>
             )}
@@ -1034,12 +968,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
             ) : (
               <>
                 {/* Search */}
-                <div
-                  className="
-                  mb-6 rounded-xl border border-cyan-500/10 bg-slate-700/50 p-4
-                  shadow-md
-                "
-                >
+                <div className="mb-6 rounded-xl border border-cyan-500/10 bg-slate-700/50 p-4 shadow-md">
                   <label className="mb-2 block text-sm font-semibold text-white">
                     Buscar estudiante
                   </label>
@@ -1048,11 +977,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                     placeholder="Nombre o correo..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="
-                    w-full rounded-md border border-cyan-500/20 bg-slate-800
-                    px-4 py-2 text-sm text-white placeholder-gray-400
-                    focus:ring-2 focus:ring-cyan-400/40 focus:outline-none
-                  "
+                    className="w-full rounded-md border border-cyan-500/20 bg-slate-800 px-4 py-2 text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400/40 focus:outline-none"
                   />
                 </div>
 
@@ -1061,11 +986,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                   <button
                     disabled={!selectedIds.length}
                     onClick={() => handleMarkComplete(selectedIds)}
-                    className="
-                    mb-4 rounded bg-green-600 px-4 py-2 text-sm text-white
-                    hover:bg-green-700
-                    disabled:opacity-50
-                  "
+                    className="mb-4 rounded bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:opacity-50"
                   >
                     Marcar como completos
                   </button>
@@ -1073,11 +994,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                   <button
                     disabled={!selectedIds.length}
                     onClick={() => handleMarkIncomplete(selectedIds)}
-                    className="
-                    mb-4 rounded bg-red-700 px-4 py-2 text-sm text-white
-                    hover:bg-red-950
-                    disabled:opacity-50
-                  "
+                    className="mb-4 rounded bg-red-700 px-4 py-2 text-sm text-white hover:bg-red-950 disabled:opacity-50"
                   >
                     Desmarcar como completo
                   </button>
@@ -1085,12 +1002,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                 <button
                   disabled={!selectedIds.length}
                   onClick={handleBulkRemoveStudents}
-                  className="
-                  mb-4 ml-2 inline-flex items-center gap-1 rounded bg-red-700
-                  px-4 py-2 text-sm text-white
-                  hover:bg-red-800
-                  disabled:opacity-50
-                "
+                  className="mb-4 ml-2 inline-flex items-center gap-1 rounded bg-red-700 px-4 py-2 text-sm text-white hover:bg-red-800 disabled:opacity-50"
                 >
                   <UserMinus size={14} />
                   Desmatricular seleccionados
@@ -1098,12 +1010,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                 </button>
 
                 {/* Mobile cards */}
-                <div
-                  className="
-                  block space-y-3 bg-gray-800 p-2
-                  sm:hidden
-                "
-                >
+                <div className="block space-y-3 bg-gray-800 p-2 sm:hidden">
                   {currentUsers.map((user) => (
                     <MobileUserCard
                       key={user.id}
@@ -1119,21 +1026,13 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                 </div>
 
                 {/* Desktop table */}
-                <div
-                  className="
-                  hidden overflow-x-auto rounded-2xl border border-cyan-500/20
-                  shadow-[0_0_20px_rgba(34,211,238,0.08)]
-                  sm:block
-                "
-                >
+                <div className="hidden overflow-x-auto rounded-2xl border border-cyan-500/20 shadow-[0_0_20px_rgba(34,211,238,0.08)] sm:block">
                   <table className="w-full divide-y divide-cyan-500/10 text-white">
                     <thead className="sticky top-0 z-20 bg-slate-900">
                       <tr>
                         <th
                           rowSpan={2}
-                          className="
-                          sticky left-0 z-10 min-w-[48px] bg-slate-900 px-4
-                        "
+                          className="sticky left-0 z-10 min-w-[48px] bg-slate-900 px-4"
                         >
                           <input
                             type="checkbox"
@@ -1152,47 +1051,31 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                         </th>
                         <th
                           rowSpan={2}
-                          className="
-                          sticky left-[48px] z-10 bg-slate-900 px-4 py-3
-                          text-left text-xs font-semibold text-cyan-300/80
-                          uppercase
-                        "
+                          className="sticky left-[48px] z-10 bg-slate-900 px-4 py-3 text-left text-xs font-semibold text-cyan-300/80 uppercase"
                         >
                           Nombre
                         </th>
                         <th
                           rowSpan={2}
-                          className="
-                          px-4 py-3 text-left text-xs font-semibold
-                          text-cyan-300/80 uppercase
-                        "
+                          className="px-4 py-3 text-left text-xs font-semibold text-cyan-300/80 uppercase"
                         >
                           Correo
                         </th>
                         <th
                           rowSpan={2}
-                          className="
-                          px-4 py-3 text-left text-xs font-semibold
-                          whitespace-nowrap text-cyan-300/80 uppercase
-                        "
+                          className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap text-cyan-300/80 uppercase"
                         >
                           Progreso
                         </th>
                         <th
                           rowSpan={2}
-                          className="
-                          px-4 py-3 text-left text-xs font-semibold
-                          whitespace-nowrap text-cyan-300/80 uppercase
-                        "
+                          className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap text-cyan-300/80 uppercase"
                         >
                           Última conexión
                         </th>
                         <th
                           rowSpan={2}
-                          className="
-                          px-4 py-3 text-left text-xs font-semibold
-                          whitespace-nowrap text-cyan-300/80 uppercase
-                        "
+                          className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap text-cyan-300/80 uppercase"
                         >
                           Tiempo
                         </th>
@@ -1209,11 +1092,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                             <th
                               key={`param-${group.parametroId}`}
                               colSpan={group.items.length}
-                              className={`
-                              hidden bg-cyan-500/[0.07] px-3 py-2.5
-                              lg:table-cell
-                              ${gi > 0 ? 'border-l border-cyan-400/25' : ''}
-                            `}
+                              className={`hidden bg-cyan-500/[0.07] px-3 py-2.5 lg:table-cell ${gi > 0 ? 'border-l border-cyan-400/25' : ''} `}
                             >
                               <div className="flex items-center justify-center gap-2">
                                 <span className="text-[11px] leading-tight font-semibold tracking-wide text-cyan-300 normal-case">
@@ -1232,29 +1111,18 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                                       ? `Tope alcanzado (${group.maxActivities})`
                                       : 'Agregar actividad a este parámetro'
                                   }
-                                  className={`
-                                  flex size-[18px] items-center justify-center
-                                  rounded-full text-[13px] leading-none
-                                  font-bold transition-colors
-                                  ${
+                                  className={`flex size-[18px] items-center justify-center rounded-full text-[13px] leading-none font-bold transition-colors ${
                                     lleno
                                       ? 'bg-white/10 text-white/35'
-                                      : `
-                                        bg-cyan-400/20 text-cyan-200
-                                        hover:bg-cyan-400/40 hover:text-white
-                                      `
-                                  }
-                                `}
+                                      : `bg-cyan-400/20 text-cyan-200 hover:bg-cyan-400/40 hover:text-white`
+                                  } `}
                                 >
                                   +
                                 </button>
 
                                 {group.maxActivities > 0 && (
                                   <span
-                                    className={`
-                                    text-[10px] leading-none font-medium
-                                    ${lleno ? 'text-amber-400/80' : 'text-white/35'}
-                                  `}
+                                    className={`text-[10px] leading-none font-medium ${lleno ? 'text-amber-400/80' : 'text-white/35'} `}
                                   >
                                     {usadas}/{group.maxActivities}
                                   </span>
@@ -1265,19 +1133,13 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                         })}
                         <th
                           rowSpan={2}
-                          className="
-                          px-4 py-3 text-center text-xs font-semibold
-                          whitespace-nowrap text-cyan-300/80 uppercase
-                        "
+                          className="px-4 py-3 text-center text-xs font-semibold whitespace-nowrap text-cyan-300/80 uppercase"
                         >
                           Nota Final
                         </th>
                         <th
                           rowSpan={2}
-                          className="
-                          px-4 py-3 text-center text-xs font-semibold
-                          whitespace-nowrap text-cyan-300/80 uppercase
-                        "
+                          className="px-4 py-3 text-center text-xs font-semibold whitespace-nowrap text-cyan-300/80 uppercase"
                         >
                           Acciones
                         </th>
@@ -1288,26 +1150,17 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                           group.items.map((activity, ai) => (
                             <th
                               key={`${activity.parametroId}-${activity.id}`}
-                              className={`
-                              hidden px-3 py-2 text-center align-middle
-                              lg:table-cell
-                              ${
+                              className={`hidden px-3 py-2 text-center align-middle lg:table-cell ${
                                 ai === 0 && gi > 0
                                   ? 'border-l border-cyan-400/25'
                                   : ''
-                              }
-                            `}
+                              } `}
                             >
                               {activity.name === 'Sin actividad' ? (
                                 <button
                                   type="button"
                                   onClick={() => openQuickActivity(activity)}
-                                  className="
-                                  rounded-full bg-green-600/90 px-2 py-1
-                                  text-[10px] font-semibold text-white
-                                  transition-colors
-                                  hover:bg-green-600
-                                "
+                                  className="rounded-full bg-green-600/90 px-2 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-green-600"
                                 >
                                   + Crear
                                 </button>
@@ -1367,17 +1220,9 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                       {currentUsers.map((user) => (
                         <tr
                           key={user.id}
-                          className="
-                          group transition-colors
-                          hover:bg-cyan-950/30
-                        "
+                          className="group transition-colors hover:bg-cyan-950/30"
                         >
-                          <td
-                            className="
-                            sticky left-0 z-10 bg-slate-800 px-4 text-center
-                            group-hover:bg-slate-700
-                          "
-                          >
+                          <td className="sticky left-0 z-10 bg-slate-800 px-4 text-center group-hover:bg-slate-700">
                             <input
                               type="checkbox"
                               checked={selectedIds.includes(user.id)}
@@ -1391,13 +1236,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                             />
                           </td>
 
-                          <td
-                            className="
-                            sticky left-[48px] z-10 bg-slate-800 px-4 py-2
-                            whitespace-nowrap
-                            group-hover:bg-slate-700
-                          "
-                          >
+                          <td className="sticky left-[48px] z-10 bg-slate-800 px-4 py-2 whitespace-nowrap group-hover:bg-slate-700">
                             {user.firstName} {user.lastName}
                           </td>
                           <td className="px-4 py-2 whitespace-nowrap text-gray-300">
@@ -1418,18 +1257,10 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                             </div>
                           </td>
 
-                          <td
-                            className="
-                            px-4 py-2 text-xs whitespace-nowrap text-gray-400
-                          "
-                          >
+                          <td className="px-4 py-2 text-xs whitespace-nowrap text-gray-400">
                             {user.lastConnection ?? 'N/D'}
                           </td>
-                          <td
-                            className="
-                            px-4 py-2 text-xs whitespace-nowrap text-gray-400
-                          "
-                          >
+                          <td className="px-4 py-2 text-xs whitespace-nowrap text-gray-400">
                             {user.tiempoEnCurso ?? 'N/D'}
                           </td>
 
@@ -1437,24 +1268,15 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                             group.items.map((activity, ai) => (
                               <td
                                 key={`${user.id}-${activity.id}`}
-                                className={`
-                                hidden px-4 py-2 text-center text-xs
-                                whitespace-nowrap
-                                lg:table-cell
-                                ${
+                                className={`hidden px-4 py-2 text-center text-xs whitespace-nowrap lg:table-cell ${
                                   ai === 0 && gi > 0
                                     ? 'border-l border-cyan-400/25'
                                     : ''
-                                }
-                              `}
+                                } `}
                               >
                                 {activity.name === 'Sin actividad' ||
                                 activity.name === 'Agregar actividad' ? (
-                                  <div
-                                    className="
-                                  flex items-center justify-center space-x-2
-                                "
-                                  >
+                                  <div className="flex items-center justify-center space-x-2">
                                     <input
                                       type="number"
                                       value={
@@ -1465,20 +1287,13 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                                         )?.grade ?? 0
                                       }
                                       disabled
-                                      className="
-                                    w-16 cursor-not-allowed rounded bg-gray-700
-                                    p-1 text-center text-white opacity-50
-                                  "
+                                      className="w-16 cursor-not-allowed rounded bg-gray-700 p-1 text-center text-white opacity-50"
                                     />
                                     <button
                                       onClick={() =>
                                         openQuickActivity(activity)
                                       }
-                                      className="
-                                    rounded bg-green-600 px-2 py-1 text-xs
-                                    text-white
-                                    hover:bg-green-700
-                                  "
+                                      className="rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700"
                                     >
                                       Crear
                                     </button>
@@ -1495,10 +1310,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                                         ? 'tutorial-first-grade-input'
                                         : undefined
                                     }
-                                    className="
-                                  w-16 rounded bg-gray-700 p-1 text-center
-                                  text-white
-                                "
+                                    className="w-16 rounded bg-gray-700 p-1 text-center text-white"
                                     value={grades[user.id]?.[activity.id] ?? ''}
                                     onChange={(e) =>
                                       handleGradeChange(
@@ -1520,46 +1332,26 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                             ))
                           )}
 
-                          <td
-                            className="
-                            px-4 py-2 text-center text-sm font-semibold
-                            whitespace-nowrap text-green-300
-                          "
-                          >
+                          <td className="px-4 py-2 text-center text-sm font-semibold whitespace-nowrap text-green-300">
                             {calcNotaFinal(user, activities, grades)}
                           </td>
 
                           <td className="px-4 py-2 text-center whitespace-nowrap">
                             <button
                               onClick={() => openUserDetails(user)}
-                              className="
-                              inline-flex items-center gap-1 rounded-md
-                              bg-cyan-600 px-3 py-1 text-xs font-medium
-                              text-white
-                              hover:bg-cyan-700
-                            "
+                              className="inline-flex items-center gap-1 rounded-md bg-cyan-600 px-3 py-1 text-xs font-medium text-white hover:bg-cyan-700"
                             >
                               <Eye size={14} /> Ver
                             </button>
                             <button
                               onClick={() => handleMarkComplete([user.id])}
-                              className="
-                              ml-2 inline-flex items-center gap-1 rounded-md
-                              bg-green-600 px-3 py-1 text-xs font-medium
-                              text-white
-                              hover:bg-green-700
-                            "
+                              className="ml-2 inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-700"
                             >
                               <CheckCircle2 size={14} /> Completar
                             </button>
                             <button
                               onClick={() => handleRemoveStudent(user)}
-                              className="
-                              ml-2 inline-flex items-center gap-1 rounded-md
-                              bg-red-700 px-3 py-1 text-xs font-medium
-                              text-white
-                              hover:bg-red-800
-                            "
+                              className="ml-2 inline-flex items-center gap-1 rounded-md bg-red-700 px-3 py-1 text-xs font-medium text-white hover:bg-red-800"
                             >
                               <UserMinus size={14} /> Desmatricular
                             </button>
@@ -1578,31 +1370,16 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                     }
                     disabled={currentPage === 1}
                     aria-label="Página anterior"
-                    className="
-                    flex size-8 items-center justify-center rounded-lg border
-                    border-cyan-500/20 bg-slate-700 text-white transition
-                    hover:bg-cyan-950/40
-                    disabled:opacity-50
-                  "
+                    className="flex size-8 items-center justify-center rounded-lg border border-cyan-500/20 bg-slate-700 text-white transition hover:bg-cyan-950/40 disabled:opacity-50"
                   >
                     <ChevronLeft className="size-4" />
                   </button>
 
-                  <span
-                    className="
-                    rounded-lg border border-cyan-500/10 bg-slate-800 px-3 py-1
-                    text-sm font-medium text-cyan-300
-                  "
-                  >
+                  <span className="rounded-lg border border-cyan-500/10 bg-slate-800 px-3 py-1 text-sm font-medium text-cyan-300">
                     <span className="sm:hidden">
                       {currentPage} / {totalPages}
                     </span>
-                    <span
-                      className="
-                      hidden
-                      sm:inline
-                    "
-                    >
+                    <span className="hidden sm:inline">
                       Página {currentPage} de {totalPages}
                     </span>
                   </span>
@@ -1613,12 +1390,7 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
                     }
                     disabled={currentPage === totalPages}
                     aria-label="Página siguiente"
-                    className="
-                    flex size-8 items-center justify-center rounded-lg border
-                    border-cyan-500/20 bg-slate-700 text-white transition
-                    hover:bg-cyan-950/40
-                    disabled:opacity-50
-                  "
+                    className="flex size-8 items-center justify-center rounded-lg border border-cyan-500/20 bg-slate-700 text-white transition hover:bg-cyan-950/40 disabled:opacity-50"
                   >
                     <ChevronRight className="size-4" />
                   </button>

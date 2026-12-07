@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import { BsFiletypeXls } from 'react-icons/bs';
 import {
   FaDownload,
@@ -239,18 +238,10 @@ export function ResourcesSection({ courseId }: ResourcesSectionProps) {
   if (lessons.length === 0) {
     return (
       <div
-        className="
-          flex flex-col items-center justify-center rounded-xl border
-          border-dashed border-border/50 py-12
-        "
+        className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/50 py-12"
         style={{ backgroundColor: 'rgba(6, 28, 55, 0.3)' }}
       >
-        <div
-          className="
-            mb-4 flex size-16 items-center justify-center rounded-full
-            bg-muted/50
-          "
-        >
+        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-muted/50">
           <FaFilePdf className="size-8 text-black" />
         </div>
         <h3 className="mb-2 text-lg font-semibold text-slate-100">
@@ -272,16 +263,7 @@ export function ResourcesSection({ courseId }: ResourcesSectionProps) {
         </h3>
         <button
           onClick={handleDownloadAll}
-          className="
-            inline-flex h-9 items-center justify-center gap-2 border
-            bg-background px-3 text-sm font-medium whitespace-nowrap
-            ring-offset-background transition-colors
-            hover:bg-[#22c4d3] hover:text-accent-foreground
-            focus-visible:ring-2 focus-visible:ring-ring
-            focus-visible:ring-offset-2 focus-visible:outline-none
-            disabled:pointer-events-none disabled:opacity-50
-            [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0
-          "
+          className="inline-flex h-9 items-center justify-center gap-2 border bg-background px-3 text-sm font-medium whitespace-nowrap ring-offset-background transition-colors hover:bg-[#22c4d3] hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
           style={{
             borderRadius: '16px',
             borderColor: 'hsla(217, 33%, 17%, 0.5)',
@@ -305,12 +287,7 @@ export function ResourcesSection({ courseId }: ResourcesSectionProps) {
             <div key={lesson.id} className="space-y-3">
               {/* Header de la clase */}
               <div className="flex items-center gap-3">
-                <div
-                  className="
-                    flex size-6 items-center justify-center rounded-full
-                    bg-accent/20
-                  "
-                >
+                <div className="flex size-6 items-center justify-center rounded-full bg-accent/20">
                   <span className="text-xs font-medium text-accent">
                     {lesson.order}
                   </span>
@@ -329,11 +306,7 @@ export function ResourcesSection({ courseId }: ResourcesSectionProps) {
                   return (
                     <div
                       key={index}
-                      className="
-                      group flex items-center justify-between border p-3
-                      transition-all duration-200
-                      hover:cursor-pointer
-                    "
+                      className="group flex items-center justify-between border p-3 transition-all duration-200 hover:cursor-pointer"
                       style={{
                         backgroundColor: '#061c3799',
                         borderColor: 'hsla(217, 33%, 17%, 0.5)',
@@ -359,22 +332,12 @@ export function ResourcesSection({ courseId }: ResourcesSectionProps) {
                               href={resourceUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="
-                              block truncate text-sm font-medium text-[#22c4d3]
-                              underline-offset-4 transition-colors
-                              hover:underline
-                              focus-visible:underline
-                              focus-visible:outline-none
-                            "
+                              className="block truncate text-sm font-medium text-[#22c4d3] underline-offset-4 transition-colors hover:underline focus-visible:underline focus-visible:outline-none"
                             >
                               {resource.fileName}
                             </a>
                           ) : (
-                            <p
-                              className="
-                              truncate text-sm font-medium text-foreground
-                            "
-                            >
+                            <p className="truncate text-sm font-medium text-foreground">
                               {resource.fileName}
                             </p>
                           )}
@@ -390,17 +353,7 @@ export function ResourcesSection({ courseId }: ResourcesSectionProps) {
                           isExternal ? 'Abrir enlace' : 'Descargar recurso'
                         }
                         onClick={() => handleDownload(resource)}
-                        className="
-                        inline-flex h-9 items-center justify-center gap-2
-                        rounded-2xl px-3 text-sm font-medium whitespace-nowrap
-                        opacity-0 ring-offset-background transition-opacity
-                        group-hover:opacity-100
-                        focus-visible:ring-2 focus-visible:ring-ring
-                        focus-visible:ring-offset-2 focus-visible:outline-none
-                        disabled:pointer-events-none disabled:opacity-50
-                        [&_svg]:pointer-events-none [&_svg]:size-4
-                        [&_svg]:shrink-0
-                      "
+                        className="inline-flex h-9 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-medium whitespace-nowrap opacity-0 ring-offset-background transition-opacity group-hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                         style={{
                           transition:
                             'background-color 0.2s, opacity 0.2s, color 0.2s',

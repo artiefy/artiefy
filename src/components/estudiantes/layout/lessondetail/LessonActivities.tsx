@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import { BookOpen, CircleHelp, Clock, FileUp, Rocket } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FaCheckCircle,
   FaChevronDown,
@@ -13,16 +11,12 @@ import {
 } from 'react-icons/fa';
 import { TbClockFilled } from 'react-icons/tb';
 import { toast } from 'sonner';
-
 import { Icons } from '~/components/estudiantes/ui/icons';
 import { completeActivity } from '~/server/actions/estudiantes/progress/completeActivity';
+import type { Activity, Lesson, SavedAnswer } from '~/types';
 import { sortLessons } from '~/utils/lessonSorting';
 import { useMediaQuery } from '~/utils/useMediaQuery';
-
 import { LessonActivityModal } from './LessonActivityModal';
-
-import type { Activity, Lesson, SavedAnswer } from '~/types';
-
 import '~/styles/arrowclass.css';
 
 interface LessonActivitiesProps {
@@ -513,75 +507,33 @@ const LessonActivities = ({
     return (
       <div
         key={activity.id}
-        className="
-          flex w-full justify-center
-          md:w-[70%] md:justify-start
-        "
+        className="flex w-full justify-center md:w-[70%] md:justify-start"
       >
         <div
-          className={`
-            group mb-4 w-11/12 max-w-md rounded-2xl border px-5 py-4
-            transition-all
-            md:w-full md:max-w-none
-            ${activityType.bg}
-            ${
-              isButtonLoading
-                ? 'border-border/40'
-                : status.isActive
-                  ? `
-                    border-border/50
-                    hover:border-border
-                  `
-                  : 'border-border/40 opacity-60'
-            }
-          `}
+          className={`group mb-4 w-11/12 max-w-md rounded-2xl border px-5 py-4 transition-all md:w-full md:max-w-none ${activityType.bg} ${
+            isButtonLoading
+              ? 'border-border/40'
+              : status.isActive
+                ? `border-border/50 hover:border-border`
+                : 'border-border/40 opacity-60'
+          } `}
         >
-          <div
-            className="
-              flex w-full flex-col items-center justify-between gap-4
-              text-center
-              md:flex-row md:items-center md:text-left
-            "
-          >
-            <div
-              className="
-                flex min-w-0 flex-1 flex-col items-center gap-2
-                md:flex-row md:gap-4
-              "
-            >
+          <div className="flex w-full flex-col items-center justify-between gap-4 text-center md:flex-row md:items-center md:text-left">
+            <div className="flex min-w-0 flex-1 flex-col items-center gap-2 md:flex-row md:gap-4">
               <div
-                className={`
-                  flex size-10 shrink-0 items-center justify-center rounded-lg
-                  transition-transform
-                  group-hover:scale-110
-                  ${activityType.bg}
-                  ${activityType.color}
-                `}
+                className={`flex size-10 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-110 ${activityType.bg} ${activityType.color} `}
               >
                 <ActivityIcon className="size-4" />
               </div>
-              <div
-                className="
-                  flex flex-col items-center gap-1
-                  md:items-start md:gap-0
-                "
-              >
+              <div className="flex flex-col items-center gap-1 md:items-start md:gap-0">
                 <span
-                  className={`
-                    rounded-full px-2 py-0.5 text-[10px] font-semibold
-                    tracking-wider uppercase
-                    ${activityType.color}
-                    ${activityType.bg}
-                  `}
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase ${activityType.color} ${activityType.bg} `}
                 >
                   {activityType.label}
                 </span>
                 {startText && activity.typeid !== 2 && (
                   <span
-                    className="
-                      flex items-center gap-1 truncate rounded-md border px-2
-                      py-0.5 text-xs font-medium
-                    "
+                    className="flex items-center gap-1 truncate rounded-md border px-2 py-0.5 text-xs font-medium"
                     style={{
                       borderColor: '#1d283a33',
                       background: '#1d283a0f',
@@ -596,10 +548,7 @@ const LessonActivities = ({
                 )}
                 {deadlineText && activity.typeid !== 2 && (
                   <span
-                    className="
-                      flex items-center gap-1 truncate rounded-md border px-2
-                      py-0.5 text-xs font-medium
-                    "
+                    className="flex items-center gap-1 truncate rounded-md border px-2 py-0.5 text-xs font-medium"
                     style={{
                       borderColor: '#1d283a33',
                       background: '#1d283a0f',
@@ -614,38 +563,19 @@ const LessonActivities = ({
                 )}
                 {/* Mostrar duración de vídeo si está disponible en la lección */}
                 {currentLesson && (currentLesson as Lesson).videoDuration && (
-                  <span
-                    className="
-                      max-w-[140px] truncate text-xs text-muted-foreground
-                    "
-                  >
+                  <span className="max-w-[140px] truncate text-xs text-muted-foreground">
                     Duración: {(currentLesson as Lesson).videoDuration}
                   </span>
                 )}
-                <h4
-                  className="
-                    text-center text-sm font-medium text-foreground
-                    md:text-left
-                  "
-                >
+                <h4 className="text-center text-sm font-medium text-foreground md:text-left">
                   {activity.name}
                 </h4>
-                <p
-                  className="
-                    line-clamp-1 text-center text-xs text-muted-foreground
-                    md:text-left
-                  "
-                >
+                <p className="line-clamp-1 text-center text-xs text-muted-foreground md:text-left">
                   {truncateDescription(activity.description)}
                 </p>
               </div>
             </div>
-            <div
-              className="
-                flex justify-center
-                md:self-center
-              "
-            >
+            <div className="flex justify-center md:self-center">
               <button
                 onClick={
                   activityState?.isCompleted || activityState?.hasAttempt
@@ -653,19 +583,11 @@ const LessonActivities = ({
                     : () => handleOpenActivity(activity)
                 }
                 disabled={!activityState?.isCompleted && isButtonLoading}
-                className={`
-                  inline-flex items-center gap-2 rounded-xl border px-5 py-2.5
-                  text-sm font-medium transition-all
-                  ${getButtonClasses(activity, isLocked)}
-                  ${
-                    !canAccess &&
-                    !isButtonLoading &&
-                    !activityState?.isCompleted
-                      ? 'cursor-not-allowed'
-                      : ''
-                  }
-                  disabled:pointer-events-none disabled:opacity-50
-                `}
+                className={`inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-medium transition-all ${getButtonClasses(activity, isLocked)} ${
+                  !canAccess && !isButtonLoading && !activityState?.isCompleted
+                    ? 'cursor-not-allowed'
+                    : ''
+                } disabled:pointer-events-none disabled:opacity-50`}
               >
                 {getButtonLabel(activity, isLocked)}
               </button>
@@ -823,11 +745,7 @@ const LessonActivities = ({
           ? 'w-full bg-transparent p-0'
           : isMobile
             ? 'm-0 w-full rounded-none bg-transparent p-0'
-            : `
-              max-h-[70vh] w-full overflow-y-auto p-2
-              md:max-h-none md:max-w-full md:min-w-[400px] md:overflow-visible
-              md:p-4
-            `
+            : `max-h-[70vh] w-full overflow-y-auto p-2 md:max-h-none md:max-w-full md:min-w-[400px] md:overflow-visible md:p-4`
       }
       style={
         isMobile || inMainContent
@@ -894,28 +812,16 @@ const LessonActivities = ({
       )}
       <div className="flex items-center justify-between">
         <h2
-          className={`
-            mb-4 font-bold text-primary
-            ${
-              isMobile || inMainContent
-                ? 'px-2 text-lg'
-                : `
-                  text-xl
-                  md:text-2xl
-                `
-            }
-          `}
+          className={`mb-4 font-bold text-primary ${
+            isMobile || inMainContent ? 'px-2 text-lg' : `text-xl md:text-2xl`
+          } `}
         >
           {inMainContent ? 'Contenido de la Clase' : ''}
         </h2>
         {/* Botón de retraer/expandir solo en móvil */}
         {isMobile && !inMainContent && (
           <button
-            className="
-              -mt-5 mr-2 flex items-center rounded px-2 py-1 text-blue-600
-              hover:bg-blue-50
-              active:scale-95
-            "
+            className="-mt-5 mr-2 flex items-center rounded px-2 py-1 text-blue-600 hover:bg-blue-50 active:scale-95"
             onClick={() => setCollapsed((prev) => !prev)}
             aria-label={
               collapsed ? 'Expandir actividades' : 'Ocultar actividades'
@@ -943,12 +849,7 @@ const LessonActivities = ({
       {!collapsed && activities.length > 3 && (
         <div className="mb-2 flex justify-end px-1">
           <button
-            className="
-              flex items-center gap-1 rounded px-2 py-1 text-sm font-semibold
-              text-blue-600
-              hover:bg-blue-50
-              active:scale-95
-            "
+            className="flex items-center gap-1 rounded px-2 py-1 text-sm font-semibold text-blue-600 hover:bg-blue-50 active:scale-95"
             onClick={() => setShowAll((prev) => !prev)}
             aria-expanded={showAll}
             aria-label={
@@ -970,12 +871,7 @@ const LessonActivities = ({
       {/* Activities section */}
       {!collapsed ? (
         activities.length > 0 && !inMainContent ? (
-          <div
-            className={`
-              space-y-4
-              ${isMobile ? 'space-y-2' : ''}
-            `}
-          >
+          <div className={`space-y-4 ${isMobile ? 'space-y-2' : ''} `}>
             {(showAll ? activities : activities.slice(0, 3)).map(
               (activity, index) => renderActivityCard(activity, index)
             )}

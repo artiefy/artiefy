@@ -1,10 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-
 import { ExternalLink, MessagesSquare, Paperclip } from 'lucide-react';
-
-import { fmtFechaHora, useDatosAcademia } from './seccion/comun';
+import { useState } from 'react';
 import {
   type ActividadCurso,
   ActividadesCursoAcademia,
@@ -12,6 +9,7 @@ import {
 import { ClasesCursoAcademia } from './ClasesCursoAcademia';
 import { ClasesEnVivoAcademia } from './ClasesEnVivoAcademia';
 import { EstudiantesCursoAcademia } from './EstudiantesCursoAcademia';
+import { fmtFechaHora, useDatosAcademia } from './seccion/comun';
 
 // Pestañas del detalle de un curso de la academia, las mismas del detalle de
 // super-admin de Artiefy: Lista de Clases, Clases en Vivo, Estudiantes,

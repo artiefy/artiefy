@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-
 import Select from 'react-select';
 
 // Interfaz para las modalidades
@@ -61,7 +60,7 @@ const ModalidadDropdown: React.FC<ModalidadDropdownProps> = ({
     <div className="flex flex-col gap-2">
       <label
         htmlFor="category-select"
-        className="text-primary text-lg font-medium"
+        className="text-lg font-medium text-primary"
       >
         Selecciona una Modalidad:
       </label>

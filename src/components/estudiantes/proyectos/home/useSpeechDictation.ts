@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-
 import { toast } from 'sonner';
 
 // The Web Speech API is not in TypeScript's DOM lib, and Chromium and Safari

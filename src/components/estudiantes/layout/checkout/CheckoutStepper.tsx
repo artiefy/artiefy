@@ -1,9 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
-
 import { cn } from '~/lib/utils';
-
 import type { CheckoutStep } from '~/types/checkout';
 
 const STEP_LABELS = ['Producto', 'Tus datos', 'Pago', 'Confirmación'] as const;

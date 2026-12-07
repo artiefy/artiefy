@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   Code,
   FileText,
@@ -10,9 +8,9 @@ import {
   Loader2,
   MessageSquare,
 } from 'lucide-react';
+import { useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { toast } from 'sonner';
-
 import { RepositoryExplorer } from '~/components/projects/repository/RepositoryExplorer';
 
 interface ProjectRepositoryPanelProps {
@@ -95,12 +93,7 @@ export function ProjectRepositoryPanel({
           className="space-y-5 rounded-xl border border-border/50 bg-card/50 p-6"
         >
           <div className="space-y-3 text-center">
-            <div
-              className="
-                mx-auto flex size-14 items-center justify-center rounded-2xl
-                bg-primary/10
-              "
-            >
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10">
               <GitBranch className="size-7 text-primary" aria-hidden />
             </div>
             <div>
@@ -124,24 +117,12 @@ export function ProjectRepositoryPanel({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="https://github.com/usuario/repositorio"
-              className="
-                flex h-10 w-full rounded-md border border-border/50 bg-muted/30
-                px-3 py-2 text-sm text-foreground
-                placeholder:text-muted-foreground
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:outline-none
-              "
+              className="flex h-10 w-full rounded-md border border-border/50 bg-muted/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
             <button
               type="submit"
               disabled={isSaving || !draft.trim()}
-              className="
-                inline-flex h-10 shrink-0 items-center justify-center gap-1.5
-                rounded-md bg-primary px-3 text-sm font-medium text-[#080c16]
-                transition-colors
-                hover:bg-primary/90
-                disabled:pointer-events-none disabled:opacity-50
-              "
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-[#080c16] transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
             >
               {isSaving ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -151,12 +132,7 @@ export function ProjectRepositoryPanel({
               Conectar
             </button>
           </div>
-          <ul
-            className="
-              flex flex-wrap items-center justify-center gap-4 pt-2 text-xs
-              text-muted-foreground
-            "
-          >
+          <ul className="flex flex-wrap items-center justify-center gap-4 pt-2 text-xs text-muted-foreground">
             <li className="flex items-center gap-1.5">
               <Code className="size-3.5" aria-hidden />
               Visualización de código
@@ -195,24 +171,13 @@ export function ProjectRepositoryPanel({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="https://github.com/usuario/repositorio"
-              className="
-                h-10 w-full rounded-lg border border-border/60 bg-background/60
-                px-3 text-sm text-foreground
-                placeholder:text-muted-foreground
-                focus:border-primary focus:outline-none
-              "
+              className="h-10 w-full rounded-lg border border-border/60 bg-background/60 px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
             <div className="flex shrink-0 gap-2">
               <button
                 type="submit"
                 disabled={isSaving || draft.trim() === (repositoryUrl ?? '')}
-                className="
-                  inline-flex h-10 items-center justify-center gap-1.5 rounded-lg
-                  bg-primary px-4 text-sm font-semibold text-[#080c16]
-                  transition-colors
-                  hover:bg-primary/90
-                  disabled:cursor-not-allowed disabled:opacity-50
-                "
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-[#080c16] transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving ? <Loader2 className="size-4 animate-spin" /> : null}
                 Guardar
@@ -222,13 +187,7 @@ export function ProjectRepositoryPanel({
                   type="button"
                   disabled={isSaving}
                   onClick={() => void saveRepositoryUrl(null)}
-                  className="
-                    inline-flex h-10 items-center justify-center rounded-lg border
-                    border-border/60 px-4 text-sm font-semibold text-foreground
-                    transition-colors
-                    hover:bg-white/5
-                    disabled:opacity-50
-                  "
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-border/60 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-white/5 disabled:opacity-50"
                 >
                   Quitar
                 </button>

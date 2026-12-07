@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   Loader2,
   Pencil,
@@ -10,11 +8,10 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { normalizeSearch } from '~/lib/utils';
-
 import {
   EncabezadoArtiefy,
   enviar,
@@ -54,7 +51,8 @@ export function ParametrosAcademia({ slug }: { slug: string }) {
   const { data, error, mutate } = useSWR(api, async (url: string) => {
     const res = await fetch(url);
     const j = (await res.json().catch(() => ({}))) as
-      Parametro[] | { error?: string };
+      | Parametro[]
+      | { error?: string };
     if (!res.ok || !Array.isArray(j)) {
       throw new Error(
         (!Array.isArray(j) && j.error) || 'No se pudieron cargar los parámetros'

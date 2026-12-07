@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-
 import { motion, type Easing, type Transition } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type BlurTextProps = {
   text?: string;

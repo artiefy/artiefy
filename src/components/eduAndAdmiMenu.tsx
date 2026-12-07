@@ -1,11 +1,9 @@
 'use client';
-import { type JSX, useEffect, useState } from 'react';
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-
 import { UserButton, useUser } from '@clerk/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { type JSX, useEffect, useState } from 'react';
 import { FaGraduationCap, FaWhatsapp } from 'react-icons/fa';
 import {
   FiAward,
@@ -25,14 +23,12 @@ import {
   FiUsers,
   FiX,
 } from 'react-icons/fi';
-
 import { CambiarVistaAcademia } from '~/components/academy/CambiarVistaAcademia';
 import { useMarca } from '~/components/marca/MarcaProvider';
 import { TicketNotificationBell } from '~/components/TicketNotificationBell';
 import { useFinancialsSummary } from '~/hooks/useFinancialsSummary';
 import { useTicketsUnread } from '~/hooks/useTicketsUnread';
 import { cn } from '~/lib/utils';
-
 import { ModalError } from './educators/modals/modalError';
 
 interface ResponsiveSidebarProps {
@@ -325,12 +321,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
       title: 'Finanzas',
       extra:
         totalRecaudado > 0 ? (
-          <span
-            className="
-              rounded bg-green-500/20 px-1.5 py-0.5 text-[10px]
-              font-semibold whitespace-nowrap text-green-400
-            "
-          >
+          <span className="rounded bg-green-500/20 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-green-400">
             ${(totalRecaudado / 1000000).toFixed(1)}M
           </span>
         ) : undefined,
@@ -437,12 +428,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
     if (!sub.link) {
       return (
         <li key={idx}>
-          <span
-            className="
-              flex cursor-default items-center gap-2 rounded-lg px-2 py-1.5
-              text-xs text-gray-500
-            "
-          >
+          <span className="flex cursor-default items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-gray-500">
             <span className="size-1 shrink-0 rounded-full bg-gray-600" />
             {sub.title}
           </span>
@@ -455,11 +441,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
         <Link
           href={sub.link}
           className={cn(
-            `
-              flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs
-              text-white transition-all duration-300
-              hover:text-primary
-            `,
+            `flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-white transition-all duration-300 hover:text-primary`,
             isActive && 'text-primary'
           )}
         >
@@ -484,28 +466,17 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
             type="button"
             onClick={() => setActiveItem(item.id)}
             className={cn(
-              `
-                group relative flex w-full items-center rounded-lg p-2
-                text-white transition-all duration-200
-              `,
+              `group relative flex w-full items-center rounded-lg p-2 text-white transition-all duration-200`,
               !shouldShowText && 'justify-center'
             )}
             title={!shouldShowText ? item.title : undefined}
           >
             {isActive && (
-              <span
-                className="
-                  absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2
-                  rounded-r bg-primary
-                "
-              />
+              <span className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r bg-primary" />
             )}
             <span
               className={cn(
-                `
-                  relative inline-flex transition-all duration-200
-                  group-hover:scale-110 group-hover:brightness-125
-                `,
+                `relative inline-flex transition-all duration-200 group-hover:scale-110 group-hover:brightness-125`,
                 isActive ? 'text-primary' : 'text-gray-300'
               )}
             >
@@ -514,11 +485,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
             {shouldShowText && (
               <span
                 className={cn(
-                  `
-                    ml-2.5 flex-1 text-left text-xs font-medium
-                    whitespace-nowrap transition-all duration-200
-                    group-hover:scale-105 group-hover:brightness-125
-                  `,
+                  `ml-2.5 flex-1 text-left text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:scale-105 group-hover:brightness-125`,
                   isActive && 'text-primary'
                 )}
               >
@@ -537,41 +504,23 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
           <Link
             href={item.link}
             className={cn(
-              `
-                group relative flex items-center rounded-lg p-2 text-white
-                transition-all duration-200
-              `,
+              `group relative flex items-center rounded-lg p-2 text-white transition-all duration-200`,
               !shouldShowText && 'justify-center'
             )}
             title={!shouldShowText ? item.title : undefined}
           >
             {isActive && (
-              <span
-                className="
-                  absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2
-                  rounded-r bg-primary
-                "
-              />
+              <span className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r bg-primary" />
             )}
             <span
               className={cn(
-                `
-                  relative inline-flex transition-all duration-200
-                  group-hover:scale-110 group-hover:brightness-125
-                `,
+                `relative inline-flex transition-all duration-200 group-hover:scale-110 group-hover:brightness-125`,
                 isActive ? 'text-primary' : 'text-gray-300'
               )}
             >
               {item.icon}
               {!shouldShowText && item.badge && item.badge > 0 && (
-                <span
-                  className="
-                    absolute -top-2 -right-2 flex h-4 min-w-[16px]
-                    animate-pulse items-center justify-center rounded-full
-                    bg-red-600 px-1 text-[9px] font-bold text-white ring-1
-                    ring-background
-                  "
-                >
+                <span className="absolute -top-2 -right-2 flex h-4 min-w-[16px] animate-pulse items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white ring-1 ring-background">
                   {item.badge > 99 ? '99+' : item.badge}
                 </span>
               )}
@@ -579,23 +528,13 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
             {shouldShowText && (
               <span
                 className={cn(
-                  `
-                    ml-2.5 flex items-center text-xs font-medium
-                    whitespace-nowrap transition-all duration-200
-                    group-hover:scale-105 group-hover:brightness-125
-                  `,
+                  `ml-2.5 flex items-center text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:scale-105 group-hover:brightness-125`,
                   isActive && 'text-primary'
                 )}
               >
                 {item.title}
                 {item.badge && item.badge > 0 && (
-                  <span
-                    className="
-                      ml-2 flex h-5 min-w-[20px] animate-pulse items-center
-                      justify-center rounded-full bg-red-600 px-1.5 text-[10px]
-                      font-bold text-white
-                    "
-                  >
+                  <span className="ml-2 flex h-5 min-w-[20px] animate-pulse items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
                     {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}
@@ -614,28 +553,17 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
           type="button"
           onClick={() => shouldShowText && toggleMenu(item.id)}
           className={cn(
-            `
-              group relative flex w-full items-center rounded-lg p-2
-              text-white transition-all duration-300
-            `,
+            `group relative flex w-full items-center rounded-lg p-2 text-white transition-all duration-300`,
             !shouldShowText && 'justify-center'
           )}
           title={!shouldShowText ? item.title : undefined}
         >
           {hasActiveChild && (
-            <span
-              className="
-                absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r
-                bg-primary
-              "
-            />
+            <span className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r bg-primary" />
           )}
           <span
             className={cn(
-              `
-                inline-flex transition-all duration-200
-                group-hover:scale-110 group-hover:brightness-125
-              `,
+              `inline-flex transition-all duration-200 group-hover:scale-110 group-hover:brightness-125`,
               hasActiveChild ? 'text-primary' : 'text-gray-300'
             )}
           >
@@ -645,11 +573,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
             <>
               <span
                 className={cn(
-                  `
-                    ml-2.5 w-32 shrink-0 text-left text-xs font-medium
-                    whitespace-nowrap transition-all duration-200
-                    group-hover:scale-105 group-hover:brightness-125
-                  `,
+                  `ml-2.5 w-32 shrink-0 text-left text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:scale-105 group-hover:brightness-125`,
                   hasActiveChild && 'text-primary'
                 )}
               >
@@ -693,10 +617,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
         <div
           onClick={() => isMobile && setIsOpen(false)}
           className={cn(
-            `
-              fixed inset-0 z-[35] bg-black/60 backdrop-blur-md
-              transition-opacity duration-300
-            `,
+            `fixed inset-0 z-[35] bg-black/60 backdrop-blur-md transition-opacity duration-300`,
             !isMobile && 'pointer-events-none'
           )}
           aria-hidden="true"
@@ -705,12 +626,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
 
       {/* Navbar */}
       <nav className="fixed top-0 z-40 w-full bg-transparent">
-        <div
-          className="
-            py-1.5 pr-2.5 pl-3
-            lg:pr-4
-          "
-        >
+        <div className="py-1.5 pr-2.5 pl-3 lg:pr-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {/* Botón menú hamburguesa / cerrar, solo en móvil. Vive en el
@@ -719,12 +635,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
               {isMobile && (
                 <button
                   onClick={() => setIsOpen(!isOpen)}
-                  className="
-                    rounded-lg p-2 text-white
-                    hover:bg-gray-100
-                    focus:ring-2 focus:ring-gray-200 focus:outline-hidden
-                    md:hidden
-                  "
+                  className="rounded-lg p-2 text-white hover:bg-gray-100 focus:ring-2 focus:ring-gray-200 focus:outline-hidden md:hidden"
                   aria-controls="sidebar"
                   aria-expanded={isOpen}
                 >
@@ -740,12 +651,7 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
                 />
               ) : (
                 <div className="flex items-center gap-2 rounded-full">
-                  <div
-                    className="
-                    flex size-8 shrink-0 items-center justify-center
-                    rounded-full bg-primary text-sm font-bold text-black
-                  "
-                  >
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-black">
                     {sidebarUserInitial}
                   </div>
                   {shouldShowText && (
@@ -762,24 +668,12 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
                 onClose={() => setIsModalOpen(false)}
               />
               {!menu && (
-                <div
-                  className="
-                    liquid-glass mobile-header-floating-control flex size-10
-                    items-center justify-center rounded-full !bg-[#01152d]/55
-                    !backdrop-blur-2xl !backdrop-saturate-150
-                  "
-                >
+                <div className="liquid-glass mobile-header-floating-control flex size-10 items-center justify-center rounded-full !bg-[#01152d]/55 !backdrop-blur-2xl !backdrop-saturate-150">
                   <TicketNotificationBell />
                 </div>
               )}
               <CambiarVistaAcademia />
-              <div
-                className="
-                  liquid-glass mobile-header-floating-control flex
-                  items-center justify-center rounded-full !bg-[#01152d]/55
-                  py-1 pr-3 pl-1 !backdrop-blur-2xl !backdrop-saturate-150
-                "
-              >
+              <div className="liquid-glass mobile-header-floating-control flex items-center justify-center rounded-full !bg-[#01152d]/55 py-1 pr-3 pl-1 !backdrop-blur-2xl !backdrop-saturate-150">
                 <UserButton
                   showName={!isMobile}
                   appearance={{
@@ -805,22 +699,14 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
         onMouseEnter={() => !isMobile && setIsHovered(true)}
         onMouseLeave={() => !isMobile && setIsHovered(false)}
         className={cn(
-          `
-            fixed top-[44px] left-0 z-40 flex h-[calc(100vh-44px)] flex-col
-            transition-all duration-300
-          `,
+          `fixed top-[44px] left-0 z-40 flex h-[calc(100vh-44px)] flex-col transition-all duration-300`,
           shouldShowText ? 'bg-transparent' : 'bg-background dark:bg-gray-800',
           sidebarWidth,
           isMobile && !isOpen && '-translate-x-full'
         )}
         aria-label="Sidebar"
       >
-        <div
-          className="
-            hide-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto
-            bg-transparent px-2 pb-4
-          "
-        >
+        <div className="hide-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-transparent px-2 pb-4">
           <ul className="mt-3 space-y-1.5 font-medium">
             {navItems.map((item) => {
               const isActive = item.link
@@ -832,42 +718,24 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
                     href={item.link ?? '#'}
                     onClick={() => setActiveItem(item.id)}
                     className={cn(
-                      `
-                      group relative flex items-center rounded-lg p-2 text-white
-                      transition-all duration-200
-                    `,
+                      `group relative flex items-center rounded-lg p-2 text-white transition-all duration-200`,
                       !shouldShowText && 'justify-center'
                     )}
                     title={!shouldShowText ? item.title : undefined}
                   >
                     {isActive && (
-                      <span
-                        className="
-                        absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2
-                        rounded-r bg-primary
-                      "
-                      />
+                      <span className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r bg-primary" />
                     )}
                     <span
                       className={cn(
-                        `
-                        relative inline-flex transition-all duration-200
-                        group-hover:scale-110 group-hover:brightness-125
-                      `,
+                        `relative inline-flex transition-all duration-200 group-hover:scale-110 group-hover:brightness-125`,
                         isActive ? 'text-primary' : 'text-gray-300'
                       )}
                     >
                       {item.icon}
                       {/* ✅ Badge cuando el sidebar está CERRADO - aparece sobre el ícono */}
                       {!shouldShowText && item.badge && item.badge > 0 && (
-                        <span
-                          className="
-                          absolute -top-2 -right-2 flex h-4 min-w-[16px]
-                          animate-pulse items-center justify-center rounded-full
-                          bg-red-600 px-1 text-[9px] font-bold text-white ring-1
-                          ring-background
-                        "
-                        >
+                        <span className="absolute -top-2 -right-2 flex h-4 min-w-[16px] animate-pulse items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white ring-1 ring-background">
                           {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
@@ -876,23 +744,13 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
                     {shouldShowText && (
                       <span
                         className={cn(
-                          `
-                          ml-2.5 flex items-center text-xs font-medium
-                          whitespace-nowrap transition-all duration-200
-                          group-hover:scale-105 group-hover:brightness-125
-                        `,
+                          `ml-2.5 flex items-center text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:scale-105 group-hover:brightness-125`,
                           isActive && 'text-primary'
                         )}
                       >
                         {item.title}
                         {item.badge && item.badge > 0 && (
-                          <span
-                            className="
-                            ml-2 flex h-5 min-w-[20px] animate-pulse
-                            items-center justify-center rounded-full bg-red-600
-                            px-1.5 text-[10px] font-bold text-white
-                          "
-                          >
+                          <span className="ml-2 flex h-5 min-w-[20px] animate-pulse items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
                             {item.badge > 99 ? '99+' : item.badge}
                           </span>
                         )}

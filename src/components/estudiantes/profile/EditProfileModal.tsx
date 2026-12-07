@@ -1,16 +1,13 @@
 'use client';
 
+import { ImagePlus, X } from 'lucide-react';
+import Image from 'next/image';
 import {
   type ChangeEvent,
   type FormEvent,
   type ReactNode,
   useState,
 } from 'react';
-
-import Image from 'next/image';
-
-import { ImagePlus, X } from 'lucide-react';
-
 import {
   coverKeyToUrl,
   MAX_COVER_SIZE,
@@ -116,22 +113,14 @@ export function EditProfileModal({
         className="fixed inset-0 cursor-default bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div
-        className="
-          relative z-10 w-full max-w-md rounded-2xl border border-border
-          bg-card p-6 shadow-2xl
-        "
-      >
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground">Editar perfil</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="
-              rounded-full p-1 text-muted-foreground transition
-              hover:bg-white/10 hover:text-foreground
-            "
+            className="rounded-full p-1 text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
           >
             <X className="size-5" />
           </button>
@@ -139,13 +128,7 @@ export function EditProfileModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Field label="Portada">
-            <div
-              className="
-                relative h-28 w-full overflow-hidden rounded-xl border
-                border-border bg-background
-                sm:h-32
-              "
-            >
+            <div className="relative h-28 w-full overflow-hidden rounded-xl border border-border bg-background sm:h-32">
               {coverPreview ? (
                 <Image
                   src={coverPreview}
@@ -156,22 +139,10 @@ export function EditProfileModal({
                   unoptimized
                 />
               ) : (
-                <div
-                  className="
-                    size-full bg-gradient-to-r from-primary/30 via-cyan-500/20
-                    to-primary/10
-                  "
-                />
+                <div className="size-full bg-gradient-to-r from-primary/30 via-cyan-500/20 to-primary/10" />
               )}
 
-              <label
-                className="
-                  absolute inset-0 flex cursor-pointer flex-col items-center
-                  justify-center gap-1 bg-black/30 text-xs font-medium
-                  text-white opacity-0 transition-opacity
-                  hover:opacity-100
-                "
-              >
+              <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-1 bg-black/30 text-xs font-medium text-white opacity-0 transition-opacity hover:opacity-100">
                 <ImagePlus className="size-5" />
                 Cambiar portada
                 <input
@@ -186,11 +157,7 @@ export function EditProfileModal({
               <button
                 type="button"
                 onClick={handleRemoveCover}
-                className="
-                  mt-1.5 text-xs font-medium text-muted-foreground
-                  transition-colors
-                  hover:text-destructive
-                "
+                className="mt-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-destructive"
               >
                 Quitar portada
               </button>
@@ -205,11 +172,7 @@ export function EditProfileModal({
                 onChange={(event) => setUsername(event.target.value)}
                 placeholder="usuario"
                 maxLength={30}
-                className="
-                  w-full bg-transparent px-1 py-2.5 text-sm text-foreground
-                  outline-none
-                  placeholder:text-muted-foreground
-                "
+                className="w-full bg-transparent px-1 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
             </div>
           </Field>
@@ -221,11 +184,7 @@ export function EditProfileModal({
               placeholder="Contá algo sobre vos"
               rows={3}
               maxLength={280}
-              className="
-                w-full resize-none rounded-xl border border-border bg-background
-                px-3 py-2.5 text-sm text-foreground outline-none
-                placeholder:text-muted-foreground
-              "
+              className="w-full resize-none rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </Field>
 
@@ -235,11 +194,7 @@ export function EditProfileModal({
               onChange={(event) => setLocation(event.target.value)}
               placeholder="Ciudad, País"
               maxLength={80}
-              className="
-                w-full rounded-xl border border-border bg-background px-3
-                py-2.5 text-sm text-foreground outline-none
-                placeholder:text-muted-foreground
-              "
+              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </Field>
 
@@ -249,11 +204,7 @@ export function EditProfileModal({
               onChange={(event) => setWebsite(event.target.value)}
               placeholder="tusitio.com"
               maxLength={200}
-              className="
-                w-full rounded-xl border border-border bg-background px-3
-                py-2.5 text-sm text-foreground outline-none
-                placeholder:text-muted-foreground
-              "
+              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </Field>
 
@@ -263,23 +214,14 @@ export function EditProfileModal({
             <button
               type="button"
               onClick={onClose}
-              className="
-                rounded-xl bg-secondary px-4 py-2 text-sm font-medium
-                text-foreground transition
-                hover:bg-secondary/80
-              "
+              className="rounded-xl bg-secondary px-4 py-2 text-sm font-medium text-foreground transition hover:bg-secondary/80"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="
-                rounded-xl bg-gradient-to-r from-primary to-cyan-500 px-5 py-2
-                text-sm font-semibold text-primary-foreground transition-all
-                hover:shadow-[0_0_25px_rgba(34,196,211,0.4)]
-                disabled:opacity-60
-              "
+              className="rounded-xl bg-gradient-to-r from-primary to-cyan-500 px-5 py-2 text-sm font-semibold text-primary-foreground transition-all hover:shadow-[0_0_25px_rgba(34,196,211,0.4)] disabled:opacity-60"
             >
               {saving ? 'Guardando...' : 'Guardar'}
             </button>

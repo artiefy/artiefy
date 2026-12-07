@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Loader2, Mail, Trash2, UserPlus } from 'lucide-react';
+import { useState } from 'react';
 import useSWR from 'swr';
 
 type Rol = 'super-admin' | 'educador' | 'estudiante';

@@ -1,28 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-
+import { CalendarDays, Rocket } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-
-import { CalendarDays, Rocket } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { FaCrown, FaStar } from 'react-icons/fa';
 import { HiLibrary } from 'react-icons/hi';
 import { IoGiftOutline } from 'react-icons/io5';
-
 import CourseSortControl from '~/components/estudiantes/layout/studentdashboard/CourseSortControl';
+import type { CourseSortValue } from '~/components/estudiantes/layout/studentdashboard/CourseSortControl';
 import GradientText from '~/components/estudiantes/layout/studentdashboard/StudentGradientText';
 import { RevealStagger } from '~/components/estudiantes/ui/RevealStagger';
 import { blurDataURL } from '~/lib/blurDataUrl';
 import { getCourseCommentCounts } from '~/server/actions/estudiantes/comment/courseCommentActions';
 import { type UnifiedItem } from '~/server/actions/estudiantes/getAllLearningItems';
-
-import StudentPagination from './StudentPagination';
-
-import type { CourseSortValue } from '~/components/estudiantes/layout/studentdashboard/CourseSortControl';
 import type { ClerkUser } from '~/types';
 import type { Course } from '~/types';
+import StudentPagination from './StudentPagination';
 
 interface CourseListStudentProps {
   courses: UnifiedItem[];
@@ -317,7 +312,11 @@ export default function StudentListCourses({
 
     const course = item as Course;
     const userPlanType = user?.publicMetadata?.planType as
-      'none' | 'Pro' | 'Premium' | 'Enterprise' | undefined;
+      | 'none'
+      | 'Pro'
+      | 'Premium'
+      | 'Enterprise'
+      | undefined;
     const hasActiveSubscription =
       userPlanType === 'Pro' || userPlanType === 'Premium';
 

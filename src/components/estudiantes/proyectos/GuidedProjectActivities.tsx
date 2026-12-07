@@ -1,9 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
-import Link from 'next/link';
-
 import { format, isValid } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -17,11 +13,11 @@ import {
   Target,
   Wrench,
 } from 'lucide-react';
-
+import Link from 'next/link';
+import { useState } from 'react';
 import { GuidedActivitySubmissionDialog } from '~/components/estudiantes/proyectos/GuidedActivitySubmissionDialog';
 import { Button } from '~/components/estudiantes/ui/button';
 import { cn } from '~/lib/utils';
-
 import type {
   GuidedObjective,
   GuidedObjectiveActivity,

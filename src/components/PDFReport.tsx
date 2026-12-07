@@ -1,5 +1,3 @@
-import React from 'react';
-
 import {
   Document,
   Image,
@@ -8,6 +6,7 @@ import {
   Text,
   View,
 } from '@react-pdf/renderer';
+import React from 'react';
 
 // Registrar fuente personalizada si lo deseas
 // Font.register({ family: 'Delius', src: '/fonts/Delius-Regular.ttf' });

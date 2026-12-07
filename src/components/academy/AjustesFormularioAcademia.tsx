@@ -1,7 +1,5 @@
 'use client';
 
-import { useRef, useState } from 'react';
-
 import {
   ClipboardList,
   Copy,
@@ -11,13 +9,12 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { urlAcademia } from '~/lib/academy/host';
 import { urlLogo } from '~/lib/academy/marca';
 import { subirLogo } from '~/lib/academy/subir-logo';
-
 import { enviar } from './seccion/comun';
 
 // Configuraciones › "Formulario de inscripción y favicon": favicon de la

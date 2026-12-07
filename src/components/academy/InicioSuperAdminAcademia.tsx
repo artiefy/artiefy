@@ -1,9 +1,5 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import { useRouter } from 'next/navigation';
-
 import {
   BarChart3,
   Building2,
@@ -20,7 +16,8 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { urlAcademia } from '~/lib/academy/host';
 import {
   COLORES_POR_DEFECTO,
@@ -28,7 +25,6 @@ import {
   modoDeFondo,
   variablesDeMarca,
 } from '~/lib/academy/marca';
-
 import { AjustesFormularioAcademia } from './AjustesFormularioAcademia';
 import { CorreoAcademia } from './CorreoAcademia';
 

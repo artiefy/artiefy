@@ -1,9 +1,5 @@
 'use client';
 
-import { type Dispatch, useEffect, useReducer } from 'react';
-
-import Image from 'next/image';
-
 import {
   ChevronRight,
   ExternalLink,
@@ -13,6 +9,8 @@ import {
   Loader2,
   Star,
 } from 'lucide-react';
+import Image from 'next/image';
+import { type Dispatch, useEffect, useReducer } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import SyntaxHighlighter from 'react-syntax-highlighter';

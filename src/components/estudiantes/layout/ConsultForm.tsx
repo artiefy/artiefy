@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-
 import { Button } from '~/components/estudiantes/ui/button';
 
 type Result = Record<string, string | number>;

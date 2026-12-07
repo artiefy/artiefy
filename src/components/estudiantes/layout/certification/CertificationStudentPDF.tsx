@@ -6,7 +6,6 @@ import {
   Text,
   View,
 } from '@react-pdf/renderer';
-
 import type { Course } from '~/types';
 
 interface CertificationStudentPDFProps {

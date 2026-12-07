@@ -1,10 +1,5 @@
 'use client';
 
-import { useRef, useState } from 'react';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import {
   BookOpen,
   CalendarDays,
@@ -22,8 +17,11 @@ import {
   PlayCircle,
   Send,
 } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-
 import {
   embebido,
   RecursosClase,
@@ -31,10 +29,7 @@ import {
 import { subirArchivo } from '~/lib/academy/subir-logo';
 import { cn } from '~/lib/utils';
 import { type ClaseEstudiante } from '~/server/academy/aula';
-
 import { ComentariosClase } from './ComentariosAula';
-
-import type { Route } from 'next';
 
 // Vista de una clase para el estudiante de una academia, como la de Artiefy:
 // lista de clases a la izquierda, video (su avance se guarda solo) o botón

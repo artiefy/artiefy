@@ -1,18 +1,14 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-
 import { UserButton } from '@clerk/nextjs';
 import { BookOpen, Home, UserRound } from 'lucide-react';
-
+import type { Route } from 'next';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { CambiarVistaAcademia } from '~/components/academy/CambiarVistaAcademia';
 import { useMarca } from '~/components/marca/MarcaProvider';
 import { cn } from '~/lib/utils';
-
 import { BuscadorAula, CampanaAula } from './BarraAula';
-
-import type { Route } from 'next';
 
 // Barra superior del estudiante de una academia, como el Header del
 // estudiante de Artiefy: logo de la academia, navegación y cuenta.

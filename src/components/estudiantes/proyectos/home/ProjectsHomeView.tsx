@@ -1,11 +1,5 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import { Inter } from 'next/font/google';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import { useUser } from '@clerk/nextjs';
 import {
   ChevronRight,
@@ -20,7 +14,10 @@ import {
   Users,
   X,
 } from 'lucide-react';
-
+import { Inter } from 'next/font/google';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import ModalResumen from '~/components/projects/Modals/ModalResumen';
 import {
   type ProjectAiSeed,
@@ -37,12 +34,10 @@ import {
 } from '~/lib/creation/createEntryBus';
 import { ensureCanCreateProject } from '~/lib/projects/ensureCanCreateProject';
 import { generateProjectFromIdea } from '~/lib/projects/generateProjectFromIdea';
-
+import type { ProjectSocialItem } from '../types';
 import { ArtieIdeaComposer } from './ArtieIdeaComposer';
 import { IdeaSuggestions } from './IdeaSuggestions';
 import { ProjectHomeCard } from './ProjectHomeCard';
-
-import type { ProjectSocialItem } from '../types';
 
 type HomeTab = 'mine' | 'shared' | 'templates';
 
@@ -250,26 +245,14 @@ export function ProjectsHomeView({
           <div className="mt-20 mb-8">
             <nav
               aria-label="Vistas de proyectos"
-              className={`
-                flex flex-wrap items-center gap-1.5
-                ${pillFont.className}
-              `}
+              className={`flex flex-wrap items-center gap-1.5 ${pillFont.className} `}
             >
               <div
                 data-open={isSearchOpen}
-                className={`
-                  menu-pill flex items-center gap-2 overflow-hidden rounded-full
-                  px-4 py-2 whitespace-nowrap
-                  transition-[width,background-color,box-shadow] duration-300
-                  ease-out
-                  ${isSearchOpen ? 'w-[240px]' : 'w-[100px]'}
-                `}
+                className={`menu-pill flex items-center gap-2 overflow-hidden rounded-full px-4 py-2 whitespace-nowrap transition-[width,background-color,box-shadow] duration-300 ease-out ${isSearchOpen ? 'w-[240px]' : 'w-[100px]'} `}
               >
                 <Search
-                  className={`
-                    size-4 shrink-0 transition-colors
-                    ${isSearchOpen ? 'text-primary' : 'text-muted-foreground'}
-                  `}
+                  className={`size-4 shrink-0 transition-colors ${isSearchOpen ? 'text-primary' : 'text-muted-foreground'} `}
                 />
                 {isSearchOpen ? (
                   <>
@@ -282,20 +265,13 @@ export function ProjectsHomeView({
                       }}
                       placeholder="Buscar proyectos"
                       aria-label="Buscar proyectos"
-                      className="
-                        min-w-0 flex-1 bg-transparent text-xs text-foreground
-                        placeholder:text-muted-foreground
-                        focus:outline-none
-                      "
+                      className="min-w-0 flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={toggleSearch}
                       aria-label="Cerrar búsqueda"
-                      className="
-                        shrink-0 text-muted-foreground transition-colors
-                        hover:text-foreground
-                      "
+                      className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <X className="size-3.5" />
                     </button>
@@ -305,11 +281,7 @@ export function ProjectsHomeView({
                     type="button"
                     aria-expanded={false}
                     onClick={toggleSearch}
-                    className="
-                      min-w-0 flex-1 text-left text-xs font-medium
-                      text-muted-foreground transition-colors
-                      hover:text-foreground
-                    "
+                    className="min-w-0 flex-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     Buscar
                   </button>
@@ -328,10 +300,7 @@ export function ProjectsHomeView({
                     disabled={tab.disabled}
                     title={tab.disabled ? 'Próximamente' : undefined}
                     onClick={() => setActiveTab(tab.id)}
-                    className="
-                      menu-pill inline-flex items-center gap-2 rounded-full px-4
-                      py-2 text-xs font-medium
-                    "
+                    className="menu-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium"
                   >
                     <Icon className="size-4 shrink-0" />
                     <span>{tab.label}</span>
@@ -350,12 +319,7 @@ export function ProjectsHomeView({
                 <button
                   type="button"
                   onClick={() => openModeChooser()}
-                  className="
-                    flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5
-                    py-2 text-xs font-medium text-slate-950
-                    shadow-[0_0_20px_hsl(185_72%_48%/0.25)] transition-colors
-                    hover:bg-primary/90
-                  "
+                  className="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-medium text-slate-950 shadow-[0_0_20px_hsl(185_72%_48%/0.25)] transition-colors hover:bg-primary/90"
                 >
                   <Plus className="size-4" />
                   Nuevo proyecto
@@ -373,21 +337,9 @@ export function ProjectsHomeView({
                         key={template.id}
                         type="button"
                         onClick={() => openModeChooser(template.title)}
-                        className="
-                          group rounded-2xl border border-white/10
-                          bg-surface-deep p-4 text-left transition-colors
-                          hover:border-neon/40
-                          focus-visible:border-neon/40
-                          focus-visible:outline-none
-                        "
+                        className="group rounded-2xl border border-white/10 bg-surface-deep p-4 text-left transition-colors hover:border-neon/40 focus-visible:border-neon/40 focus-visible:outline-none"
                       >
-                        <div
-                          className="
-                            mb-3 flex size-9 items-center justify-center
-                            rounded-xl bg-primary/10 ring-1 ring-primary/25
-                            ring-inset
-                          "
-                        >
+                        <div className="mb-3 flex size-9 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/25 ring-inset">
                           <Icon className="size-4 text-primary" />
                         </div>
                         <h3 className="text-sm leading-snug font-semibold text-foreground">
@@ -396,15 +348,7 @@ export function ProjectsHomeView({
                         <p className="mt-2 text-[11px] text-muted-foreground">
                           Estructura lista para empezar
                         </p>
-                        <span
-                          className="
-                            mt-3 inline-flex items-center gap-1 text-[11px]
-                            font-medium text-primary opacity-0
-                            transition-opacity duration-200
-                            group-hover:opacity-100
-                            group-focus-visible:opacity-100
-                          "
-                        >
+                        <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                           Usar plantilla
                           <ChevronRight className="size-3" />
                         </span>
@@ -429,11 +373,7 @@ export function ProjectsHomeView({
           <div className="mt-10 text-center">
             <Link
               href="/explorar"
-              className="
-                inline-flex items-center gap-2 text-sm text-muted-foreground
-                transition-colors
-                hover:text-primary
-              "
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
             >
               <Compass className="size-4" />
               Explorar proyectos de la comunidad

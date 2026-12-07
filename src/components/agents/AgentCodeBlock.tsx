@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Check, Copy } from 'lucide-react';
+import { useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -65,11 +64,7 @@ export function AgentCodeBlock({
           type="button"
           onClick={() => void copy()}
           aria-label="Copiar código"
-          className="
-            flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[10px]
-            font-medium text-muted-foreground transition-colors
-            hover:bg-white/[0.08] hover:text-foreground
-          "
+          className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground"
         >
           {isCopied ? (
             <>

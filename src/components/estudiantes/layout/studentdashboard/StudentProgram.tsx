@@ -1,11 +1,9 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-
 import { StarIcon } from '@heroicons/react/24/solid';
 import { BookOpen, Clock } from 'lucide-react';
-
+import Image from 'next/image';
+import Link from 'next/link';
 import { EnrollmentCount } from '~/components/estudiantes/layout/EnrollmentCount';
 import { blurDataURL } from '~/lib/blurDataUrl';
 import { type Program } from '~/types';
@@ -38,43 +36,24 @@ export function StudentProgram({ program }: StudenProgramProps) {
           src={programImage}
           alt={program.title}
           fill
-          className="
-            size-full object-cover transition-transform duration-500
-            group-hover:scale-110
-          "
+          className="size-full object-cover transition-transform duration-500 group-hover:scale-110"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           quality={85}
           placeholder="blur"
           blurDataURL={blurDataURL}
         />
-        <div
-          className="
-            pointer-events-none absolute inset-x-0 top-0 bottom-0
-            bg-gradient-to-t from-card via-card/70 to-transparent
-          "
-        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 bottom-0 bg-gradient-to-t from-card via-card/70 to-transparent" />
 
         <div className="absolute top-3 left-3 flex gap-2">
           {!hasCourses && (
-            <span
-              className="
-                rounded-full border border-amber-300/30 bg-amber-400 px-3 py-1
-                text-[11px] font-semibold text-slate-950 shadow-sm
-              "
-            >
+            <span className="rounded-full border border-amber-300/30 bg-amber-400 px-3 py-1 text-[11px] font-semibold text-slate-950 shadow-sm">
               Muy pronto
             </span>
           )}
         </div>
 
         {typeProgramLabel && (
-          <span
-            className="
-              absolute bottom-3 left-3 rounded-full border border-primary/30
-              bg-primary/20 px-3 py-1 text-[11px] font-semibold text-primary
-              backdrop-blur-sm
-            "
-          >
+          <span className="absolute bottom-3 left-3 rounded-full border border-primary/30 bg-primary/20 px-3 py-1 text-[11px] font-semibold text-primary backdrop-blur-sm">
             {typeProgramLabel}
           </span>
         )}
@@ -82,11 +61,7 @@ export function StudentProgram({ program }: StudenProgramProps) {
 
       <div className="relative z-10 -mt-px flex flex-1 flex-col gap-2 bg-card p-4">
         <h2
-          className="
-            line-clamp-2 text-base leading-snug font-bold text-foreground
-            transition-colors duration-200
-            group-hover:text-primary
-          "
+          className="line-clamp-2 text-base leading-snug font-bold text-foreground transition-colors duration-200 group-hover:text-primary"
           title={program.title}
         >
           {program.title}
@@ -111,12 +86,7 @@ export function StudentProgram({ program }: StudenProgramProps) {
             'Explora este programa y descubre su ruta de aprendizaje.'}
         </p>
 
-        <div
-          className="
-            mt-auto flex items-end justify-between pt-3 text-xs
-            text-muted-foreground
-          "
-        >
+        <div className="mt-auto flex items-end justify-between pt-3 text-xs text-muted-foreground">
           <EnrollmentCount
             programId={parseInt(program.id)}
             displayMode="compact"
@@ -133,16 +103,8 @@ export function StudentProgram({ program }: StudenProgramProps) {
                 className="h-auto w-[38px] object-contain opacity-85"
               />
             </div>
-            <span
-              className="
-                flex items-center gap-1 font-semibold text-[hsl(45,100%,60%)]
-              "
-            >
-              <StarIcon
-                className="
-                  size-3.5 fill-[hsl(45,100%,60%)] text-[hsl(45,100%,60%)]
-                "
-              />
+            <span className="flex items-center gap-1 font-semibold text-[hsl(45,100%,60%)]">
+              <StarIcon className="size-3.5 fill-[hsl(45,100%,60%)] text-[hsl(45,100%,60%)]" />
               {rating.toFixed(1)}
             </span>
           </div>

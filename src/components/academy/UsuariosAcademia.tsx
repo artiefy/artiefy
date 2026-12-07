@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   CheckCircle,
   Edit,
@@ -15,11 +13,10 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { type UsuarioDetalle } from '~/server/academy/usuarios-detalle';
-
 import { enviar, useCursosAcademia, useDatosAcademia } from './seccion/comun';
 
 // "Administrador de usuarios" de una academia: la misma pantalla que el de

@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   ArrowLeft,
@@ -13,6 +11,7 @@ import {
   WandSparkles,
   X,
 } from 'lucide-react';
+import { useState } from 'react';
 
 export type ProjectAiMode = 'guided' | 'copilot' | 'autonomous';
 
@@ -122,54 +121,21 @@ export function ProjectModeChooser({
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
-          className="
-            fixed inset-0 z-[2147483001] bg-black/60
-            data-[state=closed]:animate-out data-[state=closed]:fade-out-0
-            data-[state=open]:animate-in data-[state=open]:fade-in-0
-            motion-reduce:animate-none
-          "
-        />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[2147483001] bg-black/60 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="
-            fixed inset-x-0 bottom-0 z-[2147483002] flex max-h-[92dvh]
-            flex-col rounded-t-[10px] border border-primary/20 bg-background
-            pb-[env(safe-area-inset-bottom,0px)] shadow-2xl
-            data-[state=closed]:animate-out
-            data-[state=closed]:slide-out-to-bottom
-            data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom
-            motion-reduce:animate-none
-            sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:w-[calc(100%-2rem)]
-            sm:max-w-2xl sm:rounded-2xl sm:pb-0
-          "
+          className="fixed inset-x-0 bottom-0 z-[2147483002] flex max-h-[92dvh] flex-col rounded-t-[10px] border border-primary/20 bg-background pb-[env(safe-area-inset-bottom,0px)] shadow-2xl data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom motion-reduce:animate-none sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-2xl sm:pb-0"
         >
-          <div
-            className="
-              mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full bg-muted
-              sm:hidden
-            "
-          />
+          <div className="mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full bg-muted sm:hidden" />
           <DialogPrimitive.Title className="sr-only">
             Crear proyecto
           </DialogPrimitive.Title>
 
-          <div
-            className="
-              flex items-center gap-3 border-b border-border/50 px-5 pt-1 pb-4
-              sm:px-7 sm:pt-5
-            "
-          >
+          <div className="flex items-center gap-3 border-b border-border/50 px-5 pt-1 pb-4 sm:px-7 sm:pt-5">
             <DialogPrimitive.Close
               type="button"
               aria-label="Cerrar"
-              className="
-                inline-flex size-8 items-center justify-center rounded-md
-                text-muted-foreground transition-colors
-                hover:bg-accent hover:text-primary
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:outline-none
-              "
+              className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <ArrowLeft className="size-4" />
             </DialogPrimitive.Close>
@@ -185,12 +151,7 @@ export function ProjectModeChooser({
               type="button"
               onClick={handleAdvanced}
               aria-label="Modo avanzado"
-              className="
-                inline-flex h-8 items-center gap-1.5 rounded-md border
-                border-border/60 border-t-primary bg-secondary/30 px-2.5
-                text-xs font-medium text-foreground transition-colors
-                hover:border-primary/40 hover:bg-primary/10 hover:text-primary
-              "
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border/60 border-t-primary bg-secondary/30 px-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
             >
               <SlidersHorizontal className="size-3.5 text-primary" />
               <span className="hidden sm:inline">Modo avanzado</span>
@@ -198,26 +159,13 @@ export function ProjectModeChooser({
             <DialogPrimitive.Close
               type="button"
               aria-label="Cerrar"
-              className="
-                hidden size-8 items-center justify-center rounded-md
-                text-muted-foreground transition-colors
-                hover:bg-accent hover:text-primary
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:outline-none
-                sm:inline-flex
-              "
+              className="hidden size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
             >
               <X className="size-4" />
             </DialogPrimitive.Close>
           </div>
 
-          <div
-            className="
-              [scrollbar-width:none] space-y-4 overflow-y-auto p-5
-              sm:px-7 sm:py-5
-              [&::-webkit-scrollbar]:hidden
-            "
-          >
+          <div className="[scrollbar-width:none] space-y-4 overflow-y-auto p-5 sm:px-7 sm:py-5 [&::-webkit-scrollbar]:hidden">
             <section className="rounded-lg border border-primary/35 bg-primary/5 p-3.5">
               <div className="mb-1 flex items-center justify-between gap-3">
                 <span className="text-[11px] font-semibold text-primary uppercase">
@@ -235,11 +183,7 @@ export function ProjectModeChooser({
                 placeholder="¿Qué quieres crear?"
                 aria-label="¿Qué quieres crear?"
                 maxLength={160}
-                className="
-                  w-full bg-transparent text-lg font-semibold text-foreground
-                  outline-none
-                  placeholder:text-muted-foreground
-                "
+                className="w-full bg-transparent text-lg font-semibold text-foreground outline-none placeholder:text-muted-foreground"
               />
               <textarea
                 value={details}
@@ -248,11 +192,7 @@ export function ProjectModeChooser({
                 aria-label="Cuéntale más a Artie (opcional)"
                 rows={2}
                 maxLength={1000}
-                className="
-                  mt-1 w-full resize-none bg-transparent text-sm text-foreground
-                  outline-none
-                  placeholder:text-muted-foreground
-                "
+                className="mt-1 w-full resize-none bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
             </section>
 
@@ -263,10 +203,7 @@ export function ProjectModeChooser({
               <div
                 role="radiogroup"
                 aria-label="Nivel de ayuda de Artie"
-                className="
-                  flex w-full items-center justify-start gap-1 rounded-full
-                  border border-border/60 bg-secondary/30 p-1
-                "
+                className="flex w-full items-center justify-start gap-1 rounded-full border border-border/60 bg-secondary/30 p-1"
               >
                 {MODE_OPTIONS.map((option) => {
                   const Icon = option.icon;
@@ -282,32 +219,14 @@ export function ProjectModeChooser({
                       onClick={() => {
                         if (!option.disabled) setMode(option.id);
                       }}
-                      className={`
-                        relative flex h-10 flex-1 items-center justify-center
-                        gap-2 rounded-full border px-3 py-2 text-xs font-medium
-                        whitespace-nowrap transition-colors
-                        focus-visible:ring-2 focus-visible:ring-ring
-                        focus-visible:outline-none
-                        disabled:cursor-not-allowed disabled:opacity-50
-                        ${
-                          isActive
-                            ? 'border-primary/50 bg-primary/20 text-primary'
-                            : `
-                              border-transparent text-muted-foreground
-                              enabled:hover:bg-secondary/70
-                              enabled:hover:text-foreground
-                            `
-                        }
-                      `}
+                      className={`relative flex h-10 flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+                        isActive
+                          ? 'border-primary/50 bg-primary/20 text-primary'
+                          : `border-transparent text-muted-foreground enabled:hover:bg-secondary/70 enabled:hover:text-foreground`
+                      } `}
                     >
                       {option.badge ? (
-                        <span
-                          className="
-                            absolute -top-1 -right-1 rounded-full bg-accent
-                            px-1.5 text-[8px] font-semibold
-                            text-accent-foreground
-                          "
-                        >
+                        <span className="absolute -top-1 -right-1 rounded-full bg-accent px-1.5 text-[8px] font-semibold text-accent-foreground">
                           {option.badge}
                         </span>
                       ) : null}
@@ -332,11 +251,7 @@ export function ProjectModeChooser({
               </p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="
-                    h-full rounded-full bg-gradient-to-r from-primary to-accent
-                    transition-[width] duration-300
-                    motion-reduce:transition-none
-                  "
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-[width] duration-300 motion-reduce:transition-none"
                   style={{ width: `${selected.userShare}%` }}
                 />
               </div>
@@ -352,16 +267,7 @@ export function ProjectModeChooser({
               type="button"
               onClick={handleContinue}
               disabled={!canContinue}
-              className="
-                inline-flex h-11 w-full items-center justify-center gap-2
-                rounded-lg bg-primary px-4 py-2 text-sm font-semibold
-                text-slate-950 shadow-lg shadow-primary/20
-                transition-colors
-                hover:bg-primary/90
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:ring-offset-2 focus-visible:outline-none
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-primary/20 transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="size-4" />
               Nuevo proyecto

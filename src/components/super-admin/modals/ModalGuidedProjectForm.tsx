@@ -1,13 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
 import Image from 'next/image';
-
+import { useEffect, useRef, useState } from 'react';
 import { FiUploadCloud } from 'react-icons/fi';
 import Select, { type MultiValue } from 'react-select';
 import { toast } from 'sonner';
-
 import { Button } from '~/components/educators/ui/button';
 import {
   Dialog,

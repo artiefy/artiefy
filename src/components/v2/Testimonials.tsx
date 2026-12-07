@@ -1,7 +1,5 @@
 import { FaQuoteLeft, FaStar } from 'react-icons/fa';
-
 import { RevealStagger } from '~/components/estudiantes/ui/RevealStagger';
-
 import { testimonials } from './data';
 
 export function Testimonials() {

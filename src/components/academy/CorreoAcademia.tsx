@@ -1,11 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Loader2, Mail, Send } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import { enviar } from './seccion/comun';
 
 // "Correo de la academia" (Configuraciones). Sin contraseñas: los correos de

@@ -1,10 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-
 import { toast } from 'sonner';
 import useSWR from 'swr';
-
 import ModalFormCourse from '~/components/super-admin/modals/ModalFormCourse';
 
 // Modal de crear/editar un curso de la academia: el mismo ModalFormCourse de

@@ -1,9 +1,5 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-
-import Link from 'next/link';
-
 import {
   Bell,
   BookOpen,
@@ -15,11 +11,11 @@ import {
   PlayCircle,
   Search,
 } from 'lucide-react';
-import useSWR from 'swr';
-
-import { cn } from '~/lib/utils';
-
 import type { Route } from 'next';
+import Link from 'next/link';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import useSWR from 'swr';
+import { cn } from '~/lib/utils';
 
 // Buscador y campana de notificaciones de la barra superior del aula (como
 // el Header del estudiante de Artiefy).
