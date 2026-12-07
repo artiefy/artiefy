@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
-  BarChart3,
   Building2,
   Check,
   Globe,
@@ -14,7 +13,6 @@ import {
   Moon,
   Palette,
   RotateCcw,
-  Settings,
   Sun,
   User,
   UserPlus,
@@ -29,11 +27,9 @@ import {
   variablesDeMarca,
 } from '~/lib/academy/marca';
 
-import { AjustesFormularioAcademia } from './AjustesFormularioAcademia';
-import { CorreoAcademia } from './CorreoAcademia';
-
-// Inicio del super-admin de una academia: pestañas Estadísticas y
-// Configuraciones (datos y colores de la academia).
+// Inicio del super-admin de una academia: estadísticas. Las configuraciones
+// (datos, colores, correo, formulario y académica) tienen cada una su página
+// en el grupo "Configuraciones" del menú lateral.
 
 export interface DatosAcademiaInicio {
   slug: string;
@@ -80,16 +76,6 @@ export function InicioSuperAdminAcademia({
   academia: DatosAcademiaInicio;
   estadisticas: EstadisticasAcademia;
 }) {
-  const [pestana, setPestana] = useState<'estadisticas' | 'configuraciones'>(
-    'estadisticas'
-  );
-  const pildora = (activa: boolean) =>
-    `inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
-      activa
-        ? 'bg-[var(--ac-primario)] text-[var(--ac-primario-texto)]'
-        : 'bg-[var(--ac-superficie)] text-white hover:bg-white/10'
-    }`;
-
   return (
     <div className="space-y-8">
       <div>
@@ -105,39 +91,7 @@ export function InicioSuperAdminAcademia({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-3" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={pestana === 'estadisticas'}
-          onClick={() => setPestana('estadisticas')}
-          className={pildora(pestana === 'estadisticas')}
-        >
-          <BarChart3 className="size-4" /> Estadísticas
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={pestana === 'configuraciones'}
-          onClick={() => setPestana('configuraciones')}
-          className={pildora(pestana === 'configuraciones')}
-        >
-          <Settings className="size-4" /> Configuraciones
-        </button>
-      </div>
-
-      {pestana === 'estadisticas' ? (
-        <Estadisticas e={estadisticas} />
-      ) : (
-        <>
-          <Configuraciones academia={academia} />
-          <CorreoAcademia
-            slug={academia.slug}
-            nombreAcademia={academia.nombre}
-          />
-          <AjustesFormularioAcademia slug={academia.slug} />
-        </>
-      )}
+      <Estadisticas e={estadisticas} />
     </div>
   );
 }
@@ -229,7 +183,15 @@ function aplicarColores(colores: { primario: string; fondo: string } | null) {
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
-function Configuraciones({ academia }: { academia: DatosAcademiaInicio }) {
+// Configuraciones › Datos de la academia o Colores de la academia (cada una
+// en su página; las dos guardan con el mismo PATCH de la academia).
+export function ConfiguracionesAcademia({
+  academia,
+  seccion,
+}: {
+  academia: DatosAcademiaInicio;
+  seccion: 'datos' | 'colores';
+}) {
   const router = useRouter();
   const [form, setForm] = useState(academia);
   const [guardando, setGuardando] = useState(false);
@@ -244,10 +206,11 @@ function Configuraciones({ academia }: { academia: DatosAcademiaInicio }) {
 
   // Vista previa en vivo: cada cambio de color se aplica a toda la página.
   useEffect(() => {
+    if (seccion !== 'colores') return;
     if (HEX_RE.test(form.colorPrimario) && HEX_RE.test(form.colorFondo)) {
       aplicarColores({ primario: form.colorPrimario, fondo: form.colorFondo });
     }
-  }, [form.colorPrimario, form.colorFondo]);
+  }, [seccion, form.colorPrimario, form.colorFondo]);
 
   // Al salir de la pestaña sin guardar, vuelve a los colores guardados.
   useEffect(
@@ -338,223 +301,235 @@ function Configuraciones({ academia }: { academia: DatosAcademiaInicio }) {
 
   return (
     <div className="space-y-8">
-      <section className="space-y-5">
-        <div>
-          <h2 className="text-xl font-bold text-white">Datos de la academia</h2>
-          <p className="text-sm text-white/60">
-            Información y dirección de tu academia.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['personal', 'Personal', User],
-              ['empresa', 'Empresa', Building2],
-            ] as const
-          ).map(([valor, texto, Icono]) => (
-            <button
-              key={valor}
-              type="button"
-              onClick={() => cambio('tipo', valor)}
-              className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium ${
-                form.tipo === valor
-                  ? 'bg-[var(--ac-primario)] text-[var(--ac-primario-texto)]'
-                  : 'bg-[var(--ac-superficie)] text-white hover:bg-white/10'
-              }`}
-            >
-              <Icono className="size-4" /> {texto}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <label className="block">
-            <span className={etiqueta}>Nombre</span>
-            <input
-              value={form.nombre}
-              onChange={(e) => cambio('nombre', e.target.value)}
-              className={campo}
-            />
-          </label>
-          <label className="block">
-            <span className={etiqueta}>Acrónimo</span>
-            <input
-              value={form.acronimo ?? ''}
-              onChange={(e) =>
-                cambio('acronimo', e.target.value.toUpperCase() || null)
-              }
-              className={campo}
-            />
-          </label>
+      {seccion === 'datos' && (
+        <section className="space-y-5">
           <div>
-            <span className={etiqueta}>
-              {form.tipo === 'empresa' ? 'NIT' : 'Documento'}
-            </span>
-            <div className="flex gap-2">
-              {form.tipo === 'personal' && (
-                <select
-                  value={form.documentoTipo ?? 'C.C'}
-                  onChange={(e) => cambio('documentoTipo', e.target.value)}
-                  className={`${campo} w-28 shrink-0`}
-                >
-                  {TIPOS_DOCUMENTO.map((t) => (
-                    <option key={t} value={t} className="bg-[var(--ac-fondo)]">
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <input
-                value={form.documentoNumero ?? ''}
-                onChange={(e) =>
-                  cambio('documentoNumero', e.target.value || null)
-                }
-                className={campo}
-              />
-            </div>
-          </div>
-          <label className="block">
-            <span className={`${etiqueta} flex items-center gap-1.5`}>
-              <Globe className="size-4" /> Dirección (URL)
-            </span>
-            <span className="flex h-11 items-center rounded-xl border border-[var(--ac-borde)] bg-[var(--ac-fondo)] pr-3 focus-within:border-[var(--ac-primario)]">
-              <input
-                value={form.slug}
-                onChange={(e) =>
-                  cambio(
-                    'slug',
-                    e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
-                  )
-                }
-                className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--ac-primario)] focus:outline-none"
-              />
-              <span className="text-xs text-white/50">.artiefy.com</span>
-            </span>
-            {form.slug !== academia.slug && (
-              <span className="mt-1 block text-xs text-amber-300">
-                Cambiar la dirección rompe los enlaces que ya tengan tus
-                usuarios.
-              </span>
-            )}
-          </label>
-        </div>
-
-        {/* Solo el super-admin de Artiefy lo cambia (desde su panel). */}
-        <p className="flex items-center gap-2 text-sm text-white/80">
-          <span
-            className={`flex size-4 items-center justify-center rounded-full border ${
-              form.esArtiefy
-                ? 'border-[var(--ac-primario)] bg-[var(--ac-primario)]'
-                : 'border-[var(--ac-primario)]'
-            }`}
-          >
-            {form.esArtiefy && (
-              <Check className="size-3 text-[var(--ac-primario-texto)]" />
-            )}
-          </span>
-          Esta academia es parte de Artiefy
-        </p>
-      </section>
-
-      <section className="space-y-5 border-t border-[var(--ac-borde)] pt-8">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-white">
-              <Palette className="size-5 text-[var(--ac-primario)]" />
-              Colores de la academia
+            <h2 className="text-xl font-bold text-white">
+              Datos de la academia
             </h2>
             <p className="text-sm text-white/60">
-              Vista previa inmediata. Los cambios se aplican solo a esta
-              academia.
+              Información y dirección de tu academia.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              setForm((f) => ({
-                ...f,
-                colorPrimario: COLORES_POR_DEFECTO.primario,
-                colorFondo: COLORES_POR_DEFECTO.fondo,
-              }))
-            }
-            className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-white hover:bg-white/5"
-          >
-            <RotateCcw className="size-4" /> Restablecer colores
-          </button>
-        </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {colores.map(([clave, texto]) => (
-            <label key={clave} className="block">
-              <span className={etiqueta}>{texto}</span>
-              <span className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={HEX_RE.test(form[clave]) ? form[clave] : '#000000'}
-                  onChange={(e) => cambio(clave, e.target.value.toUpperCase())}
-                  className="h-11 w-14 shrink-0 cursor-pointer rounded-xl border border-[var(--ac-borde)] bg-transparent p-1"
-                />
-                <input
-                  value={form[clave]}
-                  onChange={(e) =>
-                    cambio(clave, e.target.value.trim().toUpperCase())
-                  }
-                  maxLength={7}
-                  className={`${campo} font-mono`}
-                />
-              </span>
-            </label>
-          ))}
-        </div>
-
-        {/* Modo: se deduce del color secundario; los botones lo fijan. */}
-        <div className="space-y-2">
-          <span className={etiqueta}>Fondo de la academia</span>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-2">
             {(
               [
-                ['claro', 'Claro', Sun],
-                ['oscuro', 'Oscuro', Moon],
+                ['personal', 'Personal', User],
+                ['empresa', 'Empresa', Building2],
               ] as const
-            ).map(([modo, texto, Icono]) => (
+            ).map(([valor, texto, Icono]) => (
               <button
-                key={modo}
+                key={valor}
                 type="button"
-                onClick={() => cambio('colorFondo', fondoParaModo(modo))}
-                className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium ${
-                  modoActual === modo
-                    ? 'border-[var(--ac-primario)] bg-[var(--ac-primario)] text-[var(--ac-primario-texto)]'
-                    : 'border-[var(--ac-borde)] bg-[var(--ac-superficie)] text-white hover:bg-white/10'
+                onClick={() => cambio('tipo', valor)}
+                className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium ${
+                  form.tipo === valor
+                    ? 'bg-[var(--ac-primario)] text-[var(--ac-primario-texto)]'
+                    : 'bg-[var(--ac-superficie)] text-white hover:bg-white/10'
                 }`}
               >
                 <Icono className="size-4" /> {texto}
               </button>
             ))}
-            {HEX_RE.test(form.colorFondo) && (
-              <span className="text-sm text-white/60">
-                Tu color secundario es{' '}
-                <span className="font-semibold text-white">
-                  {modoActual === 'claro' ? 'claro' : 'oscuro'}
-                </span>
-                : la academia se ve en modo {modoActual}.
-              </span>
-            )}
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-[var(--ac-primario)] px-4 py-2 text-sm font-semibold text-[var(--ac-primario-texto)]">
-            Color primario
-          </span>
-          <span className="rounded-full bg-[var(--ac-superficie)] px-4 py-2 text-sm font-semibold text-white">
-            Color secundario
-          </span>
-          <span className="text-sm text-[var(--ac-primario)]">
-            {form.acronimo ? `Academia ${form.acronimo}` : form.nombre}
-          </span>
-        </div>
-      </section>
+          <div className="grid gap-5 md:grid-cols-2">
+            <label className="block">
+              <span className={etiqueta}>Nombre</span>
+              <input
+                value={form.nombre}
+                onChange={(e) => cambio('nombre', e.target.value)}
+                className={campo}
+              />
+            </label>
+            <label className="block">
+              <span className={etiqueta}>Acrónimo</span>
+              <input
+                value={form.acronimo ?? ''}
+                onChange={(e) =>
+                  cambio('acronimo', e.target.value.toUpperCase() || null)
+                }
+                className={campo}
+              />
+            </label>
+            <div>
+              <span className={etiqueta}>
+                {form.tipo === 'empresa' ? 'NIT' : 'Documento'}
+              </span>
+              <div className="flex gap-2">
+                {form.tipo === 'personal' && (
+                  <select
+                    value={form.documentoTipo ?? 'C.C'}
+                    onChange={(e) => cambio('documentoTipo', e.target.value)}
+                    className={`${campo} w-28 shrink-0`}
+                  >
+                    {TIPOS_DOCUMENTO.map((t) => (
+                      <option
+                        key={t}
+                        value={t}
+                        className="bg-[var(--ac-fondo)]"
+                      >
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <input
+                  value={form.documentoNumero ?? ''}
+                  onChange={(e) =>
+                    cambio('documentoNumero', e.target.value || null)
+                  }
+                  className={campo}
+                />
+              </div>
+            </div>
+            <label className="block">
+              <span className={`${etiqueta} flex items-center gap-1.5`}>
+                <Globe className="size-4" /> Dirección (URL)
+              </span>
+              <span className="flex h-11 items-center rounded-xl border border-[var(--ac-borde)] bg-[var(--ac-fondo)] pr-3 focus-within:border-[var(--ac-primario)]">
+                <input
+                  value={form.slug}
+                  onChange={(e) =>
+                    cambio(
+                      'slug',
+                      e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
+                    )
+                  }
+                  className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--ac-primario)] focus:outline-none"
+                />
+                <span className="text-xs text-white/50">.artiefy.com</span>
+              </span>
+              {form.slug !== academia.slug && (
+                <span className="mt-1 block text-xs text-amber-300">
+                  Cambiar la dirección rompe los enlaces que ya tengan tus
+                  usuarios.
+                </span>
+              )}
+            </label>
+          </div>
+
+          {/* Solo el super-admin de Artiefy lo cambia (desde su panel). */}
+          <p className="flex items-center gap-2 text-sm text-white/80">
+            <span
+              className={`flex size-4 items-center justify-center rounded-full border ${
+                form.esArtiefy
+                  ? 'border-[var(--ac-primario)] bg-[var(--ac-primario)]'
+                  : 'border-[var(--ac-primario)]'
+              }`}
+            >
+              {form.esArtiefy && (
+                <Check className="size-3 text-[var(--ac-primario-texto)]" />
+              )}
+            </span>
+            Esta academia es parte de Artiefy
+          </p>
+        </section>
+      )}
+
+      {seccion === 'colores' && (
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+                <Palette className="size-5 text-[var(--ac-primario)]" />
+                Colores de la academia
+              </h2>
+              <p className="text-sm text-white/60">
+                Vista previa inmediata. Los cambios se aplican solo a esta
+                academia.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setForm((f) => ({
+                  ...f,
+                  colorPrimario: COLORES_POR_DEFECTO.primario,
+                  colorFondo: COLORES_POR_DEFECTO.fondo,
+                }))
+              }
+              className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-white hover:bg-white/5"
+            >
+              <RotateCcw className="size-4" /> Restablecer colores
+            </button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {colores.map(([clave, texto]) => (
+              <label key={clave} className="block">
+                <span className={etiqueta}>{texto}</span>
+                <span className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={HEX_RE.test(form[clave]) ? form[clave] : '#000000'}
+                    onChange={(e) =>
+                      cambio(clave, e.target.value.toUpperCase())
+                    }
+                    className="h-11 w-14 shrink-0 cursor-pointer rounded-xl border border-[var(--ac-borde)] bg-transparent p-1"
+                  />
+                  <input
+                    value={form[clave]}
+                    onChange={(e) =>
+                      cambio(clave, e.target.value.trim().toUpperCase())
+                    }
+                    maxLength={7}
+                    className={`${campo} font-mono`}
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
+
+          {/* Modo: se deduce del color secundario; los botones lo fijan. */}
+          <div className="space-y-2">
+            <span className={etiqueta}>Fondo de la academia</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  ['claro', 'Claro', Sun],
+                  ['oscuro', 'Oscuro', Moon],
+                ] as const
+              ).map(([modo, texto, Icono]) => (
+                <button
+                  key={modo}
+                  type="button"
+                  onClick={() => cambio('colorFondo', fondoParaModo(modo))}
+                  className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium ${
+                    modoActual === modo
+                      ? 'border-[var(--ac-primario)] bg-[var(--ac-primario)] text-[var(--ac-primario-texto)]'
+                      : 'border-[var(--ac-borde)] bg-[var(--ac-superficie)] text-white hover:bg-white/10'
+                  }`}
+                >
+                  <Icono className="size-4" /> {texto}
+                </button>
+              ))}
+              {HEX_RE.test(form.colorFondo) && (
+                <span className="text-sm text-white/60">
+                  Tu color secundario es{' '}
+                  <span className="font-semibold text-white">
+                    {modoActual === 'claro' ? 'claro' : 'oscuro'}
+                  </span>
+                  : la academia se ve en modo {modoActual}.
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-[var(--ac-primario)] px-4 py-2 text-sm font-semibold text-[var(--ac-primario-texto)]">
+              Color primario
+            </span>
+            <span className="rounded-full bg-[var(--ac-superficie)] px-4 py-2 text-sm font-semibold text-white">
+              Color secundario
+            </span>
+            <span className="text-sm text-[var(--ac-primario)]">
+              {form.acronimo ? `Academia ${form.acronimo}` : form.nombre}
+            </span>
+          </div>
+        </section>
+      )}
 
       {aviso && (
         <p

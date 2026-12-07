@@ -154,11 +154,32 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
       ],
     },
     {
-      kind: 'link',
-      id: 'configuracion',
+      kind: 'group',
+      id: 'configuraciones',
       icon: <FiSettings size={18} />,
-      title: 'Configuración académica',
-      link: '/dashboard/super-admin/configuracion',
+      title: 'Configuraciones',
+      items: [
+        {
+          title: 'Datos de la academia',
+          link: '/dashboard/super-admin/configuracion/datos',
+        },
+        {
+          title: 'Colores',
+          link: '/dashboard/super-admin/configuracion/colores',
+        },
+        {
+          title: 'Correo de la academia',
+          link: '/dashboard/super-admin/configuracion/correo',
+        },
+        {
+          title: 'Formulario y favicon',
+          link: '/dashboard/super-admin/configuracion/formulario',
+        },
+        {
+          title: 'Configuración académica',
+          link: '/dashboard/super-admin/configuracion/academica',
+        },
+      ],
     },
     {
       kind: 'link',

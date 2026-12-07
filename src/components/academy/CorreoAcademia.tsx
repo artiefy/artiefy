@@ -26,9 +26,12 @@ const etiqueta = 'mb-1.5 block text-sm font-medium text-white/80';
 export function CorreoAcademia({
   slug,
   nombreAcademia,
+  sinBorde = false,
 }: {
   slug: string;
   nombreAcademia?: string;
+  /** En su propia página (Configuraciones › Correo), sin el separador. */
+  sinBorde?: boolean;
 }) {
   const api = `/api/academia/${slug}/correo`;
   const { data, mutate } = useSWR([api, 'correo'], async ([url]) => {
@@ -40,9 +43,13 @@ export function CorreoAcademia({
     return j;
   });
 
+  const separador = sinBorde
+    ? ''
+    : 'mt-8 border-t border-[var(--ac-borde)] pt-8';
+
   if (!data) {
     return (
-      <section className="mt-8 border-t border-[var(--ac-borde)] pt-8">
+      <section className={separador}>
         <Loader2 className="size-5 animate-spin text-white/50" />
       </section>
     );
@@ -54,6 +61,7 @@ export function CorreoAcademia({
       api={api}
       inicial={data}
       nombreAcademia={nombreAcademia}
+      separador={separador}
       onGuardado={(c) => void mutate(c, { revalidate: false })}
     />
   );
@@ -63,11 +71,13 @@ function FormularioCorreo({
   api,
   inicial,
   nombreAcademia,
+  separador,
   onGuardado,
 }: {
   api: string;
   inicial: Correo;
   nombreAcademia?: string;
+  separador: string;
   onGuardado: (c: Correo) => void;
 }) {
   const [remitente, setRemitente] = useState(inicial.remitenteNombre ?? '');
@@ -107,7 +117,7 @@ function FormularioCorreo({
   };
 
   return (
-    <section className="mt-8 space-y-5 border-t border-[var(--ac-borde)] pt-8">
+    <section className={`space-y-5 ${separador}`}>
       <div>
         <h2 className="flex items-center gap-2 text-xl font-bold text-white">
           <Mail className="size-5 text-[var(--ac-primario)]" />
