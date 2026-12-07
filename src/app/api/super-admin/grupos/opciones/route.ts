@@ -6,11 +6,9 @@
  * cada una.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { asc, eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { courses, materias, programas } from '~/server/db/schema';
 import {

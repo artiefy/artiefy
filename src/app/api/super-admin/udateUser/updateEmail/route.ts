@@ -6,11 +6,9 @@
  * diferencia de updateFullUser que reescribe todo el usuario.
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 

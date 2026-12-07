@@ -1,9 +1,7 @@
-import { revalidateTag } from 'next/cache';
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-
+import { revalidateTag } from 'next/cache';
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { courses, guidedProjects } from '~/server/db/schema';
 

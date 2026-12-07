@@ -1,7 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { z } from 'zod';
-
 import { scheduleIndexForActivity } from '~/lib/embeddings/index-now';
 import {
   getActivityById,

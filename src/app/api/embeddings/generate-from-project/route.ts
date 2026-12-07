@@ -9,10 +9,8 @@
  *   { projectId: number }
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { getGuidedProjectContentForEmbeddings } from '~/lib/embeddings/guided-project-processor';
 import { getDocumentStats, processDocument } from '~/lib/embeddings/processor';
 import { saveDocumentEmbeddings } from '~/lib/embeddings/search';

@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getMateriasByCourseId } from '~/server/actions/educadores/getMateriasByCourseId';
 
 export async function GET(

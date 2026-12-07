@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { asc, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { scheduleCourseIndex } from '~/lib/embeddings/index-now';
 import { autoTranscribe } from '~/lib/transcriptions/auto-transcribe';
 import {

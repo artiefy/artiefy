@@ -7,10 +7,8 @@
  * Body: { programaIds: number[] }
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { rechazarSiHojaArchivada } from '~/server/lib/grupo-hoja-archivada';
 import { establecerProgramasDeHoja } from '~/server/lib/grupos-programas-sync';
 

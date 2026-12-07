@@ -1,6 +1,5 @@
 // src/app/api/super-admin/teams/video-sync-all/route.ts
 import { NextResponse } from 'next/server';
-
 import { invalidarCache } from '~/server/lib/cache-ttl';
 
 interface SyncRequestBody {

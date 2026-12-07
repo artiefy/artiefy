@@ -1,5 +1,3 @@
-import { NextResponse } from 'next/server';
-
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
@@ -11,8 +9,8 @@ import {
 } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-
 import { authorizeStaff, getApiSession } from '~/server/utils/apiAuth';
 
 const MAX_SIMPLE_UPLOAD_SIZE = 500 * 1024 * 1024; // 500 MB

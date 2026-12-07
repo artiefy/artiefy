@@ -1,8 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { communityPosts, projects } from '~/server/db/schema';
 import { getApiSession } from '~/server/utils/apiAuth';

@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { sql } from 'drizzle-orm'; // Add this import, adjust the path if needed
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { courses } from '~/server/db/schema';
 

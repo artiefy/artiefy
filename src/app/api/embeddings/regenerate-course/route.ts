@@ -8,10 +8,8 @@
  * }
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { NextRequest, NextResponse } from 'next/server';
 import { processDocument } from '~/lib/embeddings/processor';
 import {
   deleteCourseEmbeddings,

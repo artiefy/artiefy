@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { db } from '~/server/db';
 import { courseTypes } from '~/server/db/schema'; // Asegúrate de que el nombre de la tabla en tu esquema sea correcto
 

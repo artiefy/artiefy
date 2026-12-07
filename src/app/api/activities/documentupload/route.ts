@@ -3,7 +3,6 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { v4 as uuidv4 } from 'uuid';
-
 import { ratelimit } from '~/server/ratelimit/ratelimit';
 
 const redis = new Redis({

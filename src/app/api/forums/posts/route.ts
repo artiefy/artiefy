@@ -1,9 +1,7 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { eq, inArray } from 'drizzle-orm';
+import { type NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-
 import {
   deletePostById,
   getPostById,

@@ -8,12 +8,10 @@
  *          la raíz y hay más hojas, la hoja más antigua pasa a ser la raíz.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   courseInstructors,

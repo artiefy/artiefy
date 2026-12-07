@@ -1,9 +1,7 @@
-import { after, NextResponse } from 'next/server';
-
-import { auth } from '@clerk/nextjs/server';
 import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
-
+import { auth } from '@clerk/nextjs/server';
+import { after, NextResponse } from 'next/server';
 import { getProjectCreationAccess } from '~/server/actions/estudiantes/projects/projectCreationAccess';
 import { createProject } from '~/server/actions/project/createProject';
 import { getProjectById } from '~/server/actions/project/getProjectById';

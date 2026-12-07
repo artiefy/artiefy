@@ -1,8 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { and, asc, eq } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import {
   projectFeedback,
@@ -11,7 +9,6 @@ import {
   users,
 } from '~/server/db/schema';
 import { getApiSession } from '~/server/utils/apiAuth';
-
 import type { Roles } from '~/types/globals';
 
 const MAX_CONTENT_LENGTH = 2000;

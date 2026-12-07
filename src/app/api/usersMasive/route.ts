@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import * as XLSX from 'xlsx';
-
 import { db } from '~/server/db';
 import { userCredentials, users } from '~/server/db/schema';
 import { createUser } from '~/server/queries/queries';
@@ -655,7 +653,10 @@ export async function POST(request: Request) {
               ...(providedRole
                 ? {
                     role: role as
-                      'estudiante' | 'educador' | 'admin' | 'super-admin',
+                      | 'estudiante'
+                      | 'educador'
+                      | 'admin'
+                      | 'super-admin',
                   }
                 : {}),
               updatedAt: new Date(),

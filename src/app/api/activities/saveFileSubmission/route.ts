@@ -1,9 +1,7 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { sql } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { userActivitiesProgress } from '~/server/db/schema';
 import { checkActivitySubmissionWindow } from '~/server/utils/activitySubmissionWindow';

@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { asc, eq, or } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { grupoCursos, grupos } from '~/server/db/schema';
 import { esAdministradorDeGrupos } from '~/server/lib/grupo-asistencia-access';

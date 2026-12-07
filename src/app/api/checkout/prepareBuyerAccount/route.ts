@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { clerkClient } from '@clerk/nextjs/server';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-
+import { NextResponse } from 'next/server';
 import { EmailTemplateNewAccount } from '~/components/estudiantes/layout/EmailTemplateNewAccount';
 import { env } from '~/env';
 import { sendTicketEmail } from '~/lib/emails/ticketEmails';

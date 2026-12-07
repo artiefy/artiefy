@@ -1,8 +1,6 @@
 // src/app/api/super-admin/whatsapp/webhook/logs/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-
 import { clearInbox, inbox } from '../../_inbox';
-
 import type { InboxItem } from '../../_inbox'; // Asegúrate que este tipo exista o ajústalo
 
 function log(...args: unknown[]) {
@@ -23,7 +21,10 @@ export function GET(req: NextRequest) {
   );
   const q = (url.searchParams.get('q') ?? '').toLowerCase();
   const dir = url.searchParams.get('direction') as
-    'inbound' | 'outbound' | 'status' | null;
+    | 'inbound'
+    | 'outbound'
+    | 'status'
+    | null;
   const fromFilter = url.searchParams.get('from');
   const sinceParam = url.searchParams.get('since');
   const since = sinceParam ? Number(sinceParam) : undefined;

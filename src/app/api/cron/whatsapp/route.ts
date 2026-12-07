@@ -1,7 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { and, eq, lte } from 'drizzle-orm';
-
+import { NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { scheduledWhatsAppMessages } from '~/server/db/schema';
 import { sendWhatsAppMessage } from '~/server/whatsapp/send-message';

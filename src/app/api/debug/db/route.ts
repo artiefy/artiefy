@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { db } from '~/server/db';
 import { courses } from '~/server/db/schema';
 

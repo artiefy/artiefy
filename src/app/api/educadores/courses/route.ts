@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, eq, ne } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { scheduleCourseIndex } from '~/lib/embeddings/index-now';
 import { autorizarEliminacionDeCurso } from '~/lib/permissions/course-deletion.server';
 import {

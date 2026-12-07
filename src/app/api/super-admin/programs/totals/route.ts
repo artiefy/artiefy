@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getAllPrograms } from '~/models/super-adminModels/programModelsSuperAdmin';
 import { getTotalStudents } from '~/models/super-adminModels/studentModelSuperAdmin';
 

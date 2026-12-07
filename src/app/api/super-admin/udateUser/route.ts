@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { updateUserInClerk } from '~/server/queries/queries';
 import { authorizeRole } from '~/server/utils/apiAuth';
 

@@ -1,7 +1,6 @@
 // src/app/api/super-admin/whatsapp/_inbox.ts
 
 import { and, desc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { waMessages } from '~/server/db/schema';
 

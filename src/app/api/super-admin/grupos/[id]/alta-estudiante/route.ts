@@ -11,12 +11,10 @@
  * Body: { nombres, apellidos?, identificacionNumero?, email, phone?, modalidad? }
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
+import { type NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-
 import { db } from '~/server/db';
 import {
   courses,

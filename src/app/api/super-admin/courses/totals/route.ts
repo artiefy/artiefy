@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { count } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { getTotalStudents } from '~/models/super-adminModels/studentModelSuperAdmin';
 import { db } from '~/server/db';
 import { courses } from '~/server/db/schema';

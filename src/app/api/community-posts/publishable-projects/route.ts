@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { getPublishableProjects } from '~/server/actions/project/getPublishableProjects';
 
 // GET /api/community-posts/publishable-projects — projects the signed-in

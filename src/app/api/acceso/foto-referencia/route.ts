@@ -9,12 +9,10 @@
  * no de un archivo del disco.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
+import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 import { uploadMediaToS3 } from '~/server/lib/s3-upload';

@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { clerkClient } from '@clerk/nextjs/server';
 import { eq, inArray } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   permisos,

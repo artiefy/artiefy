@@ -1,7 +1,6 @@
 // /api/enrollments/markIncomplete/route.ts
 
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { enrollments } from '~/server/db/schema';
 import { authorizeStaff } from '~/server/utils/apiAuth';

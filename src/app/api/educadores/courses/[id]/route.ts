@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq, ne as neq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { scheduleCourseIndex } from '~/lib/embeddings/index-now';
 import {
   createCourse,

@@ -1,8 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { and, eq } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { canViewCommunityPost } from '~/components/estudiantes/proyectos/projectSocialData';
 import { db } from '~/server/db';
 import { communityPostComments } from '~/server/db/schema';

@@ -1,8 +1,7 @@
-// src/app/api/super-admin/get-upload-url/route.ts
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { S3Client } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+// src/app/api/super-admin/get-upload-url/route.ts
+import { type NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 
 const REGION = process.env.AWS_REGION ?? 'us-east-2';

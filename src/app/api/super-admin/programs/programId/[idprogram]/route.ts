@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { and, eq, sql } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   categories,
@@ -10,7 +8,6 @@ import {
   materias,
   programas,
 } from '~/server/db/schema';
-
 import type { Program } from '~/types';
 
 export async function GET(

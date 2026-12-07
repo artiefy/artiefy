@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import {
   consumeAgentQuota,
@@ -281,9 +279,11 @@ export async function POST(req: NextRequest) {
     ) {
       const choices = (data as Record<string, unknown>).choices as unknown[];
       const firstChoice = (choices[0] ?? undefined) as
-        Record<string, unknown> | undefined;
+        | Record<string, unknown>
+        | undefined;
       const message = firstChoice?.message as
-        Record<string, unknown> | undefined;
+        | Record<string, unknown>
+        | undefined;
       const toolCalls = message?.tool_calls as unknown[] | undefined;
       if (Array.isArray(toolCalls) && toolCalls.length) {
         const tc = toolCalls.find(
@@ -340,9 +340,11 @@ export async function POST(req: NextRequest) {
     ) {
       const choices = (data as Record<string, unknown>).choices as unknown[];
       const firstChoice = (choices[0] ?? undefined) as
-        Record<string, unknown> | undefined;
+        | Record<string, unknown>
+        | undefined;
       const message = firstChoice?.message as
-        Record<string, unknown> | undefined;
+        | Record<string, unknown>
+        | undefined;
       if (message && typeof message.content === 'string')
         assistantText = message.content as string;
       // Algunos modelos pueden devolver array de content parts

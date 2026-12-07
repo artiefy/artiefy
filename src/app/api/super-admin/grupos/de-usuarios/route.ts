@@ -5,11 +5,9 @@
  * Se usa en la columna "Grupos" de la lista de estudiantes.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { grupoEstudiantes, grupos } from '~/server/db/schema';
 

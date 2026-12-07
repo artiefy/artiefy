@@ -1,6 +1,4 @@
-import { revalidatePath } from 'next/cache';
-import { NextRequest, NextResponse } from 'next/server';
-
+import { randomUUID } from 'node:crypto';
 import {
   DeleteObjectCommand,
   PutObjectCommand,
@@ -10,8 +8,8 @@ import { auth, currentUser } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
 import { and, desc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
-import { randomUUID } from 'node:crypto';
-
+import { revalidatePath } from 'next/cache';
+import { NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import {
   getGuidedSubmissionFileError,
@@ -19,6 +17,13 @@ import {
   normalizeGuidedSubmissionUrl,
   sanitizeGuidedSubmissionDisplayName,
   sanitizeGuidedSubmissionFilename,
+} from '~/lib/guidedActivitySubmissions';
+import type {
+  GuidedActivitySubmissionErrorCode,
+  GuidedActivitySubmissionErrorResponse,
+  GuidedActivitySubmissionFile,
+  GuidedActivitySubmissionLatestResponse,
+  GuidedActivitySubmissionSuccessResponse,
 } from '~/lib/guidedActivitySubmissions';
 import { db } from '~/server/db';
 import * as schema from '~/server/db/schema';
@@ -31,14 +36,6 @@ import {
   persistGuidedActivityProgress,
 } from '~/server/services/guided-projects/persistGuidedActivityProgress';
 import { hasValidGuidedSubmissionFileSignature } from '~/server/services/guided-projects/validateGuidedSubmissionFileContent';
-
-import type {
-  GuidedActivitySubmissionErrorCode,
-  GuidedActivitySubmissionErrorResponse,
-  GuidedActivitySubmissionFile,
-  GuidedActivitySubmissionLatestResponse,
-  GuidedActivitySubmissionSuccessResponse,
-} from '~/lib/guidedActivitySubmissions';
 
 const REQUEST_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

@@ -4,11 +4,9 @@
  * reemplaza) su respuesta a una actividad. Límite: 20 entregas cada 10 min.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { ErrorAcademia } from '~/server/academy/academias';
 import { entregarActividad } from '~/server/academy/aula';

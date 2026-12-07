@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { sql } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { categories, courses } from '~/server/db/schema';
 

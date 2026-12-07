@@ -1,12 +1,10 @@
 // src/app/api/users/route.ts
 
-import { NextResponse } from 'next/server';
-
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
-
 import { db } from '~/server/db';
 import { userCredentials, users } from '~/server/db/schema';
 import {

@@ -1,5 +1,3 @@
-import { NextResponse } from 'next/server';
-
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -8,7 +6,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   projectActivities,

@@ -6,11 +6,9 @@
  *        mensaje? } desde <slug>.artiefy.com/inscripcion. Limitado por IP.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { academiaPorSlug } from '~/server/academy/academias';
 import {

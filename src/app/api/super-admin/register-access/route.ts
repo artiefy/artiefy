@@ -1,8 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { and, desc, eq, isNull } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { accessLogs, users } from '~/server/db/schema';
 import {

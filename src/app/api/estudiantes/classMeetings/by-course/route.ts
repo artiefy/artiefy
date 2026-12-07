@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getClassMeetingsByCourseId } from '~/server/actions/estudiantes/classMeetings/getClassMeetingsByCourseId';
 import { checkCourseContentAccess } from '~/server/queries/courseContentAccess';
 

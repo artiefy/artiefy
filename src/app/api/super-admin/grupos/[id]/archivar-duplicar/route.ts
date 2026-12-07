@@ -8,13 +8,11 @@
  * nueva arranca en blanco. Todo en una transacción.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import * as schema from '~/server/db/schema';
 import {

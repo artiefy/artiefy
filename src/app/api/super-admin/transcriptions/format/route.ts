@@ -11,12 +11,10 @@
  * POST { type, contentId, force? }  -> la genera (y la cachea en Redis)
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
+import { NextResponse } from 'next/server';
 import { OpenAI } from 'openai';
-
 import { env } from '~/env';
 import {
   type ContentType,

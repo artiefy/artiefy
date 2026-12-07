@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';
 import { lessons, userLessonsProgress } from '~/server/db/schema';

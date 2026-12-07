@@ -1,9 +1,7 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { lessons } from '~/server/db/schema';
 

@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { getEnrolledCourses } from '~/server/actions/estudiantes/courses/getEnrolledCourses';
 
 export async function GET() {

@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { updateUserSubscription } from '~/server/actions/estudiantes/confirmation/updateUserSubscription';
 import {
   getPlanPrice,

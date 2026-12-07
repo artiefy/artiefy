@@ -1,14 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { asc, eq } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { canViewCommunityPost } from '~/components/estudiantes/proyectos/projectSocialData';
+import type { CommunityPostComment } from '~/components/estudiantes/proyectos/types';
 import { db } from '~/server/db';
 import { communityPostComments, users } from '~/server/db/schema';
 import { getApiSession } from '~/server/utils/apiAuth';
-
-import type { CommunityPostComment } from '~/components/estudiantes/proyectos/types';
 
 const MAX_CONTENT_LENGTH = 2000;
 

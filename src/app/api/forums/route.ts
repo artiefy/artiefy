@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-
 import {
   createForum,
   createPost,

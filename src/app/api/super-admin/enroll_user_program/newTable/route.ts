@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { sql } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 
 // Validación de entrada

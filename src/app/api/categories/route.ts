@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getCategories } from '~/server/actions/project/getCategories';
 
 export async function GET() {

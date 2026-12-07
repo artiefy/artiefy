@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getTicketsByUserId } from '~/models/educatorsModels/ticketsModels';
 import { authorizeOwnerOrStaff } from '~/server/utils/apiAuth';
 

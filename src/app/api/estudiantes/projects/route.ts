@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq, inArray, or } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { getProjectCreationAccess } from '~/server/actions/estudiantes/projects/projectCreationAccess';
 import { db } from '~/server/db';
 import {

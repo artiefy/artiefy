@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { getCommunityPostsFeedPage } from '~/components/estudiantes/proyectos/projectSocialData';
 import { db } from '~/server/db';
 import { communityPosts, projects } from '~/server/db/schema';

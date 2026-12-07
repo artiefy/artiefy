@@ -6,11 +6,9 @@
  * puede tener varias clases, cada una con su enlace de Teams.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { asc, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { classMeetings } from '~/server/db/schema';
 import { cursoDeHoja } from '~/server/lib/grupos-matricula';

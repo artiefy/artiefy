@@ -1,9 +1,7 @@
 // /api/super-admin/roles-secundarios/list/route.ts
 
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { roleSecundarioPermisos, rolesSecundarios } from '~/server/db/schema';
 

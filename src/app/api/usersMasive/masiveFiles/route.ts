@@ -1,9 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import * as XLSX from 'xlsx';
-
 import { db } from '~/server/db';
 import {
   enrollmentPrograms,

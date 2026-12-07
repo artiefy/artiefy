@@ -1,8 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
+import { NextRequest, NextResponse } from 'next/server';
 import { OpenAI } from 'openai';
-
 import { env } from '~/env';
 import {
   cosineSimilarity,

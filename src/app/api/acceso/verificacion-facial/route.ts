@@ -10,11 +10,9 @@
  * el veredicto. Ningún dato biométrico sale del equipo del operador.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { faceVerificationAttempts } from '~/server/db/schema';
 

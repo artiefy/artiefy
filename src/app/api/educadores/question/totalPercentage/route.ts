@@ -1,9 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Redis } from '@upstash/redis';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { authorizeStaff } from '~/server/utils/apiAuth';
-
 import type { Completado, Question, VerdaderoOFlaso } from '~/types/typesActi';
 
 const redis = new Redis({

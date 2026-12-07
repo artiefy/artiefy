@@ -1,7 +1,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { and, eq, gte, ilike, lte, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { pagos, users } from '~/server/db/schema';
 

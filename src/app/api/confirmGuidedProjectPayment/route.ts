@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { enrollUserInGuidedProject } from '~/server/actions/estudiantes/guided-projects/enrollUserInGuidedProject';
 import {
   getGuidedProjectSale,

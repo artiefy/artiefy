@@ -11,7 +11,6 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-
 import { getDocumentStats, processDocument } from '~/lib/embeddings/processor';
 import { saveDocumentEmbeddings } from '~/lib/embeddings/search';
 import { estimateTokens } from '~/lib/embeddings/utils';

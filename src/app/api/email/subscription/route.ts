@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-
 import nodemailer from 'nodemailer';
-
 import {
   type EmailTemplateProps,
   EmailTemplateSubscription,

@@ -1,5 +1,4 @@
 import { type NextRequest } from 'next/server';
-
 import { env } from '~/env';
 import { checkProjectActivitiesDue } from '~/server/actions/estudiantes/projects/checkProjectActivitiesDue';
 

@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
-import { auth } from '@clerk/nextjs/server';
 import { randomUUID } from 'node:crypto';
-
+import { auth } from '@clerk/nextjs/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import {
   getGuidedSubmissionFileError,
   sanitizeGuidedSubmissionDisplayName,

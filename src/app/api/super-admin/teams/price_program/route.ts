@@ -1,7 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 import { and, eq } from 'drizzle-orm';
-
+import { NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { userProgramPrice } from '~/server/db/schema';
 

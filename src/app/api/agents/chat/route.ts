@@ -1,9 +1,7 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { formatInTimeZone } from 'date-fns-tz';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { type ArtieAction, parseArtieActions } from '~/lib/agents/artieActions';
 import {

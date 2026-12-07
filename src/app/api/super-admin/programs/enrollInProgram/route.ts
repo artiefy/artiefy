@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { and, eq, inArray } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { enrollmentPrograms, programas, users } from '~/server/db/schema';
 import { marcarMatriculasManuales } from '~/server/lib/grupos-programas-sync';

@@ -5,10 +5,8 @@
  * estudiantes se quedan. Una hoja archivada no se toca (423).
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { grupoAsistencia, grupoSesiones } from '~/server/db/schema';
 import { rechazarSiHojaArchivada } from '~/server/lib/grupo-hoja-archivada';

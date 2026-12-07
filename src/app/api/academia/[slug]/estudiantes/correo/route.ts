@@ -6,12 +6,10 @@
  * Límite: 10 envíos cada 10 minutos por academia.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { and, eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { ErrorAcademia } from '~/server/academy/academias';
 import {

@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { desc, eq, ilike, or, sql } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { accessLogs, users } from '~/server/db/schema';
 

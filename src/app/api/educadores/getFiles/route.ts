@@ -1,7 +1,6 @@
+import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
 // src/app/api/getFiles/route.ts
 import { NextResponse } from 'next/server';
-
-import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Pool } from 'pg';
 
 // Configura tu conexión a la base de datos

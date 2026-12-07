@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { courses, modalidades } from '~/server/db/schema';
 

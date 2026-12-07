@@ -1,9 +1,7 @@
-// src/app/api/courses/search/route.ts
-import { NextRequest } from 'next/server';
-
 // No se usan directamente, solo en la consulta SQL
 import { sql } from 'drizzle-orm';
-
+// src/app/api/courses/search/route.ts
+import { NextRequest } from 'next/server';
 import { env } from '~/env';
 import { db } from '~/server/db';
 

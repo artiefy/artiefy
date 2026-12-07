@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { asc, eq } from 'drizzle-orm';
+import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { sede } from '~/server/db/schema';
 

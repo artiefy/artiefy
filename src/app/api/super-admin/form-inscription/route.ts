@@ -1,11 +1,9 @@
-import { NextResponse } from 'next/server';
-
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, eq, or, sql } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { credentialsDeliveryLogs, emailLogs } from '~/server/db/schema';
 import {

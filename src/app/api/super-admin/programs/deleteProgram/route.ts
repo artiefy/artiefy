@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { inArray } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   certificates,

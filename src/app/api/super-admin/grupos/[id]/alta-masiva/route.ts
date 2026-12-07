@@ -9,12 +9,10 @@
  * Body: { rows: Fila[], programa?: string }
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq, sql } from 'drizzle-orm';
+import { type NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-
 import { db } from '~/server/db';
 import {
   credentialsDeliveryLogs,

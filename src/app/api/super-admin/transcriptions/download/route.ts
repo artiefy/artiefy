@@ -6,11 +6,9 @@
  * trabajo en el VPS.
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
-
+import { NextResponse } from 'next/server';
 import { env } from '~/env';
 import {
   type ContentType,

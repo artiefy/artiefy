@@ -1,10 +1,8 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
 import { asc } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { lessons } from '~/server/db/schema';
 

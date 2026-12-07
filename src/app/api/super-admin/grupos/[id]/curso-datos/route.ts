@@ -8,11 +8,9 @@
  * (tabla courses) en todas las pantallas donde aparece.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { courseInstructors, courses } from '~/server/db/schema';
 import { rechazarSiHojaArchivada } from '~/server/lib/grupo-hoja-archivada';

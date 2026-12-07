@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-
 import { z } from 'zod';
-
 import { getLessonsByCourseId } from '~/server/actions/estudiantes/lessons/getLessonsByCourseId';
 import { checkCourseContentAccess } from '~/server/queries/courseContentAccess';
 import { authorizeOwnerOrStaff } from '~/server/utils/apiAuth';

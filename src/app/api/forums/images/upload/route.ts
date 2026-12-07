@@ -1,8 +1,7 @@
-// src/app/api/forums/images/upload/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { auth } from '@clerk/nextjs/server';
+// src/app/api/forums/images/upload/route.ts
+import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 
 const s3Client = new S3Client({

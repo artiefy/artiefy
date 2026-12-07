@@ -1,8 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-
 import { getApiSession } from '~/server/utils/apiAuth';
 
 // Server-side image upload for the community-post composer. The browser

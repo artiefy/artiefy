@@ -1,10 +1,7 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { waMessages } from '~/server/db/schema';
-
 import { inbox, pushInbox } from '../_inbox';
 
 const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN ?? '';

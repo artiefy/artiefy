@@ -1,9 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-
 // Agrega import para crear notificación
 import { clerkClient } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { NextRequest, NextResponse } from 'next/server';
 import { EmailTemplateProjectInvitation } from '~/components/estudiantes/layout/EmailTemplateProjectInvitation';
 import { sendTicketEmail } from '~/lib/emails/ticketEmails';
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';

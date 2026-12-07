@@ -7,10 +7,8 @@
  * DELETE ?sesionId=                    — elimina una sesión y sus marcas.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { and, eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   grupoAsistencia,

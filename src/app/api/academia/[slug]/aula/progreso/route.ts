@@ -5,7 +5,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { ErrorAcademia } from '~/server/academy/academias';
 import { guardarProgreso } from '~/server/academy/aula';
 import {

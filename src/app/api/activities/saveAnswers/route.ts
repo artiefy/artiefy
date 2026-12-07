@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Redis } from '@upstash/redis';
 import { and, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { canAccessCourseActivities } from '~/server/activities/courseAccess';
 import {
   gradeSubmission,
@@ -13,7 +11,6 @@ import { db } from '~/server/db';
 import { activities, userActivitiesProgress } from '~/server/db/schema';
 import { getActivitySubmissionWindow } from '~/server/utils/activitySubmissionWindow';
 import { getApiSession } from '~/server/utils/apiAuth';
-
 import type { ActivityResults } from '~/types';
 
 interface SaveAnswersRequest {

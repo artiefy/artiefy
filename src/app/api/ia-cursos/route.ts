@@ -1,5 +1,4 @@
 import { auth } from '@clerk/nextjs/server';
-
 import { ratelimit } from '~/server/ratelimit/ratelimit';
 
 const MAX_PROMPT_CHARS = 2000;

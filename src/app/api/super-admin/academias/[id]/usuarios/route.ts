@@ -9,7 +9,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { academiaPorId } from '~/server/academy/academias';
 import { esSuperAdminArtiefy } from '~/server/academy/autorizacion';
 import * as usuarios from '~/server/academy/usuarios-http';

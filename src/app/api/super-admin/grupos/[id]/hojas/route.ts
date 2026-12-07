@@ -12,11 +12,9 @@
  *                       a quienes otra hoja con el mismo curso siga respaldando.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   grupoAsistencia,

@@ -13,11 +13,9 @@
  * `page` y `pageSize` (paginación).
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, desc, eq, ilike, inArray, isNotNull, or, sql } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { pagos, users } from '~/server/db/schema';
 

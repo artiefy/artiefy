@@ -2,7 +2,6 @@ import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { auth } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { v4 as uuidv4 } from 'uuid';
-
 import { ratelimit } from '~/server/ratelimit/ratelimit';
 
 const redis = new Redis({

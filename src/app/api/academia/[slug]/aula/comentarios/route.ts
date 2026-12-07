@@ -7,11 +7,9 @@
  * Límite: 20 comentarios cada 10 minutos por cuenta.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { ErrorAcademia } from '~/server/academy/academias';
 import {

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-
 import { pushInbox } from '../../_inbox';
 
 export async function POST(req: NextRequest) {

@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { asc, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { chat_messages, users } from '~/server/db/schema';
 

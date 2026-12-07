@@ -5,11 +5,9 @@
  * que cumplen las condiciones, para revisarlos antes de crear el grupo.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { enrollments, users } from '~/server/db/schema';
 import { COLUMNAS_FILTRO, esColumnaValida } from '~/server/lib/grupos-filtros';

@@ -1,7 +1,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-
 import { db } from '~/server/db';
 import { pagos, pagoVerificaciones, users } from '~/server/db/schema';
 

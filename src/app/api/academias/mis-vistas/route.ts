@@ -6,11 +6,9 @@
  * usuario.
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { and, asc, eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { academies, academyUsers } from '~/server/db/schema';
 

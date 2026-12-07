@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import {
   esp32Client,
   type ESP32ResponseData,

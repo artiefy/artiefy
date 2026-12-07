@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { and, eq, inArray } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db'; // Ajusta la ruta si tu archivo db.ts está en otro lado
 import { enrollments } from '~/server/db/schema';
 import { authorizeStaff } from '~/server/utils/apiAuth';

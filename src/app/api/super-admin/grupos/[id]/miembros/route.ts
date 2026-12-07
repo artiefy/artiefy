@@ -8,11 +8,9 @@
  * DELETE ?userId=   — quita un estudiante del grupo.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, asc, eq, ilike, or, sql } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   grupoEstudiantes,

@@ -6,13 +6,11 @@
  * asistencia (el operador agrega los estudiantes después).
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
 import { asc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { db } from '~/server/db';
 import * as schema from '~/server/db/schema';

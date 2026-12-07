@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import axios, { AxiosError } from 'axios';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { authorizeStaff } from '~/server/utils/apiAuth';
 
 // Constants

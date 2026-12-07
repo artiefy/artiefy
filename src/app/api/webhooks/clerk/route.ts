@@ -1,7 +1,5 @@
-import { type NextRequest } from 'next/server';
-
 import { verifyWebhook } from '@clerk/nextjs/webhooks';
-
+import { type NextRequest } from 'next/server';
 import { env } from '~/env';
 import { grantSignupTrial } from '~/server/actions/estudiantes/subscriptions/grantSignupTrial';
 

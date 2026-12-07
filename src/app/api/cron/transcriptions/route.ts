@@ -18,7 +18,6 @@
  */
 
 import { type NextRequest } from 'next/server';
-
 import { env } from '~/env';
 import { findRecentVideos } from '~/lib/transcriptions/content-sources';
 import { reindexAfterTranscription } from '~/lib/transcriptions/reindex-on-complete';

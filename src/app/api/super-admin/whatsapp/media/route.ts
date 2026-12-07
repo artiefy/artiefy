@@ -1,10 +1,8 @@
+import type { NextRequest } from 'next/server';
 // src/app/api/super-admin/whatsapp/media/route.ts
 import { db } from '~/server/db';
 import { waMessages } from '~/server/db/schema';
-
 import { getSession } from '../_config';
-
-import type { NextRequest } from 'next/server';
 
 const GRAPH = 'https://graph.facebook.com/v22.0';
 

@@ -12,11 +12,9 @@
  *   ?health=1                   -> diagnóstico del servicio del VPS
  */
 
+import { auth } from '@clerk/nextjs/server';
 import { after } from 'next/server';
 import { NextResponse } from 'next/server';
-
-import { auth } from '@clerk/nextjs/server';
-
 import {
   getCourseVideos,
   getGuidedProjectVideos,

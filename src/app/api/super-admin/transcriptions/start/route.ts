@@ -12,10 +12,8 @@
  *   { projectId: number }        -> proyecto guiado, objetivos y actividades
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import {
   getCourseVideos,
   getGuidedProjectVideos,

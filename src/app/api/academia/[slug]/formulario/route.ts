@@ -8,11 +8,9 @@
  *        en el programa. Limitado a 5 envíos por IP cada 10 minutos.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '~/env';
 import { academiaPorSlug } from '~/server/academy/academias';
 import { configuracionFormulario } from '~/server/academy/ajustes';

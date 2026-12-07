@@ -1,8 +1,7 @@
 // src/app/api/super-admin/upload/route.ts
 
-import { NextResponse } from 'next/server';
-
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 
 // 📌 Configuración de S3

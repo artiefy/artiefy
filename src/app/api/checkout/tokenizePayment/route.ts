@@ -1,14 +1,13 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { clerkClient } from '@clerk/nextjs/server';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
+import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import { env } from '~/env';
 import { updateUserSubscription } from '~/server/actions/estudiantes/confirmation/updateUserSubscription';
 import { enrollUserInCourse } from '~/server/actions/estudiantes/courses/enrollIndividualCourse';
 import { getCourseSale } from '~/server/payments/productPricing';
+import type { TokenizedPaymentResult } from '~/types/checkout';
 import { getAuthConfig } from '~/utils/paygateway/auth';
 import { getProductById } from '~/utils/paygateway/products';
 import {
@@ -19,8 +18,6 @@ import {
   normalizeCardNumber,
   submitTokenizedTransaction,
 } from '~/utils/paygateway/tokenization';
-
-import type { TokenizedPaymentResult } from '~/types/checkout';
 
 /**
  * Charges a card through PayU's tokenization API so the buyer never leaves the

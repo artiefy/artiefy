@@ -10,11 +10,9 @@
  * cliente; aquí no se procesa ninguna imagen.
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, isNotNull, ne } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 

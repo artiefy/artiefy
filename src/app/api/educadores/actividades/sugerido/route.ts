@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { getSuggestedPercentage } from '~/server/queries/getSuggestedPercentage';
 
 // GET /api/educadores/actividades/sugerido?parametroId=XX

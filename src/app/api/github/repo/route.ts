@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { env } from '~/env';
 import { parseRepositoryUrl } from '~/lib/github/parseRepositoryUrl';
 import { db } from '~/server/db';

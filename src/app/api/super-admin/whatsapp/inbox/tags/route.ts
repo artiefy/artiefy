@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { and, eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { waConversationTags, waTags } from '~/server/db/schema';
 // GET /api/super-admin/whatsapp/inbox/tags?waid=XXXX

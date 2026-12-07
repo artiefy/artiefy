@@ -7,7 +7,6 @@
  */
 
 import { NextResponse } from 'next/server';
-
 import {
   crearAcademia,
   type DatosAcademia,

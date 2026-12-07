@@ -5,7 +5,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import {
   cuentaDeAcademia,
   respuestaDeError,

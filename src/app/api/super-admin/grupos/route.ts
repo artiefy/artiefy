@@ -7,11 +7,9 @@
  *        automáticamente ("Grupo (3)").
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { desc, eq, isNull, or, sql } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import {
   grupoCursos,

@@ -1,9 +1,7 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { and, eq, inArray, isNotNull, ne } from 'drizzle-orm';
+import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-
 import {
   createProgram,
   updateProgram,

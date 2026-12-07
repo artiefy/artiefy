@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq, inArray } from 'drizzle-orm'; // ...added inArray
 import { sql } from 'drizzle-orm'; // <-- needed for COALESCE
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { lessons } from '~/server/db/schema';
 

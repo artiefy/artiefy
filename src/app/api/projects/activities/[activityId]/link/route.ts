@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { projectActivities, projects } from '~/server/db/schema';
 import { authorizeOwnerOrStaff } from '~/server/utils/apiAuth';

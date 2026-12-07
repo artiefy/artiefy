@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Redis } from '@upstash/redis';
 import { and, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 // Importa la acción para crear notificaciones
 import { createNotification } from '~/server/actions/estudiantes/notifications/createNotification';
 import { db } from '~/server/db';

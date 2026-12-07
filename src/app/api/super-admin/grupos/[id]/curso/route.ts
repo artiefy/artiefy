@@ -8,11 +8,9 @@
  * DELETE ?userId=&courseId=   — la desmatricula de ese curso.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { enrollments } from '~/server/db/schema';
 import { registrarMatriculas } from '~/server/lib/enrollment-log';

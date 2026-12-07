@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { env } from '~/env';
 import { type FormData, type PaymentFormResponse } from '~/types/payu';
 import { getAuthConfig, getCheckoutUrl } from '~/utils/paygateway/auth';

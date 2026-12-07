@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getUserSubscriptionDetails } from '~/server/actions/estudiantes/subscriptions/getUserSubscriptionDetails';
 
 export async function GET() {

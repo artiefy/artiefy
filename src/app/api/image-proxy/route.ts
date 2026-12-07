@@ -1,6 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { NextResponse } from 'next/server';
 
 const TIMEOUT = 10000; // Reducido a 10 segundos
 const MAX_RETRIES = 2;

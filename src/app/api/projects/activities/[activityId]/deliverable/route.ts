@@ -1,11 +1,9 @@
-import { NextResponse } from 'next/server';
-
 import { DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { currentUser } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-
 import { db } from '~/server/db';
 import { projectActivities, projects, projectsTaken } from '~/server/db/schema';
 

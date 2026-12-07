@@ -1,6 +1,5 @@
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { projectAddedSections, projects } from '~/server/db/schema';
 

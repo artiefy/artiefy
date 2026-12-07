@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { getForumById } from '~/models/super-adminModels/forumAndPosts';
 
 export async function GET(

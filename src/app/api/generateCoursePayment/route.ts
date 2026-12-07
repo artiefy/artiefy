@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { env } from '~/env';
 import { getCourseSale } from '~/server/payments/productPricing';
 import { type PaymentFormResponse } from '~/types/payu';

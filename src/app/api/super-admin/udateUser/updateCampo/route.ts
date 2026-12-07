@@ -10,11 +10,9 @@
  * (El correo se cambia aparte en /updateEmail por su lógica de Clerk.)
  */
 
-import { NextResponse } from 'next/server';
-
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
 

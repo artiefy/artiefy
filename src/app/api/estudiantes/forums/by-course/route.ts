@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { getForumByCourseId } from '~/models/educatorsModels/forumAndPosts';
 import { getCourseForumAccess } from '~/server/services/forums/courseForumAccess';
 

@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { autoTranscribe } from '~/lib/transcriptions/auto-transcribe';
 import { updateLesson } from '~/models/educatorsModels/lessonsModels';
 

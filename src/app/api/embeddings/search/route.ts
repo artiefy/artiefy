@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-
 import { generateQueryEmbedding } from '~/lib/embeddings/processor';
 import { searchDocumentEmbeddings } from '~/lib/embeddings/search';
 

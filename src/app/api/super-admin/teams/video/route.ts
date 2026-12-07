@@ -1,17 +1,14 @@
-// src/app/api/super-admin/teams/video/route.ts
-import { NextResponse } from 'next/server';
-
+import { Readable } from 'node:stream';
+import type { ReadableStream as NodeWebReadableStream } from 'node:stream/web';
 import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import { eq, inArray, sql as dsql } from 'drizzle-orm';
-import { Readable } from 'node:stream';
+// src/app/api/super-admin/teams/video/route.ts
+import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-
 import { db } from '~/server/db';
 import { classMeetings } from '~/server/db/schema';
 import { conCacheTTL } from '~/server/lib/cache-ttl';
-
-import type { ReadableStream as NodeWebReadableStream } from 'node:stream/web';
 
 interface VideoIdxItem {
   meetingId: string;

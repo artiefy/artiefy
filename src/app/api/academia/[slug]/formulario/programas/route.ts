@@ -6,7 +6,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { academiaPorSlug } from '~/server/academy/academias';
 import { configuracionFormulario } from '~/server/academy/ajustes';
 import { respuestaDeError } from '~/server/academy/autorizacion';

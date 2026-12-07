@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { auth, clerkClient, currentUser } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { grantSignupTrial } from '~/server/actions/estudiantes/subscriptions/grantSignupTrial';
 import { getUserRole, STUDENT_ROLE } from '~/utils/roles';
 

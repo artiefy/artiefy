@@ -3,7 +3,6 @@
 // estudiantes de un curso.
 
 import { and, eq, inArray } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import {
   enrollments,

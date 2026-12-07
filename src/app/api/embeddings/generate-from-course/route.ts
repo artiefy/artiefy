@@ -29,7 +29,6 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-
 import { authorizeCourseEmbeddings } from '~/lib/embeddings/authorize';
 import { getCourseContentForEmbeddings } from '~/lib/embeddings/course-processor';
 import { getDocumentStats, processDocument } from '~/lib/embeddings/processor';

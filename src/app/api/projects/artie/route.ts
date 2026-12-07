@@ -1,11 +1,9 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
 import { formatInTimeZone } from 'date-fns-tz';
 import { asc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
-
+import { NextResponse } from 'next/server';
 import { env } from '~/env';
 import {
   type ArtieProjectDraft,

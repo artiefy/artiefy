@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-
 import { getAllCourses } from '~/server/actions/estudiantes/courses/getAllCourses';
 
 export const maxDuration = 60;

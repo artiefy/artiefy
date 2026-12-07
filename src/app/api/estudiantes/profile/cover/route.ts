@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { auth } from '@clerk/nextjs/server';
+import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 
 const MAX_COVER_SIZE = 5 * 1024 * 1024; // 5 MB

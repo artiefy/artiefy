@@ -9,12 +9,10 @@
  * DELETE ?id=        — elimina un comentario (y sus respuestas directas).
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { asc, eq, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { studentComments, users } from '~/server/db/schema';
 

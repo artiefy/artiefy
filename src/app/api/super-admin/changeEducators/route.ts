@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { getAllEducators } from '~/models/super-adminModels/courseModelsSuperAdmin';
 import { db } from '~/server/db';
 import { courses } from '~/server/db/schema';

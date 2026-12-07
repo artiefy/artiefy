@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { enrollUserInCourse } from '~/server/actions/estudiantes/courses/enrollIndividualCourse';
 import {
   getCourseSale,

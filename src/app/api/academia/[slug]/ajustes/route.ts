@@ -7,7 +7,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { guardarAjustes, obtenerAjustes } from '~/server/academy/ajustes';
 import {
   cuentaDeAcademia,

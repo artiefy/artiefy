@@ -1,7 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { getConversationByUserId } from '~/server/actions/estudiantes/chats/saveChat';
 import { getTicketsByUser } from '~/server/actions/estudiantes/chats/suportChatBot';
 

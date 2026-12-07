@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
-
+import { NextResponse } from 'next/server';
 import { getUserProjects } from '~/server/actions/project/getUserProjects';
 import { getUserProjectsTaken } from '~/server/actions/project/getUserProjectsTaken';
 

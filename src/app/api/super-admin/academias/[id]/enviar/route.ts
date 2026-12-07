@@ -10,7 +10,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { academiaPorId, ErrorAcademia } from '~/server/academy/academias';
 import {
   esSuperAdminArtiefy,

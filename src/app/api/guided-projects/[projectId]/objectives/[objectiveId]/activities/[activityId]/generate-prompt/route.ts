@@ -2,7 +2,6 @@
 
 import { auth } from '@clerk/nextjs/server';
 import { OpenAI } from 'openai';
-
 import { env } from '~/env';
 import {
   getGuidedActivityById,

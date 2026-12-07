@@ -4,7 +4,6 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
-
 import { buscarAula } from '~/server/academy/aula-barra';
 import {
   cuentaDeAcademia,

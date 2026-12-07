@@ -1,8 +1,6 @@
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { Redis } from '@upstash/redis';
 import { and, eq } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { sendActivityGradeEmail } from '~/lib/emails/gradeNotification';
 import { db } from '~/server/db';
 import {

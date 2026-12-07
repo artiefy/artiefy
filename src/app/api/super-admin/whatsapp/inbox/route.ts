@@ -1,8 +1,6 @@
+import { and, desc, eq } from 'drizzle-orm';
 // src/app/api/super-admin/whatsapp/inbox/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-
-import { and, desc, eq } from 'drizzle-orm';
-
 import { db } from '~/server/db';
 import { waMessages } from '~/server/db/schema';
 

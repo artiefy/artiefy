@@ -9,11 +9,9 @@
  * la transcripcion cuando el cron no corre (en local nunca corre).
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { and, count, eq, isNotNull, max } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import {
   getTranscriptionState,
   reconcileTranscription,

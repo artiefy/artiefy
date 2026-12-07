@@ -13,12 +13,10 @@
  * que el staff, que tiene la sesión ahí, entre sin que le pida login.
  */
 
-import { type NextRequest, NextResponse } from 'next/server';
-
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
 import { and } from 'drizzle-orm';
-
+import { type NextRequest, NextResponse } from 'next/server';
 import { getGraphToken } from '~/lib/getGraphToken';
 import { db } from '~/server/db';
 import { grupoCursos, grupos } from '~/server/db/schema';

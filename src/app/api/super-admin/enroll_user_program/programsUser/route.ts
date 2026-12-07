@@ -1,9 +1,7 @@
 // src/app/api/super-admin/enroll_user_program/programsUser/route.ts
 
-import { NextResponse } from 'next/server';
-
 import { eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { enrollmentPrograms, programas } from '~/server/db/schema';
 

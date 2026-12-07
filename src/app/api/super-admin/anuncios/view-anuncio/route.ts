@@ -1,7 +1,5 @@
-import { NextResponse } from 'next/server';
-
 import { and, desc, eq } from 'drizzle-orm';
-
+import { NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { anuncios, anunciosCursos, enrollments } from '~/server/db/schema';
 

@@ -19,7 +19,6 @@
  */
 
 import { type NextRequest } from 'next/server';
-
 import { env } from '~/env';
 import { getCourseContentForEmbeddings } from '~/lib/embeddings/course-processor';
 import { getGuidedProjectContentForEmbeddings } from '~/lib/embeddings/guided-project-processor';
