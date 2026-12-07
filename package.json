@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "eslint . --config eslint.cli.config.mjs --max-warnings=0 && tsc --noEmit",
-    "check:ts6": "eslint . --config eslint.cli.config.mjs --max-warnings=0 && tsc6 --noEmit",
+    "check": "npm run lint && npm run typecheck",
+    "check:ts6": "npm run lint && npm run typecheck:ts6",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -14,17 +14,18 @@
     "dev": "next dev",
     "build": "next build --debug-prerender",
     "start": "next start",
-    "lint": "eslint . --config eslint.cli.config.mjs --max-warnings=0",
-    "lint:fix": "eslint . --config eslint.cli.config.mjs --fix",
+    "lint": "ultracite check --type-aware",
+    "lint:fix": "ultracite fix --type-aware",
     "typecheck": "tsc --noEmit",
     "typecheck:ts6": "tsc6 --noEmit",
     "typecheck:watch": "tsc --noEmit --watch",
-    "format:write": "prettier --write \"**/*.{ts,js,jsx,mdx}\" --cache",
-    "format:check": "prettier --check \"**/*.{ts,js,jsx,mdx}\" --cache",
+    "format:write": "oxfmt",
+    "format:check": "oxfmt --check",
     "preview": "next build && next start",
     "embeddings:regen": "tsx scripts/regen-embeddings.ts",
     "prepare": "node .husky/install.mjs",
-    "setup:hooks": "node .husky/install.mjs"
+    "setup:hooks": "node .husky/install.mjs",
+    "fix": "ultracite fix"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1170.0",
@@ -45,7 +46,6 @@
     "@headlessui/react": "^2.2.10",
     "@hello-pangea/dnd": "^18.0.1",
     "@heroicons/react": "^2.2.0",
-    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@mantine/core": "^9.8.1",
     "@mantine/dropzone": "^9.8.1",
     "@mux/mux-player-react": "^3.14.1",
@@ -91,8 +91,6 @@
     "embla-carousel-react": "^8.6.0",
     "emoji-picker-react": "^5.1.4",
     "emoji-provider": "^1.0.6",
-    "eslint-config-next": "^16.4.6",
-    "eslint-plugin-drizzle": "^0.2.3",
     "file-saver": "^2.0.5",
     "file-type": "^22.3.0",
     "framer-motion": "^14.14.0",
@@ -155,13 +153,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@next/eslint-plugin-next": "^16.4.6",
-    "@prettier/plugin-oxc": "^0.2.4",
     "@tsconfig/next": "^2.0.7",
     "@types/crypto-js": "^4.2.2",
-    "@types/eslint": "^9.6.1",
-    "@types/eslint-plugin-tailwindcss": "^3.17.0",
     "@types/file-saver": "^2.0.7",
     "@types/html2canvas": "^1.0.0",
     "@types/intro.js": "^7.1.0",
@@ -176,37 +169,21 @@
     "@types/react-modal": "^3.16.3",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/three": "^0.187.0",
-    "@typescript-eslint/eslint-plugin": "8.73.0",
-    "@typescript-eslint/parser": "8.73.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "baseline-browser-mapping": "^2.11.38",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-import-resolver-alias": "^1.1.2",
-    "eslint-plugin-better-tailwindcss": "^4.11.0",
-    "eslint-plugin-drizzle": "^0.2.3",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-playwright": "^2.12.2",
-    "eslint-plugin-prettier": "^5.5.7",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-simple-import-sort": "^14.0.0",
-    "eslint-plugin-svelte": "^3.24.1",
-    "eslint-plugin-unicorn": "^80.0.0",
-    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "lint-staged": "^17.6.1",
-    "prettier": "^3.10.1",
-    "prettier-plugin-tailwindcss": "^0.8.1",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "shadcn": "^4.23.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.73.0"
+    "ultracite": "^8.3.2"
   },
   "overrides": {
     "@n8n/chat": {
@@ -215,14 +192,11 @@
       "element-plus": "2.14.6",
       "zod": "$zod"
     },
+    "axios": "^1.21.1",
+    "esbuild": "^0.28.0",
     "satori": {
       "fflate": "0.7.5"
-    },
-    "esbuild": "^0.28.0",
-    "axios": "^1.21.1"
-  },
-  "ct3aMetadata": {
-    "initVersion": "7.39.3"
+    }
   },
   "engines": {
     "node": "^24.15.0",
@@ -236,5 +210,8 @@
     "esbuild@0.28.1": true,
     "unrs-resolver@1.11.1": true,
     "vue-demi@0.14.10": true
+  },
+  "ct3aMetadata": {
+    "initVersion": "7.39.3"
   }
 }

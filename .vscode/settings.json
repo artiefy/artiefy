@@ -4,28 +4,14 @@
   "json.validate.enable": true,
   "editor.formatOnSave": true,
   "editor.formatOnSaveMode": "file",
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "prettier.requireConfig": true,
-  "prettier.useEditorConfig": false,
-  "prettier.prettierPath": "./node_modules/prettier",
-  "prettier.enableDebugLogs": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.quickSuggestions": {
     "strings": "on"
   },
   "editor.codeActionsOnSave": {
     "source.fixAll": "always",
-    "source.fixAll.eslint": "always"
+    "source.fixAll.oxc": "explicit"
   },
-  "eslint.rules.customizations": [
-    {
-      "rule": "simple-import-sort/imports",
-      "severity": "off"
-    },
-    {
-      "rule": "simple-import-sort/exports",
-      "severity": "off"
-    }
-  ],
   "editor.linkedEditing": true,
   "editor.stickyScroll.enabled": true,
   // Material Icon Theme - Custom Icons
@@ -64,16 +50,16 @@
   },
   // Language-specific Formatters
   "[javascript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[javascriptreact]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[typescriptreact]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[env]": {
     "editor.defaultFormatter": "local.dotenv-format"
@@ -82,17 +68,17 @@
     "editor.defaultFormatter": "local.dotenv-format"
   },
   "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[markdown]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
     "editor.formatOnSave": true
   },
   "[svg]": {
     "editor.defaultFormatter": "jock.svg"
   },
   "[html]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[xml]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
@@ -104,16 +90,6 @@
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "js/ts.tsserver.maxMemory": 8192,
-  // ESLint Configuration
-  "eslint.workingDirectories": [{ "mode": "auto" }],
-  "eslint.run": "onType",
-  "eslint.validate": [
-    "javascript",
-    "javascriptreact",
-    "typescript",
-    "typescriptreact"
-  ],
-  "eslint.codeActionsOnSave.mode": "all",
   // Tailwind CSS Configuration
   "tailwindCSS.includeLanguages": {
     "typescript": "javascript",
@@ -402,33 +378,6 @@
         "copilot/oswe-vscode-prime"
       ]
     },
-    "artiefy/.vscode/mcp.json: ESLint": {
-      "allowedModels": [
-        "copilot/gpt-5.3-codex",
-        "copilot/auto",
-        "copilot/claude-haiku-4.5",
-        "copilot/claude-opus-4.5",
-        "copilot/claude-opus-4.6",
-        "copilot/claude-sonnet-4",
-        "copilot/claude-sonnet-4.5",
-        "copilot/gemini-2.5-pro",
-        "copilot/gemini-3-flash-preview",
-        "copilot/gemini-3-pro-preview",
-        "copilot/gpt-4.1",
-        "copilot/gpt-4o",
-        "copilot/gpt-5",
-        "copilot/gpt-5-mini",
-        "copilot/gpt-5-codex",
-        "copilot/gpt-5.1",
-        "copilot/gpt-5.1-codex",
-        "copilot/gpt-5.1-codex-max",
-        "copilot/gpt-5.1-codex-mini",
-        "copilot/gpt-5.2",
-        "copilot/gpt-5.2-codex",
-        "copilot/grok-code-fast-1",
-        "copilot/oswe-vscode-prime"
-      ]
-    },
     "artiefy/.vscode/mcp.json: awslabs.s3-tables-mcp-server": {
       "allowedModels": [
         "copilot/auto",
@@ -669,5 +618,37 @@
   "chat.tools.terminal.autoApprove": {
     "true": true
   },
-  "js/ts.experimental.useTsgo": true
+  "js/ts.experimental.useTsgo": true,
+  "editor.formatOnPaste": true,
+  "emmet.showExpandedAbbreviation": "never",
+  "[astro]": {
+    "editor.defaultFormatter": "astro-build.astro-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[graphql]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[handlebars]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[less]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[vue-html]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  }
 }

@@ -1,3 +1,3 @@
 #!/usr/bin/env sh
-# Run lint-staged (which runs Prettier, ESLint and TypeScript check for staged files)
+# Run lint-staged (Ultracite: oxlint + oxfmt fix the staged files)
 npx lint-staged --concurrent false --verbose
