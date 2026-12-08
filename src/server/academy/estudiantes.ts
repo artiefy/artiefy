@@ -187,6 +187,26 @@ async function estudiantesValidos(
  * Guarda un campo (celda o "Editar Masivamente") de uno o varios
  * estudiantes. Valor vacío borra el campo.
  */
+/** Valor actual de un dato del estudiante (para auditar el cambio). */
+export async function datoActual(
+  academyId: number,
+  userId: string,
+  campo: string
+): Promise<string> {
+  const [fila] = await db
+    .select({ datos: academyEstudianteDatos.datos })
+    .from(academyEstudianteDatos)
+    .where(
+      and(
+        eq(academyEstudianteDatos.academyId, academyId),
+        eq(academyEstudianteDatos.userId, userId)
+      )
+    )
+    .limit(1);
+  const v = (fila?.datos as Record<string, unknown> | undefined)?.[campo];
+  return typeof v === 'string' ? v : '';
+}
+
 export async function guardarDato(
   academyId: number,
   userIds: string[],

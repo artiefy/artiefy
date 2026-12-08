@@ -38,16 +38,29 @@ const RANGOS: { id: string; texto: string; desde: number; hasta: number }[] = [
   { id: '90+', texto: 'Más de 90 días', desde: 91, hasta: Infinity },
 ];
 
+// Registro del recálculo diario de la mora (5.2).
+interface Corrida {
+  fecha: string;
+  revisados: number;
+  cambios: number;
+  detalle: { userId: string; nombre: string; de: string; a: string }[];
+  createdAt: string;
+}
+
+const textoEstado = (e: string) =>
+  ESTADOS[e as EstadoMora]?.texto ?? e.replace('_', ' ');
+
 export function ReporteCarteraAcademia({ slug }: { slug: string }) {
   const api = `/api/academia/${slug}/finanzas/cartera`;
   const { data, error, isLoading, mutate } = useSWR(api, async (u: string) => {
     const res = await fetch(u);
     const j = (await res.json().catch(() => ({}))) as {
       filas?: FilaReporteCartera[];
+      corridas?: Corrida[];
       error?: string;
     };
     if (!res.ok) throw new Error(j.error ?? 'No se pudo cargar la cartera');
-    return j.filas ?? [];
+    return { filas: j.filas ?? [], corridas: j.corridas ?? [] };
   });
   const [q, setQ] = useState('');
   const [estado, setEstado] = useState<EstadoMora | ''>('');
@@ -55,7 +68,8 @@ export function ReporteCarteraAcademia({ slug }: { slug: string }) {
   const [programa, setPrograma] = useState('');
   const [abierto, setAbierto] = useState<string | null>(null);
 
-  const filas = data ?? [];
+  const filas = data?.filas ?? [];
+  const corridas = data?.corridas ?? [];
   const programas = [...new Set(filas.map((f) => f.programa).filter(Boolean))];
   const rango = RANGOS.find((r) => r.id === mora);
   const t = q.trim().toLowerCase();
@@ -166,6 +180,34 @@ export function ReporteCarteraAcademia({ slug }: { slug: string }) {
           </button>
         ))}
       </div>
+
+      {/* Recálculo diario de la mora (5.2) */}
+      <details className="rounded-xl border border-[var(--ac-borde)] bg-[var(--ac-superficie)] px-4 py-2.5 text-sm">
+        <summary className="cursor-pointer text-white/70">
+          Recálculo diario de la mora (00:05):{' '}
+          {corridas[0]
+            ? `último el ${fecha(corridas[0].fecha)} · ${corridas[0].revisados} revisados · ${corridas[0].cambios} cambiaron de estado`
+            : 'todavía no ha corrido'}
+        </summary>
+        {corridas.length > 0 && (
+          <ul className="mt-2 space-y-1 text-xs text-white/60">
+            {corridas.map((c) => (
+              <li key={c.fecha}>
+                <strong className="text-white/80">{fecha(c.fecha)}</strong>:{' '}
+                {c.revisados} revisados, {c.cambios} cambios
+                {c.detalle.length > 0 &&
+                  ` — ${c.detalle
+                    .slice(0, 6)
+                    .map(
+                      (d) =>
+                        `${d.nombre}: ${textoEstado(d.de)} → ${textoEstado(d.a)}`
+                    )
+                    .join('; ')}${c.detalle.length > 6 ? '…' : ''}`}
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">

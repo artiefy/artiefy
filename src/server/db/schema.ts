@@ -4281,6 +4281,49 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Recálculo diario de la mora (5.2): último estado de cada estudiante y el
+// registro de cada día. SQL: scripts/academy_auditoria_mora.sql.
+export const academyMoraEstado = pgTable(
+  'academy_mora_estado',
+  {
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    estado: text('estado').notNull(),
+    desde: timestamp('desde', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.academyId, t.userId] })]
+);
+
+export interface CambioMora {
+  userId: string;
+  nombre: string;
+  de: string;
+  a: string;
+}
+
+export const academyMoraCorridas = pgTable(
+  'academy_mora_corridas',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    fecha: date('fecha').notNull(),
+    revisados: integer('revisados').notNull(),
+    cambios: integer('cambios').notNull(),
+    detalle: jsonb('detalle')
+      .$type<CambioMora[]>()
+      .default(sql`'[]'::jsonb`)
+      .notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_mora_corridas_dia').on(t.academyId, t.fecha)]
+);
+
 // Cierre de notas de un curso por periodo (3.7). SQL:
 // scripts/academy_notas_acuerdos.sql.
 export const academyCierresNotas = pgTable(

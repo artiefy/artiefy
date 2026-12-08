@@ -117,7 +117,18 @@ export async function auditarCambioNota(
   }
 ): Promise<boolean> {
   const cierre = await cierreVigente(academyId, courseId);
-  if (!cierre) return false;
+  if (!cierre) {
+    // Curso abierto: el cambio igual queda en el registro de actividad
+    // (auditoría, 8.5), sin pedir motivo.
+    if (cambio.anterior !== cambio.nueva) {
+      await registrarLog(
+        academyId,
+        'Nota cambiada',
+        `Curso #${courseId} · actividad #${cambio.activityId} · ${cambio.userId}: ${cambio.anterior ?? '—'} → ${cambio.nueva ?? '—'}`
+      );
+    }
+    return false;
+  }
   if (cambio.anterior === cambio.nueva) return true;
   const motivo = typeof cambio.motivo === 'string' ? cambio.motivo.trim() : '';
   if (motivo.length < 5) {
