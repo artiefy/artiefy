@@ -14,6 +14,7 @@ import {
 } from '~/server/db/schema';
 
 import { type Academia, academiaPorSlug, ErrorAcademia } from './academias';
+import { exigirSegundoFactor } from './seguridad';
 import { membresiaConArtiefy, type UsuarioAcademia } from './usuarios';
 
 import 'server-only';
@@ -52,6 +53,9 @@ export async function cuentaDeAcademia(
       403
     );
   }
+  // Segundo factor obligatorio para administradores, si la academia lo
+  // exige (2.7). Se valida en el servidor, no solo en la pantalla.
+  if (cuenta.role === 'super-admin') await exigirSegundoFactor(academia.id);
   return { academia, cuenta };
 }
 

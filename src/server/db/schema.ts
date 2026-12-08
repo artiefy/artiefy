@@ -4281,6 +4281,46 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Seguridad de acceso de una academia (2.7). Sin fila, no se exige nada.
+// SQL: scripts/academy_seguridad_invitaciones.sql.
+export const academySeguridad = pgTable('academy_seguridad', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  exigirSegundoFactor: boolean('exigir_segundo_factor')
+    .default(false)
+    .notNull(),
+  inactividadMinutos: integer('inactividad_minutos').default(0).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Invitaciones por correo con enlace de un solo uso (2.4).
+export const academyInvitaciones = pgTable(
+  'academy_invitaciones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    email: text('email').notNull(),
+    nombre: text('nombre').notNull(),
+    rol: text('rol').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiraAt: timestamp('expira_at', { withTimezone: true }).notNull(),
+    usadaAt: timestamp('usada_at', { withTimezone: true }),
+    creadoPor: text('creado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_invitaciones_academia_idx').on(t.academyId, t.createdAt),
+  ]
+);
+
 // Contrato entre Artiefy y la academia (7.4): términos de servicio y
 // acuerdo de tratamiento de datos. SQL: academy_contrato_solicitudes.sql.
 export const academyContratos = pgTable(

@@ -17,6 +17,8 @@ import {
 
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AceptarContratoAcademia } from '~/components/academy/AceptarContratoAcademia';
+import { ActivarSegundoFactor } from '~/components/academy/ActivarSegundoFactor';
+import { CierreInactividad } from '~/components/academy/CierreInactividad';
 import { LogoAcademia } from '~/components/academy/LogoAcademia';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import ResponsiveSidebar, { type ItemMenu } from '~/components/eduAndAdmiMenu';
@@ -26,6 +28,10 @@ import {
   textoContrato,
   VERSION_CONTRATO,
 } from '~/server/academy/contrato';
+import {
+  obtenerSeguridad,
+  tieneSegundoFactor,
+} from '~/server/academy/seguridad';
 import {
   ETIQUETA_ROL,
   RUTA_DASHBOARD,
@@ -205,6 +211,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           title: 'Cobros, mora y retiros',
           link: '/dashboard/super-admin/configuracion/cobro',
         },
+        {
+          title: 'Seguridad de acceso',
+          link: '/dashboard/super-admin/configuracion/seguridad',
+        },
       ],
     },
     {
@@ -289,6 +299,11 @@ export async function PanelDeRol({
   // Contrato con Artiefy (7.4): sin aceptarlo, el panel no se usa.
   const pedirContrato =
     rol === 'super-admin' && (await contratoPendiente(academia));
+  // Seguridad de acceso (2.7): segundo factor y cierre por inactividad.
+  const seguridad =
+    rol === 'super-admin' ? await obtenerSeguridad(academia.id) : null;
+  const faltaSegundoFactor =
+    !!seguridad?.exigirSegundoFactor && !(await tieneSegundoFactor());
 
   return (
     <ResponsiveSidebar menu={MENU[rol]}>
@@ -312,7 +327,12 @@ export async function PanelDeRol({
             </div>
           </div>
         )}
-        {pedirContrato ? (
+        {!!seguridad?.inactividadMinutos && (
+          <CierreInactividad minutos={seguridad.inactividadMinutos} />
+        )}
+        {faltaSegundoFactor ? (
+          <ActivarSegundoFactor />
+        ) : pedirContrato ? (
           <AceptarContratoAcademia
             slug={academia.slug}
             academia={academia.nombre}
