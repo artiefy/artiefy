@@ -18,6 +18,7 @@ import { type CarteraEstudiante } from '~/server/academy/cartera';
 import { type EstadoAceptacion } from '~/server/academy/plan-aceptacion';
 
 import { enviar } from './seccion/comun';
+import { MatriculaEnUnPaso } from './MatriculaEnUnPaso';
 
 // Cartera de un estudiante de la academia, igual que la de Builders en
 // Artiefy (programs/enrolled_users): valor del programa y número de cuotas,
@@ -169,6 +170,7 @@ export function CarteraEstudianteAcademia({
   const [guardando, setGuardando] = useState(false);
   const [subiendo, setSubiendo] = useState<string | null>(null);
   const [factura, setFactura] = useState(false);
+  const [matriculando, setMatriculando] = useState(false);
 
   if (data && data !== deDatos) {
     setDeDatos(data);
@@ -457,6 +459,29 @@ export function CarteraEstudianteAcademia({
             </div>
           </div>
         </div>
+
+        {/* Matrícula en un paso (3.4) */}
+        <button
+          type="button"
+          onClick={() => setMatriculando(true)}
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--ac-primario)]/40 px-4 text-sm font-semibold text-[var(--ac-primario)] hover:bg-[var(--ac-primario)]/10"
+        >
+          Matrícula en un paso (programa, grupo, plan y constancia)
+        </button>
+        {matriculando && (
+          <MatriculaEnUnPaso
+            slug={slug}
+            userId={userId}
+            nombre={estudiante.nombre}
+            valorActual={valorPrograma}
+            onClose={() => setMatriculando(false)}
+            onListo={async () => {
+              setMatriculando(false);
+              await mutate();
+              onCambio();
+            }}
+          />
+        )}
 
         {/* Plan de pago (4.2): plantilla aplicada y sus reglas */}
         <AplicarPlan
