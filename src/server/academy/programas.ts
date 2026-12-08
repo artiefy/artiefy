@@ -56,11 +56,36 @@ export async function listarProgramas(academyId: number) {
         .orderBy(asc(academyProgramaCursos.orden), asc(academyCourses.title))
     ),
   ]);
+  // Aparte: sin el SQL de prerrequisitos la columna aún no existe.
+  const requieren = await db
+    .select({
+      programaId: academyProgramaCursos.programaId,
+      courseId: academyProgramaCursos.courseId,
+    })
+    .from(academyProgramaCursos)
+    .innerJoin(
+      academyProgramas,
+      eq(academyProgramas.id, academyProgramaCursos.programaId)
+    )
+    .where(
+      and(
+        eq(academyProgramas.academyId, academyId),
+        eq(academyProgramaCursos.requiereAnterior, true)
+      )
+    )
+    .catch(() => []);
   return programas.map((p) => ({
     ...p,
     cursos: cursos
       .filter((c) => c.programaId === p.id)
-      .map(({ id, title, horas }) => ({ id, title, horas })),
+      .map(({ id, title, horas }) => ({
+        id,
+        title,
+        horas,
+        requiereAnterior: requieren.some(
+          (r) => r.programaId === p.id && r.courseId === id
+        ),
+      })),
   }));
 }
 
@@ -76,6 +101,8 @@ interface DatosPrograma {
   estado: EstadoPrograma;
   courseIds: number[];
   horasCursos: Record<number, number | null>;
+  // Cursos que piden aprobar antes el anterior (3.2).
+  requiereAnterior: number[];
 }
 
 const texto = (v: unknown, max = 300) =>
@@ -139,6 +166,14 @@ async function validar(
     horasCursos[id] = horasDe(horasPedidas[id], 'Horas del curso');
   }
 
+  // El primero no tiene anterior.
+  const requiereAnterior = Array.isArray(body.requiereAnterior)
+    ? courseIds.filter(
+        (id, i) =>
+          i > 0 && (body.requiereAnterior as unknown[]).map(Number).includes(id)
+      )
+    : [];
+
   return {
     title: title.slice(0, 200),
     description: texto(body.description, 5000),
@@ -151,13 +186,18 @@ async function validar(
     estado,
     courseIds,
     horasCursos,
+    requiereAnterior,
   };
 }
 
+type DatosCursos = Pick<
+  DatosPrograma,
+  'courseIds' | 'horasCursos' | 'requiereAnterior'
+>;
+
 async function guardarCursos(
   programaId: number,
-  courseIds: number[],
-  horasCursos: Record<number, number | null>
+  { courseIds, horasCursos, requiereAnterior }: DatosCursos
 ) {
   await db
     .delete(academyProgramaCursos)
@@ -171,6 +211,7 @@ async function guardarCursos(
           courseId,
           orden,
           horas: horasCursos[courseId] ?? null,
+          requiereAnterior: requiereAnterior.includes(courseId),
         }))
       )
       .onConflictDoNothing();
@@ -181,12 +222,19 @@ export async function crearPrograma(
   academyId: number,
   body: Record<string, unknown>
 ) {
-  const { courseIds, horasCursos, ...datos } = await validar(academyId, body);
+  const { courseIds, horasCursos, requiereAnterior, ...datos } = await validar(
+    academyId,
+    body
+  );
   const [nuevo] = await db
     .insert(academyProgramas)
     .values({ academyId, ...datos })
     .returning({ id: academyProgramas.id });
-  await guardarCursos(nuevo!.id, courseIds, horasCursos);
+  await guardarCursos(nuevo!.id, {
+    courseIds,
+    horasCursos,
+    requiereAnterior,
+  });
   return { ...nuevo!, title: datos.title };
 }
 
@@ -211,12 +259,15 @@ export async function actualizarPrograma(
   body: Record<string, unknown>
 ) {
   await programaDe(academyId, id);
-  const { courseIds, horasCursos, ...datos } = await validar(academyId, body);
+  const { courseIds, horasCursos, requiereAnterior, ...datos } = await validar(
+    academyId,
+    body
+  );
   await db
     .update(academyProgramas)
     .set(datos)
     .where(eq(academyProgramas.id, id));
-  await guardarCursos(id, courseIds, horasCursos);
+  await guardarCursos(id, { courseIds, horasCursos, requiereAnterior });
   return datos.title;
 }
 

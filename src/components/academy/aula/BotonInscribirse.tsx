@@ -60,16 +60,19 @@ export function BotonInscribirse({
         error?: string;
         inscritos?: number;
         conCosto?: string[];
+        conPrerrequisito?: string[];
       };
       if (!res.ok) throw new Error(j.error ?? 'No se pudo inscribir');
       if (programaId != null) {
+        const avisos = [
+          j.conCosto?.length &&
+            `Con costo (págalos con la academia): ${j.conCosto.join(', ')}.`,
+          j.conPrerrequisito?.length &&
+            `Se habilitan al aprobar el curso anterior: ${j.conPrerrequisito.join(', ')}.`,
+        ].filter(Boolean);
         toast.success(
           `Quedaste inscrito en ${j.inscritos ?? 0} curso(s) del programa.`,
-          j.conCosto?.length
-            ? {
-                description: `Con costo (págalos con la academia): ${j.conCosto.join(', ')}.`,
-              }
-            : undefined
+          avisos.length ? { description: avisos.join(' ') } : undefined
         );
       } else {
         toast.success('¡Listo! Ya estás inscrito en el curso.');

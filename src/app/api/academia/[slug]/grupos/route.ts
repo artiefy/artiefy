@@ -2,8 +2,9 @@
  * /api/academia/[slug]/grupos  (super-admin de esa academia)
  *
  * GET  — grupos con su curso y estudiantes.
- * POST — { nombre, courseId?, userIds[] } crea un grupo (matricula a sus
- *        estudiantes en el curso, si tiene).
+ * POST — { nombre, courseId?, userIds[], esperaIds[]? } crea un grupo
+ *        (matricula a sus estudiantes en el curso, si tiene). Los que no
+ *        caben en el cupo quedan en lista de espera (`enEspera`).
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
@@ -39,7 +40,15 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     >;
     const nuevo = await crearGrupo(academia.id, body);
     await registrarLog(academia.id, 'Grupo creado', nuevo.nombre);
-    return NextResponse.json({ ok: true, id: nuevo.id }, { status: 201 });
+    return NextResponse.json(
+      {
+        ok: true,
+        id: nuevo.id,
+        enEspera: nuevo.enEspera,
+        promovidos: nuevo.promovidos,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     return respuestaDeError(error, 'grupos: crear');
   }

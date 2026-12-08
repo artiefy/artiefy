@@ -63,8 +63,12 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       const grupoIds = Array.isArray(body.grupoIds)
         ? body.grupoIds.map(Number).filter(Number.isInteger)
         : [];
-      await cambiarGruposDeEstudiante(academia.id, userId, grupoIds);
-      return NextResponse.json({ ok: true });
+      const { enEspera } = await cambiarGruposDeEstudiante(
+        academia.id,
+        userId,
+        grupoIds
+      );
+      return NextResponse.json({ ok: true, enEspera });
     }
     if (body.accion === 'correo') {
       const email = typeof body.email === 'string' ? body.email : '';

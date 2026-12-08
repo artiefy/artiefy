@@ -425,8 +425,17 @@ export function ListaEstudiantesAcademia({
   // Acción de una fila contra el API de estudiantes (grupos, correo).
   const accionFila = async (cuerpo: Record<string, unknown>, ok: string) => {
     try {
-      await enviar(api, 'PATCH', cuerpo);
-      toast.success(ok);
+      const r = (await enviar(api, 'PATCH', cuerpo)) as {
+        enEspera?: string[];
+      } | null;
+      toast.success(
+        ok,
+        r?.enEspera?.length
+          ? {
+              description: `Grupo lleno, quedó en lista de espera: ${r.enEspera.join(', ')}.`,
+            }
+          : undefined
+      );
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -2263,14 +2272,23 @@ function MatricularACurso({
     setGuardando(true);
     try {
       let total = 0;
+      let omitidos = 0;
       for (const courseId of elegidos) {
         const r = (await enviar(`/api/academia/${slug}/matriculas`, 'POST', {
           courseId,
           userIds,
-        })) as { matriculados?: number };
+        })) as { matriculados?: number; omitidos?: number };
         total += r.matriculados ?? 0;
+        omitidos += r.omitidos ?? 0;
       }
-      toast.success(`${total} matrículas nuevas`);
+      toast.success(
+        `${total} matrículas nuevas`,
+        omitidos
+          ? {
+              description: `${omitidos} quedaron por fuera por no tener aprobado el prerrequisito.`,
+            }
+          : undefined
+      );
       await onListo();
     } catch (error) {
       toast.error((error as Error).message);

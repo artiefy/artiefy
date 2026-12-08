@@ -581,8 +581,15 @@ function Matricular({
       const r = (await enviar(`/api/academia/${slug}/matriculas`, 'POST', {
         courseId,
         userIds: seleccion,
-      })) as { matriculados?: number };
-      toast.success(`${r.matriculados ?? 0} matriculados`);
+      })) as { matriculados?: number; omitidos?: number };
+      toast.success(
+        `${r.matriculados ?? 0} matriculados`,
+        r.omitidos
+          ? {
+              description: `${r.omitidos} sin el prerrequisito aprobado quedaron por fuera.`,
+            }
+          : undefined
+      );
       await onListo();
     } catch (err) {
       toast.error((err as Error).message);

@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import {
   Folder,
+  Hourglass,
   LayoutGrid,
   List,
   Loader2,
@@ -15,6 +16,7 @@ import {
   Search,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -34,7 +36,8 @@ import type { Route } from 'next';
 
 // Grupos de la academia: tarjetas con su curso y estudiantes; crear/editar en
 // un modal (nombre, curso, educador, modalidad, horario, salón o enlace,
-// periodo, cupo y selección de estudiantes).
+// periodo, cupo y selección de estudiantes). Con el grupo lleno, los demás
+// quedan en lista de espera y entran solos cuando se libera un cupo.
 
 interface Grupo {
   id: number;
@@ -49,6 +52,8 @@ interface Grupo {
   fechaInicio: string | null;
   fechaFin: string | null;
   estudiantes: { userId: string; name: string | null; email: string | null }[];
+  // Lista de espera (en orden de llegada).
+  espera?: { userId: string; name: string | null; email: string | null }[];
 }
 
 const MODALIDADES = [
@@ -260,6 +265,15 @@ export function GruposAcademia({ slug }: { slug: string }) {
                     {g.estudiantes.length}
                     {g.cupo != null && ` / ${g.cupo}`}
                   </span>
+                  {!!g.espera?.length && (
+                    <span
+                      className="inline-flex items-center gap-1 text-xs text-amber-300"
+                      title="Estudiantes en lista de espera"
+                    >
+                      <Hourglass className="size-3.5" />
+                      {g.espera.length} en espera
+                    </span>
+                  )}
                   {g.modalidad && (
                     <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] text-white/60">
                       {MODALIDADES.find(([v]) => v === g.modalidad)?.[1]}
@@ -423,12 +437,19 @@ function FormularioGrupo({
   const [userIds, setUserIds] = useState<string[]>(
     grupo?.estudiantes.map((e) => e.userId) ?? []
   );
+  const [espera, setEspera] = useState(grupo?.espera ?? []);
   const [guardando, setGuardando] = useState(false);
+  const previos = new Set(grupo?.estudiantes.map((e) => e.userId) ?? []);
+  const cupoN = cupo ? Number(cupo) : null;
+  // Quien ya estaba conserva su cupo: sobran los últimos nuevos.
+  const siguen = userIds.filter((u) => previos.has(u)).length;
+  const sobran = cupoN != null ? Math.max(0, userIds.length - cupoN) : 0;
+  const cupoBajo = cupoN != null && siguen > cupoN;
 
   const guardar = async () => {
     setGuardando(true);
     try {
-      await enviar(
+      const r = (await enviar(
         grupo ? `${api}/${grupo.id}` : api,
         grupo ? 'PATCH' : 'POST',
         {
@@ -442,9 +463,18 @@ function FormularioGrupo({
           fechaInicio: fechaInicio || null,
           fechaFin: fechaFin || null,
           userIds,
+          esperaIds: espera.map((e) => e.userId),
         }
+      )) as { enEspera?: number; promovidos?: number };
+      const avisos = [
+        r.enEspera && `${r.enEspera} quedaron en lista de espera.`,
+        r.promovidos &&
+          `${r.promovidos} entraron desde la lista de espera y se les avisó.`,
+      ].filter(Boolean);
+      toast.success(
+        grupo ? 'Grupo actualizado' : 'Grupo creado',
+        avisos.length ? { description: avisos.join(' ') } : undefined
       );
-      toast.success(grupo ? 'Grupo actualizado' : 'Grupo creado');
       await onSaved();
     } catch (error) {
       toast.error((error as Error).message);
@@ -585,7 +615,7 @@ function FormularioGrupo({
               <span
                 className={
                   userIds.length > Number(cupo)
-                    ? 'ml-1 text-red-300'
+                    ? 'ml-1 text-amber-300'
                     : 'ml-1 text-white/50'
                 }
               >
@@ -599,7 +629,56 @@ function FormularioGrupo({
             onChange={setUserIds}
             vacio="La academia aún no tiene estudiantes."
           />
+          {cupoBajo ? (
+            <p className="mt-1 text-xs text-red-300">
+              El cupo es menor que los {siguen} estudiantes que ya están en el
+              grupo. Sube el cupo o quita estudiantes.
+            </p>
+          ) : (
+            sobran > 0 && (
+              <p className="mt-1 text-xs text-amber-300">
+                El grupo está lleno: los {sobran} últimos seleccionados quedan
+                en lista de espera.
+              </p>
+            )
+          )}
         </div>
+        {espera.length > 0 && (
+          <div>
+            <span className={estilos.etiqueta}>
+              Lista de espera ({espera.length})
+            </span>
+            <ol className="space-y-1 rounded-xl border border-[var(--ac-borde)] p-2">
+              {espera.map((e, i) => (
+                <li
+                  key={e.userId}
+                  className="flex items-center gap-2 px-2 py-1 text-sm text-white"
+                >
+                  <span className="w-5 text-right text-xs text-white/40">
+                    {i + 1}.
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {e.name ?? e.email ?? e.userId}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEspera((l) => l.filter((x) => x.userId !== e.userId))
+                    }
+                    aria-label={`Sacar a ${e.name ?? 'estudiante'} de la lista de espera`}
+                    className="rounded p-1 text-white/50 hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-1 text-xs text-white/50">
+              Cuando se libera un cupo entra el primero y se le avisa por
+              correo.
+            </p>
+          </div>
+        )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={estilos.botonSec}>
             Cancelar
@@ -607,11 +686,7 @@ function FormularioGrupo({
           <button
             type="button"
             onClick={() => void guardar()}
-            disabled={
-              guardando ||
-              !nombre.trim() ||
-              (!!cupo && userIds.length > Number(cupo))
-            }
+            disabled={guardando || !nombre.trim() || cupoBajo}
             className={estilos.boton}
           >
             {guardando && <Loader2 className="size-4 animate-spin" />}

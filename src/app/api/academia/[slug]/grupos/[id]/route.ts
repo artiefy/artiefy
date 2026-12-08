@@ -24,9 +24,13 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       string,
       unknown
     >;
-    const nombre = await actualizarGrupo(academia.id, Number(id), body);
+    const { nombre, enEspera, promovidos } = await actualizarGrupo(
+      academia.id,
+      Number(id),
+      body
+    );
     await registrarLog(academia.id, 'Grupo editado', nombre);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, enEspera, promovidos });
   } catch (error) {
     return respuestaDeError(error, 'grupos: editar');
   }

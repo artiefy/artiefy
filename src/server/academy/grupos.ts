@@ -1,9 +1,20 @@
-import { and, asc, count, desc, eq, inArray, ne } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  inArray,
+  ne,
+  notInArray,
+} from 'drizzle-orm';
 
+import { urlAcademia } from '~/lib/academy/host';
 import { db } from '~/server/db';
 import {
   academyCourses,
   academyEnrollments,
+  academyGrupoEspera,
   academyGrupoEstudiantes,
   academyGrupos,
   academyUsers,
@@ -11,15 +22,17 @@ import {
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 
-import { ErrorAcademia } from './academias';
+import { academiaPorId, ErrorAcademia } from './academias';
+import { transporteDe } from './correo';
 
 import 'server-only';
 
 // Grupos de estudiantes de una academia. Como en Artiefy, si el grupo tiene
 // curso, sus estudiantes quedan matriculados en él (academy_enrollments).
 // Cada grupo tiene educador, modalidad, horario, salón o enlace, periodo
-// (fechas) y cupo; el cupo se respeta al guardar el grupo y al asignar
-// grupos desde la lista de estudiantes.
+// (fechas) y cupo. Lista de espera (3.3): quien no cabe en un grupo lleno
+// queda en espera (academy_grupo_espera) y, cuando se libera un cupo, entra
+// el primero de la lista y se le avisa por correo.
 
 type Modalidad = (typeof MODALIDADES_GRUPO_ACADEMIA)[number];
 
@@ -70,11 +83,40 @@ export async function listarGrupos(academyId: number) {
         .orderBy(asc(academyUsers.name))
     ),
   ]);
+  const espera = await db
+    .select({
+      grupoId: academyGrupoEspera.grupoId,
+      userId: academyGrupoEspera.userId,
+      name: academyUsers.name,
+      email: academyUsers.email,
+      desde: academyGrupoEspera.createdAt,
+    })
+    .from(academyGrupoEspera)
+    .innerJoin(academyGrupos, eq(academyGrupos.id, academyGrupoEspera.grupoId))
+    .leftJoin(
+      academyUsers,
+      and(
+        eq(academyUsers.userId, academyGrupoEspera.userId),
+        eq(academyUsers.academyId, academyId)
+      )
+    )
+    .where(eq(academyGrupos.academyId, academyId))
+    .orderBy(asc(academyGrupoEspera.createdAt), asc(academyGrupoEspera.id))
+    // SQL pendiente: sin lista de espera.
+    .catch(() => []);
   return grupos.map((g) => ({
     ...g,
     estudiantes: miembros
       .filter((m) => m.grupoId === g.id)
       .map(({ userId, name, email }) => ({ userId, name, email })),
+    espera: espera
+      .filter((m) => m.grupoId === g.id)
+      .map(({ userId, name, email, desde }) => ({
+        userId,
+        name,
+        email,
+        desde,
+      })),
   }));
 }
 
@@ -89,6 +131,8 @@ interface DatosGrupo {
   fechaInicio: string | null;
   fechaFin: string | null;
   userIds: string[];
+  // Lista de espera, en orden.
+  esperaIds: string[];
 }
 
 const texto = (v: unknown, max = 300) =>
@@ -132,15 +176,15 @@ async function validar(
     courseId = curso.id;
   }
 
-  const pedidos = Array.isArray(body.userIds)
-    ? [
-        ...new Set(
-          body.userIds.filter((v): v is string => typeof v === 'string')
-        ),
-      ]
-    : [];
+  const ids = (v: unknown) =>
+    Array.isArray(v)
+      ? [...new Set(v.filter((x): x is string => typeof x === 'string'))]
+      : [];
+  const pedidos = ids(body.userIds);
+  const pedidosEspera = ids(body.esperaIds);
+  const todos = [...new Set([...pedidos, ...pedidosEspera])];
   const validos =
-    pedidos.length > 0
+    todos.length > 0
       ? await db
           .select({ userId: academyUsers.userId })
           .from(academyUsers)
@@ -148,10 +192,11 @@ async function validar(
             and(
               eq(academyUsers.academyId, academyId),
               eq(academyUsers.role, 'estudiante'),
-              inArray(academyUsers.userId, pedidos)
+              inArray(academyUsers.userId, todos)
             )
           )
       : [];
+  const esValido = (u: string) => validos.some((v) => v.userId === u);
   let educadorId: string | null = null;
   if (typeof body.educadorId === 'string' && body.educadorId) {
     const [educador] = await db
@@ -191,10 +236,11 @@ async function validar(
     throw new ErrorAcademia('La fecha de fin es anterior a la de inicio.');
   }
 
-  const userIds = validos.map((u) => u.userId);
-  if (cupo != null && userIds.length > cupo) {
-    throw excedeCupo(cupo, userIds.length);
-  }
+  // En el orden en que llegan: si no caben, los últimos quedan en espera.
+  const userIds = pedidos.filter(esValido);
+  const esperaIds = pedidosEspera.filter(
+    (u) => esValido(u) && !userIds.includes(u)
+  );
 
   return {
     nombre: nombre.slice(0, 200),
@@ -207,19 +253,20 @@ async function validar(
     fechaInicio,
     fechaFin,
     userIds,
+    esperaIds,
   };
 }
 
 /**
- * Comprueba que sumar a `userId` a esos grupos no pase su cupo (para asignar
- * grupos desde la lista de estudiantes). Lanza con el primer grupo lleno.
+ * Grupos (de los dados) sin cupo para sumar a `userId`: los que ya tienen
+ * tantos estudiantes, sin contarlo a él, como su cupo.
  */
-export async function verificarCupos(
-  grupos: { id: number; nombre: string; cupo: number | null }[],
+export async function gruposLlenos(
+  grupos: { id: number; cupo: number | null }[],
   userId: string
-) {
+): Promise<Set<number>> {
   const conCupo = grupos.filter((g) => g.cupo != null);
-  if (conCupo.length === 0) return;
+  if (conCupo.length === 0) return new Set();
   const ocupados = await db
     .select({ grupoId: academyGrupoEstudiantes.grupoId, n: count() })
     .from(academyGrupoEstudiantes)
@@ -233,35 +280,222 @@ export async function verificarCupos(
       )
     )
     .groupBy(academyGrupoEstudiantes.grupoId);
-  for (const g of conCupo) {
-    const n = ocupados.find((o) => o.grupoId === g.id)?.n ?? 0;
-    if (n + 1 > g.cupo!) {
-      throw new ErrorAcademia(
-        `El grupo «${g.nombre}» está lleno (cupo ${g.cupo}).`
-      );
+  return new Set(
+    conCupo
+      .filter(
+        (g) => (ocupados.find((o) => o.grupoId === g.id)?.n ?? 0) >= g.cupo!
+      )
+      .map((g) => g.id)
+  );
+}
+
+/** Pone a estudiantes al final de la lista de espera de un grupo. */
+export async function ponerEnEspera(grupoId: number, userIds: string[]) {
+  if (userIds.length === 0) return;
+  // Un solo INSERT: el id (serial) conserva el orden dentro del mismo instante.
+  await db
+    .insert(academyGrupoEspera)
+    .values(userIds.map((userId) => ({ grupoId, userId })))
+    .onConflictDoNothing();
+}
+
+/** Deja la lista de espera del grupo exactamente en `userIds`. */
+async function sincronizarEspera(grupoId: number, userIds: string[]) {
+  const borrar = db
+    .delete(academyGrupoEspera)
+    .where(
+      userIds.length
+        ? and(
+            eq(academyGrupoEspera.grupoId, grupoId),
+            notInArray(academyGrupoEspera.userId, userIds)
+          )
+        : eq(academyGrupoEspera.grupoId, grupoId)
+    );
+  if (userIds.length === 0) {
+    // Sin SQL de lista de espera no hay nada que borrar.
+    await borrar.catch(() => undefined);
+    return;
+  }
+  await borrar;
+  await ponerEnEspera(grupoId, userIds);
+}
+
+const escapar = (t: string) =>
+  t.replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!
+  );
+
+/** Correo a quien entra a un grupo desde la lista de espera. */
+async function avisarCupo(
+  academyId: number,
+  grupo: { nombre: string; curso: string | null },
+  userIds: string[]
+) {
+  try {
+    const academia = await academiaPorId(academyId);
+    if (!academia) return;
+    const [correo, cuentas] = await Promise.all([
+      transporteDe(academia),
+      db
+        .select({ email: academyUsers.email, name: academyUsers.name })
+        .from(academyUsers)
+        .where(
+          and(
+            eq(academyUsers.academyId, academyId),
+            inArray(academyUsers.userId, userIds)
+          )
+        ),
+    ]);
+    const donde = grupo.curso
+      ? `el grupo «${grupo.nombre}» (${grupo.curso})`
+      : `el grupo «${grupo.nombre}»`;
+    const enlace = urlAcademia(academia.slug, '/sign-in');
+    for (const c of cuentas) {
+      if (!c.email) continue;
+      const saludo = c.name ? `Hola, ${c.name}:` : 'Hola:';
+      const linea = `Se liberó un cupo en ${donde} y ya quedaste inscrito. Estabas en la lista de espera.`;
+      await correo.transporte
+        .sendMail({
+          from: correo.from,
+          replyTo: correo.replyTo,
+          to: c.email,
+          subject: `${academia.nombre}: se liberó un cupo para ti`,
+          html: `<div style="font-family:sans-serif">
+            <p>${escapar(saludo)}</p>
+            <p>${escapar(linea)}</p>
+            <p><a href="${enlace}">Ir a la academia</a></p>
+          </div>`,
+          text: `${saludo}\n${linea}\n${enlace}`,
+        })
+        .catch((error: unknown) =>
+          console.error('grupos: aviso de cupo', c.email, error)
+        );
     }
+  } catch (error) {
+    console.error('grupos: aviso de cupo', error);
   }
 }
 
-async function guardarMiembros(
+/**
+ * Llena los cupos libres del grupo con la lista de espera (el primero en
+ * llegar entra primero), los matricula en el curso y les avisa. Devuelve a
+ * quiénes entraron.
+ */
+export async function promoverEspera(
   academyId: number,
-  grupoId: number,
-  { courseId, userIds }: DatosGrupo
-) {
-  await db
-    .delete(academyGrupoEstudiantes)
+  grupoId: number
+): Promise<string[]> {
+  const [grupo] = await db
+    .select({
+      cupo: academyGrupos.cupo,
+      courseId: academyGrupos.courseId,
+      nombre: academyGrupos.nombre,
+      curso: academyCourses.title,
+    })
+    .from(academyGrupos)
+    .leftJoin(academyCourses, eq(academyCourses.id, academyGrupos.courseId))
+    .where(
+      and(eq(academyGrupos.id, grupoId), eq(academyGrupos.academyId, academyId))
+    )
+    .limit(1);
+  if (!grupo) return [];
+  const [{ n } = { n: 0 }] = await db
+    .select({ n: count() })
+    .from(academyGrupoEstudiantes)
     .where(eq(academyGrupoEstudiantes.grupoId, grupoId));
-  if (userIds.length === 0) return;
+  const libres = grupo.cupo == null ? null : grupo.cupo - n;
+  if (libres != null && libres <= 0) return [];
+
+  const consulta = db
+    .select({ userId: academyGrupoEspera.userId })
+    .from(academyGrupoEspera)
+    .where(eq(academyGrupoEspera.grupoId, grupoId))
+    .orderBy(asc(academyGrupoEspera.createdAt), asc(academyGrupoEspera.id));
+  const siguientes = await (
+    libres == null ? consulta : consulta.limit(libres)
+  ).catch(() => []);
+  const userIds = siguientes.map((f) => f.userId);
+  if (userIds.length === 0) return [];
+
   await db
     .insert(academyGrupoEstudiantes)
     .values(userIds.map((userId) => ({ grupoId, userId })))
     .onConflictDoNothing();
-  if (courseId != null) {
+  await db
+    .delete(academyGrupoEspera)
+    .where(
+      and(
+        eq(academyGrupoEspera.grupoId, grupoId),
+        inArray(academyGrupoEspera.userId, userIds)
+      )
+    );
+  if (grupo.courseId != null) {
+    const courseId = grupo.courseId;
     await db
       .insert(academyEnrollments)
       .values(userIds.map((userId) => ({ academyId, courseId, userId })))
       .onConflictDoNothing();
   }
+  await avisarCupo(academyId, grupo, userIds);
+  return userIds;
+}
+
+export interface ResultadoMiembros {
+  // Seleccionados que no cupieron y quedaron en espera.
+  enEspera: number;
+  // Entraron desde la lista de espera.
+  promovidos: number;
+}
+
+async function guardarMiembros(
+  academyId: number,
+  grupoId: number,
+  { courseId, cupo, userIds, esperaIds }: DatosGrupo
+): Promise<ResultadoMiembros> {
+  const previos = new Set(
+    (
+      await db
+        .select({ userId: academyGrupoEstudiantes.userId })
+        .from(academyGrupoEstudiantes)
+        .where(eq(academyGrupoEstudiantes.grupoId, grupoId))
+    ).map((f) => f.userId)
+  );
+  // Quien ya estaba conserva su cupo; los nuevos entran en orden.
+  const siguen = userIds.filter((u) => previos.has(u));
+  if (cupo != null && siguen.length > cupo) {
+    throw excedeCupo(cupo, siguen.length);
+  }
+  const ordenados = [...siguen, ...userIds.filter((u) => !previos.has(u))];
+  const miembros = cupo == null ? ordenados : ordenados.slice(0, cupo);
+  const sobrantes = cupo == null ? [] : ordenados.slice(cupo);
+  const espera = [
+    ...esperaIds.filter((u) => !miembros.includes(u)),
+    ...sobrantes.filter((u) => !esperaIds.includes(u)),
+  ];
+
+  // Primero la espera: sin su SQL falla aquí, antes de tocar el grupo.
+  await sincronizarEspera(grupoId, espera);
+
+  await db
+    .delete(academyGrupoEstudiantes)
+    .where(eq(academyGrupoEstudiantes.grupoId, grupoId));
+  if (miembros.length > 0) {
+    await db
+      .insert(academyGrupoEstudiantes)
+      .values(miembros.map((userId) => ({ grupoId, userId })))
+      .onConflictDoNothing();
+    if (courseId != null) {
+      await db
+        .insert(academyEnrollments)
+        .values(miembros.map((userId) => ({ academyId, courseId, userId })))
+        .onConflictDoNothing();
+    }
+  }
+  const promovidos = espera.length
+    ? await promoverEspera(academyId, grupoId)
+    : [];
+  return { enEspera: sobrantes.length, promovidos: promovidos.length };
 }
 
 export async function crearGrupo(
@@ -269,13 +503,13 @@ export async function crearGrupo(
   body: Record<string, unknown>
 ) {
   const datos = await validar(academyId, body);
-  const { userIds: _miembros, ...columnas } = datos;
+  const { userIds: _miembros, esperaIds: _espera, ...columnas } = datos;
   const [nuevo] = await db
     .insert(academyGrupos)
     .values({ academyId, ...columnas })
     .returning({ id: academyGrupos.id });
-  await guardarMiembros(academyId, nuevo!.id, datos);
-  return { id: nuevo!.id, nombre: datos.nombre };
+  const resultado = await guardarMiembros(academyId, nuevo!.id, datos);
+  return { id: nuevo!.id, nombre: datos.nombre, ...resultado };
 }
 
 async function grupoDe(academyId: number, id: number) {
@@ -297,10 +531,10 @@ export async function actualizarGrupo(
 ) {
   await grupoDe(academyId, id);
   const datos = await validar(academyId, body);
-  const { userIds: _miembros, ...columnas } = datos;
+  const { userIds: _miembros, esperaIds: _espera, ...columnas } = datos;
   await db.update(academyGrupos).set(columnas).where(eq(academyGrupos.id, id));
-  await guardarMiembros(academyId, id, datos);
-  return datos.nombre;
+  const resultado = await guardarMiembros(academyId, id, datos);
+  return { nombre: datos.nombre, ...resultado };
 }
 
 /** Borra el grupo; las matrículas de sus estudiantes en el curso se conservan. */

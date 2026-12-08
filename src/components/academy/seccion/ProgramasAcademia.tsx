@@ -46,7 +46,12 @@ export interface Programa {
   registroEtdh?: string | null;
   tipoCertificado?: string | null;
   estado?: EstadoPrograma;
-  cursos: { id: number; title: string; horas?: number | null }[];
+  cursos: {
+    id: number;
+    title: string;
+    horas?: number | null;
+    requiereAnterior?: boolean;
+  }[];
 }
 
 export const TIPOS_PROGRAMA: [TipoPrograma, string][] = [
@@ -277,10 +282,13 @@ export function FormularioPrograma({
     programa ? estadoDe(programa) : 'borrador'
   );
   // Cursos elegidos, en orden, con sus horas.
-  const [elegidos, setElegidos] = useState<{ id: number; horas: string }[]>(
+  const [elegidos, setElegidos] = useState<
+    { id: number; horas: string; requiereAnterior: boolean }[]
+  >(
     programa?.cursos.map((c) => ({
       id: c.id,
       horas: c.horas != null ? String(c.horas) : '',
+      requiereAnterior: !!c.requiereAnterior,
     })) ?? []
   );
   const [guardando, setGuardando] = useState(false);
@@ -317,6 +325,10 @@ export function FormularioPrograma({
           horasCursos: Object.fromEntries(
             elegidos.map((c) => [c.id, c.horas || null])
           ),
+          // El primero no tiene anterior.
+          requiereAnterior: elegidos
+            .filter((c, i) => i > 0 && c.requiereAnterior)
+            .map((c) => c.id),
         }
       );
       toast.success(programa ? 'Programa actualizado' : 'Programa creado');
@@ -452,8 +464,27 @@ export function FormularioPrograma({
                   <span className="w-5 text-right text-xs text-white/40">
                     {i + 1}.
                   </span>
-                  <span className="min-w-0 flex-1 truncate">
-                    {tituloDe(c.id)}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{tituloDe(c.id)}</span>
+                    {i > 0 && (
+                      <label className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/50">
+                        <input
+                          type="checkbox"
+                          checked={c.requiereAnterior}
+                          onChange={(e) =>
+                            setElegidos((l) =>
+                              l.map((x) =>
+                                x.id === c.id
+                                  ? { ...x, requiereAnterior: e.target.checked }
+                                  : x
+                              )
+                            )
+                          }
+                          className="size-3 accent-[var(--ac-primario)]"
+                        />
+                        Requiere aprobar «{tituloDe(elegidos[i - 1]!.id)}»
+                      </label>
+                    )}
                   </span>
                   <input
                     type="number"
@@ -511,7 +542,11 @@ export function FormularioPrograma({
               value=""
               onChange={(e) => {
                 const id = Number(e.target.value);
-                if (id) setElegidos((l) => [...l, { id, horas: '' }]);
+                if (id)
+                  setElegidos((l) => [
+                    ...l,
+                    { id, horas: '', requiereAnterior: false },
+                  ]);
               }}
               className={estilos.campo}
             >

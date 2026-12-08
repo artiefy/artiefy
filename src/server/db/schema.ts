@@ -3550,6 +3550,9 @@ export const academyProgramaCursos = pgTable(
       .notNull(),
     orden: integer('orden').default(0).notNull(),
     horas: integer('horas'),
+    // Solo se toma con el curso anterior (por orden) aprobado.
+    // SQL: scripts/academy_prerrequisitos_espera.sql
+    requiereAnterior: boolean('requiere_anterior').default(false).notNull(),
   },
   (t) => [unique('academy_programa_cursos_unico').on(t.programaId, t.courseId)]
 );
@@ -3592,6 +3595,26 @@ export const academyGrupoEstudiantes = pgTable(
     userId: text('user_id').notNull(),
   },
   (t) => [unique('academy_grupo_estudiantes_unico').on(t.grupoId, t.userId)]
+);
+
+// Lista de espera de un grupo lleno: al liberarse un cupo entra el primero
+// (por created_at) y se le avisa. SQL: academy_prerrequisitos_espera.sql.
+export const academyGrupoEspera = pgTable(
+  'academy_grupo_espera',
+  {
+    id: serial('id').primaryKey(),
+    grupoId: integer('grupo_id')
+      .references(() => academyGrupos.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('academy_grupo_espera_unica').on(t.grupoId, t.userId),
+    index('academy_grupo_espera_grupo_idx').on(t.grupoId, t.createdAt),
+  ]
 );
 
 // Planilla de asistencia de los grupos (como la de Artiefy): fechas de clase
