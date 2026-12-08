@@ -86,6 +86,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
         },
         { title: 'Grupos', link: '/dashboard/super-admin/estudiantes/grupos' },
         {
+          title: 'Calendario',
+          link: '/dashboard/super-admin/estudiantes/calendario',
+        },
+        {
           title: 'Reporte académico',
           link: '/dashboard/super-admin/estudiantes/reporte-academico',
         },
@@ -178,6 +182,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
         {
           title: 'Caja y cierre diario',
           link: '/dashboard/super-admin/finanzas/caja',
+        },
+        {
+          title: 'Solicitudes de certificado',
+          link: '/dashboard/super-admin/finanzas/certificados',
         },
       ],
     },

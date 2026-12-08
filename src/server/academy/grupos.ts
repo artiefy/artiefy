@@ -24,6 +24,12 @@ import { withRetry } from '~/server/db/withRetry';
 
 import { academiaPorId, ErrorAcademia } from './academias';
 import { transporteDe } from './correo';
+import {
+  guardarFranjas,
+  horariosDeGrupos,
+  leerFranjas,
+  verificarChoques,
+} from './horarios';
 
 import 'server-only';
 
@@ -104,8 +110,13 @@ export async function listarGrupos(academyId: number) {
     .orderBy(asc(academyGrupoEspera.createdAt), asc(academyGrupoEspera.id))
     // SQL pendiente: sin lista de espera.
     .catch(() => []);
+  const horarios = await horariosDeGrupos(grupos.map((g) => g.id));
   return grupos.map((g) => ({
     ...g,
+    // Franjas de clase (3.5).
+    horarios: horarios
+      .filter((h) => h.grupoId === g.id)
+      .map(({ dia, horaInicio, horaFin }) => ({ dia, horaInicio, horaFin })),
     estudiantes: miembros
       .filter((m) => m.grupoId === g.id)
       .map(({ userId, name, email }) => ({ userId, name, email })),
@@ -503,11 +514,15 @@ export async function crearGrupo(
   body: Record<string, unknown>
 ) {
   const datos = await validar(academyId, body);
+  // Horario y choques de educador o salón (3.5), antes de guardar nada.
+  const franjas = leerFranjas(body.horarios);
+  await verificarChoques(academyId, null, { ...datos, franjas });
   const { userIds: _miembros, esperaIds: _espera, ...columnas } = datos;
   const [nuevo] = await db
     .insert(academyGrupos)
     .values({ academyId, ...columnas })
     .returning({ id: academyGrupos.id });
+  await guardarFranjas(nuevo!.id, franjas);
   const resultado = await guardarMiembros(academyId, nuevo!.id, datos);
   return { id: nuevo!.id, nombre: datos.nombre, ...resultado };
 }
@@ -531,8 +546,11 @@ export async function actualizarGrupo(
 ) {
   await grupoDe(academyId, id);
   const datos = await validar(academyId, body);
+  const franjas = leerFranjas(body.horarios);
+  await verificarChoques(academyId, id, { ...datos, franjas });
   const { userIds: _miembros, esperaIds: _espera, ...columnas } = datos;
   await db.update(academyGrupos).set(columnas).where(eq(academyGrupos.id, id));
+  await guardarFranjas(id, franjas);
   const resultado = await guardarMiembros(academyId, id, datos);
   return { nombre: datos.nombre, ...resultado };
 }

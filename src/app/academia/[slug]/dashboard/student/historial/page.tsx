@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { HistorialAula } from '~/components/academy/aula/HistorialAula';
+import { SolicitarCertificadoAula } from '~/components/academy/aula/SolicitarCertificadoAula';
 import { carteraEstudiante } from '~/server/academy/cartera';
 import { historialAcademico } from '~/server/academy/historial';
 
@@ -20,6 +21,7 @@ export default function HistorialPage({ params }: Props) {
         permitirSuspendido
         render={({ academia, cuenta }) => (
           <Historial
+            slug={academia.slug}
             academyId={academia.id}
             userId={cuenta.userId}
             nombre={cuenta.name ?? cuenta.email}
@@ -32,11 +34,13 @@ export default function HistorialPage({ params }: Props) {
 }
 
 async function Historial({
+  slug,
   academyId,
   userId,
   nombre,
   email,
 }: {
+  slug: string;
   academyId: number;
   userId: string;
   nombre: string;
@@ -47,11 +51,15 @@ async function Historial({
     carteraEstudiante(academyId, userId).catch(() => null),
   ]);
   return (
-    <HistorialAula
-      nombre={nombre}
-      email={email}
-      documento={cartera?.estudiante.documento ?? null}
-      historial={historial}
-    />
+    <>
+      <HistorialAula
+        nombre={nombre}
+        email={email}
+        documento={cartera?.estudiante.documento ?? null}
+        historial={historial}
+      />
+      {/* 7.1: pedir un certificado, aun con deuda. */}
+      <SolicitarCertificadoAula slug={slug} />
+    </>
   );
 }

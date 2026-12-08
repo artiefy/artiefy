@@ -12,6 +12,7 @@ import {
   primaryKey,
   real,
   serial,
+  smallint,
   text,
   timestamp,
   unique,
@@ -4279,6 +4280,59 @@ export const academyAutorizaciones = pgTable(
       t.createdAt
     ),
   ]
+);
+
+// Solicitudes de certificado (7.1): con deuda se avisa a Finanzas y se
+// ofrece acuerdo; la decisión queda registrada.
+// SQL: scripts/academy_certificados_horarios.sql.
+export const academySolicitudesCertificado = pgTable(
+  'academy_solicitudes_certificado',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    tipo: text('tipo').notNull(),
+    comentario: text('comentario'),
+    conDeuda: boolean('con_deuda').default(false).notNull(),
+    vencido: integer('vencido').default(0).notNull(),
+    quiereAcuerdo: boolean('quiere_acuerdo').default(false).notNull(),
+    fechaLimite: date('fecha_limite').notNull(),
+    estado: text('estado', { enum: ['pendiente', 'aprobada', 'negada'] })
+      .default('pendiente')
+      .notNull(),
+    decisionNota: text('decision_nota'),
+    decididoPor: text('decidido_por'),
+    decididoAt: timestamp('decidido_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_solicitudes_certificado_idx').on(
+      t.academyId,
+      t.estado,
+      t.createdAt
+    ),
+  ]
+);
+
+// Horario de clase de cada grupo (3.5): día y horas, para el calendario y el
+// control de choques. SQL: scripts/academy_certificados_horarios.sql.
+export const academyGrupoHorarios = pgTable(
+  'academy_grupo_horarios',
+  {
+    id: serial('id').primaryKey(),
+    grupoId: integer('grupo_id')
+      .references(() => academyGrupos.id, { onDelete: 'cascade' })
+      .notNull(),
+    // 1 = lunes … 7 = domingo
+    dia: smallint('dia').notNull(),
+    horaInicio: text('hora_inicio').notNull(),
+    horaFin: text('hora_fin').notNull(),
+  },
+  (t) => [index('academy_grupo_horarios_grupo_idx').on(t.grupoId)]
 );
 
 // Recibos de pago (6.5): uno por pago, con consecutivo por academia.

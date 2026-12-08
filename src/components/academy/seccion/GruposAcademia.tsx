@@ -54,7 +54,25 @@ interface Grupo {
   estudiantes: { userId: string; name: string | null; email: string | null }[];
   // Lista de espera (en orden de llegada).
   espera?: { userId: string; name: string | null; email: string | null }[];
+  // Franjas de clase (3.5): 1 = lunes … 7 = domingo.
+  horarios?: Franja[];
 }
+
+interface Franja {
+  dia: number;
+  horaInicio: string;
+  horaFin: string;
+}
+
+const DIAS_SEMANA = [
+  [1, 'Lunes'],
+  [2, 'Martes'],
+  [3, 'Miércoles'],
+  [4, 'Jueves'],
+  [5, 'Viernes'],
+  [6, 'Sábado'],
+  [7, 'Domingo'],
+] as const;
 
 const MODALIDADES = [
   ['presencial', 'Presencial'],
@@ -438,6 +456,7 @@ function FormularioGrupo({
     grupo?.estudiantes.map((e) => e.userId) ?? []
   );
   const [espera, setEspera] = useState(grupo?.espera ?? []);
+  const [franjas, setFranjas] = useState<Franja[]>(grupo?.horarios ?? []);
   const [guardando, setGuardando] = useState(false);
   const previos = new Set(grupo?.estudiantes.map((e) => e.userId) ?? []);
   const cupoN = cupo ? Number(cupo) : null;
@@ -464,6 +483,7 @@ function FormularioGrupo({
           fechaFin: fechaFin || null,
           userIds,
           esperaIds: espera.map((e) => e.userId),
+          horarios: franjas,
         }
       )) as { enEspera?: number; promovidos?: number };
       const avisos = [
@@ -596,6 +616,85 @@ function FormularioGrupo({
               className={estilos.campo}
             />
           </label>
+          <div className="sm:col-span-2">
+            <span className={estilos.etiqueta}>
+              Horario de clases (para el calendario y los choques)
+            </span>
+            <div className="space-y-2">
+              {franjas.map((f, i) => (
+                <div key={i} className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={f.dia}
+                    onChange={(e) =>
+                      setFranjas((l) =>
+                        l.map((x, j) =>
+                          j === i ? { ...x, dia: Number(e.target.value) } : x
+                        )
+                      )
+                    }
+                    className={`${estilos.campo} w-36`}
+                  >
+                    {DIAS_SEMANA.map(([v, t]) => (
+                      <option
+                        key={v}
+                        value={v}
+                        className="bg-[var(--ac-fondo)]"
+                      >
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="time"
+                    value={f.horaInicio}
+                    onChange={(e) =>
+                      setFranjas((l) =>
+                        l.map((x, j) =>
+                          j === i ? { ...x, horaInicio: e.target.value } : x
+                        )
+                      )
+                    }
+                    className={`${estilos.campo} w-32`}
+                  />
+                  <span className="text-xs text-white/50">a</span>
+                  <input
+                    type="time"
+                    value={f.horaFin}
+                    onChange={(e) =>
+                      setFranjas((l) =>
+                        l.map((x, j) =>
+                          j === i ? { ...x, horaFin: e.target.value } : x
+                        )
+                      )
+                    }
+                    className={`${estilos.campo} w-32`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFranjas((l) => l.filter((_, j) => j !== i))
+                    }
+                    aria-label="Quitar franja"
+                    className="rounded p-1 text-white/50 hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  setFranjas((l) => [
+                    ...l,
+                    { dia: 6, horaInicio: '08:00', horaFin: '12:00' },
+                  ])
+                }
+                className="text-xs font-semibold text-[var(--ac-primario)] hover:underline"
+              >
+                + Agregar día de clase
+              </button>
+            </div>
+          </div>
           <label className="block">
             <span className={estilos.etiqueta}>Cupo máximo</span>
             <input
