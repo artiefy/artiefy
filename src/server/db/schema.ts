@@ -4281,6 +4281,71 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Contrato entre Artiefy y la academia (7.4): términos de servicio y
+// acuerdo de tratamiento de datos. SQL: academy_contrato_solicitudes.sql.
+export const academyContratos = pgTable(
+  'academy_contratos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    version: text('version').notNull(),
+    terminos: text('terminos').notNull(),
+    aceptadoPor: text('aceptado_por').notNull(),
+    nombre: text('nombre').notNull(),
+    documento: text('documento'),
+    cargo: text('cargo'),
+    ip: text('ip'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_contratos_academia_idx').on(t.academyId, t.createdAt)]
+);
+
+// Consultas y reclamos de los titulares de datos (7.3).
+export const ACADEMY_SOLICITUD_TIPOS = [
+  'consulta',
+  'reclamo',
+  'actualizacion',
+  'supresion',
+] as const;
+
+export const academySolicitudesDatos = pgTable(
+  'academy_solicitudes_datos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    tipo: text('tipo', { enum: ACADEMY_SOLICITUD_TIPOS }).notNull(),
+    nombre: text('nombre').notNull(),
+    documento: text('documento').notNull(),
+    email: text('email').notNull(),
+    descripcion: text('descripcion').notNull(),
+    fechaLimite: date('fecha_limite').notNull(),
+    estado: text('estado', { enum: ['abierta', 'respondida'] })
+      .default('abierta')
+      .notNull(),
+    respuesta: text('respuesta'),
+    respondidaPor: text('respondida_por'),
+    respondidaAt: timestamp('respondida_at', { withTimezone: true }),
+    alertaEnviada: boolean('alerta_enviada').default(false).notNull(),
+    ip: text('ip'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_solicitudes_datos_academia_idx').on(
+      t.academyId,
+      t.estado,
+      t.fechaLimite
+    ),
+  ]
+);
+
 // Recálculo diario de la mora (5.2): último estado de cada estudiante y el
 // registro de cada día. SQL: scripts/academy_auditoria_mora.sql.
 export const academyMoraEstado = pgTable(

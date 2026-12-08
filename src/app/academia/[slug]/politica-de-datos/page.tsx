@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import { notFound } from 'next/navigation';
 
+import { FormularioSolicitudDatos } from '~/components/academy/FormularioSolicitudDatos';
 import { academiaPorSlug } from '~/server/academy/academias';
 import { obtenerConfiguracion } from '~/server/academy/configuracion';
 
@@ -57,6 +58,8 @@ async function Politica({ params }: Props) {
         {contacto.length > 0 && (
           <p className="mt-2 font-medium">{contacto.join(' · ')}</p>
         )}
+        {/* 7.3: la solicitud queda radicada con su fecha límite. */}
+        <FormularioSolicitudDatos slug={academia.slug} />
       </section>
     </main>
   );

@@ -16,10 +16,16 @@ import {
 } from 'react-icons/fi';
 
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
+import { AceptarContratoAcademia } from '~/components/academy/AceptarContratoAcademia';
 import { LogoAcademia } from '~/components/academy/LogoAcademia';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import ResponsiveSidebar, { type ItemMenu } from '~/components/eduAndAdmiMenu';
 import { type Academia } from '~/server/academy/academias';
+import {
+  contratoPendiente,
+  textoContrato,
+  VERSION_CONTRATO,
+} from '~/server/academy/contrato';
 import {
   ETIQUETA_ROL,
   RUTA_DASHBOARD,
@@ -78,6 +84,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/estudiantes/reporte-academico',
         },
         { title: 'Logs', link: '/dashboard/super-admin/estudiantes/logs' },
+        {
+          title: 'Solicitudes de datos',
+          link: '/dashboard/super-admin/solicitudes-datos',
+        },
       ],
     },
     // Igual que el grupo "Formulario" de Artiefy.
@@ -276,6 +286,9 @@ export async function PanelDeRol({
     return <SinAcceso academia={academia} desactivada={sesion.desactivada} />;
   }
   if (cuenta.role !== rol) redirect(RUTA_DASHBOARD[cuenta.role] as Route);
+  // Contrato con Artiefy (7.4): sin aceptarlo, el panel no se usa.
+  const pedirContrato =
+    rol === 'super-admin' && (await contratoPendiente(academia));
 
   return (
     <ResponsiveSidebar menu={MENU[rol]}>
@@ -299,7 +312,16 @@ export async function PanelDeRol({
             </div>
           </div>
         )}
-        {render({ academia, cuenta })}
+        {pedirContrato ? (
+          <AceptarContratoAcademia
+            slug={academia.slug}
+            academia={academia.nombre}
+            version={VERSION_CONTRATO}
+            texto={textoContrato(academia.nombre)}
+          />
+        ) : (
+          render({ academia, cuenta })
+        )}
       </main>
     </ResponsiveSidebar>
   );
