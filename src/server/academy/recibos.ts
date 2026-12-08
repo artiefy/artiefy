@@ -111,6 +111,7 @@ export async function emitirRecibo(academyId: number, pagoId: number) {
       programadas: cartera.programadas,
       pagos: cartera.pagos,
       fechaRetiro: cartera.retiro?.fecha,
+      plan: cartera.plan,
       acuerdo: cartera.acuerdo,
     });
 

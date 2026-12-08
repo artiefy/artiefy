@@ -58,6 +58,7 @@ async function EstadoDeCuenta({
     programadas: cartera.programadas,
     pagos: cartera.pagos,
     fechaRetiro: cartera.retiro?.fecha,
+    plan: cartera.plan,
     acuerdo: cartera.acuerdo,
   });
   // Recargo por mora (4.7), aparte del valor de las cuotas.

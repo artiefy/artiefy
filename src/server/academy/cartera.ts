@@ -175,6 +175,15 @@ export async function carteraEstudiante(academyId: number, userId: string) {
       acudiente: dato('acudiente_nombre'),
     },
     valorPrograma,
+    // Plan de pago (4.2): cuota inicial, periodicidad y día de vencimiento.
+    plan: {
+      cuotaInicial: Number(dato('cuota_inicial') ?? 0) || 0,
+      periodicidad:
+        dato('periodicidad') === 'quincenal'
+          ? ('quincenal' as const)
+          : ('mensual' as const),
+      diaVencimiento: Number(dato('dia_vencimiento') ?? 0) || null,
+    },
     descuento: neto.descuento,
     valorNeto: neto.valorNeto,
     numeroCuotas: Number(dato('numero_cuotas') ?? 12) || 12,

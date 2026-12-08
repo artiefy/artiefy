@@ -65,6 +65,35 @@ export interface DatosCartera {
     originales: string[];
     cuotas: { concepto: string; fecha: string; valor: number }[];
   } | null;
+  // Plan de pago (4.2): cuota inicial (Cuota 1 con otro valor), cada
+  // cuánto vencen las demás y el día del mes en que vencen.
+  plan?: PlanCuotas | null;
+}
+
+export interface PlanCuotas {
+  cuotaInicial?: number;
+  periodicidad?: 'mensual' | 'quincenal';
+  diaVencimiento?: number | null;
+}
+
+/** Suma días a AAAA-MM-DD. */
+export function sumarDias(iso: string, dias: number): string {
+  const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+  if (!a || !m || !d) return '';
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+/** La fecha `k` periodos después de `base`, según el plan. */
+function avanzar(base: string, k: number, plan?: PlanCuotas | null): string {
+  if (!base) return '';
+  if (plan?.periodicidad === 'quincenal') return sumarDias(base, 15 * k);
+  const f = sumarMeses(base, k);
+  const dia = plan?.diaVencimiento;
+  if (!f || !dia || k === 0) return f;
+  // Día de vencimiento fijo (si el mes es más corto, su último día).
+  const [a, m] = f.split('-').map(Number);
+  const ultimo = new Date(a!, m!, 0).getDate();
+  return `${f.slice(0, 8)}${String(Math.min(dia, ultimo)).padStart(2, '0')}`;
 }
 
 /**
@@ -89,9 +118,9 @@ export function fechasProgramadas(d: DatosCartera): string[] {
       ultima = { fecha: g, i };
       return g;
     }
-    if (ultima) return sumarMeses(ultima.fecha, i - ultima.i);
-    if (primera >= 0) return sumarMeses(guardadas[primera]!, i - primera);
-    return inicio ? sumarMeses(inicio, i) : '';
+    if (ultima) return avanzar(ultima.fecha, i - ultima.i, d.plan);
+    if (primera >= 0) return avanzar(guardadas[primera]!, i - primera, d.plan);
+    return inicio ? avanzar(inicio, i, d.plan) : '';
   });
 }
 
@@ -131,8 +160,18 @@ export function calcularCartera(
   d: DatosCartera,
   hoy = hoyBogota()
 ): ResumenCartera {
+  // Cuota inicial (4.2): la Cuota 1 vale eso y el resto se reparte en las
+  // demás; la última absorbe el redondeo para sumar el valor exacto.
+  const inicial =
+    d.numeroCuotas > 1 && (d.plan?.cuotaInicial ?? 0) > 0
+      ? Math.min(d.plan!.cuotaInicial!, d.valorPrograma)
+      : 0;
   const valorCuota =
-    d.numeroCuotas > 0 ? Math.round(d.valorPrograma / d.numeroCuotas) : 0;
+    d.numeroCuotas > 0
+      ? inicial
+        ? Math.round((d.valorPrograma - inicial) / (d.numeroCuotas - 1))
+        : Math.round(d.valorPrograma / d.numeroCuotas)
+      : 0;
   const fechas = fechasProgramadas(d);
   const pagoDe = (concepto: string) =>
     d.pagos
@@ -167,9 +206,16 @@ export function calcularCartera(
     const pago = pagoDe(concepto);
     // La última cuota absorbe el redondeo para sumar el valor exacto.
     const valor =
-      i === d.numeroCuotas - 1
-        ? Math.max(d.valorPrograma - valorCuota * (d.numeroCuotas - 1), 0)
-        : valorCuota;
+      inicial && i === 0
+        ? inicial
+        : i === d.numeroCuotas - 1
+          ? Math.max(
+              d.valorPrograma -
+                inicial -
+                valorCuota * (d.numeroCuotas - 1 - (inicial ? 1 : 0)),
+              0
+            )
+          : valorCuota;
     // Sin retiro, la última cuota recibe lo que sobre; con retiro, lo que
     // sobra queda a favor del estudiante.
     const pagado =

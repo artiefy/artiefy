@@ -74,6 +74,7 @@ export async function solicitarCertificado(
     programadas: cartera.programadas,
     pagos: cartera.pagos,
     fechaRetiro: cartera.retiro?.fecha,
+    plan: cartera.plan,
     acuerdo: cartera.acuerdo,
   });
   const conDeuda = resumen.vencido > 0;

@@ -94,6 +94,7 @@ export async function proponerAcuerdo(
     programadas: Record<string, string>;
     pagos: Parameters<typeof calcularCartera>[0]['pagos'];
     fechaRetiro: string | null;
+    plan?: Parameters<typeof calcularCartera>[0]['plan'];
   }
 ) {
   if (!(await puedeAprobarDescuentos(academyId, actor))) {
@@ -129,6 +130,7 @@ export async function proponerAcuerdo(
     programadas: cartera.programadas,
     pagos: cartera.pagos,
     fechaRetiro: cartera.fechaRetiro,
+    plan: cartera.plan,
   });
   const vencidas = resumen.cuotas.filter((c) => c.estado === 'vencida');
   const saldo = vencidas.reduce((t, c) => t + c.saldo, 0);

@@ -9,6 +9,7 @@ import useSWR from 'swr';
 import { useMarca } from '~/components/marca/MarcaProvider';
 import {
   calcularCartera,
+  fechasProgramadas,
   recargoMora,
   type ReglaRecargo,
 } from '~/lib/academy/cartera-calculo';
@@ -63,8 +64,6 @@ function sumarMeses(iso: string, meses: number): string {
   return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(Math.min(d, ultimo)).padStart(2, '0')}`;
 }
 
-const FECHA_RE = /^\d{4}-\d{2}-\d{2}/;
-
 interface FilaEditable {
   programada: string;
   fechaReal: string;
@@ -91,28 +90,25 @@ function filasDe(data: CarteraEstudiante) {
     ...(data.acuerdo?.cuotas ?? []).map((c) => [c.concepto, false] as const),
     ...ESPECIALES.map((c) => [c, false] as const),
   ];
-  // Fechas programadas de las cuotas: las guardadas, y las que faltan se
-  // calculan mes a mes desde la cuota anterior con fecha (o, si ninguna
-  // antes, desde la primera con fecha o la fecha de inicio).
+  // Fechas de las cuotas con el mismo cálculo del estado de cuenta: las
+  // guardadas y, las que faltan, según el plan (periodicidad y día de
+  // vencimiento, 4.2).
   const guardadas = conceptos.map(([c]) => data.programadas[c] ?? '');
-  const primera = guardadas.findIndex((f, i) => conceptos[i]![1] && f);
-  const inicio =
-    data.estudiante.fechaInicio && FECHA_RE.test(data.estudiante.fechaInicio)
-      ? data.estudiante.fechaInicio.slice(0, 10)
-      : '';
-  let ultima: { fecha: string; i: number } | null = null;
+  const fechasCuotas = fechasProgramadas({
+    valorPrograma: 0,
+    numeroCuotas: data.numeroCuotas,
+    fechaInicio: data.estudiante.fechaInicio,
+    programadas: data.programadas,
+    pagos: [],
+    plan: data.plan,
+  });
   const fechaAcuerdo = (concepto: string) =>
     data.acuerdo?.cuotas.find((c) => c.concepto === concepto)?.fecha;
-  const programadas = conceptos.map(([concepto, esCuota], i) => {
-    if (!esCuota) return fechaAcuerdo(concepto) ?? guardadas[i]!;
-    if (guardadas[i]) {
-      ultima = { fecha: guardadas[i]!, i };
-      return guardadas[i]!;
-    }
-    if (ultima) return sumarMeses(ultima.fecha, i - ultima.i);
-    if (primera >= 0) return sumarMeses(guardadas[primera]!, i - primera);
-    return inicio ? sumarMeses(inicio, i) : '';
-  });
+  const programadas = conceptos.map(([concepto, esCuota], i) =>
+    esCuota
+      ? (fechasCuotas[i] ?? '')
+      : (fechaAcuerdo(concepto) ?? guardadas[i]!)
+  );
 
   return conceptos.map(([concepto, esCuota], i) => {
     const pago = pagoDe(concepto);
@@ -214,6 +210,7 @@ export function CarteraEstudianteAcademia({
       ),
       pagos,
       fechaRetiro: data.retiro?.fecha,
+      plan: data.plan,
       acuerdo: data.acuerdo,
     },
     hoyIso
@@ -460,6 +457,17 @@ export function CarteraEstudianteAcademia({
             </div>
           </div>
         </div>
+
+        {/* Plan de pago (4.2): plantilla aplicada y sus reglas */}
+        <AplicarPlan
+          slug={slug}
+          userId={userId}
+          plan={data.plan}
+          onCambio={async () => {
+            await mutate();
+            onCambio();
+          }}
+        />
 
         {/* Resumen, como en Artiefy */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1340,5 +1348,71 @@ function AcuerdoPagoAdmin({
         </div>
       )}
     </>
+  );
+}
+
+// Aplicar una plantilla de plan de pago (4.2) al estudiante.
+function AplicarPlan({
+  slug,
+  userId,
+  plan,
+  onCambio,
+}: {
+  slug: string;
+  userId: string;
+  plan: CarteraEstudiante['plan'];
+  onCambio: () => Promise<void>;
+}) {
+  const api = `/api/academia/${slug}/finanzas/planes`;
+  const { data } = useSWR(api, async (u: string) => {
+    const res = await fetch(u);
+    const j = (await res.json().catch(() => ({}))) as {
+      planes?: { id: number; nombre: string }[];
+    };
+    return j.planes ?? [];
+  });
+  const [aplicando, setAplicando] = useState(false);
+  const aplicar = async (planId: number) => {
+    setAplicando(true);
+    try {
+      await enviar(api, 'PUT', { userId, planId });
+      toast.success('Plan aplicado');
+      await onCambio();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setAplicando(false);
+    }
+  };
+  const reglas = [
+    plan.cuotaInicial ? `cuota inicial ${cop(plan.cuotaInicial)}` : null,
+    plan.periodicidad === 'quincenal' ? 'quincenal' : 'mensual',
+    plan.diaVencimiento ? `vence el día ${plan.diaVencimiento}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[var(--ac-superficie)] px-4 py-2.5 text-sm text-white/80">
+      <span className="flex-1">Plan: {reglas}</span>
+      {!!data?.length && (
+        <select
+          value=""
+          disabled={aplicando}
+          onChange={(e) => {
+            const id = Number(e.target.value);
+            if (id) void aplicar(id);
+          }}
+          className="h-9 rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-2 text-sm text-white"
+        >
+          <option value="">Aplicar plan de pago…</option>
+          {data.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nombre}
+            </option>
+          ))}
+        </select>
+      )}
+      {aplicando && <Loader2 className="size-4 animate-spin" />}
+    </div>
   );
 }

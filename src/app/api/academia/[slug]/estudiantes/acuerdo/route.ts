@@ -37,6 +37,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       programadas: c.programadas,
       pagos: c.pagos,
       fechaRetiro: c.retiro?.fecha ?? null,
+      plan: c.plan,
     });
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {

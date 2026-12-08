@@ -59,6 +59,7 @@ export async function moraEstudiante(
         programadas: c.programadas,
         pagos: c.pagos,
         fechaRetiro: c.retiro?.fecha,
+        plan: c.plan,
         acuerdo: c.acuerdo,
       },
       hoy

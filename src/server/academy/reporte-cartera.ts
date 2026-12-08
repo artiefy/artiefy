@@ -144,6 +144,12 @@ export async function reporteCartera(
         pagos: pagos.filter((p) => p.userId === e.userId),
         // Retiro (4.9): las cuotas posteriores no cuentan en la cartera.
         fechaRetiro: dato('retiro_fecha') || null,
+        plan: {
+          cuotaInicial: Number(dato('cuota_inicial')) || 0,
+          periodicidad:
+            dato('periodicidad') === 'quincenal' ? 'quincenal' : 'mensual',
+          diaVencimiento: Number(dato('dia_vencimiento')) || null,
+        },
         // Acuerdo de pago aceptado (4.8).
         acuerdo: acuerdos.get(e.userId) ?? null,
       },

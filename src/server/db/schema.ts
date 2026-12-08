@@ -4282,6 +4282,30 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Plantillas de plan de pago (4.2). SQL: scripts/academy_planes_pago.sql.
+export const academyPlanesPago = pgTable(
+  'academy_planes_pago',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    nombre: text('nombre').notNull(),
+    tipo: text('tipo', { enum: ['contado', 'cuotas'] }).notNull(),
+    numeroCuotas: integer('numero_cuotas').default(1).notNull(),
+    cuotaInicial: integer('cuota_inicial').default(0).notNull(),
+    periodicidad: text('periodicidad', { enum: ['mensual', 'quincenal'] })
+      .default('mensual')
+      .notNull(),
+    diaVencimiento: integer('dia_vencimiento'),
+    descuentoContado: integer('descuento_contado').default(0).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_planes_pago_nombre').on(t.academyId, t.nombre)]
+);
+
 // Modo soporte de Artiefy (2.3). SQL: scripts/academy_soporte.sql.
 export const academySoporteSesiones = pgTable(
   'academy_soporte_sesiones',

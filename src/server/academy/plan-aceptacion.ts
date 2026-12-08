@@ -48,6 +48,7 @@ export function cronogramaDe(
     programadas: cartera.programadas,
     pagos: [],
     fechaRetiro: cartera.retiro?.fecha,
+    plan: cartera.plan,
   }).cuotas.map((c) => ({
     concepto: c.concepto,
     fecha: c.programada,
