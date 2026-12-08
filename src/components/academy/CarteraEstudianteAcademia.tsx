@@ -10,6 +10,7 @@ import { useMarca } from '~/components/marca/MarcaProvider';
 import { calcularCartera } from '~/lib/academy/cartera-calculo';
 import { subirArchivo } from '~/lib/academy/subir-logo';
 import { type CarteraEstudiante } from '~/server/academy/cartera';
+import { type EstadoAceptacion } from '~/server/academy/plan-aceptacion';
 
 import { enviar } from './seccion/comun';
 
@@ -133,6 +134,7 @@ export function CarteraEstudianteAcademia({
   const { data, mutate } = useSWR(api, async (url: string) => {
     const res = await fetch(url);
     const j = (await res.json().catch(() => ({}))) as CarteraEstudiante & {
+      aceptacion?: EstadoAceptacion;
       error?: string;
     };
     if (!res.ok) throw new Error(j.error ?? 'No se pudo cargar la cartera');
@@ -268,7 +270,9 @@ export function CarteraEstudianteAcademia({
         }),
       }
     )) as { ids?: Record<string, number | null>; cartera?: CarteraEstudiante };
-    if (r.cartera) await mutate(r.cartera, { revalidate: false });
+    // Con revalidación: cambiar fechas o valores cambia si falta aceptar el
+    // plan (4.3), y eso no viene en la respuesta del POST.
+    if (r.cartera) await mutate({ ...r.cartera, aceptacion: data?.aceptacion });
     onCambio();
     return r.ids ?? {};
   };
@@ -455,6 +459,41 @@ export function CarteraEstudianteAcademia({
             </strong>
           )}
         </p>
+
+        {/* Aceptación en línea del plan (4.3) */}
+        {data.aceptacion && data.aceptacion.cronograma.length > 0 && (
+          <div
+            className={`flex flex-wrap items-center gap-3 rounded-xl border px-4 py-2.5 text-sm ${
+              data.aceptacion.pendiente
+                ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+            }`}
+          >
+            <span className="flex-1">
+              {data.aceptacion.pendiente
+                ? data.aceptacion.cambio
+                  ? 'El plan cambió después de aceptado: falta que lo acepte de nuevo.'
+                  : 'El estudiante aún no ha aceptado el plan de pago.'
+                : `Plan aceptado por ${data.aceptacion.ultima?.nombre ?? ''} (${data.aceptacion.ultima?.aceptadoPor ?? ''}) el ${new Date(
+                    data.aceptacion.ultima?.createdAt ?? ''
+                  ).toLocaleString('es-CO', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}.`}
+            </span>
+            {data.aceptacion.ultima && (
+              <a
+                href={`/api/academia/${slug}/plan-aceptacion/pdf?userId=${encodeURIComponent(userId)}`}
+                className="inline-flex items-center gap-1.5 font-semibold text-white hover:underline"
+              >
+                <FileText className="size-4" />
+                {data.aceptacion.pendiente
+                  ? 'PDF de la aceptación anterior'
+                  : 'Descargar acuerdo (PDF)'}
+              </a>
+            )}
+          </div>
+        )}
 
         <div className="overflow-x-auto rounded-xl border border-white/10">
           <table className="w-full min-w-[860px] text-xs">

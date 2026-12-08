@@ -1,13 +1,18 @@
 import { Suspense } from 'react';
 
+import { AceptarPlanAula } from '~/components/academy/aula/AceptarPlanAula';
 import { EstadoCuentaAula } from '~/components/academy/aula/EstadoCuentaAula';
 import { calcularCartera } from '~/lib/academy/cartera-calculo';
 import { carteraEstudiante } from '~/server/academy/cartera';
+import {
+  estadoAceptacion,
+  terminosPlan,
+} from '~/server/academy/plan-aceptacion';
 
 import { PanelEstudiante } from '../../_components/PanelEstudiante';
 
 // <slug>.artiefy.com/dashboard/student/estado-de-cuenta — cuotas, pagos y
-// saldo del estudiante (solo lectura).
+// saldo del estudiante (solo lectura) y la aceptación en línea del plan (4.3).
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,6 +25,7 @@ export default function EstadoDeCuentaPage({ params }: Props) {
         render={({ academia, cuenta }) => (
           <EstadoDeCuenta
             academyId={academia.id}
+            slug={academia.slug}
             nombreAcademia={academia.nombre}
             userId={cuenta.userId}
           />
@@ -31,14 +37,17 @@ export default function EstadoDeCuentaPage({ params }: Props) {
 
 async function EstadoDeCuenta({
   academyId,
+  slug,
   nombreAcademia,
   userId,
 }: {
   academyId: number;
+  slug: string;
   nombreAcademia: string;
   userId: string;
 }) {
   const cartera = await carteraEstudiante(academyId, userId);
+  const aceptacion = await estadoAceptacion(academyId, userId, cartera);
   const resumen = calcularCartera({
     valorPrograma: cartera.valorPrograma,
     numeroCuotas: cartera.numeroCuotas,
@@ -52,6 +61,23 @@ async function EstadoDeCuenta({
       programa={cartera.estudiante.programa}
       valorPrograma={cartera.valorPrograma}
       resumen={resumen}
+      aceptacion={
+        aceptacion.cronograma.length > 0 && (
+          <AceptarPlanAula
+            slug={slug}
+            nombreEstudiante={cartera.estudiante.nombre}
+            acudiente={aceptacion.acudiente}
+            terminos={terminosPlan(
+              nombreAcademia,
+              aceptacion.valorTotal,
+              aceptacion.cronograma.length
+            )}
+            pendiente={aceptacion.pendiente}
+            cambio={aceptacion.cambio}
+            ultima={aceptacion.ultima}
+          />
+        )
+      }
     />
   );
 }

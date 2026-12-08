@@ -1,7 +1,7 @@
 /**
  * GET  /api/academia/[slug]/estudiantes/cartera?userId=  (super-admin)
  *   Cartera del estudiante: valor del programa, cuotas, fechas programadas y
- *   pagos con comprobante y verificación.
+ *   pagos con comprobante y verificación, y si aceptó el plan (4.3).
  * POST { userId, cuotas[] } guarda las filas cambiadas ("Guardar cambios"):
  *   fecha programada, fecha real, método y valor de cada cuota.
  * El valor del programa y las cuotas van con PATCH /estudiantes
@@ -18,6 +18,7 @@ import {
 } from '~/server/academy/autorizacion';
 import { carteraEstudiante, guardarCuotas } from '~/server/academy/cartera';
 import { registrarLog } from '~/server/academy/logs';
+import { estadoAceptacion } from '~/server/academy/plan-aceptacion';
 
 type Ctx = { params: Promise<{ slug: string }> };
 
@@ -28,7 +29,12 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     ]);
     const userId = request.nextUrl.searchParams.get('userId') ?? '';
     if (!userId) throw new ErrorAcademia('Datos inválidos.');
-    return NextResponse.json(await carteraEstudiante(academia.id, userId));
+    const cartera = await carteraEstudiante(academia.id, userId);
+    return NextResponse.json({
+      ...cartera,
+      // Aceptación en línea del plan (4.3).
+      aceptacion: await estadoAceptacion(academia.id, userId, cartera),
+    });
   } catch (error) {
     return respuestaDeError(error, 'estudiantes: cartera');
   }

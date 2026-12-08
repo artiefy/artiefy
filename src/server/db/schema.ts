@@ -4281,6 +4281,47 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Aceptación en línea del plan de pago (4.3): quién, cuándo, IP, versión y
+// texto de los términos y el cronograma aceptado. SQL:
+// scripts/academy_plan_aceptaciones.sql.
+export interface CuotaAceptada {
+  concepto: string;
+  fecha: string;
+  valor: number;
+}
+
+export const academyPlanAceptaciones = pgTable(
+  'academy_plan_aceptaciones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    aceptadoPor: text('aceptado_por', {
+      enum: ['estudiante', 'acudiente'],
+    }).notNull(),
+    nombre: text('nombre').notNull(),
+    documento: text('documento'),
+    version: text('version').notNull(),
+    terminos: text('terminos').notNull(),
+    cronograma: jsonb('cronograma').$type<CuotaAceptada[]>().notNull(),
+    valorTotal: integer('valor_total').notNull(),
+    ip: text('ip'),
+    userAgent: text('user_agent'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_plan_aceptaciones_user_idx').on(
+      t.academyId,
+      t.userId,
+      t.createdAt
+    ),
+  ]
+);
+
 export const academyAjustes = pgTable('academy_ajustes', {
   id: serial('id').primaryKey(),
   academyId: integer('academy_id')

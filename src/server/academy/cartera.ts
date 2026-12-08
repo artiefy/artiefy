@@ -149,6 +149,8 @@ export async function carteraEstudiante(academyId: number, userId: string) {
       fechaInicio: dato('fecha_inicio'),
       estado: dato('estado'),
       cartera: dato('cartera'),
+      // Menor de edad (7.2): quién puede aceptar por él.
+      acudiente: dato('acudiente_nombre'),
     },
     valorPrograma: Number(dato('valor_programa') ?? 0) || 0,
     numeroCuotas: Number(dato('numero_cuotas') ?? 12) || 12,

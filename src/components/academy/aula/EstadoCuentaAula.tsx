@@ -39,11 +39,14 @@ export function EstadoCuentaAula({
   programa,
   valorPrograma,
   resumen,
+  aceptacion,
 }: {
   nombreAcademia: string;
   programa: string | null;
   valorPrograma: number;
   resumen: ResumenCartera;
+  // Aceptación en línea del plan (4.3).
+  aceptacion?: React.ReactNode;
 }) {
   const { cuotas, pagado, saldo, vencido, proxima } = resumen;
 
@@ -65,6 +68,7 @@ export function EstadoCuentaAula({
           </p>
         ) : (
           <>
+            {aceptacion}
             {vencido > 0 && (
               <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300">
                 Tienes <strong>{cop(vencido)}</strong> en cuotas vencidas.
