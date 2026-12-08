@@ -1,5 +1,9 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 
+import {
+  mensajeReservado,
+  terminoReservado,
+} from '~/lib/academy/lenguaje-regulado';
 import { db } from '~/server/db';
 import {
   academyCourses,
@@ -164,6 +168,12 @@ async function validar(
   const horasCursos: Record<number, number | null> = {};
   for (const id of courseIds) {
     horasCursos[id] = horasDe(horasPedidas[id], 'Horas del curso');
+  }
+
+  // Lenguaje regulado (7.6): sin títulos de la educación formal.
+  for (const campo of [body.nombreCertificado, body.tipoCertificado]) {
+    const t = terminoReservado(typeof campo === 'string' ? campo : null);
+    if (t) throw new ErrorAcademia(mensajeReservado(t));
   }
 
   // El primero no tiene anterior.

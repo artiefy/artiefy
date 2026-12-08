@@ -1,5 +1,9 @@
 import { and, asc, eq } from 'drizzle-orm';
 
+import {
+  mensajeReservado,
+  terminoReservado,
+} from '~/lib/academy/lenguaje-regulado';
 import { db } from '~/server/db';
 import {
   academyCategorias,
@@ -53,9 +57,18 @@ export async function listarCatalogo(academyId: number, tipo: TipoCatalogo) {
 const codigoPg = (error: unknown) =>
   String((error as { cause?: { code?: string } })?.cause?.code ?? '');
 
-function validar(body: { name?: unknown; description?: unknown }) {
+function validar(
+  body: { name?: unknown; description?: unknown },
+  tipo?: TipoCatalogo
+) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   if (!name) throw new ErrorAcademia('El nombre es obligatorio.');
+  // Lenguaje regulado (7.6): un tipo de certificación no usa títulos de la
+  // educación formal.
+  if (tipo === 'tipos-certificacion') {
+    const t = terminoReservado(name);
+    if (t) throw new ErrorAcademia(mensajeReservado(t));
+  }
   const description =
     typeof body.description === 'string' && body.description.trim()
       ? body.description.trim()
@@ -72,7 +85,7 @@ export async function crearEnCatalogo(
   try {
     const [fila] = await db
       .insert(tabla)
-      .values({ academyId, ...validar(body) })
+      .values({ academyId, ...validar(body, tipo) })
       .returning({ id: tabla.id });
     return fila!;
   } catch (error) {
@@ -93,7 +106,7 @@ export async function actualizarEnCatalogo(
   try {
     await db
       .update(tabla)
-      .set(validar(body))
+      .set(validar(body, tipo))
       .where(and(eq(tabla.id, id), eq(tabla.academyId, academyId)));
   } catch (error) {
     if (codigoPg(error) === '23505') {

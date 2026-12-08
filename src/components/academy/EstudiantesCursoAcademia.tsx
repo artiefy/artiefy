@@ -35,6 +35,8 @@ interface Actividad {
   id: number;
   title: string;
   puntaje: number;
+  // Fecha límite (3.8): con ella se marca quién entregó tarde o no entregó.
+  fechaLimite?: string | null;
   leccion: string;
   orden: number;
 }
@@ -60,6 +62,21 @@ interface Entrega {
 
 const th =
   'px-4 py-3 text-left text-xs font-semibold whitespace-nowrap text-[var(--ac-primario)]/80 uppercase';
+
+// Estado de la entrega frente a la fecha límite de la actividad (3.8).
+type EstadoEntrega = 'a_tiempo' | 'tarde' | 'falta' | null;
+function estadoEntrega(a: Actividad, e: Estudiante): EstadoEntrega {
+  const entrega = e.entregas?.[a.id];
+  const limite = a.fechaLimite ? new Date(a.fechaLimite).getTime() : null;
+  if (entrega) {
+    return limite && new Date(entrega.entregadaAt).getTime() > limite
+      ? 'tarde'
+      : 'a_tiempo';
+  }
+  // Sin entrega: falta solo si ya pasó la fecha límite y no tiene nota.
+  if (limite && limite < Date.now() && e.notas[a.id] == null) return 'falta';
+  return null;
+}
 
 const diasDesde = (iso: string) =>
   Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
@@ -429,6 +446,12 @@ export function EstudiantesCursoAcademia({
                             <span className="text-[10px] leading-none text-white/35">
                               /{a.puntaje}
                             </span>
+                            {a.fechaLimite && (
+                              <ResumenEntregas
+                                actividad={a}
+                                estudiantes={filas}
+                              />
+                            )}
                           </th>
                         ))
                       )}
@@ -525,6 +548,16 @@ export function EstudiantesCursoAcademia({
                                   >
                                     <Paperclip className="size-3.5" />
                                   </button>
+                                )}
+                                {estadoEntrega(a, e) === 'tarde' && (
+                                  <span className="mt-0.5 block text-[10px] font-semibold text-amber-400">
+                                    Entregó tarde
+                                  </span>
+                                )}
+                                {estadoEntrega(a, e) === 'falta' && (
+                                  <span className="mt-0.5 block text-[10px] font-semibold text-red-400">
+                                    No entregó
+                                  </span>
                                 )}
                               </td>
                             ))
@@ -776,5 +809,31 @@ function PedirTexto({
         </div>
       </div>
     </Modal>
+  );
+}
+
+// Cabecera de la actividad: cuántos entregaron a tiempo, tarde o faltan.
+function ResumenEntregas({
+  actividad,
+  estudiantes,
+}: {
+  actividad: Actividad;
+  estudiantes: Estudiante[];
+}) {
+  const estados = estudiantes.map((e) => estadoEntrega(actividad, e));
+  const aTiempo = estados.filter((x) => x === 'a_tiempo').length;
+  const tarde = estados.filter((x) => x === 'tarde').length;
+  const falta = estados.filter((x) => x === 'falta').length;
+  return (
+    <span
+      className="mt-1 block text-[10px] leading-tight text-white/50 normal-case"
+      title={`Vence ${new Date(actividad.fechaLimite!).toLocaleString('es-CO')}`}
+    >
+      <span className="text-emerald-400">{aTiempo}</span>
+      {' · '}
+      <span className="text-amber-400">{tarde} tarde</span>
+      {' · '}
+      <span className="text-red-400">{falta} sin</span>
+    </span>
   );
 }
