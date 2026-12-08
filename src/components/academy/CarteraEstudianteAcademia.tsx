@@ -7,7 +7,11 @@ import { toast } from 'sonner';
 import useSWR from 'swr';
 
 import { useMarca } from '~/components/marca/MarcaProvider';
-import { calcularCartera } from '~/lib/academy/cartera-calculo';
+import {
+  calcularCartera,
+  recargoMora,
+  type ReglaRecargo,
+} from '~/lib/academy/cartera-calculo';
 import { subirArchivo } from '~/lib/academy/subir-logo';
 import { type CarteraEstudiante } from '~/server/academy/cartera';
 import { type EstadoAceptacion } from '~/server/academy/plan-aceptacion';
@@ -135,6 +139,8 @@ export function CarteraEstudianteAcademia({
     const res = await fetch(url);
     const j = (await res.json().catch(() => ({}))) as CarteraEstudiante & {
       aceptacion?: EstadoAceptacion;
+      recargo?: ReglaRecargo | null;
+      devolucionPorcentaje?: number;
       error?: string;
     };
     if (!res.ok) throw new Error(j.error ?? 'No se pudo cargar la cartera');
@@ -188,9 +194,12 @@ export function CarteraEstudianteAcademia({
           .map((f) => [f.concepto, f.editable.programada])
       ),
       pagos,
+      fechaRetiro: data.retiro?.fecha,
     },
     hoyIso
   );
+  // Recargo por mora (4.7) de las cuotas vencidas, aparte del valor.
+  const recargo = recargoMora(resumen.cuotas, data.recargo);
   const valorCuota = resumen.valorCuota;
   const pagadoCuotas = resumen.pagado;
   const pagadoTotal = pagos
@@ -434,8 +443,14 @@ export function CarteraEstudianteAcademia({
         {/* Resumen, como en Artiefy */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Total
-            etiqueta={data.descuento ? 'Programa con descuento' : 'Programa'}
-            valor={cop(valorNeto)}
+            etiqueta={
+              resumen.retirado
+                ? 'Hasta el retiro'
+                : data.descuento
+                  ? 'Programa con descuento'
+                  : 'Programa'
+            }
+            valor={cop(resumen.valorTotal)}
           />
           <Total
             etiqueta="Pagado"
@@ -464,6 +479,31 @@ export function CarteraEstudianteAcademia({
             </strong>
           )}
         </p>
+
+        {/* Recargo por mora (4.7) */}
+        {recargo.total > 0 && (
+          <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
+            Recargo por mora de las cuotas vencidas:{' '}
+            <strong>{cop(recargo.total)}</strong>
+            {data.recargo?.tipo === 'interes'
+              ? ` (${data.recargo.tasaEa} % E.A.)`
+              : ` (${cop(data.recargo?.valor ?? 0)} por cuota vencida)`}
+            .
+          </p>
+        )}
+
+        {/* Retiro (4.9) */}
+        <RetiroEstudiante
+          slug={slug}
+          userId={userId}
+          retiro={data.retiro}
+          aFavor={resumen.aFavor}
+          devolucionPorcentaje={data.devolucionPorcentaje ?? 0}
+          onCambio={async () => {
+            await mutate();
+            onCambio();
+          }}
+        />
 
         {/* Descuentos y becas aprobados (4.4) */}
         {!!data.descuento && (
@@ -941,6 +981,137 @@ function Marco({
           </button>
         </div>
         <div className="overflow-y-auto">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// Retiro del estudiante (4.9): anula las cuotas posteriores a la fecha y
+// muestra lo pagado de más con la devolución que corresponde según la
+// política de la academia.
+function RetiroEstudiante({
+  slug,
+  userId,
+  retiro,
+  aFavor,
+  devolucionPorcentaje,
+  onCambio,
+}: {
+  slug: string;
+  userId: string;
+  retiro: CarteraEstudiante['retiro'];
+  aFavor: number;
+  devolucionPorcentaje: number;
+  onCambio: () => Promise<void>;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const [fecha, setFecha] = useState(hoy());
+  const [motivo, setMotivo] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const enviarRetiro = async (cuerpo: { fecha: string; motivo?: string }) => {
+    setEnviando(true);
+    try {
+      await enviar(`/api/academia/${slug}/estudiantes/retiro`, 'POST', {
+        userId,
+        ...cuerpo,
+      });
+      toast.success(
+        cuerpo.fecha
+          ? 'Estudiante retirado: las cuotas posteriores quedaron anuladas'
+          : 'Retiro deshecho'
+      );
+      setAbierto(false);
+      await onCambio();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  if (retiro) {
+    const devolucion = Math.round((aFavor * devolucionPorcentaje) / 100);
+    return (
+      <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="flex-1">
+            <strong>Retirado desde el {fechaCol(retiro.fecha)}.</strong>{' '}
+            {retiro.motivo} · Las cuotas posteriores están anuladas.
+          </span>
+          <button
+            type="button"
+            onClick={() => void enviarRetiro({ fecha: '' })}
+            disabled={enviando}
+            className="text-xs font-semibold text-white hover:underline disabled:opacity-50"
+          >
+            Deshacer retiro
+          </button>
+        </div>
+        {aFavor > 0 && (
+          <p className="mt-1 text-rose-100/80">
+            Pagó {cop(aFavor)} de más por cuotas anuladas. Según la política de
+            la academia ({devolucionPorcentaje} %), corresponde devolver{' '}
+            <strong className="text-white">{cop(devolucion)}</strong>.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (!abierto) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className="text-xs font-semibold text-rose-300 hover:underline"
+      >
+        Retirar estudiante…
+      </button>
+    );
+  }
+  return (
+    <div className="space-y-3 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4">
+      <p className="text-sm text-white/80">
+        Las cuotas que vencen después de la fecha de retiro se anulan y salen
+        del estado de cuenta y del reporte de cartera.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="text-xs text-white/60">
+          Fecha de retiro
+          <input
+            type="date"
+            value={fecha}
+            onChange={(e) => setFecha(e.target.value)}
+            className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-3 text-sm text-white"
+          />
+        </label>
+        <label className="text-xs text-white/60 sm:col-span-2">
+          Motivo
+          <input
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-3 text-sm text-white"
+          />
+        </label>
+      </div>
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setAbierto(false)}
+          className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onClick={() => void enviarRetiro({ fecha, motivo })}
+          disabled={enviando || !fecha || motivo.trim().length < 3}
+          className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+        >
+          {enviando && <Loader2 className="size-4 animate-spin" />}
+          Retirar
+        </button>
       </div>
     </div>
   );

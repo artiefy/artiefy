@@ -4281,6 +4281,39 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Tasa de usura vigente (efectiva anual, %) que el super-admin de Artiefy
+// carga cada mes: tope del interés de mora de las academias (4.7).
+// SQL: scripts/academy_cobro.sql.
+export const academyTasaUsura = pgTable('academy_tasa_usura', {
+  id: serial('id').primaryKey(),
+  vigenteDesde: date('vigente_desde').notNull().unique(),
+  tasaEa: real('tasa_ea').notNull(),
+  creadoPor: text('creado_por'),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+// Cobros de una academia: recargo por mora (4.7) y devolución por retiro
+// (4.9). SQL: scripts/academy_cobro.sql. Sin fila, sin recargo ni devolución.
+export const ACADEMY_RECARGO_TIPOS = ['ninguno', 'fijo', 'interes'] as const;
+
+export const academyCobro = pgTable('academy_cobro', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  recargoTipo: text('recargo_tipo', { enum: ACADEMY_RECARGO_TIPOS })
+    .default('ninguno')
+    .notNull(),
+  recargoValor: integer('recargo_valor').default(0).notNull(),
+  interesMoraEa: real('interes_mora_ea').default(0).notNull(),
+  devolucionPorcentaje: integer('devolucion_porcentaje').default(0).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
 // Descuentos y becas (4.4): pendientes hasta que Finanzas los apruebe; solo
 // los aprobados bajan el valor del plan. SQL: scripts/academy_descuentos.sql.
 export const ACADEMY_DESCUENTO_ESTADOS = [

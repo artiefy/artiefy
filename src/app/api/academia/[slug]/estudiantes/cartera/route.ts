@@ -17,6 +17,7 @@ import {
   respuestaDeError,
 } from '~/server/academy/autorizacion';
 import { carteraEstudiante, guardarCuotas } from '~/server/academy/cartera';
+import { obtenerCobro, reglaRecargoConTope } from '~/server/academy/cobro';
 import { registrarLog } from '~/server/academy/logs';
 import { estadoAceptacion } from '~/server/academy/plan-aceptacion';
 
@@ -30,10 +31,18 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     const userId = request.nextUrl.searchParams.get('userId') ?? '';
     if (!userId) throw new ErrorAcademia('Datos inválidos.');
     const cartera = await carteraEstudiante(academia.id, userId);
+    const [aceptacion, recargo, cobro] = await Promise.all([
+      estadoAceptacion(academia.id, userId, cartera),
+      reglaRecargoConTope(academia.id),
+      obtenerCobro(academia.id),
+    ]);
     return NextResponse.json({
       ...cartera,
       // Aceptación en línea del plan (4.3).
-      aceptacion: await estadoAceptacion(academia.id, userId, cartera),
+      aceptacion,
+      // Recargo por mora (4.7) y % de devolución por retiro (4.9).
+      recargo,
+      devolucionPorcentaje: cobro.devolucionPorcentaje,
     });
   } catch (error) {
     return respuestaDeError(error, 'estudiantes: cartera');

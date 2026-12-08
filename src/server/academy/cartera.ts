@@ -161,6 +161,15 @@ export async function carteraEstudiante(academyId: number, userId: string) {
     valorNeto: neto.valorNeto,
     numeroCuotas: Number(dato('numero_cuotas') ?? 12) || 12,
     programadas: programadasDe(datos),
+    // Retiro (4.9): las cuotas posteriores a la fecha se anulan.
+    retiro:
+      dato('retiro_fecha') && FECHA_RE.test(dato('retiro_fecha')!)
+        ? {
+            fecha: dato('retiro_fecha')!.slice(0, 10),
+            motivo: dato('retiro_motivo') ?? '',
+            estadoAnterior: dato('retiro_estado_anterior'),
+          }
+        : null,
     // Prórroga de Finanzas (5.8): al día hasta esa fecha.
     prorrogaHasta:
       dato('prorroga_hasta') && FECHA_RE.test(dato('prorroga_hasta')!)

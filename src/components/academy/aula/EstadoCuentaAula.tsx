@@ -41,12 +41,18 @@ export function EstadoCuentaAula({
   resumen,
   aceptacion,
   descuento = 0,
+  recargo,
+  retiro,
 }: {
   nombreAcademia: string;
   programa: string | null;
   valorPrograma: number;
   // Descuentos y becas aprobados (4.4).
   descuento?: number;
+  // Recargo por mora de las cuotas vencidas (4.7).
+  recargo?: { total: number; porCuota: Record<string, number> };
+  // Retiro (4.9): las cuotas posteriores ya no aparecen.
+  retiro?: { fecha: string } | null;
   resumen: ResumenCartera;
   // Aceptación en línea del plan (4.3).
   aceptacion?: React.ReactNode;
@@ -72,19 +78,32 @@ export function EstadoCuentaAula({
         ) : (
           <>
             {aceptacion}
+            {retiro && (
+              <div className="mt-6 rounded-2xl border border-border/60 bg-card/40 p-4 text-sm text-foreground">
+                Te retiraste del programa el {fecha(retiro.fecha)}. Las cuotas
+                posteriores quedaron anuladas.
+              </div>
+            )}
             {vencido > 0 && (
               <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300">
-                Tienes <strong>{cop(vencido)}</strong> en cuotas vencidas.
-                Comunícate con la academia para ponerte al día o acordar un plan
-                de pago.
+                Tienes <strong>{cop(vencido)}</strong> en cuotas vencidas
+                {recargo?.total
+                  ? ` y ${cop(recargo.total)} de recargo por mora`
+                  : ''}
+                . Comunícate con la academia para ponerte al día o acordar un
+                plan de pago.
               </div>
             )}
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
                 [
-                  descuento ? 'Valor con descuento' : 'Valor del programa',
-                  cop(valorPrograma - descuento),
+                  retiro
+                    ? 'Valor hasta el retiro'
+                    : descuento
+                      ? 'Valor con descuento'
+                      : 'Valor del programa',
+                  cop(resumen.valorTotal),
                   'text-foreground',
                 ],
                 [
@@ -173,6 +192,11 @@ export function EstadoCuentaAula({
                           {c.estado === 'vencida' &&
                             ` · ${c.diasVencida} día${c.diasVencida === 1 ? '' : 's'}`}
                         </span>
+                        {!!recargo?.porCuota[c.concepto] && (
+                          <span className="ml-2 text-xs text-red-600 dark:text-red-400">
+                            + {cop(recargo.porCuota[c.concepto]!)} de recargo
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}

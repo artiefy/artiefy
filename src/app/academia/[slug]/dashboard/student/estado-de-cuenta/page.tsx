@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 
 import { AceptarPlanAula } from '~/components/academy/aula/AceptarPlanAula';
 import { EstadoCuentaAula } from '~/components/academy/aula/EstadoCuentaAula';
-import { calcularCartera } from '~/lib/academy/cartera-calculo';
+import { calcularCartera, recargoMora } from '~/lib/academy/cartera-calculo';
 import { carteraEstudiante } from '~/server/academy/cartera';
+import { reglaRecargoConTope } from '~/server/academy/cobro';
 import {
   estadoAceptacion,
   terminosPlan,
@@ -54,13 +55,21 @@ async function EstadoDeCuenta({
     fechaInicio: cartera.estudiante.fechaInicio,
     programadas: cartera.programadas,
     pagos: cartera.pagos,
+    fechaRetiro: cartera.retiro?.fecha,
   });
+  // Recargo por mora (4.7), aparte del valor de las cuotas.
+  const recargo = recargoMora(
+    resumen.cuotas,
+    await reglaRecargoConTope(academyId)
+  );
   return (
     <EstadoCuentaAula
       nombreAcademia={nombreAcademia}
       programa={cartera.estudiante.programa}
       valorPrograma={cartera.valorPrograma}
       descuento={cartera.descuento}
+      recargo={recargo}
+      retiro={cartera.retiro}
       resumen={resumen}
       aceptacion={
         aceptacion.cronograma.length > 0 && (

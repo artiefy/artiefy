@@ -10,6 +10,7 @@ import {
   Folder,
   Loader2,
   MessageSquare,
+  Percent,
   Plus,
   PlusCircle,
 } from 'lucide-react';
@@ -66,6 +67,12 @@ export default function AcademiasPage() {
             className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-semibold text-white hover:bg-white/5"
           >
             <MessageSquare className="size-5" /> Tickets de academias
+          </Link>
+          <Link
+            href="/dashboard/super-admin/academias/usura"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-semibold text-white hover:bg-white/5"
+          >
+            <Percent className="size-5" /> Tasa de usura
           </Link>
           <button
             type="button"

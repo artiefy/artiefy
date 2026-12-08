@@ -57,6 +57,8 @@ export interface DatosCartera {
   fechaInicio: string | null;
   programadas: Record<string, string>;
   pagos: PagoCartera[];
+  // Retiro (4.9): las cuotas que vencen después de esta fecha se anulan.
+  fechaRetiro?: string | null;
 }
 
 /**
@@ -111,6 +113,11 @@ export interface ResumenCartera {
   proxima: CuotaCalculada | null;
   // Días de mora de la cuota vencida más antigua (0 si está al día).
   diasMora: number;
+  // Suma de las cuotas vigentes (el valor del plan, o menos si se retiró).
+  valorTotal: number;
+  // Retiro (4.9): lo pagado de más sobre las cuotas que quedaron.
+  aFavor: number;
+  retirado: boolean;
 }
 
 export function calcularCartera(
@@ -136,7 +143,19 @@ export function calcularCartera(
     0
   );
 
-  const cuotas: CuotaCalculada[] = fechas.map((programada, i) => {
+  // Retiro (4.9): solo quedan las cuotas que vencían hasta el retiro; las
+  // demás desaparecen del estado de cuenta y de la cartera.
+  const retiro =
+    d.fechaRetiro && FECHA_RE.test(d.fechaRetiro)
+      ? d.fechaRetiro.slice(0, 10)
+      : null;
+  const vigentes = fechas
+    .map((programada, i) => ({ programada, i }))
+    .filter(
+      ({ programada }) => !retiro || (programada && programada <= retiro)
+    );
+
+  const cuotas: CuotaCalculada[] = vigentes.map(({ programada, i }, k) => {
     const concepto = `Cuota ${i + 1}`;
     const pago = pagoDe(concepto);
     // La última cuota absorbe el redondeo para sumar el valor exacto.
@@ -144,7 +163,10 @@ export function calcularCartera(
       i === d.numeroCuotas - 1
         ? Math.max(d.valorPrograma - valorCuota * (d.numeroCuotas - 1), 0)
         : valorCuota;
-    const pagado = i === fechas.length - 1 ? bolsa : Math.min(bolsa, valor);
+    // Sin retiro, la última cuota recibe lo que sobre; con retiro, lo que
+    // sobra queda a favor del estudiante.
+    const pagado =
+      !retiro && k === vigentes.length - 1 ? bolsa : Math.min(bolsa, valor);
     bolsa -= pagado;
     const saldo = Math.max(valor - pagado, 0);
     const vence = programada && saldo > 0 && programada < hoy;
@@ -170,11 +192,17 @@ export function calcularCartera(
   });
 
   const pagado = cuotas.reduce((t, c) => t + c.pagado, 0);
+  const valorTotal = retiro
+    ? cuotas.reduce((t, c) => t + c.valor, 0)
+    : d.valorPrograma;
   return {
     cuotas,
     valorCuota,
     pagado,
-    saldo: Math.max(d.valorPrograma - pagado, 0),
+    saldo: Math.max(valorTotal - pagado, 0),
+    valorTotal,
+    aFavor: retiro ? bolsa : 0,
+    retirado: !!retiro,
     vencido: cuotas
       .filter((c) => c.estado === 'vencida')
       .reduce((t, c) => t + c.saldo, 0),
@@ -199,4 +227,45 @@ export function estadoMoraPorDias(
   if (dias >= config.suspendidoDesde) return 'suspendido';
   if (dias >= config.restringidoDesde) return 'restringido';
   return 'gracia';
+}
+
+// ---------------------------------------------------- Recargo (4.7) ---
+
+export interface ReglaRecargo {
+  tipo: 'ninguno' | 'fijo' | 'interes';
+  // Pesos por cuota vencida (fijo).
+  valor: number;
+  // Interés de mora efectivo anual en % (interés).
+  tasaEa: number;
+}
+
+/**
+ * Recargo por mora de las cuotas vencidas: un valor fijo por cuota vencida
+ * o interés sobre el saldo de cada una por los días de atraso, a la tasa
+ * efectiva anual configurada (que nunca pasa de la usura).
+ */
+export function recargoMora(
+  cuotas: Pick<
+    CuotaCalculada,
+    'concepto' | 'estado' | 'saldo' | 'diasVencida'
+  >[],
+  regla: ReglaRecargo | null | undefined
+): { total: number; porCuota: Record<string, number> } {
+  const porCuota: Record<string, number> = {};
+  if (!regla || regla.tipo === 'ninguno') return { total: 0, porCuota };
+  for (const c of cuotas) {
+    if (c.estado !== 'vencida' || c.saldo <= 0) continue;
+    const r =
+      regla.tipo === 'fijo'
+        ? regla.valor
+        : Math.round(
+            c.saldo *
+              (Math.pow(1 + regla.tasaEa / 100, c.diasVencida / 365) - 1)
+          );
+    if (r > 0) porCuota[c.concepto] = r;
+  }
+  return {
+    total: Object.values(porCuota).reduce((t, n) => t + n, 0),
+    porCuota,
+  };
 }

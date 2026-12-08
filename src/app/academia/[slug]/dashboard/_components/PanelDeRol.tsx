@@ -191,6 +191,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           title: 'Configuración académica',
           link: '/dashboard/super-admin/configuracion/academica',
         },
+        {
+          title: 'Cobros, mora y retiros',
+          link: '/dashboard/super-admin/configuracion/cobro',
+        },
       ],
     },
     {

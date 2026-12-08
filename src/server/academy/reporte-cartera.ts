@@ -140,6 +140,8 @@ export async function reporteCartera(
         fechaInicio: dato('fecha_inicio') || null,
         programadas: leerProgramadas(datos.cuotas_programadas),
         pagos: pagos.filter((p) => p.userId === e.userId),
+        // Retiro (4.9): las cuotas posteriores no cuentan en la cartera.
+        fechaRetiro: dato('retiro_fecha') || null,
       },
       hoy
     );
