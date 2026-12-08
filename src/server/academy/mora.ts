@@ -10,6 +10,7 @@ import { type Academia, ErrorAcademia } from './academias';
 import { cuentaDeAcademia } from './autorizacion';
 import { carteraEstudiante } from './cartera';
 import { configuracionMora } from './configuracion';
+import { estadoSuscripcion } from './suscripcion';
 import { type UsuarioAcademia } from './usuarios';
 
 import 'server-only';
@@ -90,6 +91,17 @@ export async function cuentaDelAula(
   bloquearDesde: 'suspendido' | 'restringido' = 'suspendido'
 ): Promise<{ academia: Academia; cuenta: UsuarioAcademia }> {
   const s = await cuentaDeAcademia(slug, roles);
+  // Academia suspendida con Artiefy (5.9): aviso neutral, sin hablar de
+  // deudas.
+  if (
+    !s.academia.esArtiefy &&
+    (await estadoSuscripcion(s.academia.id)).estado === 'suspendida'
+  ) {
+    throw new ErrorAcademia(
+      'La plataforma de la academia no está disponible por ahora. Tus datos están seguros; comunícate con la academia.',
+      403
+    );
+  }
   const mora = await moraEstudiante(s.academia.id, s.cuenta);
   if (mora.estado === 'suspendido') {
     throw new ErrorAcademia(

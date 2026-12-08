@@ -32,6 +32,7 @@ import {
   obtenerSeguridad,
   tieneSegundoFactor,
 } from '~/server/academy/seguridad';
+import { estadoSuscripcion } from '~/server/academy/suscripcion';
 import {
   ETIQUETA_ROL,
   RUTA_DASHBOARD,
@@ -88,6 +89,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
         {
           title: 'Calendario',
           link: '/dashboard/super-admin/estudiantes/calendario',
+        },
+        {
+          title: 'Anuncios',
+          link: '/dashboard/super-admin/estudiantes/anuncios',
         },
         {
           title: 'Reporte académico',
@@ -314,6 +319,11 @@ export async function PanelDeRol({
   // Seguridad de acceso (2.7): segundo factor y cierre por inactividad.
   const seguridad =
     rol === 'super-admin' ? await obtenerSeguridad(academia.id) : null;
+  // Suscripción con Artiefy (5.9): en mora, solo exportar los datos.
+  const enMora =
+    rol === 'super-admin' &&
+    !academia.esArtiefy &&
+    (await estadoSuscripcion(academia.id)).estado !== 'al_dia';
   const faltaSegundoFactor =
     !!seguridad?.exigirSegundoFactor && !(await tieneSegundoFactor());
 
@@ -342,7 +352,24 @@ export async function PanelDeRol({
         {!!seguridad?.inactividadMinutos && (
           <CierreInactividad minutos={seguridad.inactividadMinutos} />
         )}
-        {faltaSegundoFactor ? (
+        {enMora ? (
+          <div className="mx-auto max-w-lg space-y-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-6 text-center">
+            <h1 className="text-xl font-bold text-white">
+              Suscripción con Artiefy en mora
+            </h1>
+            <p className="text-sm text-white/70">
+              Las funciones de gestión están en pausa hasta que se reactive la
+              suscripción. Tus datos no se borran y puedes descargarlos todos
+              cuando quieras.
+            </p>
+            <a
+              href={`/api/academia/${academia.slug}/exportar`}
+              className="inline-flex h-10 items-center rounded-full bg-[var(--ac-primario)] px-5 text-sm font-semibold text-[var(--ac-primario-texto)]"
+            >
+              Descargar todos los datos (ZIP de CSV)
+            </a>
+          </div>
+        ) : faltaSegundoFactor ? (
           <ActivarSegundoFactor />
         ) : pedirContrato ? (
           <AceptarContratoAcademia

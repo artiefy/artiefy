@@ -18,9 +18,11 @@ export const maxDuration = 60;
 
 export async function GET(_request: NextRequest, { params }: Ctx) {
   try {
-    const { academia } = await cuentaDeAcademia((await params).slug, [
-      'super-admin',
-    ]);
+    const { academia } = await cuentaDeAcademia(
+      (await params).slug,
+      ['super-admin'],
+      { permitirEnMora: true }
+    );
     const zip = await exportarAcademia(academia);
     await registrarLog(academia.id, 'Exportación completa', 'ZIP con CSV');
     const fecha = new Date().toISOString().slice(0, 10);

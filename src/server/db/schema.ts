@@ -4282,6 +4282,73 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Anuncios de la academia (8.4) y su historial de envíos.
+// SQL: scripts/academy_anuncios_suscripcion.sql.
+export const academyAnuncios = pgTable(
+  'academy_anuncios',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    destinoTipo: text('destino_tipo', {
+      enum: ['todos', 'grupo', 'programa'],
+    }).notNull(),
+    destinoId: integer('destino_id'),
+    destinoNombre: text('destino_nombre').notNull(),
+    asunto: text('asunto').notNull(),
+    mensaje: text('mensaje').notNull(),
+    incluirAcudientes: boolean('incluir_acudientes').default(false).notNull(),
+    total: integer('total').default(0).notNull(),
+    entregados: integer('entregados').default(0).notNull(),
+    fallidos: integer('fallidos').default(0).notNull(),
+    creadoPor: text('creado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_anuncios_academia_idx').on(t.academyId, t.createdAt)]
+);
+
+export const academyAnuncioEnvios = pgTable(
+  'academy_anuncio_envios',
+  {
+    id: serial('id').primaryKey(),
+    anuncioId: integer('anuncio_id')
+      .references(() => academyAnuncios.id, { onDelete: 'cascade' })
+      .notNull(),
+    email: text('email').notNull(),
+    tipo: text('tipo', { enum: ['estudiante', 'acudiente'] }).notNull(),
+    estado: text('estado', { enum: ['entregado', 'fallido'] }).notNull(),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_anuncio_envios_anuncio_idx').on(t.anuncioId)]
+);
+
+// Suscripción de la academia con Artiefy (5.9). Sin fila: al día.
+export const ACADEMY_SUSCRIPCION_ESTADOS = [
+  'al_dia',
+  'mora',
+  'suspendida',
+] as const;
+
+export const academySuscripcion = pgTable('academy_suscripcion', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  estado: text('estado', { enum: ACADEMY_SUSCRIPCION_ESTADOS })
+    .default('al_dia')
+    .notNull(),
+  nota: text('nota'),
+  updatedBy: text('updated_by'),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 // Solicitudes de certificado (7.1): con deuda se avisa a Finanzas y se
 // ofrece acuerdo; la decisión queda registrada.
 // SQL: scripts/academy_certificados_horarios.sql.

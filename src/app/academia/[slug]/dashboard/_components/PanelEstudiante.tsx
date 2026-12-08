@@ -12,6 +12,7 @@ import { GRISES_MODO_OSCURO } from '~/lib/academy/marca';
 import { type Academia } from '~/server/academy/academias';
 import { politicaPendiente } from '~/server/academy/autorizaciones';
 import { type MoraEstudiante, moraEstudiante } from '~/server/academy/mora';
+import { estadoSuscripcion } from '~/server/academy/suscripcion';
 import {
   RUTA_DASHBOARD,
   type UsuarioAcademia,
@@ -56,6 +57,10 @@ export async function PanelEstudiante({
       : politicaPendiente(academia.id, cuenta.userId),
   ]);
   const bloqueada = mora.estado === 'suspendido' && !permitirSuspendido;
+  // Academia suspendida con Artiefy (5.9): aviso neutral, sin deudas.
+  const academiaSuspendida =
+    !academia.esArtiefy &&
+    (await estadoSuscripcion(academia.id)).estado === 'suspendida';
   return (
     <div className="min-h-dvh bg-background text-white">
       {/* Constelación de fondo (fixed, z-0); el contenido va encima. */}
@@ -78,7 +83,21 @@ export async function PanelEstudiante({
           <AvisoPoliticaDatos slug={academia.slug} version={politica.version} />
         )}
         <AvisoMora mora={mora} />
-        {bloqueada ? <BloqueoPorMora /> : render({ academia, cuenta, previa })}
+        {academiaSuspendida ? (
+          <div className="mx-auto max-w-xl px-4 py-20 text-center">
+            <h1 className="text-2xl font-bold text-foreground">
+              La plataforma no está disponible por ahora
+            </h1>
+            <p className="mt-3 text-muted-foreground">
+              Tus datos, notas y certificados están seguros. Si necesitas algo,
+              comunícate con {academia.nombre}.
+            </p>
+          </div>
+        ) : bloqueada ? (
+          <BloqueoPorMora />
+        ) : (
+          render({ academia, cuenta, previa })
+        )}
       </div>
       <AsistenteAula slug={academia.slug} />
       {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
