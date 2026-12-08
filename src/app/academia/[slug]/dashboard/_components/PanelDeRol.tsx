@@ -186,6 +186,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/finanzas/cartera',
         },
         {
+          title: 'Conceptos de cobro',
+          link: '/dashboard/super-admin/finanzas/conceptos',
+        },
+        {
           title: 'Planes de pago',
           link: '/dashboard/super-admin/finanzas/planes',
         },

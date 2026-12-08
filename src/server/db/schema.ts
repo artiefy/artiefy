@@ -4288,6 +4288,47 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Catálogo de conceptos de cobro (4.1). SQL: academy_conceptos_cobro.sql.
+export const ACADEMY_CONCEPTO_TIPOS = [
+  'inscripcion',
+  'matricula',
+  'mensualidad',
+  'materiales',
+  'certificado',
+  'recargo',
+] as const;
+
+export const academyConceptosCobro = pgTable(
+  'academy_conceptos_cobro',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    tipo: text('tipo', { enum: ACADEMY_CONCEPTO_TIPOS }).notNull(),
+    nombre: text('nombre').notNull(),
+    programaId: integer('programa_id').references(() => academyProgramas.id, {
+      onDelete: 'cascade',
+    }),
+    periodo: text('periodo'),
+    valor: integer('valor').notNull(),
+    iva: text('iva', { enum: ['excluido', 'exento', 'gravado'] })
+      .default('excluido')
+      .notNull(),
+    ivaPorcentaje: integer('iva_porcentaje').default(0).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_conceptos_cobro_idx').on(
+      t.academyId,
+      t.programaId,
+      t.periodo
+    ),
+  ]
+);
+
 // Plantillas de plan de pago (4.2). SQL: scripts/academy_planes_pago.sql.
 export const academyPlanesPago = pgTable(
   'academy_planes_pago',
