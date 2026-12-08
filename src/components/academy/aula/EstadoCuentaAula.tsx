@@ -47,6 +47,7 @@ export function EstadoCuentaAula({
   descuento = 0,
   recargo,
   retiro,
+  recibos = [],
 }: {
   nombreAcademia: string;
   programa: string | null;
@@ -57,6 +58,15 @@ export function EstadoCuentaAula({
   recargo?: { total: number; porCuota: Record<string, number> };
   // Retiro (4.9): las cuotas posteriores ya no aparecen.
   retiro?: { fecha: string } | null;
+  // Recibos de pago (6.5).
+  recibos?: {
+    id: number;
+    consecutivo: number;
+    concepto: string;
+    monto: number;
+    fecha: string;
+    url: string;
+  }[];
   resumen: ResumenCartera;
   // Aceptación en línea del plan (4.3).
   aceptacion?: React.ReactNode;
@@ -211,6 +221,35 @@ export function EstadoCuentaAula({
               Los pagos los registra la academia. Si hiciste un pago que no
               aparece, envíale tu comprobante.
             </p>
+            {recibos.length > 0 && (
+              <div className="mt-6">
+                <h2 className="text-lg font-semibold text-foreground">
+                  Recibos
+                </h2>
+                <ul className="mt-2 divide-y divide-border/40 rounded-2xl border border-border/60">
+                  {recibos.map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm"
+                    >
+                      <span className="font-medium text-foreground">
+                        N.º {r.consecutivo}
+                      </span>
+                      <span className="flex-1 text-muted-foreground">
+                        {r.concepto} · {fecha(r.fecha)}
+                      </span>
+                      <span className="text-foreground">{cop(r.monto)}</span>
+                      <a
+                        href={r.url}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        Descargar PDF
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </>
         )}
       </div>

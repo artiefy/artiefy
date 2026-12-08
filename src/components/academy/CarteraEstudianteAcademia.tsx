@@ -153,6 +153,13 @@ export function CarteraEstudianteAcademia({
       aceptacion?: EstadoAceptacion;
       recargo?: ReglaRecargo | null;
       devolucionPorcentaje?: number;
+      recibos?: {
+        id: number;
+        consecutivo: number;
+        concepto: string;
+        monto: number;
+        fecha: string;
+      }[];
       error?: string;
     };
     if (!res.ok) throw new Error(j.error ?? 'No se pudo cargar la cartera');
@@ -493,6 +500,22 @@ export function CarteraEstudianteAcademia({
             </strong>
           )}
         </p>
+
+        {/* Recibos emitidos (6.5) */}
+        {!!data.recibos?.length && (
+          <div className="rounded-xl border border-white/10 bg-[var(--ac-superficie)] px-4 py-2.5 text-sm text-white/80">
+            <span className="mr-2 font-semibold text-white">Recibos:</span>
+            {data.recibos.map((r) => (
+              <a
+                key={r.id}
+                href={`/api/academia/${slug}/recibos/${r.id}`}
+                className="mr-3 inline-block text-[var(--ac-primario)] hover:underline"
+              >
+                N.º {r.consecutivo} ({r.concepto}, {cop(r.monto)})
+              </a>
+            ))}
+          </div>
+        )}
 
         {/* Recargo por mora (4.7) */}
         {recargo.total > 0 && (

@@ -71,6 +71,20 @@ export async function enviar(
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
   const j = (await res.json().catch(() => ({}))) as { error?: string };
+  // Caja cerrada (6.7): pide la nota de la corrección y reintenta con ella.
+  if (
+    res.status === 409 &&
+    j.error?.startsWith('La caja del') &&
+    !(cuerpo && typeof cuerpo === 'object' && 'notaCaja' in cuerpo)
+  ) {
+    const nota = window.prompt(`${j.error}\n\nNota de la corrección:`);
+    if (nota?.trim()) {
+      return enviar(url, metodo, {
+        ...(cuerpo && typeof cuerpo === 'object' ? cuerpo : {}),
+        notaCaja: nota.trim(),
+      });
+    }
+  }
   if (!res.ok) throw new Error(j.error ?? 'No se pudo guardar');
   return j;
 }

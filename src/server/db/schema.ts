@@ -4281,6 +4281,59 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Recibos de pago (6.5): uno por pago, con consecutivo por academia.
+// SQL: scripts/academy_recibos_caja.sql.
+export const academyRecibos = pgTable(
+  'academy_recibos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    consecutivo: integer('consecutivo').notNull(),
+    pagoId: integer('pago_id')
+      .references(() => academyPagos.id, { onDelete: 'cascade' })
+      .notNull()
+      .unique(),
+    userId: text('user_id').notNull(),
+    concepto: text('concepto').notNull(),
+    monto: integer('monto').notNull(),
+    fecha: date('fecha').notNull(),
+    metodo: text('metodo'),
+    saldoRestante: integer('saldo_restante').notNull(),
+    enviadoA: text('enviado_a'),
+    enviadoAt: timestamp('enviado_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('academy_recibos_consecutivo').on(t.academyId, t.consecutivo),
+    index('academy_recibos_fecha_idx').on(t.academyId, t.fecha),
+  ]
+);
+
+// Cierre de caja diario (6.7).
+export const academyCierresCaja = pgTable(
+  'academy_cierres_caja',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    fecha: date('fecha').notNull(),
+    total: integer('total').notNull(),
+    porMetodo: jsonb('por_metodo').$type<Record<string, number>>().notNull(),
+    pagos: integer('pagos').notNull(),
+    recibosTotal: integer('recibos_total').notNull(),
+    cerradoPor: text('cerrado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_cierres_caja_dia').on(t.academyId, t.fecha)]
+);
+
 // Seguridad de acceso de una academia (2.7). Sin fila, no se exige nada.
 // SQL: scripts/academy_seguridad_invitaciones.sql.
 export const academySeguridad = pgTable('academy_seguridad', {

@@ -10,6 +10,7 @@ import {
   estadoAceptacion,
   terminosPlan,
 } from '~/server/academy/plan-aceptacion';
+import { recibosDe } from '~/server/academy/recibos';
 
 import { PanelEstudiante } from '../../_components/PanelEstudiante';
 
@@ -72,6 +73,10 @@ async function EstadoDeCuenta({
       descuento={cartera.descuento}
       recargo={recargo}
       retiro={cartera.retiro}
+      recibos={(await recibosDe(academyId, userId)).map((r) => ({
+        ...r,
+        url: `/api/academia/${slug}/recibos/${r.id}`,
+      }))}
       resumen={resumen}
       aceptacion={
         <>

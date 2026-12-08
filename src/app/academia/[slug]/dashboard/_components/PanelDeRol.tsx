@@ -175,6 +175,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           title: 'Descuentos y becas',
           link: '/dashboard/super-admin/finanzas/descuentos',
         },
+        {
+          title: 'Caja y cierre diario',
+          link: '/dashboard/super-admin/finanzas/caja',
+        },
       ],
     },
     {
