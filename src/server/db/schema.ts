@@ -4282,6 +4282,26 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Modo soporte de Artiefy (2.3). SQL: scripts/academy_soporte.sql.
+export const academySoporteSesiones = pgTable(
+  'academy_soporte_sesiones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    email: text('email').notNull(),
+    motivo: text('motivo').notNull(),
+    inicio: timestamp('inicio', { withTimezone: true }).defaultNow().notNull(),
+    expira: timestamp('expira', { withTimezone: true }).notNull(),
+    fin: timestamp('fin', { withTimezone: true }),
+  },
+  (t) => [
+    index('academy_soporte_sesiones_idx').on(t.academyId, t.userId, t.expira),
+  ]
+);
+
 // Anuncios de la academia (8.4) y su historial de envíos.
 // SQL: scripts/academy_anuncios_suscripcion.sql.
 export const academyAnuncios = pgTable(

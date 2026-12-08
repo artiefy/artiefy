@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 
 import { FaGraduationCap } from 'react-icons/fa';
@@ -18,20 +19,24 @@ import {
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AceptarContratoAcademia } from '~/components/academy/AceptarContratoAcademia';
 import { ActivarSegundoFactor } from '~/components/academy/ActivarSegundoFactor';
+import { AvisoSoporte } from '~/components/academy/AvisoSoporte';
 import { CierreInactividad } from '~/components/academy/CierreInactividad';
 import { LogoAcademia } from '~/components/academy/LogoAcademia';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import ResponsiveSidebar, { type ItemMenu } from '~/components/eduAndAdmiMenu';
+import { rutaPermitida } from '~/lib/academy/permisos';
 import { type Academia } from '~/server/academy/academias';
 import {
   contratoPendiente,
   textoContrato,
   VERSION_CONTRATO,
 } from '~/server/academy/contrato';
+import { permisosLimitados } from '~/server/academy/roles-secundarios';
 import {
   obtenerSeguridad,
   tieneSegundoFactor,
 } from '~/server/academy/seguridad';
+import { soporteActivo } from '~/server/academy/soporte';
 import { estadoSuscripcion } from '~/server/academy/suscripcion';
 import {
   ETIQUETA_ROL,
@@ -288,6 +293,22 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
  * (sidebar y barra superior) con el menú del rol. Exige una cuenta de ESTA
  * academia con el rol del panel; con otro rol, la manda a su propio panel.
  */
+/** Menú con solo las secciones que permiten los roles de la cuenta (2.2). */
+function filtrarMenu(menu: ItemMenu[], permisos: string[]): ItemMenu[] {
+  return menu.flatMap((item): ItemMenu[] => {
+    if (item.kind === 'link') {
+      return rutaPermitida(permisos, item.link, 'GET') ? [item] : [];
+    }
+    if (item.kind === 'group') {
+      const items = item.items.filter((i) =>
+        i.link ? rutaPermitida(permisos, i.link, 'GET') : true
+      );
+      return items.length ? [{ ...item, items }] : [];
+    }
+    return [item];
+  });
+}
+
 export async function PanelDeRol({
   params,
   rol,
@@ -313,9 +334,22 @@ export async function PanelDeRol({
     return <SinAcceso academia={academia} desactivada={sesion.desactivada} />;
   }
   if (cuenta.role !== rol) redirect(RUTA_DASHBOARD[cuenta.role] as Route);
+  // Roles secundarios que limitan el acceso (2.2): la página se valida en
+  // el servidor y el menú solo muestra lo permitido.
+  const permisos =
+    rol === 'super-admin'
+      ? await permisosLimitados(academia.id, cuenta.id)
+      : null;
+  const rutaActual = (await headers()).get('x-academia-ruta') ?? '';
+  const sinPermiso = !!permisos && !rutaPermitida(permisos, rutaActual, 'GET');
+  const menu = permisos ? filtrarMenu(MENU[rol], permisos) : MENU[rol];
+  // Modo soporte de Artiefy (2.3): cuenta sintética, aviso fijo y sin
+  // pedirle a soporte que acepte el contrato en nombre de la academia.
+  const soporte =
+    cuenta.id === -1 ? await soporteActivo(academia.id, cuenta.userId) : null;
   // Contrato con Artiefy (7.4): sin aceptarlo, el panel no se usa.
   const pedirContrato =
-    rol === 'super-admin' && (await contratoPendiente(academia));
+    rol === 'super-admin' && !soporte && (await contratoPendiente(academia));
   // Seguridad de acceso (2.7): segundo factor y cierre por inactividad.
   const seguridad =
     rol === 'super-admin' ? await obtenerSeguridad(academia.id) : null;
@@ -328,7 +362,14 @@ export async function PanelDeRol({
     !!seguridad?.exigirSegundoFactor && !(await tieneSegundoFactor());
 
   return (
-    <ResponsiveSidebar menu={MENU[rol]}>
+    <ResponsiveSidebar menu={menu}>
+      {soporte && (
+        <AvisoSoporte
+          slug={academia.slug}
+          motivo={soporte.motivo}
+          expira={soporte.expira.toISOString()}
+        />
+      )}
       <main
         className={
           anchoCompleto
@@ -352,7 +393,15 @@ export async function PanelDeRol({
         {!!seguridad?.inactividadMinutos && (
           <CierreInactividad minutos={seguridad.inactividadMinutos} />
         )}
-        {enMora ? (
+        {sinPermiso ? (
+          <div className="mx-auto max-w-lg rounded-2xl border border-red-400/30 bg-red-400/10 p-6 text-center">
+            <h1 className="text-xl font-bold text-white">Acceso denegado</h1>
+            <p className="mt-2 text-sm text-white/70">
+              Tu rol no tiene permiso para ver esta sección. Pídele acceso al
+              administrador de la academia.
+            </p>
+          </div>
+        ) : enMora ? (
           <div className="mx-auto max-w-lg space-y-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-6 text-center">
             <h1 className="text-xl font-bold text-white">
               Suscripción con Artiefy en mora

@@ -235,7 +235,20 @@ function manejarAcademia(
 
   const destino = new URL(`/academia/${slug}${pathname}`, req.url);
   destino.search = url.search;
-  return NextResponse.rewrite(destino);
+  return NextResponse.rewrite(destino, {
+    request: { headers: conRutaAcademia(req, pathname) },
+  });
+}
+
+/**
+ * Encabezados de la petición con la ruta y el método reales de la academia
+ * (2.2). Se sobrescriben siempre: el cliente no los puede falsificar.
+ */
+function conRutaAcademia(req: Request, pathname: string) {
+  const headers = new Headers(req.headers);
+  headers.set('x-academia-ruta', pathname);
+  headers.set('x-academia-metodo', req.method);
+  return headers;
 }
 
 const whatsAppWebhookPaths = new Set([
@@ -248,6 +261,15 @@ export default clerkMiddleware(
   async (auth, req) => {
     try {
       const pathname = getPathname(req);
+
+      // API de las academias: se autentican solas, pero reciben la ruta y el
+      // método reales (sobrescritos aquí, nunca los del cliente) para los
+      // permisos por sección y acción de los roles secundarios (2.2).
+      if (pathname.startsWith('/api/academia/')) {
+        return NextResponse.next({
+          request: { headers: conRutaAcademia(req, pathname) },
+        });
+      }
 
       // Webhooks y APIs públicas: nunca tocan auth ni redirecciones.
       if (whatsAppWebhookPaths.has(pathname) || isPublicApiPath(pathname)) {

@@ -12,6 +12,8 @@ import { urlAcademia } from '~/lib/academy/host';
 import { urlLogo, variablesDeMarca } from '~/lib/academy/marca';
 import { subirLogo } from '~/lib/academy/subir-logo';
 
+import { SoporteYSuscripcion } from '../_components/SoporteYSuscripcion';
+
 interface Academia {
   id: number;
   slug: string;
@@ -378,6 +380,8 @@ function Panel({
           </button>
         </section>
       </div>
+
+      <SoporteYSuscripcion academiaId={academia.id} slug={academia.slug} />
 
       <GestorUsuarios apiBase={`${api}/usuarios`} />
     </div>

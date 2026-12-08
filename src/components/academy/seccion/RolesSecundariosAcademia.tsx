@@ -5,7 +5,11 @@ import { useState } from 'react';
 import { Loader2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { PERMISOS_ACADEMIA } from '~/lib/academy/permisos';
+import {
+  ACCIONES,
+  PERMISO_LIMITAR,
+  PERMISOS_ACADEMIA,
+} from '~/lib/academy/permisos';
 
 import {
   ConfirmarEliminar,
@@ -31,6 +35,15 @@ const ETIQUETA = Object.fromEntries(PERMISOS_ACADEMIA) as Record<
   string,
   string
 >;
+
+const ACCION = Object.fromEntries(ACCIONES) as Record<string, string>;
+
+// "finanzas:ver" → "Finanzas · Ver"; "limitar" → "Limita el acceso".
+const etiquetaPermiso = (p: string) => {
+  if (p === PERMISO_LIMITAR) return 'Limita el acceso';
+  const [s, a] = p.split(':');
+  return a ? `${ETIQUETA[s!] ?? s} · ${ACCION[a] ?? a}` : (ETIQUETA[p] ?? p);
+};
 
 export function RolesSecundariosAcademia({ slug }: { slug: string }) {
   const api = `/api/academia/${slug}/roles-secundarios`;
@@ -103,7 +116,7 @@ export function RolesSecundariosAcademia({ slug }: { slug: string }) {
                       key={p}
                       className={`${estilos.chip} border-[var(--ac-primario)]/30 bg-[var(--ac-primario)]/10 text-[var(--ac-primario)]`}
                     >
-                      {ETIQUETA[p] ?? p}
+                      {etiquetaPermiso(p)}
                     </span>
                   ))
                 )}
@@ -222,27 +235,68 @@ function FormularioRol({
         </label>
         <div>
           <span className={estilos.etiqueta}>Permisos</span>
-          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
-            {PERMISOS_ACADEMIA.map(([clave, texto]) => (
-              <label
-                key={clave}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-white hover:bg-white/5"
-              >
-                <input
-                  type="checkbox"
-                  checked={permisos.includes(clave)}
-                  onChange={(e) =>
-                    setPermisos((ps) =>
-                      e.target.checked
-                        ? [...ps, clave]
-                        : ps.filter((p) => p !== clave)
-                    )
-                  }
-                  className="accent-[var(--ac-primario)]"
-                />
-                {texto}
-              </label>
-            ))}
+          {/* 2.2: sin "Limitar", el rol es solo una etiqueta. */}
+          <label className="mb-2 flex cursor-pointer items-start gap-2 rounded-lg border border-[var(--ac-borde)] px-3 py-2 text-sm text-white">
+            <input
+              type="checkbox"
+              checked={permisos.includes(PERMISO_LIMITAR)}
+              onChange={(e) =>
+                setPermisos((ps) =>
+                  e.target.checked
+                    ? [...ps, PERMISO_LIMITAR]
+                    : ps.filter((p) => p !== PERMISO_LIMITAR)
+                )
+              }
+              className="mt-0.5 accent-[var(--ac-primario)]"
+            />
+            <span>
+              Limitar el acceso a lo marcado
+              <span className="block text-xs text-white/50">
+                Las cuentas con este rol solo ven y usan las secciones y
+                acciones marcadas; lo demás responde «acceso denegado».
+              </span>
+            </span>
+          </label>
+          <div className="overflow-x-auto rounded-xl border border-[var(--ac-borde)]">
+            <table className="w-full text-xs">
+              <thead className="text-white/60">
+                <tr>
+                  <th className="px-2 py-1.5 text-left">Sección</th>
+                  <th className="px-1 py-1.5">Todo</th>
+                  {ACCIONES.map(([a, t]) => (
+                    <th key={a} className="px-1 py-1.5">
+                      {t}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {PERMISOS_ACADEMIA.map(([clave, texto]) => (
+                  <tr key={clave} className="border-t border-[var(--ac-borde)]">
+                    <td className="px-2 py-1.5 text-sm text-white">{texto}</td>
+                    {[clave, ...ACCIONES.map(([a]) => `${clave}:${a}`)].map(
+                      (k) => (
+                        <td key={k} className="px-1 py-1.5 text-center">
+                          <input
+                            type="checkbox"
+                            aria-label={k}
+                            checked={permisos.includes(k)}
+                            onChange={(e) =>
+                              setPermisos((ps) =>
+                                e.target.checked
+                                  ? [...ps, k]
+                                  : ps.filter((p) => p !== k)
+                              )
+                            }
+                            className="accent-[var(--ac-primario)]"
+                          />
+                        </td>
+                      )
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
         <div>

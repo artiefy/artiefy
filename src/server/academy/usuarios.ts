@@ -14,6 +14,7 @@ import { generarPasswordSegura } from '~/utils/generatePassword';
 
 import { type Academia, ErrorAcademia } from './academias';
 import { transporteDe } from './correo';
+import { soporteActivo } from './soporte';
 
 import 'server-only';
 
@@ -85,7 +86,27 @@ export async function membresiaConArtiefy(
   metadata: { role?: string; academySlug?: string } | undefined
 ): Promise<UsuarioAcademia | null> {
   const fila = await membresia(academia.id, userId);
-  if (!academia.esArtiefy) return fila;
+  if (!academia.esArtiefy) {
+    // Modo soporte (2.3): el super-admin de Artiefy con una sesión de
+    // soporte activa entra como super-admin, sin quedar como miembro.
+    if (!fila && metadata?.role === 'super-admin') {
+      const soporte = await soporteActivo(academia.id, userId);
+      if (soporte) {
+        return {
+          id: -1,
+          academyId: academia.id,
+          userId,
+          email: soporte.email,
+          name: 'Soporte Artiefy',
+          role: 'super-admin',
+          cuentaPropia: false,
+          activo: true,
+          createdAt: soporte.inicio,
+        };
+      }
+    }
+    return fila;
+  }
   if (fila) {
     // Ya estaba (p. ej. lo enviaron como estudiante): si su rol en Artiefy es
     // más alto, se sube (un super-admin de Artiefy siempre es super-admin

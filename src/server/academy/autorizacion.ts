@@ -1,8 +1,10 @@
+import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
 
+import { rutaPermitida } from '~/lib/academy/permisos';
 import { db } from '~/server/db';
 import {
   academyActivities,
@@ -14,6 +16,7 @@ import {
 } from '~/server/db/schema';
 
 import { type Academia, academiaPorSlug, ErrorAcademia } from './academias';
+import { permisosLimitados } from './roles-secundarios';
 import { exigirSegundoFactor } from './seguridad';
 import { exigirSuscripcionAlDia } from './suscripcion';
 import { membresiaConArtiefy, type UsuarioAcademia } from './usuarios';
@@ -59,6 +62,22 @@ export async function cuentaDeAcademia(
   // Segundo factor obligatorio para administradores, si la academia lo
   // exige (2.7). Se valida en el servidor, no solo en la pantalla.
   if (cuenta.role === 'super-admin') await exigirSegundoFactor(academia.id);
+  // Roles secundarios que limitan el acceso (2.2): sección y acción de la
+  // ruta real (la pone el proxy; el cliente no la puede cambiar).
+  if (cuenta.role === 'super-admin') {
+    const permisos = await permisosLimitados(academia.id, cuenta.id);
+    if (permisos) {
+      const h = await headers();
+      const ruta = h.get('x-academia-ruta');
+      const metodo = h.get('x-academia-metodo') ?? 'GET';
+      if (!ruta || !rutaPermitida(permisos, ruta, metodo)) {
+        throw new ErrorAcademia(
+          'Tu rol no tiene permiso para esta sección o acción.',
+          403
+        );
+      }
+    }
+  }
   // Suscripción con Artiefy en mora (5.9): sin funciones de gestión.
   if (cuenta.role === 'super-admin' && !permitirEnMora && !academia.esArtiefy) {
     await exigirSuscripcionAlDia(academia.id);

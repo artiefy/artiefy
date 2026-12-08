@@ -5,6 +5,8 @@ import { db } from '~/server/db';
 import { academyLogs } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 
+import { soporteActivo } from './soporte';
+
 import 'server-only';
 
 // Registro de actividad de una academia (Estudiantes › Logs).
@@ -21,12 +23,18 @@ export async function registrarLog(
 ): Promise<void> {
   try {
     const usuario = await currentUser();
+    // Modo soporte (2.3): lo que cambia Artiefy queda marcado.
+    const soporte = usuario?.id
+      ? await soporteActivo(academyId, usuario.id)
+      : null;
     await db.insert(academyLogs).values({
       academyId,
       actorId: usuario?.id ?? null,
       actorEmail: usuario?.primaryEmailAddress?.emailAddress ?? null,
-      accion,
-      detalle: detalle ?? null,
+      accion: soporte ? `[Soporte Artiefy] ${accion}` : accion,
+      detalle: soporte
+        ? `${detalle ?? ''} (sesión de soporte #${soporte.id})`.trim()
+        : (detalle ?? null),
     });
   } catch (error) {
     console.error('[ACADEMIAS] registrar log:', error);

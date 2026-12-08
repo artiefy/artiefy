@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 
-import { PERMISOS_ACADEMIA } from '~/lib/academy/permisos';
+import { esPermisoValido, PERMISO_LIMITAR } from '~/lib/academy/permisos';
 import { db } from '~/server/db';
 import {
   academyRolesSecundarios,
@@ -16,8 +16,6 @@ import 'server-only';
 // Roles secundarios de una academia: un nombre con permisos sobre secciones
 // del panel, asignado a cuentas de la academia. Hoy son informativos (no
 // abren ni cierran secciones); el rol principal sigue en academy_users.
-
-const CLAVES = PERMISOS_ACADEMIA.map(([k]) => k) as string[];
 
 export async function listarRoles(academyId: number) {
   const [roles, asignados] = await Promise.all([
@@ -71,7 +69,9 @@ async function validar(
   const permisos = Array.isArray(body.permisos)
     ? [
         ...new Set(
-          body.permisos.filter((p): p is string => CLAVES.includes(p as string))
+          body.permisos.filter(
+            (p): p is string => typeof p === 'string' && esPermisoValido(p)
+          )
         ),
       ]
     : [];
@@ -174,4 +174,32 @@ export async function eliminarRol(academyId: number, id: number) {
     .delete(academyRolesSecundarios)
     .where(eq(academyRolesSecundarios.id, id));
   return rol.nombre;
+}
+
+/**
+ * Permisos de una cuenta si alguno de sus roles secundarios LIMITA el acceso
+ * (2.2); null si no tiene ninguno así (acceso completo, como el dueño).
+ */
+export async function permisosLimitados(
+  academyId: number,
+  academyUserId: number
+): Promise<string[] | null> {
+  if (academyUserId < 0) return null; // soporte de Artiefy
+  const filas = await db
+    .select({ permisos: academyRolesSecundarios.permisos })
+    .from(academyUsuarioRoles)
+    .innerJoin(
+      academyRolesSecundarios,
+      eq(academyRolesSecundarios.id, academyUsuarioRoles.rolId)
+    )
+    .where(
+      and(
+        eq(academyUsuarioRoles.academyUserId, academyUserId),
+        eq(academyRolesSecundarios.academyId, academyId)
+      )
+    )
+    .catch(() => []);
+  const limitan = filas.filter((f) => f.permisos.includes(PERMISO_LIMITAR));
+  if (!limitan.length) return null;
+  return [...new Set(limitan.flatMap((f) => f.permisos))];
 }
