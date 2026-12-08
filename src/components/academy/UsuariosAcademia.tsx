@@ -34,6 +34,8 @@ const ROLES: { valor: Rol; texto: string }[] = [
   { valor: 'estudiante', texto: 'Estudiante' },
   { valor: 'educador', texto: 'Educador' },
   { valor: 'super-admin', texto: 'Super Admin' },
+  // 2.6: ve solo a los estudiantes que lo tienen como acudiente.
+  { valor: 'acudiente', texto: 'Acudiente' },
 ];
 
 const nombreDe = (u: UsuarioDetalle) => u.name?.trim() || u.email;
@@ -372,6 +374,7 @@ export function UsuariosAcademia({
                 <option value="super-admin">super-admin</option>
                 <option value="educador">Educador</option>
                 <option value="estudiante">Estudiante</option>
+                <option value="acudiente">Acudiente</option>
               </select>
             </div>
             <div className={tarjetaFiltro}>

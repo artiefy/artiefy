@@ -38,6 +38,7 @@ export const ETIQUETA_ROL: Record<AcademyRole, string> = {
   'super-admin': 'Super-admin',
   educador: 'Educador',
   estudiante: 'Estudiante',
+  acudiente: 'Acudiente',
 };
 
 /** Ruta del dashboard de cada rol dentro del subdominio de la academia. */
@@ -45,6 +46,7 @@ export const RUTA_DASHBOARD: Record<AcademyRole, string> = {
   'super-admin': '/dashboard/super-admin',
   educador: '/dashboard/educator',
   estudiante: '/dashboard/student',
+  acudiente: '/dashboard/acudiente',
 };
 
 export const esRolAcademia = (v: unknown): v is AcademyRole =>
@@ -69,6 +71,7 @@ const rolDesdeArtiefy = (rol: string | undefined): AcademyRole =>
       : 'estudiante';
 
 const RANGO: Record<AcademyRole, number> = {
+  acudiente: 0,
   estudiante: 0,
   educador: 1,
   'super-admin': 2,

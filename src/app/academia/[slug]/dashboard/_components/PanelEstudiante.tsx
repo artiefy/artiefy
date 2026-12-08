@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
@@ -47,6 +47,8 @@ export async function PanelEstudiante({
   if (!cuenta) {
     return <SinAcceso academia={academia} desactivada={sesion.desactivada} />;
   }
+  // El acudiente (2.6) no entra al aula: tiene su propio panel.
+  if (cuenta.role === 'acudiente') redirect('/dashboard/acudiente' as Route);
   // Como en Artiefy, el personal puede ver el área del estudiante: en vista
   // previa (todo abierto, sin guardar avance ni entregas).
   const previa = cuenta.role !== 'estudiante';

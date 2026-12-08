@@ -31,6 +31,24 @@ interface Rol {
   usuarios: { academyUserId: number; name: string | null; email: string }[];
 }
 
+// Roles base con permisos por defecto (2.1).
+const ROLES_BASE = [
+  {
+    nombre: 'Administrativo',
+    permisos: [
+      'limitar',
+      'estudiantes',
+      'grupos',
+      'formulario',
+      'cursos',
+      'programas',
+      'proyectos',
+      'tickets',
+    ],
+  },
+  { nombre: 'Finanzas', permisos: ['limitar', 'finanzas', 'estudiantes:ver'] },
+];
+
 const ETIQUETA = Object.fromEntries(PERMISOS_ACADEMIA) as Record<
   string,
   string
@@ -72,9 +90,41 @@ export function RolesSecundariosAcademia({ slug }: { slug: string }) {
     );
   }
 
+  // Crea los roles base que falten, sin cuentas asignadas.
+  const crearRolesBase = async () => {
+    try {
+      for (const b of ROLES_BASE) {
+        if (data.roles.some((r) => r.nombre === b.nombre)) continue;
+        await enviar(api, 'POST', {
+          nombre: b.nombre,
+          permisos: b.permisos,
+          academyUserIds: [],
+        });
+      }
+      toast.success('Roles base creados: asígnales las cuentas');
+      await mutate();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {/* 2.1: Administrativo y Finanzas como roles que limitan el acceso
+            (los demás roles base son Super-admin, Educador, Estudiante y
+            Acudiente, y el super-admin de Artiefy). */}
+        {ROLES_BASE.some(
+          (b) => !data.roles.some((r) => r.nombre === b.nombre)
+        ) && (
+          <button
+            type="button"
+            onClick={() => void crearRolesBase()}
+            className={estilos.botonSec}
+          >
+            Crear roles base (Administrativo y Finanzas)
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setEditando(null)}

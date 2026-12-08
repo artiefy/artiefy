@@ -274,6 +274,16 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
       link: '/dashboard/student',
     },
   ],
+  // Acudiente (2.6): solo sus estudiantes a cargo.
+  acudiente: [
+    {
+      kind: 'link',
+      id: 'inicio',
+      icon: <FiHome size={18} />,
+      title: 'Mis estudiantes',
+      link: '/dashboard/acudiente',
+    },
+  ],
   estudiante: [
     {
       kind: 'link',

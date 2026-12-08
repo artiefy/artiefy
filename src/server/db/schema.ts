@@ -3264,7 +3264,13 @@ export const grupoAsistencia = pgTable(
 // así que Artiefy y las demás academias no la ven. SQL: scripts/academies.sql.
 // ============================================================================
 
-export const ACADEMY_ROLES = ['super-admin', 'educador', 'estudiante'] as const;
+// 'acudiente' (2.6): SQL scripts/academy_acudiente.sql.
+export const ACADEMY_ROLES = [
+  'super-admin',
+  'educador',
+  'estudiante',
+  'acudiente',
+] as const;
 export type AcademyRole = (typeof ACADEMY_ROLES)[number];
 
 export const TIPOS_PROGRAMA_ACADEMIA = [
