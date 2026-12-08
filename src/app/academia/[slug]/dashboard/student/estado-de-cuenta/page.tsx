@@ -49,7 +49,7 @@ async function EstadoDeCuenta({
   const cartera = await carteraEstudiante(academyId, userId);
   const aceptacion = await estadoAceptacion(academyId, userId, cartera);
   const resumen = calcularCartera({
-    valorPrograma: cartera.valorPrograma,
+    valorPrograma: cartera.valorNeto,
     numeroCuotas: cartera.numeroCuotas,
     fechaInicio: cartera.estudiante.fechaInicio,
     programadas: cartera.programadas,
@@ -60,6 +60,7 @@ async function EstadoDeCuenta({
       nombreAcademia={nombreAcademia}
       programa={cartera.estudiante.programa}
       valorPrograma={cartera.valorPrograma}
+      descuento={cartera.descuento}
       resumen={resumen}
       aceptacion={
         aceptacion.cronograma.length > 0 && (

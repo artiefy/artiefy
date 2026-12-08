@@ -175,9 +175,11 @@ export function CarteraEstudianteAcademia({
   const hoyIso = hoy();
   // Resumen con el mismo cálculo del estado de cuenta del estudiante y del
   // reporte de cartera (abonos aplicados a la cuota más antigua).
+  // Las cuotas se calculan sobre el valor menos descuentos aprobados (4.4).
+  const valorNeto = data.valorNeto ?? valorPrograma;
   const resumen = calcularCartera(
     {
-      valorPrograma,
+      valorPrograma: valorNeto,
       numeroCuotas,
       fechaInicio: estudiante.fechaInicio,
       programadas: Object.fromEntries(
@@ -431,7 +433,10 @@ export function CarteraEstudianteAcademia({
 
         {/* Resumen, como en Artiefy */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Total etiqueta="Programa" valor={cop(valorPrograma)} />
+          <Total
+            etiqueta={data.descuento ? 'Programa con descuento' : 'Programa'}
+            valor={cop(valorNeto)}
+          />
           <Total
             etiqueta="Pagado"
             valor={cop(pagadoCuotas)}
@@ -459,6 +464,16 @@ export function CarteraEstudianteAcademia({
             </strong>
           )}
         </p>
+
+        {/* Descuentos y becas aprobados (4.4) */}
+        {!!data.descuento && (
+          <p className="rounded-xl border border-white/10 bg-[var(--ac-superficie)] px-4 py-2.5 text-sm text-white/80">
+            Valor del programa {cop(valorPrograma)} · descuentos y becas
+            aprobados{' '}
+            <strong className="text-emerald-400">−{cop(data.descuento)}</strong>
+            . Se gestionan en Finanzas › Descuentos y becas.
+          </p>
+        )}
 
         {/* Aceptación en línea del plan (4.3) */}
         {data.aceptacion && data.aceptacion.cronograma.length > 0 && (

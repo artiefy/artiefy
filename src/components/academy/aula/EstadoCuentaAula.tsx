@@ -40,10 +40,13 @@ export function EstadoCuentaAula({
   valorPrograma,
   resumen,
   aceptacion,
+  descuento = 0,
 }: {
   nombreAcademia: string;
   programa: string | null;
   valorPrograma: number;
+  // Descuentos y becas aprobados (4.4).
+  descuento?: number;
   resumen: ResumenCartera;
   // Aceptación en línea del plan (4.3).
   aceptacion?: React.ReactNode;
@@ -79,7 +82,11 @@ export function EstadoCuentaAula({
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                ['Valor del programa', cop(valorPrograma), 'text-foreground'],
+                [
+                  descuento ? 'Valor con descuento' : 'Valor del programa',
+                  cop(valorPrograma - descuento),
+                  'text-foreground',
+                ],
                 [
                   'Pagado',
                   cop(pagado),
@@ -105,6 +112,13 @@ export function EstadoCuentaAula({
                 </div>
               ))}
             </div>
+
+            {descuento > 0 && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Valor del programa {cop(valorPrograma)} · descuentos y becas
+                aprobados <strong>−{cop(descuento)}</strong>.
+              </p>
+            )}
 
             <div className="mt-3 rounded-2xl border border-border/60 bg-card/40 px-4 py-3 text-sm text-foreground">
               {proxima ? (

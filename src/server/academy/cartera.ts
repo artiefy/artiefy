@@ -10,6 +10,7 @@ import {
 } from '~/server/db/schema';
 
 import { ErrorAcademia } from './academias';
+import { valorNeto } from './descuentos';
 import { recordatoriosDe } from './recordatorios';
 
 import 'server-only';
@@ -136,6 +137,9 @@ export async function carteraEstudiante(academyId: number, userId: string) {
   const datos = (cuenta.datos ?? {}) as Record<string, unknown>;
   const dato = (k: string) =>
     typeof datos[k] === 'string' ? (datos[k] as string) : null;
+  const valorPrograma = Number(dato('valor_programa') ?? 0) || 0;
+  // Descuentos y becas aprobados (4.4): las cuotas se calculan sobre el neto.
+  const neto = await valorNeto(academyId, userId, valorPrograma);
   return {
     estudiante: {
       userId,
@@ -152,7 +156,9 @@ export async function carteraEstudiante(academyId: number, userId: string) {
       // Menor de edad (7.2): quién puede aceptar por él.
       acudiente: dato('acudiente_nombre'),
     },
-    valorPrograma: Number(dato('valor_programa') ?? 0) || 0,
+    valorPrograma,
+    descuento: neto.descuento,
+    valorNeto: neto.valorNeto,
     numeroCuotas: Number(dato('numero_cuotas') ?? 12) || 12,
     programadas: programadasDe(datos),
     // Prórroga de Finanzas (5.8): al día hasta esa fecha.

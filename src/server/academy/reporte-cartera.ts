@@ -6,6 +6,7 @@ import {
   estadoMoraPorDias,
   hoyBogota,
 } from '~/lib/academy/cartera-calculo';
+import { montoDescuento } from '~/lib/academy/descuentos';
 import { db } from '~/server/db';
 import {
   academyEstudianteDatos,
@@ -15,6 +16,7 @@ import {
 import { withRetry } from '~/server/db/withRetry';
 
 import { configuracionMora } from './configuracion';
+import { descuentosAprobados } from './descuentos';
 
 import 'server-only';
 
@@ -72,7 +74,7 @@ function leerProgramadas(v: unknown): Record<string, string> {
 export async function reporteCartera(
   academyId: number
 ): Promise<FilaReporteCartera[]> {
-  const [estudiantes, pagos, config] = await Promise.all([
+  const [estudiantes, pagos, config, descuentos] = await Promise.all([
     withRetry(() =>
       db
         .select({
@@ -116,6 +118,7 @@ export async function reporteCartera(
         )
     ),
     configuracionMora(academyId),
+    descuentosAprobados(academyId),
   ]);
 
   const hoy = hoyBogota();
@@ -124,8 +127,11 @@ export async function reporteCartera(
     const datos = (e.datos ?? {}) as Record<string, unknown>;
     const dato = (k: string) =>
       typeof datos[k] === 'string' ? (datos[k] as string).trim() : '';
-    const valorPrograma = Number(dato('valor_programa')) || 0;
-    if (!valorPrograma) continue;
+    const valorBase = Number(dato('valor_programa')) || 0;
+    if (!valorBase) continue;
+    // Valor del plan menos descuentos y becas aprobados (4.4).
+    const valorPrograma =
+      valorBase - montoDescuento(valorBase, descuentos.get(e.userId) ?? []);
 
     const r = calcularCartera(
       {

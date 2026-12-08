@@ -39,9 +39,10 @@ export function terminosPlan(
 export function cronogramaDe(
   cartera: Awaited<ReturnType<typeof carteraEstudiante>>
 ): CuotaAceptada[] {
-  if (!cartera.valorPrograma) return [];
+  // Sin plan, o becado al 100 %: no hay nada que aceptar.
+  if (!cartera.valorNeto) return [];
   return calcularCartera({
-    valorPrograma: cartera.valorPrograma,
+    valorPrograma: cartera.valorNeto,
     numeroCuotas: cartera.numeroCuotas,
     fechaInicio: cartera.estudiante.fechaInicio,
     programadas: cartera.programadas,
@@ -113,7 +114,7 @@ export async function estadoAceptacion(
   const vigente = !!ultima && mismoCronograma(ultima.cronograma, cronograma);
   return {
     cronograma,
-    valorTotal: datos.valorPrograma,
+    valorTotal: datos.valorNeto,
     ultima: ultima && {
       id: ultima.id,
       createdAt: ultima.createdAt.toISOString(),
@@ -176,11 +177,11 @@ export async function aceptarPlan(
       version: VERSION_TERMINOS_PLAN,
       terminos: terminosPlan(
         nombreAcademia,
-        cartera.valorPrograma,
+        cartera.valorNeto,
         cronograma.length
       ),
       cronograma,
-      valorTotal: cartera.valorPrograma,
+      valorTotal: cartera.valorNeto,
       ip: entrada.ip?.slice(0, 100) ?? null,
       userAgent: entrada.userAgent?.slice(0, 300) ?? null,
     })

@@ -4281,6 +4281,49 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Descuentos y becas (4.4): pendientes hasta que Finanzas los apruebe; solo
+// los aprobados bajan el valor del plan. SQL: scripts/academy_descuentos.sql.
+export const ACADEMY_DESCUENTO_ESTADOS = [
+  'pendiente',
+  'aprobado',
+  'rechazado',
+  'anulado',
+] as const;
+export const ACADEMY_DESCUENTO_ALCANCES = [
+  'estudiante',
+  'convenio',
+  'familiar',
+] as const;
+
+export const academyDescuentos = pgTable(
+  'academy_descuentos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    alcance: text('alcance', { enum: ACADEMY_DESCUENTO_ALCANCES })
+      .default('estudiante')
+      .notNull(),
+    referencia: text('referencia'),
+    tipo: text('tipo', { enum: ['porcentaje', 'valor'] }).notNull(),
+    valor: integer('valor').notNull(),
+    motivo: text('motivo').notNull(),
+    estado: text('estado', { enum: ACADEMY_DESCUENTO_ESTADOS })
+      .default('pendiente')
+      .notNull(),
+    creadoPor: text('creado_por').notNull(),
+    revisadoPor: text('revisado_por'),
+    revisadoAt: timestamp('revisado_at', { withTimezone: true }),
+    notaRevision: text('nota_revision'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_descuentos_user_idx').on(t.academyId, t.userId)]
+);
+
 // Aceptación en línea del plan de pago (4.3): quién, cuándo, IP, versión y
 // texto de los términos y el cronograma aceptado. SQL:
 // scripts/academy_plan_aceptaciones.sql.

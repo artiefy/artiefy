@@ -52,7 +52,7 @@ export async function moraEstudiante(
     const hoy = hoyBogota();
     const r = calcularCartera(
       {
-        valorPrograma: c.valorPrograma,
+        valorPrograma: c.valorNeto,
         numeroCuotas: c.numeroCuotas,
         fechaInicio: c.estudiante.fechaInicio,
         programadas: c.programadas,
