@@ -18,6 +18,7 @@ import {
 import { withRetry } from '~/server/db/withRetry';
 
 import { ErrorAcademia } from './academias';
+import { auditarCambioNota } from './cierre-notas';
 
 import 'server-only';
 
@@ -623,11 +624,16 @@ export async function estudiantesDelCurso(academyId: number, courseId: number) {
   };
 }
 
-/** Guarda (o borra, con nota null) la nota de un estudiante en una actividad. */
+/**
+ * Guarda (o borra, con nota null) la nota de un estudiante en una actividad.
+ * Con las notas del curso cerradas (3.7), exige `body.motivo` y deja el
+ * cambio en la auditoría.
+ */
 export async function guardarNota(
   academyId: number,
   courseId: number,
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  actor: string
 ) {
   await cursoDeAcademia(academyId, courseId);
   const activityId = Number(body.activityId);
@@ -661,7 +667,27 @@ export async function guardarNota(
     throw new ErrorAcademia('El estudiante no está matriculado en el curso.');
   }
 
+  const [previa] = await db
+    .select({ nota: academyActivityGrades.nota })
+    .from(academyActivityGrades)
+    .where(
+      and(
+        eq(academyActivityGrades.activityId, activityId),
+        eq(academyActivityGrades.userId, userId)
+      )
+    )
+    .limit(1);
+  const anterior = previa?.nota ?? null;
+
   if (body.nota == null || body.nota === '') {
+    await auditarCambioNota(academyId, courseId, {
+      activityId,
+      userId,
+      anterior,
+      nueva: null,
+      motivo: body.motivo,
+      por: actor,
+    });
     await db
       .delete(academyActivityGrades)
       .where(
@@ -678,6 +704,14 @@ export async function guardarNota(
       `La nota debe estar entre 0 y ${actividad.puntaje}.`
     );
   }
+  await auditarCambioNota(academyId, courseId, {
+    activityId,
+    userId,
+    anterior,
+    nueva: nota,
+    motivo: body.motivo,
+    por: actor,
+  });
   await db
     .insert(academyActivityGrades)
     .values({ academyId, activityId, userId, nota })

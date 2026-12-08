@@ -32,6 +32,10 @@ const ESTADO: Record<EstadoCuota, { texto: string; clase: string }> = {
     clase: 'bg-red-500/15 text-red-600 dark:text-red-400',
   },
   pendiente: { texto: 'Pendiente', clase: 'bg-muted text-muted-foreground' },
+  en_acuerdo: {
+    texto: 'En acuerdo',
+    clase: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+  },
 };
 
 export function EstadoCuentaAula({

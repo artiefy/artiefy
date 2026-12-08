@@ -15,6 +15,7 @@ import {
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 
+import { acuerdosAceptados } from './acuerdos';
 import { configuracionMora } from './configuracion';
 import { descuentosAprobados } from './descuentos';
 
@@ -74,7 +75,7 @@ function leerProgramadas(v: unknown): Record<string, string> {
 export async function reporteCartera(
   academyId: number
 ): Promise<FilaReporteCartera[]> {
-  const [estudiantes, pagos, config, descuentos] = await Promise.all([
+  const [estudiantes, pagos, config, descuentos, acuerdos] = await Promise.all([
     withRetry(() =>
       db
         .select({
@@ -119,6 +120,7 @@ export async function reporteCartera(
     ),
     configuracionMora(academyId),
     descuentosAprobados(academyId),
+    acuerdosAceptados(academyId),
   ]);
 
   const hoy = hoyBogota();
@@ -142,6 +144,8 @@ export async function reporteCartera(
         pagos: pagos.filter((p) => p.userId === e.userId),
         // Retiro (4.9): las cuotas posteriores no cuentan en la cartera.
         fechaRetiro: dato('retiro_fecha') || null,
+        // Acuerdo de pago aceptado (4.8).
+        acuerdo: acuerdos.get(e.userId) ?? null,
       },
       hoy
     );

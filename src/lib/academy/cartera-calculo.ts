@@ -59,6 +59,12 @@ export interface DatosCartera {
   pagos: PagoCartera[];
   // Retiro (4.9): las cuotas que vencen después de esta fecha se anulan.
   fechaRetiro?: string | null;
+  // Acuerdo de pago aceptado (4.8): las cuotas originales quedan "en
+  // acuerdo" y su saldo se paga con las cuotas del acuerdo.
+  acuerdo?: {
+    originales: string[];
+    cuotas: { concepto: string; fecha: string; valor: number }[];
+  } | null;
 }
 
 /**
@@ -89,7 +95,8 @@ export function fechasProgramadas(d: DatosCartera): string[] {
   });
 }
 
-export type EstadoCuota = 'pagada' | 'parcial' | 'vencida' | 'pendiente';
+export type EstadoCuota =
+  'pagada' | 'parcial' | 'vencida' | 'pendiente' | 'en_acuerdo';
 
 export interface CuotaCalculada {
   concepto: string;
@@ -191,23 +198,82 @@ export function calcularCartera(
     };
   });
 
-  const pagado = cuotas.reduce((t, c) => t + c.pagado, 0);
   const valorTotal = retiro
     ? cuotas.reduce((t, c) => t + c.valor, 0)
     : d.valorPrograma;
+
+  // Acuerdo de pago (4.8): las originales dejan de estar vencidas (no
+  // cuentan para la mora) y su saldo se cobra en las cuotas del acuerdo,
+  // con sus propios abonos en orden.
+  const acuerdo = d.acuerdo?.cuotas.length ? d.acuerdo : null;
+  let cuotasAcuerdo: CuotaCalculada[] = [];
+  if (acuerdo) {
+    for (const c of cuotas) {
+      if (c.saldo > 0 && acuerdo.originales.includes(c.concepto)) {
+        c.estado = 'en_acuerdo';
+        c.diasVencida = 0;
+      }
+    }
+    let bolsaAcuerdo = acuerdo.cuotas.reduce(
+      (t, c) => t + (pagoDe(c.concepto)?.monto ?? 0),
+      0
+    );
+    cuotasAcuerdo = acuerdo.cuotas.map((c, k) => {
+      const pago = pagoDe(c.concepto);
+      const pagadoC =
+        k === acuerdo.cuotas.length - 1
+          ? bolsaAcuerdo
+          : Math.min(bolsaAcuerdo, c.valor);
+      bolsaAcuerdo -= pagadoC;
+      const saldoC = Math.max(c.valor - pagadoC, 0);
+      const vence = !!c.fecha && saldoC > 0 && c.fecha < hoy;
+      return {
+        concepto: c.concepto,
+        nro: k + 1,
+        programada: c.fecha,
+        pagado: pagadoC,
+        valor: c.valor,
+        saldo: saldoC,
+        fechaPago: pago?.fecha?.slice(0, 10) ?? null,
+        metodo: pago?.metodo ?? null,
+        estado:
+          saldoC === 0
+            ? 'pagada'
+            : vence
+              ? 'vencida'
+              : pagadoC > 0
+                ? 'parcial'
+                : 'pendiente',
+        diasVencida: vence ? diasEntre(c.fecha, hoy) : 0,
+      };
+    });
+  }
+
+  const todas = [...cuotas, ...cuotasAcuerdo];
+  const pagado = todas.reduce((t, c) => t + c.pagado, 0);
+  const saldo = acuerdo
+    ? todas
+        .filter((c) => c.estado !== 'en_acuerdo')
+        .reduce((t, c) => t + c.saldo, 0)
+    : Math.max(valorTotal - pagado, 0);
   return {
-    cuotas,
+    cuotas: todas,
     valorCuota,
     pagado,
-    saldo: Math.max(valorTotal - pagado, 0),
+    saldo,
     valorTotal,
     aFavor: retiro ? bolsa : 0,
     retirado: !!retiro,
-    vencido: cuotas
+    vencido: todas
       .filter((c) => c.estado === 'vencida')
       .reduce((t, c) => t + c.saldo, 0),
-    proxima: cuotas.find((c) => c.saldo > 0) ?? null,
-    diasMora: Math.max(0, ...cuotas.map((c) => c.diasVencida)),
+    proxima:
+      todas
+        .filter((c) => c.saldo > 0 && c.estado !== 'en_acuerdo')
+        .sort((a, b) =>
+          (a.programada || '9999').localeCompare(b.programada || '9999')
+        )[0] ?? null,
+    diasMora: Math.max(0, ...todas.map((c) => c.diasVencida)),
   };
 }
 

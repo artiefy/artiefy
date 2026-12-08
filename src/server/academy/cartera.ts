@@ -10,6 +10,7 @@ import {
 } from '~/server/db/schema';
 
 import { ErrorAcademia } from './academias';
+import { acuerdosDe } from './acuerdos';
 import { valorNeto } from './descuentos';
 import { recordatoriosDe } from './recordatorios';
 
@@ -139,8 +140,25 @@ export async function carteraEstudiante(academyId: number, userId: string) {
     typeof datos[k] === 'string' ? (datos[k] as string) : null;
   const valorPrograma = Number(dato('valor_programa') ?? 0) || 0;
   // Descuentos y becas aprobados (4.4): las cuotas se calculan sobre el neto.
-  const neto = await valorNeto(academyId, userId, valorPrograma);
+  const [neto, acuerdos] = await Promise.all([
+    valorNeto(academyId, userId, valorPrograma),
+    acuerdosDe(academyId, userId),
+  ]);
+  const acuerdo = (a: (typeof acuerdos)['aceptado']) =>
+    a && {
+      id: a.id,
+      originales: a.originales,
+      cuotas: a.cuotas,
+      saldo: a.saldo,
+      createdAt: a.createdAt.toISOString(),
+      aceptadoAt: a.aceptadoAt?.toISOString() ?? null,
+      aceptadoNombre: a.aceptadoNombre,
+    };
   return {
+    // Acuerdo de pago (4.8): el aceptado cuenta en la cartera; el propuesto
+    // espera la aceptación del estudiante.
+    acuerdo: acuerdo(acuerdos.aceptado),
+    acuerdoPropuesto: acuerdo(acuerdos.propuesto),
     estudiante: {
       userId,
       nombre: cuenta.name ?? cuenta.email,

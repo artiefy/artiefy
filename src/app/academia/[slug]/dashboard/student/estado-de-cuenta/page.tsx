@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { AceptarAcuerdoAula } from '~/components/academy/aula/AceptarAcuerdoAula';
 import { AceptarPlanAula } from '~/components/academy/aula/AceptarPlanAula';
 import { EstadoCuentaAula } from '~/components/academy/aula/EstadoCuentaAula';
 import { calcularCartera, recargoMora } from '~/lib/academy/cartera-calculo';
@@ -56,6 +57,7 @@ async function EstadoDeCuenta({
     programadas: cartera.programadas,
     pagos: cartera.pagos,
     fechaRetiro: cartera.retiro?.fecha,
+    acuerdo: cartera.acuerdo,
   });
   // Recargo por mora (4.7), aparte del valor de las cuotas.
   const recargo = recargoMora(
@@ -72,21 +74,31 @@ async function EstadoDeCuenta({
       retiro={cartera.retiro}
       resumen={resumen}
       aceptacion={
-        aceptacion.cronograma.length > 0 && (
-          <AceptarPlanAula
-            slug={slug}
-            nombreEstudiante={cartera.estudiante.nombre}
-            acudiente={aceptacion.acudiente}
-            terminos={terminosPlan(
-              nombreAcademia,
-              aceptacion.valorTotal,
-              aceptacion.cronograma.length
-            )}
-            pendiente={aceptacion.pendiente}
-            cambio={aceptacion.cambio}
-            ultima={aceptacion.ultima}
-          />
-        )
+        <>
+          {/* Acuerdo de pago propuesto por la academia (4.8). */}
+          {cartera.acuerdoPropuesto && (
+            <AceptarAcuerdoAula
+              slug={slug}
+              nombreEstudiante={cartera.estudiante.nombre}
+              acuerdo={cartera.acuerdoPropuesto}
+            />
+          )}
+          {aceptacion.cronograma.length > 0 && (
+            <AceptarPlanAula
+              slug={slug}
+              nombreEstudiante={cartera.estudiante.nombre}
+              acudiente={aceptacion.acudiente}
+              terminos={terminosPlan(
+                nombreAcademia,
+                aceptacion.valorTotal,
+                aceptacion.cronograma.length
+              )}
+              pendiente={aceptacion.pendiente}
+              cambio={aceptacion.cambio}
+              ultima={aceptacion.ultima}
+            />
+          )}
+        </>
       }
     />
   );

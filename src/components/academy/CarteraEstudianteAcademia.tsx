@@ -87,6 +87,8 @@ function filasDe(data: CarteraEstudiante) {
       { length: data.numeroCuotas },
       (_, i) => [`Cuota ${i + 1}`, true] as const
     ),
+    // Cuotas del acuerdo de pago aceptado (4.8): sus pagos se registran aquí.
+    ...(data.acuerdo?.cuotas ?? []).map((c) => [c.concepto, false] as const),
     ...ESPECIALES.map((c) => [c, false] as const),
   ];
   // Fechas programadas de las cuotas: las guardadas, y las que faltan se
@@ -99,8 +101,10 @@ function filasDe(data: CarteraEstudiante) {
       ? data.estudiante.fechaInicio.slice(0, 10)
       : '';
   let ultima: { fecha: string; i: number } | null = null;
-  const programadas = conceptos.map(([, esCuota], i) => {
-    if (!esCuota) return guardadas[i]!;
+  const fechaAcuerdo = (concepto: string) =>
+    data.acuerdo?.cuotas.find((c) => c.concepto === concepto)?.fecha;
+  const programadas = conceptos.map(([concepto, esCuota], i) => {
+    if (!esCuota) return fechaAcuerdo(concepto) ?? guardadas[i]!;
     if (guardadas[i]) {
       ultima = { fecha: guardadas[i]!, i };
       return guardadas[i]!;
@@ -118,7 +122,15 @@ function filasDe(data: CarteraEstudiante) {
       metodo: pago?.metodo ?? '',
       valor: pago ? String(pago.monto) : '',
     };
-    return { concepto, nro: i + 1, esCuota, pago, editable };
+    const acuerdo = data.acuerdo?.cuotas.find((c) => c.concepto === concepto);
+    return {
+      concepto,
+      nro: acuerdo ? Number(concepto.replace(/\D/g, '')) : i + 1,
+      esCuota,
+      esAcuerdo: !!acuerdo,
+      pago,
+      editable,
+    };
   });
 }
 
@@ -195,6 +207,7 @@ export function CarteraEstudianteAcademia({
       ),
       pagos,
       fechaRetiro: data.retiro?.fecha,
+      acuerdo: data.acuerdo,
     },
     hoyIso
   );
@@ -207,8 +220,9 @@ export function CarteraEstudianteAcademia({
     .reduce((t, p) => t + p.monto, 0);
   const deuda = resumen.saldo;
   const proxima = resumen.proxima;
-  const vencida = (f: (typeof base)[number]) =>
-    resumen.cuotas.find((c) => c.concepto === f.concepto)?.estado === 'vencida';
+  const estadoDe = (f: (typeof base)[number]) =>
+    resumen.cuotas.find((c) => c.concepto === f.concepto)?.estado;
+  const vencida = (f: (typeof base)[number]) => estadoDe(f) === 'vencida';
   const enMora = resumen.vencido > 0;
 
   // Las filas como quedaron guardadas (para la factura).
@@ -492,6 +506,19 @@ export function CarteraEstudianteAcademia({
           </p>
         )}
 
+        {/* Acuerdo de pago (4.8) */}
+        <AcuerdoPagoAdmin
+          slug={slug}
+          userId={userId}
+          acuerdo={data.acuerdo}
+          propuesto={data.acuerdoPropuesto}
+          vencido={resumen.vencido}
+          onCambio={async () => {
+            await mutate();
+            onCambio();
+          }}
+        />
+
         {/* Retiro (4.9) */}
         <RetiroEstudiante
           slug={slug}
@@ -577,6 +604,11 @@ export function CarteraEstudianteAcademia({
                       className={`px-3 py-1.5 text-white ${f.esCuota ? '' : 'font-semibold'}`}
                     >
                       {f.concepto}
+                      {estadoDe(f) === 'en_acuerdo' && (
+                        <span className="ml-2 rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                          En acuerdo
+                        </span>
+                      )}
                     </td>
                     <td className="px-2 py-1.5 text-center text-white/70">
                       {f.nro}
@@ -585,6 +617,8 @@ export function CarteraEstudianteAcademia({
                       <input
                         type="date"
                         value={e.programada}
+                        // Las fechas del acuerdo son las aceptadas.
+                        disabled={f.esAcuerdo}
                         onChange={(ev) =>
                           cambiarProgramada(f.concepto, ev.target.value)
                         }
@@ -1114,5 +1148,174 @@ function RetiroEstudiante({
         </button>
       </div>
     </div>
+  );
+}
+
+type Acuerdo = NonNullable<CarteraEstudiante['acuerdo']>;
+
+// Acuerdo de pago (4.8): Finanzas propone reestructurar el saldo vencido en
+// cuotas nuevas; el estudiante lo acepta desde su estado de cuenta.
+function AcuerdoPagoAdmin({
+  slug,
+  userId,
+  acuerdo,
+  propuesto,
+  vencido,
+  onCambio,
+}: {
+  slug: string;
+  userId: string;
+  acuerdo: Acuerdo | null;
+  propuesto: Acuerdo | null;
+  vencido: number;
+  onCambio: () => Promise<void>;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const [numeroCuotas, setNumeroCuotas] = useState('3');
+  const [primeraFecha, setPrimeraFecha] = useState(hoy());
+  const [enviando, setEnviando] = useState(false);
+  const api = `/api/academia/${slug}/estudiantes/acuerdo`;
+
+  const pedir = async (
+    metodo: 'POST' | 'DELETE',
+    cuerpo: Record<string, unknown>,
+    ok: string
+  ) => {
+    setEnviando(true);
+    try {
+      await enviar(api, metodo, { userId, ...cuerpo });
+      toast.success(ok);
+      setAbierto(false);
+      await onCambio();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const lista = (a: Acuerdo) => (
+    <ul className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
+      {a.cuotas.map((c) => (
+        <li key={c.concepto} className="flex justify-between gap-2">
+          <span>
+            {c.concepto} · {fechaCol(c.fecha)}
+          </span>
+          <span className="font-semibold">{cop(c.valor)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const anular = (a: Acuerdo) => (
+    <button
+      type="button"
+      onClick={() => void pedir('DELETE', { id: a.id }, 'Acuerdo anulado')}
+      disabled={enviando}
+      className="text-xs font-semibold text-white hover:underline disabled:opacity-50"
+    >
+      Anular
+    </button>
+  );
+
+  return (
+    <>
+      {acuerdo && (
+        <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-3 text-sm text-violet-100">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex-1">
+              <strong>Acuerdo de pago vigente</strong> por {cop(acuerdo.saldo)}{' '}
+              ({acuerdo.originales.join(', ')} en acuerdo). Aceptado por{' '}
+              {acuerdo.aceptadoNombre ?? '—'}
+              {acuerdo.aceptadoAt &&
+                ` el ${new Date(acuerdo.aceptadoAt).toLocaleString('es-CO', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}`}
+              .
+            </span>
+            {anular(acuerdo)}
+          </div>
+          {lista(acuerdo)}
+        </div>
+      )}
+      {propuesto && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex-1">
+              <strong>Acuerdo propuesto</strong> por {cop(propuesto.saldo)}:
+              esperando que el estudiante lo acepte desde su estado de cuenta.
+            </span>
+            {anular(propuesto)}
+          </div>
+          {lista(propuesto)}
+        </div>
+      )}
+      {!acuerdo && vencido > 0 && !abierto && (
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          className="text-xs font-semibold text-violet-300 hover:underline"
+        >
+          {propuesto ? 'Proponer otro acuerdo…' : 'Proponer acuerdo de pago…'}
+        </button>
+      )}
+      {!acuerdo && abierto && (
+        <div className="space-y-3 rounded-xl border border-violet-500/30 bg-violet-500/5 p-4">
+          <p className="text-sm text-white/80">
+            El saldo vencido ({cop(vencido)}) se reparte en cuotas mensuales
+            nuevas. Las cuotas vencidas quedan &quot;en acuerdo&quot; cuando el
+            estudiante lo acepte.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs text-white/60">
+              N.º de cuotas (1 a 24)
+              <input
+                type="number"
+                min={1}
+                max={24}
+                value={numeroCuotas}
+                onChange={(e) => setNumeroCuotas(e.target.value)}
+                className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-3 text-sm text-white"
+              />
+            </label>
+            <label className="text-xs text-white/60">
+              Primera cuota
+              <input
+                type="date"
+                value={primeraFecha}
+                min={hoy()}
+                onChange={(e) => setPrimeraFecha(e.target.value)}
+                className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[var(--ac-fondo)] px-3 text-sm text-white"
+              />
+            </label>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setAbierto(false)}
+              className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                void pedir(
+                  'POST',
+                  { numeroCuotas: Number(numeroCuotas), primeraFecha },
+                  'Acuerdo propuesto: falta que el estudiante lo acepte'
+                )
+              }
+              disabled={enviando || !numeroCuotas || !primeraFecha}
+              className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+            >
+              {enviando && <Loader2 className="size-4 animate-spin" />}
+              Proponer
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

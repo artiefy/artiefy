@@ -4281,6 +4281,99 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// Cierre de notas de un curso por periodo (3.7). SQL:
+// scripts/academy_notas_acuerdos.sql.
+export const academyCierresNotas = pgTable(
+  'academy_cierres_notas',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    courseId: integer('course_id')
+      .references(() => academyCourses.id, { onDelete: 'cascade' })
+      .notNull(),
+    periodo: text('periodo'),
+    cerradoPor: text('cerrado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    reabiertoPor: text('reabierto_por'),
+    reabiertoAt: timestamp('reabierto_at', { withTimezone: true }),
+    motivoReapertura: text('motivo_reapertura'),
+  },
+  (t) => [index('academy_cierres_notas_curso_idx').on(t.courseId, t.createdAt)]
+);
+
+// Auditoría de las notas cambiadas después del cierre (3.7).
+export const academyNotasCambios = pgTable(
+  'academy_notas_cambios',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    courseId: integer('course_id').notNull(),
+    activityId: integer('activity_id').notNull(),
+    userId: text('user_id').notNull(),
+    notaAnterior: real('nota_anterior'),
+    notaNueva: real('nota_nueva'),
+    motivo: text('motivo').notNull(),
+    por: text('por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_notas_cambios_curso_idx').on(
+      t.academyId,
+      t.courseId,
+      t.createdAt
+    ),
+  ]
+);
+
+// Acuerdos de pago (4.8): el saldo vencido se reestructura en cuotas nuevas
+// que el estudiante acepta en línea. SQL: academy_notas_acuerdos.sql.
+export interface CuotaAcuerdo {
+  concepto: string;
+  fecha: string;
+  valor: number;
+}
+
+export const academyAcuerdosPago = pgTable(
+  'academy_acuerdos_pago',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    originales: jsonb('originales').$type<string[]>().notNull(),
+    cuotas: jsonb('cuotas').$type<CuotaAcuerdo[]>().notNull(),
+    saldo: integer('saldo').notNull(),
+    estado: text('estado', { enum: ['propuesto', 'aceptado', 'anulado'] })
+      .default('propuesto')
+      .notNull(),
+    creadoPor: text('creado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    aceptadoAt: timestamp('aceptado_at', { withTimezone: true }),
+    aceptadoNombre: text('aceptado_nombre'),
+    aceptadoIp: text('aceptado_ip'),
+    anuladoPor: text('anulado_por'),
+    anuladoAt: timestamp('anulado_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('academy_acuerdos_pago_user_idx').on(
+      t.academyId,
+      t.userId,
+      t.createdAt
+    ),
+  ]
+);
+
 // Tasa de usura vigente (efectiva anual, %) que el super-admin de Artiefy
 // carga cada mes: tope del interés de mora de las academias (4.7).
 // SQL: scripts/academy_cobro.sql.
