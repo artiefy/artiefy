@@ -128,7 +128,8 @@ export async function POST(request: Request) {
           await client.users.updateUser(userId, {
             publicMetadata: {
               ...prev,
-              role: 'estudiante',
+              // Conserva el rol de un admin o educador matriculado.
+              role: typeof prev.role === 'string' ? prev.role : 'estudiante',
               planType, // ⬅ usa el planType del body
               mustChangePassword: true,
               subscriptionStatus: 'active',

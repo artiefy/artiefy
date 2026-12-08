@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { sendSubscriptionEmail } from '~/server/actions/estudiantes/email/sendSubscriptionEmail';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
+import { fusionarMetadatosPublicos } from '~/server/lib/clerk-metadata';
 
 const TIMEZONE = 'America/Bogota';
 
@@ -163,12 +164,12 @@ export async function checkAndUpdateSubscriptions() {
                     'yyyy-MM-dd HH:mm:ss'
                   );
 
-            await clerk.users.updateUser(clerkUser.data[0].id, {
-              publicMetadata: {
-                subscriptionStatus: 'inactive',
-                planType: user.planType,
-                subscriptionEndDate: formattedEndDate,
-              },
+            // Fusiona: `updateUser` reemplazaba todos los metadatos y borraba
+            // `role`, y la cuenta (admin, educador…) quedaba como estudiante.
+            await fusionarMetadatosPublicos(clerkUser.data[0].id, {
+              subscriptionStatus: 'inactive',
+              planType: user.planType,
+              subscriptionEndDate: formattedEndDate,
             });
 
             console.log('✅ Updated:', {

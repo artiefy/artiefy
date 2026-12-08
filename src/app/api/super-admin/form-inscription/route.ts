@@ -20,6 +20,7 @@ import {
   userInscriptionDetails,
   users,
 } from '~/server/db/schema';
+import { fusionarMetadatosPublicos } from '~/server/lib/clerk-metadata';
 import {
   type AcademicNotifyPayload,
   construirNotificacionAcademica,
@@ -454,14 +455,16 @@ export async function POST(req: Request) {
     }
 
     // Actualizar SIEMPRE datos en Clerk (nuevo o existente)
+    // Los metadatos se fusionan: si el correo era de una cuenta existente
+    // (admin, educador…), reemplazarlos le borraba el rol.
     await client.users.updateUser(userId, {
       firstName: firstNameClerk,
       lastName: lastNameClerk,
-      publicMetadata: {
-        planType: 'Premium',
-        subscriptionStatus: 'active',
-        subscriptionEndDate: formattedEndDate,
-      },
+    });
+    await fusionarMetadatosPublicos(userId, {
+      planType: 'Premium',
+      subscriptionStatus: 'active',
+      subscriptionEndDate: formattedEndDate,
     });
 
     // Calcular fecha fin (ahora + 1 mes)

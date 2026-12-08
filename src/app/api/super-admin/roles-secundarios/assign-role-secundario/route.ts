@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { clerkClient } from '@clerk/nextjs/server';
 import { eq, inArray } from 'drizzle-orm';
 
 import { db } from '~/server/db';
@@ -10,6 +9,7 @@ import {
   rolesSecundarios,
   users,
 } from '~/server/db/schema';
+import { fusionarMetadatosPublicos } from '~/server/lib/clerk-metadata';
 
 interface AssignRoleBody {
   userId: string;
@@ -50,12 +50,10 @@ export async function PATCH(req: Request) {
 
     const permisoNames = permisoDetails.map((p) => p.name);
 
-    const clerk = await clerkClient();
-    await clerk.users.updateUser(userId, {
-      publicMetadata: {
-        role_secundario: role.name,
-        permisos_secundarios: permisoNames,
-      },
+    // Fusiona: reemplazar los metadatos le borraba el rol principal.
+    await fusionarMetadatosPublicos(userId, {
+      role_secundario: role.name,
+      permisos_secundarios: permisoNames,
     });
 
     await db

@@ -1191,7 +1191,11 @@ export async function updateUserInClerk({
 
     const newMetadata = {
       ...(user.publicMetadata ?? {}),
-      role: (role || 'estudiante') as
+      // Sin rol en el cuerpo se conserva el que ya tenía.
+      role: (role ||
+        (typeof user.publicMetadata?.role === 'string'
+          ? user.publicMetadata.role
+          : 'estudiante')) as
         'admin' | 'educador' | 'super-admin' | 'estudiante',
       // normaliza planType a uno permitido
       planType:
@@ -1215,8 +1219,7 @@ export async function updateUserInClerk({
       .update(users)
       .set({
         name: `${firstName} ${lastName}`,
-        role: (role || 'estudiante') as
-          'estudiante' | 'educador' | 'admin' | 'super-admin',
+        role: newMetadata.role,
         subscriptionStatus: normalizedStatus,
         planType:
           planType &&
