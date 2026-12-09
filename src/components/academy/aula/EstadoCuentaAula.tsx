@@ -48,6 +48,7 @@ export function EstadoCuentaAula({
   recargo,
   retiro,
   recibos = [],
+  pagar,
 }: {
   nombreAcademia: string;
   programa: string | null;
@@ -58,6 +59,8 @@ export function EstadoCuentaAula({
   recargo?: { total: number; porCuota: Record<string, number> };
   // Retiro (4.9): las cuotas posteriores ya no aparecen.
   retiro?: { fecha: string } | null;
+  // Botón «Pagar ahora» con PayU de la academia (4.5).
+  pagar?: React.ReactNode;
   // Recibos de pago (6.5).
   recibos?: {
     id: number;
@@ -160,6 +163,7 @@ export function EstadoCuentaAula({
                   {cop(proxima.saldo)}
                   {proxima.programada &&
                     ` · ${proxima.estado === 'vencida' ? 'venció' : 'vence'} el ${fecha(proxima.programada)}`}
+                  {pagar && <div className="mt-3">{pagar}</div>}
                 </>
               ) : (
                 <strong className="text-emerald-600 dark:text-emerald-400">

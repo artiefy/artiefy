@@ -202,6 +202,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/finanzas/caja',
         },
         {
+          title: 'Pagos en línea',
+          link: '/dashboard/super-admin/finanzas/pagos-en-linea',
+        },
+        {
           title: 'Solicitudes de certificado',
           link: '/dashboard/super-admin/finanzas/certificados',
         },
@@ -244,6 +248,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
         {
           title: 'Seguridad de acceso',
           link: '/dashboard/super-admin/configuracion/seguridad',
+        },
+        {
+          title: 'Pagos en línea (PayU)',
+          link: '/dashboard/super-admin/configuracion/payu',
         },
       ],
     },

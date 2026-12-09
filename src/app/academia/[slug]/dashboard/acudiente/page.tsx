@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import Link from 'next/link';
 
+import { BotonPagarPayU } from '~/components/academy/aula/BotonPagarPayU';
 import { EstadoCuentaAula } from '~/components/academy/aula/EstadoCuentaAula';
 import { HistorialAula } from '~/components/academy/aula/HistorialAula';
 import { calcularCartera, recargoMora } from '~/lib/academy/cartera-calculo';
@@ -9,6 +10,7 @@ import { estudiantesACargo } from '~/server/academy/acudientes';
 import { carteraEstudiante } from '~/server/academy/cartera';
 import { reglaRecargoConTope } from '~/server/academy/cobro';
 import { historialAcademico } from '~/server/academy/historial';
+import { puedePagarEnLinea } from '~/server/academy/payu';
 
 import { PanelDeRol } from '../_components/PanelDeRol';
 
@@ -31,6 +33,7 @@ export default function AcudientePage({ params, searchParams }: Props) {
         rol="acudiente"
         render={({ academia, cuenta }) => (
           <Contenido
+            slug={academia.slug}
             academyId={academia.id}
             nombreAcademia={academia.nombre}
             email={cuenta.email}
@@ -43,11 +46,13 @@ export default function AcudientePage({ params, searchParams }: Props) {
 }
 
 async function Contenido({
+  slug,
   academyId,
   nombreAcademia,
   email,
   searchParams,
 }: {
+  slug: string;
   academyId: number;
   nombreAcademia: string;
   email: string;
@@ -65,10 +70,11 @@ async function Contenido({
   const { e } = await searchParams;
   // Solo uno de los suyos: nunca se usa un userId que no esté en la lista.
   const actual = estudiantes.find((x) => x.userId === e) ?? estudiantes[0]!;
-  const [cartera, historial, regla] = await Promise.all([
+  const [cartera, historial, regla, cobro] = await Promise.all([
     carteraEstudiante(academyId, actual.userId),
     historialAcademico(academyId, actual.userId),
     reglaRecargoConTope(academyId),
+    puedePagarEnLinea(academyId, actual.userId).catch(() => null),
   ]);
   const resumen = calcularCartera({
     valorPrograma: cartera.valorNeto,
@@ -110,6 +116,16 @@ async function Contenido({
         resumen={resumen}
         recargo={recargoMora(resumen.cuotas, regla)}
         retiro={cartera.retiro}
+        pagar={
+          cobro && (
+            <BotonPagarPayU
+              slug={slug}
+              userId={actual.userId}
+              concepto={cobro.concepto}
+              monto={cobro.monto}
+            />
+          )
+        }
       />
       <HistorialAula
         nombre={actual.nombre}

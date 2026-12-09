@@ -2,10 +2,12 @@ import { Suspense } from 'react';
 
 import { AceptarAcuerdoAula } from '~/components/academy/aula/AceptarAcuerdoAula';
 import { AceptarPlanAula } from '~/components/academy/aula/AceptarPlanAula';
+import { BotonPagarPayU } from '~/components/academy/aula/BotonPagarPayU';
 import { EstadoCuentaAula } from '~/components/academy/aula/EstadoCuentaAula';
 import { calcularCartera, recargoMora } from '~/lib/academy/cartera-calculo';
 import { carteraEstudiante } from '~/server/academy/cartera';
 import { reglaRecargoConTope } from '~/server/academy/cobro';
+import { puedePagarEnLinea } from '~/server/academy/payu';
 import {
   estadoAceptacion,
   terminosPlan,
@@ -74,6 +76,7 @@ async function EstadoDeCuenta({
       descuento={cartera.descuento}
       recargo={recargo}
       retiro={cartera.retiro}
+      pagar={await botonPagar(academyId, slug, userId)}
       recibos={(await recibosDe(academyId, userId)).map((r) => ({
         ...r,
         url: `/api/academia/${slug}/recibos/${r.id}`,
@@ -108,4 +111,12 @@ async function EstadoDeCuenta({
       }
     />
   );
+}
+
+// «Pagar ahora» con el PayU de la academia, si lo tiene configurado (4.5).
+async function botonPagar(academyId: number, slug: string, userId: string) {
+  const cobro = await puedePagarEnLinea(academyId, userId).catch(() => null);
+  return cobro ? (
+    <BotonPagarPayU slug={slug} concepto={cobro.concepto} monto={cobro.monto} />
+  ) : null;
 }

@@ -4288,6 +4288,64 @@ export const academyAutorizaciones = pgTable(
   ]
 );
 
+// PayU propio de cada academia (6.1). La API key va cifrada.
+// SQL: scripts/academy_payu.sql.
+export const academyPayu = pgTable('academy_payu', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  merchantId: text('merchant_id').notNull(),
+  accountId: text('account_id').notNull(),
+  apiKeyCifrada: text('api_key_cifrada').notNull(),
+  modo: text('modo', { enum: ['sandbox', 'produccion'] })
+    .default('sandbox')
+    .notNull(),
+  activo: boolean('activo').default(true).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Intentos de pago en línea con PayU (6.2, 6.4).
+export const academyTransaccionesPayu = pgTable(
+  'academy_transacciones_payu',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    referencia: text('referencia').notNull().unique(),
+    concepto: text('concepto').notNull(),
+    monto: integer('monto').notNull(),
+    estado: text('estado', {
+      enum: ['pendiente', 'aprobado', 'rechazado', 'reversado'],
+    })
+      .default('pendiente')
+      .notNull(),
+    metodo: text('metodo'),
+    payuTransaccion: text('payu_transaccion'),
+    pagoId: integer('pago_id').references(() => academyPagos.id, {
+      onDelete: 'set null',
+    }),
+    detalle: text('detalle'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_transacciones_payu_idx').on(
+      t.academyId,
+      t.estado,
+      t.createdAt
+    ),
+  ]
+);
+
 // Catálogo de conceptos de cobro (4.1). SQL: academy_conceptos_cobro.sql.
 export const ACADEMY_CONCEPTO_TIPOS = [
   'inscripcion',
