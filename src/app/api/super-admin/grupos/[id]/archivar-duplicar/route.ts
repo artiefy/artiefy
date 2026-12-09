@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { auth } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 
 import { env } from '~/env';
@@ -113,9 +113,15 @@ export async function POST(
                 userId: grupoEstudiantes.userId,
                 modalidad: grupoEstudiantes.modalidad,
                 observaciones: grupoEstudiantes.observaciones,
+                // La copia conserva el orden de ingreso de la original.
+                createdAt: grupoEstudiantes.createdAt,
               })
               .from(grupoEstudiantes)
-              .where(eq(grupoEstudiantes.grupoId, grupoId)),
+              .where(eq(grupoEstudiantes.grupoId, grupoId))
+              .orderBy(
+                asc(grupoEstudiantes.createdAt),
+                asc(grupoEstudiantes.id)
+              ),
             tx
               .select({
                 name: grupoEstudiantesPendientes.name,
@@ -124,9 +130,14 @@ export async function POST(
                 phone: grupoEstudiantesPendientes.phone,
                 modalidad: grupoEstudiantesPendientes.modalidad,
                 observaciones: grupoEstudiantesPendientes.observaciones,
+                createdAt: grupoEstudiantesPendientes.createdAt,
               })
               .from(grupoEstudiantesPendientes)
-              .where(eq(grupoEstudiantesPendientes.grupoId, grupoId)),
+              .where(eq(grupoEstudiantesPendientes.grupoId, grupoId))
+              .orderBy(
+                asc(grupoEstudiantesPendientes.createdAt),
+                asc(grupoEstudiantesPendientes.id)
+              ),
             tx
               .select({ programaId: grupoProgramas.programaId })
               .from(grupoProgramas)

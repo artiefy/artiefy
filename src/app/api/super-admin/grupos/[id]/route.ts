@@ -162,12 +162,15 @@ export async function GET(
           observaciones: grupoEstudiantes.observaciones,
           carteraStatus: userCartera.status,
           enrollmentStatus: users.enrollmentStatus,
+          // Orden de ingreso a la hoja: el primero que entró va arriba.
+          ingreso: grupoEstudiantes.createdAt,
+          ingresoId: grupoEstudiantes.id,
         })
         .from(grupoEstudiantes)
         .innerJoin(users, eq(grupoEstudiantes.userId, users.id))
         .leftJoin(userCartera, eq(userCartera.userId, users.id))
         .where(inArray(grupoEstudiantes.grupoId, ids))
-        .orderBy(asc(users.name)),
+        .orderBy(asc(grupoEstudiantes.createdAt), asc(grupoEstudiantes.id)),
       db
         .select({
           id: grupoEstudiantesPendientes.id,
@@ -177,6 +180,7 @@ export async function GET(
           phone: grupoEstudiantesPendientes.phone,
           modalidad: grupoEstudiantesPendientes.modalidad,
           observaciones: grupoEstudiantesPendientes.observaciones,
+          ingreso: grupoEstudiantesPendientes.createdAt,
         })
         .from(grupoEstudiantesPendientes)
         .where(inArray(grupoEstudiantesPendientes.grupoId, ids))
@@ -331,7 +335,10 @@ export async function GET(
     );
 
     // Agrupa por hoja (dedup por alumno, por si hay varias filas de cartera).
-    type Miembro = Omit<(typeof miembrosRows)[number], 'grupoId'> & {
+    type Miembro = Omit<
+      (typeof miembrosRows)[number],
+      'grupoId' | 'ingresoId'
+    > & {
       pendingId?: number;
       pendiente?: boolean;
       // true: está en la hoja pero no matriculado en el curso de la hoja.
@@ -343,7 +350,7 @@ export async function GET(
       const clave = `${r.grupoId}:${r.id}`;
       if (vistos.has(clave)) continue;
       vistos.add(clave);
-      const { grupoId: gid, ...m } = r;
+      const { grupoId: gid, ingresoId: _ingresoId, ...m } = r;
       const lista = miembrosPorHoja.get(gid) ?? [];
       const cursosHoja = cursosPorHoja.get(gid) ?? [];
       lista.push({
@@ -367,10 +374,19 @@ export async function GET(
         observaciones: pendiente.observaciones,
         carteraStatus: null,
         enrollmentStatus: null,
+        ingreso: pendiente.ingreso,
         pendingId: pendiente.id,
         pendiente: true,
       });
       miembrosPorHoja.set(pendiente.grupoId, lista);
+    }
+    // Estudiantes y fichas pendientes juntos, en el orden en que entraron a
+    // la hoja (como en la lista que se pegó): el primero arriba, el último
+    // abajo. sort es estable, así que los empates conservan su orden.
+    for (const lista of miembrosPorHoja.values()) {
+      lista.sort(
+        (a, b) => new Date(a.ingreso).getTime() - new Date(b.ingreso).getTime()
+      );
     }
 
     const sesionesPorHoja = new Map<

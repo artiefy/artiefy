@@ -137,9 +137,15 @@ const duplicarGrupoRaiz = async (grupoId: number, userId: string) => {
                 userId: grupoEstudiantes.userId,
                 modalidad: grupoEstudiantes.modalidad,
                 observaciones: grupoEstudiantes.observaciones,
+                // La copia conserva el orden de ingreso de la original.
+                createdAt: grupoEstudiantes.createdAt,
               })
               .from(grupoEstudiantes)
-              .where(inArray(grupoEstudiantes.grupoId, idsOriginales)),
+              .where(inArray(grupoEstudiantes.grupoId, idsOriginales))
+              .orderBy(
+                asc(grupoEstudiantes.createdAt),
+                asc(grupoEstudiantes.id)
+              ),
             tx
               .select({
                 grupoId: grupoEstudiantesPendientes.grupoId,
@@ -149,10 +155,13 @@ const duplicarGrupoRaiz = async (grupoId: number, userId: string) => {
                 phone: grupoEstudiantesPendientes.phone,
                 modalidad: grupoEstudiantesPendientes.modalidad,
                 observaciones: grupoEstudiantesPendientes.observaciones,
+                createdAt: grupoEstudiantesPendientes.createdAt,
               })
               .from(grupoEstudiantesPendientes)
-              .where(
-                inArray(grupoEstudiantesPendientes.grupoId, idsOriginales)
+              .where(inArray(grupoEstudiantesPendientes.grupoId, idsOriginales))
+              .orderBy(
+                asc(grupoEstudiantesPendientes.createdAt),
+                asc(grupoEstudiantesPendientes.id)
               ),
             tx
               .select({
@@ -195,6 +204,7 @@ const duplicarGrupoRaiz = async (grupoId: number, userId: string) => {
               userId: miembro.userId,
               modalidad: miembro.modalidad,
               observaciones: miembro.observaciones,
+              createdAt: miembro.createdAt,
             }))
           );
         }
@@ -207,6 +217,7 @@ const duplicarGrupoRaiz = async (grupoId: number, userId: string) => {
               phone: pendiente.phone,
               modalidad: pendiente.modalidad,
               observaciones: pendiente.observaciones,
+              createdAt: pendiente.createdAt,
             }))
           );
         }
