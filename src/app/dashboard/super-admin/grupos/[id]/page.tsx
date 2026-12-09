@@ -46,6 +46,11 @@ import { GrupoAttendanceEmbedContext } from '~/components/educators/layout/Grupo
 import { CalendarioPopover } from '~/components/shared/CalendarioPopover';
 import { formatFechaLarga } from '~/lib/formatDate';
 
+// Número de identidad sin los puntos de miles con que a veces se escribe
+// (1.191215117 → 1191215117).
+const sinPuntos = (v: string | null | undefined) =>
+  (v ?? '').replace(/\./g, '');
+
 interface Miembro {
   id: string;
   pendingId?: number;
@@ -1663,7 +1668,7 @@ export default function GrupoDetallePage({
                     .join('');
             return `<tr>
               <td class="num">${i + 1}</td>
-              <td>${esc(m.identificacionNumero)}</td>
+              <td>${esc(sinPuntos(m.identificacionNumero))}</td>
               <td>${esc(nombres)}</td>
               <td>${esc(apellidos)}</td>
               <td>${esc(m.email)}</td>
@@ -2517,19 +2522,21 @@ export default function GrupoDetallePage({
                       </td>
                       <td className="border border-white/10 px-1 py-0.5 text-white/70">
                         <input
-                          defaultValue={m.identificacionNumero ?? ''}
+                          defaultValue={sinPuntos(m.identificacionNumero)}
                           readOnly={!puedeAdministrar}
                           onBlur={(e) => {
-                            if (
-                              e.target.value !== (m.identificacionNumero ?? '')
-                            )
+                            // Se compara sin puntos: abrir y salir de la celda
+                            // no reescribe el dato; si se edita, se guarda sin
+                            // puntos.
+                            const valor = sinPuntos(e.target.value);
+                            if (valor !== sinPuntos(m.identificacionNumero))
                               void guardarCampoUsuario(
                                 m.id,
                                 'identificacionNumero',
-                                e.target.value,
+                                valor,
                                 {
                                   input: e.target,
-                                  original: m.identificacionNumero ?? '',
+                                  original: sinPuntos(m.identificacionNumero),
                                 }
                               );
                           }}
@@ -3038,7 +3045,7 @@ export default function GrupoDetallePage({
                         <span className="block truncate text-[11px] text-white/50">
                           {s.name ?? '—'}
                           {s.identificacionNumero
-                            ? ` · ${s.identificacionNumero}`
+                            ? ` · ${sinPuntos(s.identificacionNumero)}`
                             : ''}
                         </span>
                       </div>
@@ -3069,7 +3076,7 @@ export default function GrupoDetallePage({
                       <span className="block truncate text-[11px] text-white/50">
                         {s.name ?? '—'}
                         {s.identificacionNumero
-                          ? ` · ${s.identificacionNumero}`
+                          ? ` · ${sinPuntos(s.identificacionNumero)}`
                           : ''}
                       </span>
                     </button>
@@ -4409,7 +4416,9 @@ function ModalAgregar({
                         {r.name ?? r.email}
                       </span>
                       <span className="block truncate text-xs text-white/40">
-                        {r.identificacionNumero ?? r.email}
+                        {r.identificacionNumero
+                          ? sinPuntos(r.identificacionNumero)
+                          : r.email}
                       </span>
                     </span>
                     <GraduationCap className="size-4 shrink-0 text-[#22C4D3]" />
@@ -4537,7 +4546,7 @@ function ModalAgregar({
                           {e.name ?? e.email}
                         </span>
                         <span className="shrink-0 text-xs text-white/40">
-                          {e.identificacionNumero ?? ''}
+                          {sinPuntos(e.identificacionNumero)}
                         </span>
                       </label>
                     ))}
