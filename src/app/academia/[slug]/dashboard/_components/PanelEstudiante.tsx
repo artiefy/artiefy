@@ -11,7 +11,6 @@ import {
 } from 'react-icons/fi';
 
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
-import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
 import { AvisoPoliticaDatos } from '~/components/academy/aula/AvisoPoliticaDatos';
 import { EncabezadoAula } from '~/components/academy/aula/EncabezadoAula';
 import { FondoAula } from '~/components/academy/aula/FondoAula';
@@ -186,7 +185,6 @@ export async function PanelEstudiante({
             render({ academia, cuenta, previa })
           )}
         </div>
-        <AsistenteAula slug={academia.slug} />
         {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
           Su fondo es oscuro siempre: con los grises y el blanco originales
           aunque la academia esté en modo claro. */}

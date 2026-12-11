@@ -34,8 +34,6 @@ import {
   type TarjetaPrograma,
 } from '~/server/academy/aula';
 
-import { EVENTO_PREGUNTA } from './AsistenteAula';
-
 import type { Route } from 'next';
 
 // Inicio del estudiante de una academia: el mismo /estudiantes de Artiefy
@@ -69,15 +67,6 @@ const fechaCorta = (iso: string) =>
   });
 
 const urlCurso = (id: number) => `/dashboard/student/cursos/${id}` as Route;
-
-/** Abre el asistente de IA (AsistenteAula) y le hace la pregunta. */
-const preguntarAlAsistente = (pregunta: string) => {
-  const limpio = pregunta.trim();
-  if (!limpio) return;
-  window.dispatchEvent(
-    new CustomEvent<string>(EVENTO_PREGUNTA, { detail: limpio })
-  );
-};
 
 export function InicioAula({
   nombre,
@@ -160,17 +149,14 @@ export function InicioAula({
                   sigue aprendiendo hoy
                 </StudentGradientText>
                 <p className="mt-5 max-w-2xl px-4 text-base text-foreground/75 sm:px-0 sm:text-xl">
-                  Encuentra tu próximo curso, continúa donde lo dejaste y
-                  pregúntale al asistente lo que necesites.
+                  Encuentra tu próximo curso y continúa donde lo dejaste.
                 </p>
               </div>
             </div>
             <form
-              // Como en Artiefy: Enter (o la lupa) le pregunta al asistente.
-              onSubmit={(e) => {
-                e.preventDefault();
-                preguntarAlAsistente(busqueda);
-              }}
+              // La búsqueda filtra los cursos mientras se escribe (las
+              // academias no tienen asistente de IA).
+              onSubmit={(e) => e.preventDefault()}
               className="relative flex w-full flex-col items-center space-y-2 px-4"
             >
               <div className="relative w-full max-w-[700px]">
@@ -184,7 +170,7 @@ export function InicioAula({
                 />
                 <button
                   type="submit"
-                  aria-label="Preguntar al asistente"
+                  aria-label="Buscar"
                   className="absolute top-1/2 right-4 -translate-y-1/2"
                 >
                   <svg
@@ -506,15 +492,6 @@ export function InicioAula({
                   {filtro === 'mios'
                     ? 'Aún no estás matriculado en ningún curso.'
                     : 'No hay cursos que coincidan.'}
-                  {q && (
-                    <button
-                      type="button"
-                      onClick={() => preguntarAlAsistente(busqueda)}
-                      className="mt-3 block w-full font-semibold text-primary hover:underline"
-                    >
-                      Preguntarle al asistente: “{busqueda.trim()}”
-                    </button>
-                  )}
                 </p>
               ) : (
                 <RevealStagger className="relative z-0 mb-8 grid grid-cols-1 gap-4 px-8 sm:grid-cols-2 lg:grid-cols-4 lg:px-26">
