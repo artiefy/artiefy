@@ -71,9 +71,16 @@ export function ModalEnviarAcademia({
   const [academiaId, setAcademiaId] = useState<number | null>(null);
   const [rol, setRol] = useState<(typeof ROLES)[number]['valor']>('estudiante');
   const [conEducadores, setConEducadores] = useState(false);
+  // Cursos y programas: dónde quedan. "solo": se copia y se borra de Artiefy.
+  const [destino, setDestino] = useState<'ambos' | 'solo'>('ambos');
+  const [confirmaBorrado, setConfirmaBorrado] = useState(false);
+  const soloAcademia = envio.tipo !== 'usuarios' && destino === 'solo';
   const [enviando, setEnviando] = useState(false);
   const [resultados, setResultados] = useState<ResultadoUsuario[] | null>(null);
-  const [enviado, setEnviado] = useState<{ slug: string } | null>(null);
+  const [enviado, setEnviado] = useState<{
+    slug: string;
+    borrado: boolean;
+  } | null>(null);
 
   const academia = lista.find((a) => a.id === academiaId);
   const descripcion =
@@ -83,17 +90,27 @@ export function ModalEnviarAcademia({
 
   const enviar = async () => {
     if (!academia) return toast.error('Selecciona una academia');
+    if (soloAcademia && !confirmaBorrado) {
+      return toast.error('Confirma que se borrará de Artiefy');
+    }
     setEnviando(true);
     try {
       const cuerpo =
         envio.tipo === 'usuarios'
           ? { tipo: 'usuarios', usuarios: envio.usuarios, rol }
           : envio.tipo === 'curso'
-            ? { tipo: 'curso', courseId: envio.courseId, conEducadores }
+            ? {
+                tipo: 'curso',
+                courseId: envio.courseId,
+                titulo: envio.titulo,
+                conEducadores,
+                soloAcademia,
+              }
             : {
                 tipo: 'programa',
                 programaId: envio.programaId,
                 conEducadores,
+                soloAcademia,
               };
       const res = await fetch(
         `/api/super-admin/academias/${academia.id}/enviar`,
@@ -117,7 +134,7 @@ export function ModalEnviarAcademia({
       } else {
         toast.success(`Enviado a ${academia.nombre}`);
       }
-      setEnviado({ slug: academia.slug });
+      setEnviado({ slug: academia.slug, borrado: soloAcademia });
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -179,8 +196,9 @@ export function ModalEnviarAcademia({
             </ul>
           ) : enviado ? (
             <p className="text-sm text-white/70">
-              Listo. La copia ya está en la academia y se puede editar allí sin
-              tocar Artiefy.
+              {enviado.borrado
+                ? `Listo. ${envio.tipo === 'curso' ? 'El curso' : 'El programa'} quedó solo en la academia y se borró de Artiefy.`
+                : 'Listo. La copia ya está en la academia y se puede editar allí sin tocar Artiefy.'}
             </p>
           ) : (
             <>
@@ -249,25 +267,89 @@ export function ModalEnviarAcademia({
                   </select>
                   <span className="block text-xs text-white/50">
                     Quien ya tiene cuenta en Artiefy entra a la academia con su
-                    misma contraseña y recibe un aviso por correo.
+                    misma contraseña y recibe un aviso por correo. Los usuarios
+                    quedan en Artiefy y en la academia: comparten la misma
+                    cuenta.
                   </span>
                 </label>
               ) : (
-                <label className="flex items-start gap-2 text-sm text-white/80">
-                  <input
-                    type="checkbox"
-                    checked={conEducadores}
-                    onChange={(e) => setConEducadores(e.target.checked)}
-                    className="mt-0.5 size-4 accent-[#22C4D3]"
-                  />
-                  <span>
-                    Agregar también a sus educadores a la academia
-                    <span className="block text-xs text-white/50">
-                      Se les vincula su cuenta de Artiefy y se les avisa por
-                      correo. Sin esto, la copia queda sin instructor.
+                <>
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold tracking-wide text-white/40 uppercase">
+                      ¿Dónde va a quedar?
+                    </p>
+                    {(
+                      [
+                        [
+                          'ambos',
+                          'En Artiefy y en la academia',
+                          'Se copia a la academia y el original sigue en Artiefy.',
+                        ],
+                        [
+                          'solo',
+                          'Solo en la academia',
+                          envio.tipo === 'curso'
+                            ? 'Se copia a la academia y se borra de Artiefy, con sus matrículas, clases y notas.'
+                            : 'Se copia a la academia y el programa se borra de Artiefy, con sus matrículas. Sus cursos siguen en Artiefy.',
+                        ],
+                      ] as const
+                    ).map(([valor, titulo, ayuda]) => (
+                      <label
+                        key={valor}
+                        className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-sm ${
+                          destino === valor
+                            ? 'border-[#22C4D3] bg-[#22C4D3]/10'
+                            : 'border-white/10 hover:bg-white/5'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="destino"
+                          checked={destino === valor}
+                          onChange={() => {
+                            setDestino(valor);
+                            setConfirmaBorrado(false);
+                          }}
+                          className="mt-0.5 size-4 accent-[#22C4D3]"
+                        />
+                        <span>
+                          <span className="font-medium text-white">
+                            {titulo}
+                          </span>
+                          <span className="block text-xs text-white/50">
+                            {ayuda}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                    {destino === 'solo' && (
+                      <label className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs text-red-200">
+                        <input
+                          type="checkbox"
+                          checked={confirmaBorrado}
+                          onChange={(e) => setConfirmaBorrado(e.target.checked)}
+                          className="mt-0.5 size-4 accent-red-400"
+                        />
+                        Entiendo que se borra de Artiefy y no se puede deshacer.
+                      </label>
+                    )}
+                  </div>
+                  <label className="flex items-start gap-2 text-sm text-white/80">
+                    <input
+                      type="checkbox"
+                      checked={conEducadores}
+                      onChange={(e) => setConEducadores(e.target.checked)}
+                      className="mt-0.5 size-4 accent-[#22C4D3]"
+                    />
+                    <span>
+                      Agregar también a sus educadores a la academia
+                      <span className="block text-xs text-white/50">
+                        Se les vincula su cuenta de Artiefy y se les avisa por
+                        correo. Sin esto, la copia queda sin instructor.
+                      </span>
                     </span>
-                  </span>
-                </label>
+                  </label>
+                </>
               )}
             </>
           )}
@@ -290,7 +372,11 @@ export function ModalEnviarAcademia({
               </a>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => {
+                  // Se borró de Artiefy: la lista de esta página ya no lo tiene.
+                  if (enviado.borrado) window.location.reload();
+                  else onClose();
+                }}
                 className="rounded-xl bg-[#22C4D3] px-4 py-2 text-sm font-semibold text-[#04101f] hover:bg-[#22C4D3]/90"
               >
                 Listo
@@ -309,7 +395,9 @@ export function ModalEnviarAcademia({
               <button
                 type="button"
                 onClick={() => void enviar()}
-                disabled={enviando || !academia}
+                disabled={
+                  enviando || !academia || (soloAcademia && !confirmaBorrado)
+                }
                 className="inline-flex items-center gap-2 rounded-xl bg-[#22C4D3] px-4 py-2 text-sm font-semibold text-[#04101f] hover:bg-[#22C4D3]/90 disabled:opacity-50"
               >
                 {enviando ? (

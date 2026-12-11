@@ -7,6 +7,7 @@
  *   { tipo: 'programa', programaId, conEducadores? }
  * Usuarios: las cuentas existentes se vinculan (misma contraseña, aviso por
  * correo). Cursos y programas: se copian (clases, actividades, parámetros).
+ * Con soloAcademia: true, el original se borra de Artiefy tras copiarlo.
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
@@ -17,10 +18,13 @@ import {
   respuestaDeError,
 } from '~/server/academy/autorizacion';
 import {
+  borrarCursoDeArtiefy,
+  borrarProgramaDeArtiefy,
   enviarCurso,
   enviarPrograma,
   enviarUsuarios,
 } from '~/server/academy/envios';
+import { registrarLog } from '~/server/academy/logs';
 import { esRolAcademia } from '~/server/academy/usuarios';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -61,23 +65,50 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     }
 
     const conEducadores = body.conEducadores === true;
+    // "Solo en la academia": se copia y luego se borra de Artiefy. Solo si la
+    // copia salió bien (enviar* lanza error si no).
+    const soloAcademia = body.soloAcademia === true;
     if (body.tipo === 'curso') {
+      const courseId = Number(body.courseId);
       const curso = await enviarCurso(
         academia,
-        Number(body.courseId),
+        courseId,
         userId,
         conEducadores
       );
-      return NextResponse.json({ ok: true, ...curso, academia: academia.slug });
+      if (soloAcademia) {
+        await borrarCursoDeArtiefy(courseId, String(body.titulo ?? ''));
+        await registrarLog(
+          academia.id,
+          'Curso recibido solo para la academia',
+          `El curso #${courseId} de Artiefy se borró de Artiefy tras copiarlo.`
+        );
+      }
+      return NextResponse.json({
+        ok: true,
+        ...curso,
+        academia: academia.slug,
+        borradoDeArtiefy: soloAcademia,
+      });
     }
     if (body.tipo === 'programa') {
+      const programaId = Number(body.programaId);
       const programa = await enviarPrograma(
         academia,
-        Number(body.programaId),
+        programaId,
         userId,
         conEducadores
       );
+      if (soloAcademia) {
+        await borrarProgramaDeArtiefy(programaId);
+        await registrarLog(
+          academia.id,
+          'Programa recibido solo para la academia',
+          `El programa #${programaId} de Artiefy se borró de Artiefy tras copiarlo (sus cursos siguen en Artiefy).`
+        );
+      }
       return NextResponse.json({
+        borradoDeArtiefy: soloAcademia,
         ok: true,
         ...programa,
         academia: academia.slug,

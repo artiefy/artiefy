@@ -885,3 +885,34 @@ export type ProgramaEstudiante = NonNullable<
 export type TarjetaPrograma = Awaited<
   ReturnType<typeof programasEstudiante>
 >[number];
+
+/**
+ * Cursos del menú lateral del estudiante: en los que está matriculado y
+ * siguen activos, por título. En vista previa (personal), ninguno: el menú
+ * lleva a "Mis cursos".
+ */
+export async function cursosDelMenu(
+  academyId: number,
+  userId: string,
+  previa: boolean
+): Promise<{ id: number; title: string }[]> {
+  if (previa) return [];
+  return withRetry(() =>
+    db
+      .select({ id: academyCourses.id, title: academyCourses.title })
+      .from(academyEnrollments)
+      .innerJoin(
+        academyCourses,
+        eq(academyCourses.id, academyEnrollments.courseId)
+      )
+      .where(
+        and(
+          eq(academyEnrollments.academyId, academyId),
+          eq(academyEnrollments.userId, userId),
+          eq(academyCourses.academyId, academyId),
+          eq(academyCourses.isActive, true)
+        )
+      )
+      .orderBy(asc(academyCourses.title))
+  ).catch(() => []);
+}

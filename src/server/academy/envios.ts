@@ -3,6 +3,8 @@ import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 
 import { env } from '~/env';
+import { deleteCourse } from '~/models/educatorsModels/courseModelsEducator';
+import { db } from '~/server/db';
 import * as schema from '~/server/db/schema';
 import {
   academyActivities,
@@ -600,4 +602,39 @@ export async function duplicarCursoArtiefy(courseId: number, userId: string) {
     }
     return nuevo;
   });
+}
+
+// ------------------------------------------- "Solo en la academia" ---
+
+/**
+ * Tras copiar a la academia con "Solo en la academia": borra el original de
+ * Artiefy igual que su botón Eliminar (matrículas, clases, foros, parámetros
+ * y certificados). No toca los archivos de S3: la copia de la academia usa
+ * las mismas imágenes y videos.
+ */
+export async function borrarCursoDeArtiefy(courseId: number, titulo: string) {
+  await deleteCourse(courseId);
+  console.info('[ACADEMIAS] curso borrado de Artiefy tras enviarlo', {
+    courseId,
+    titulo,
+  });
+}
+
+/**
+ * Igual que "Eliminar programa" de Artiefy: quita sus matrículas y
+ * certificados y desliga sus materias. Sus cursos siguen en Artiefy (pueden
+ * estar en otros programas).
+ */
+export async function borrarProgramaDeArtiefy(programaId: number) {
+  await db
+    .delete(schema.enrollmentPrograms)
+    .where(eq(schema.enrollmentPrograms.programaId, programaId));
+  await db
+    .update(schema.materias)
+    .set({ programaId: null, courseid: null })
+    .where(eq(schema.materias.programaId, programaId));
+  await db
+    .delete(schema.certificates)
+    .where(eq(schema.certificates.programaId, programaId));
+  await db.delete(schema.programas).where(eq(schema.programas.id, programaId));
 }

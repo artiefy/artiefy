@@ -72,9 +72,12 @@ const fmtFecha = (iso: string) =>
 export function InicioSuperAdminAcademia({
   academia,
   estadisticas,
+  children,
 }: {
   academia: DatosAcademiaInicio;
   estadisticas: EstadisticasAcademia;
+  // Pestañas del Inicio (datos y configuración), bajo el encabezado.
+  children?: React.ReactNode;
 }) {
   return (
     <div className="space-y-8">
@@ -90,6 +93,8 @@ export function InicioSuperAdminAcademia({
           .
         </p>
       </div>
+
+      {children}
 
       <Estadisticas e={estadisticas} />
     </div>
@@ -190,7 +195,8 @@ export function ConfiguracionesAcademia({
   seccion,
 }: {
   academia: DatosAcademiaInicio;
-  seccion: 'datos' | 'colores';
+  // 'todo': datos y colores juntos (pestaña del Inicio), un solo guardado.
+  seccion: 'datos' | 'colores' | 'todo';
 }) {
   const router = useRouter();
   const [form, setForm] = useState(academia);
@@ -301,7 +307,7 @@ export function ConfiguracionesAcademia({
 
   return (
     <div className="space-y-8">
-      {seccion === 'datos' && (
+      {seccion !== 'colores' && (
         <section className="space-y-5">
           <div>
             <h2 className="text-xl font-bold text-white">
@@ -428,7 +434,7 @@ export function ConfiguracionesAcademia({
         </section>
       )}
 
-      {seccion === 'colores' && (
+      {seccion !== 'datos' && (
         <section className="space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

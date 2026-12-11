@@ -331,7 +331,16 @@ export default function CourseListAdmin({
                       href={hrefCurso(course.id)! as Route}
                       className="flex-1"
                     >
-                      <Button className="flex w-full items-center justify-center gap-1.5 border border-[#1d283a] bg-[#0d2a4d] p-2 text-white hover:bg-[#0d2a4d]/70">
+                      {/* En una academia, el color primario con su texto: con
+                          fondo blanco, "text-white" pasa a gris oscuro y sobre
+                          el azul oscuro de Artiefy el "Ver" no se veía. */}
+                      <Button
+                        className={`flex w-full items-center justify-center gap-1.5 border p-2 ${
+                          academia
+                            ? 'border-primary bg-primary text-[var(--ac-primario-texto)] hover:bg-primary/90'
+                            : 'border-[#1d283a] bg-[#0d2a4d] text-white hover:bg-[#0d2a4d]/70'
+                        }`}
+                      >
                         <p className="text-sm font-bold">Ver</p>
                         <ArrowRightIcon className="size-4 animate-bounce-right" />
                       </Button>

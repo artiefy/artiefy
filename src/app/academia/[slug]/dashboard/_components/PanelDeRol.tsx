@@ -12,7 +12,6 @@ import {
   FiHome,
   FiLayers,
   FiMessageSquare,
-  FiSettings,
   FiUsers,
 } from 'react-icons/fi';
 
@@ -180,6 +179,7 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
       icon: <FiCreditCard size={18} />,
       title: 'Finanzas',
       items: [
+        { title: 'Tablero', link: '/dashboard/super-admin/finanzas/tablero' },
         { title: 'Transacciones', link: '/dashboard/super-admin/finanzas' },
         {
           title: 'Reporte de cartera',
@@ -212,50 +212,6 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
         {
           title: 'Solicitudes de certificado',
           link: '/dashboard/super-admin/finanzas/certificados',
-        },
-      ],
-    },
-    {
-      kind: 'group',
-      id: 'configuraciones',
-      icon: <FiSettings size={18} />,
-      title: 'Configuraciones',
-      items: [
-        {
-          title: 'Datos de la academia',
-          link: '/dashboard/super-admin/configuracion/datos',
-        },
-        {
-          title: 'Colores',
-          link: '/dashboard/super-admin/configuracion/colores',
-        },
-        {
-          title: 'Correo de la academia',
-          link: '/dashboard/super-admin/configuracion/correo',
-        },
-        {
-          title: 'Logo, favicon e isotipo',
-          link: '/dashboard/super-admin/configuracion/logos',
-        },
-        {
-          title: 'Formulario de inscripción',
-          link: '/dashboard/super-admin/configuracion/formulario',
-        },
-        {
-          title: 'Configuración académica',
-          link: '/dashboard/super-admin/configuracion/academica',
-        },
-        {
-          title: 'Cobros, mora y retiros',
-          link: '/dashboard/super-admin/configuracion/cobro',
-        },
-        {
-          title: 'Seguridad de acceso',
-          link: '/dashboard/super-admin/configuracion/seguridad',
-        },
-        {
-          title: 'Pagos en línea (PayU)',
-          link: '/dashboard/super-admin/configuracion/payu',
         },
       ],
     },

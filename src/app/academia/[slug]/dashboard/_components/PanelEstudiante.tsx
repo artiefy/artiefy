@@ -1,15 +1,26 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
+import {
+  FiArrowLeft,
+  FiBookOpen,
+  FiCreditCard,
+  FiFileText,
+  FiHome,
+  FiUser,
+} from 'react-icons/fi';
+
 import { sesionEnAcademia } from '~/app/academia/_cache/academia';
 import { AsistenteAula } from '~/components/academy/aula/AsistenteAula';
 import { AvisoPoliticaDatos } from '~/components/academy/aula/AvisoPoliticaDatos';
 import { EncabezadoAula } from '~/components/academy/aula/EncabezadoAula';
 import { FondoAula } from '~/components/academy/aula/FondoAula';
 import { SinAcceso } from '~/components/academy/SinAcceso';
+import ResponsiveSidebar, { type ItemMenu } from '~/components/eduAndAdmiMenu';
 import Footer from '~/components/estudiantes/layout/Footer';
 import { GRISES_MODO_OSCURO } from '~/lib/academy/marca';
 import { type Academia } from '~/server/academy/academias';
+import { cursosDelMenu } from '~/server/academy/aula';
 import { politicaPendiente } from '~/server/academy/autorizaciones';
 import { type MoraEstudiante, moraEstudiante } from '~/server/academy/mora';
 import { estadoSuscripcion } from '~/server/academy/suscripcion';
@@ -20,10 +31,75 @@ import {
 
 import type { Route } from 'next';
 
+/** Menú lateral del estudiante: sus opciones y sus cursos. */
+function menuEstudiante(
+  cursos: { id: number; title: string }[],
+  volverA: string | null
+): ItemMenu[] {
+  return [
+    {
+      kind: 'link',
+      id: 'inicio',
+      icon: <FiHome size={18} />,
+      title: 'Inicio',
+      link: '/dashboard/student',
+    },
+    {
+      kind: 'group',
+      id: 'cursos',
+      icon: <FiBookOpen size={18} />,
+      title: 'Mis cursos',
+      items: [
+        {
+          title: 'Todos mis cursos',
+          link: '/dashboard/student/mi-aprendizaje',
+        },
+        ...cursos.map((c) => ({
+          title: c.title,
+          link: `/dashboard/student/cursos/${c.id}`,
+        })),
+      ],
+    },
+    {
+      kind: 'link',
+      id: 'historial',
+      icon: <FiFileText size={18} />,
+      title: 'Historial',
+      link: '/dashboard/student/historial',
+    },
+    {
+      kind: 'link',
+      id: 'estado-de-cuenta',
+      icon: <FiCreditCard size={18} />,
+      title: 'Estado de cuenta',
+      link: '/dashboard/student/estado-de-cuenta',
+    },
+    {
+      kind: 'link',
+      id: 'perfil',
+      icon: <FiUser size={18} />,
+      title: 'Perfil',
+      link: '/dashboard/student/perfil',
+    },
+    ...(volverA
+      ? [
+          {
+            kind: 'link' as const,
+            id: 'volver',
+            icon: <FiArrowLeft size={18} />,
+            title: 'Volver a mi panel',
+            link: volverA,
+          },
+        ]
+      : []),
+  ];
+}
+
 /**
- * Marco del estudiante de una academia: como el área /estudiantes de Artiefy
- * (barra superior, sin el menú lateral de administración). Exige una cuenta
- * de ESTA academia; el personal la ve en vista previa.
+ * Marco del estudiante de una academia: con el menú lateral, como el panel
+ * del super-admin, pero con sus opciones y sus cursos. Dentro de cada curso
+ * el contenido sigue igual. Exige una cuenta de ESTA academia; el personal
+ * la ve en vista previa.
  */
 export async function PanelEstudiante({
   params,
@@ -52,70 +128,80 @@ export async function PanelEstudiante({
   // Como en Artiefy, el personal puede ver el área del estudiante: en vista
   // previa (todo abierto, sin guardar avance ni entregas).
   const previa = cuenta.role !== 'estudiante';
-  const [mora, politica] = await Promise.all([
+  const [mora, politica, cursos] = await Promise.all([
     moraEstudiante(academia.id, cuenta),
     previa
       ? Promise.resolve(null)
       : politicaPendiente(academia.id, cuenta.userId),
+    cursosDelMenu(academia.id, cuenta.userId, previa),
   ]);
+  const menu = menuEstudiante(
+    cursos,
+    previa ? RUTA_DASHBOARD[cuenta.role] : null
+  );
   const bloqueada = mora.estado === 'suspendido' && !permitirSuspendido;
   // Academia suspendida con Artiefy (5.9): aviso neutral, sin deudas.
   const academiaSuspendida =
     !academia.esArtiefy &&
     (await estadoSuscripcion(academia.id)).estado === 'suspendida';
   return (
-    <div className="min-h-dvh bg-background text-white">
-      {/* Constelación de fondo (fixed, z-0); el contenido va encima. */}
-      <FondoAula />
-      <div className="relative z-10">
-        <EncabezadoAula slug={academia.slug} />
-        {previa && (
-          <div className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-sm font-medium text-amber-600">
-            Vista previa del estudiante: ves todos los cursos con las clases
-            abiertas. No se guarda avance ni entregas.{' '}
-            <Link
-              href={RUTA_DASHBOARD[cuenta.role] as Route}
-              className="font-semibold underline"
-            >
-              Volver a mi panel
-            </Link>
-          </div>
-        )}
-        {politica && (
-          <AvisoPoliticaDatos slug={academia.slug} version={politica.version} />
-        )}
-        <AvisoMora mora={mora} />
-        {academiaSuspendida ? (
-          <div className="mx-auto max-w-xl px-4 py-20 text-center">
-            <h1 className="text-2xl font-bold text-foreground">
-              La plataforma no está disponible por ahora
-            </h1>
-            <p className="mt-3 text-muted-foreground">
-              Tus datos, notas y certificados están seguros. Si necesitas algo,
-              comunícate con {academia.nombre}.
-            </p>
-          </div>
-        ) : bloqueada ? (
-          <BloqueoPorMora />
-        ) : (
-          render({ academia, cuenta, previa })
-        )}
-      </div>
-      <AsistenteAula slug={academia.slug} />
-      {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
+    <ResponsiveSidebar menu={menu}>
+      <div className="min-h-dvh bg-background text-white">
+        {/* Constelación de fondo (fixed, z-0); el contenido va encima. */}
+        <FondoAula />
+        <div className="relative z-10">
+          <EncabezadoAula slug={academia.slug} compacto />
+          {previa && (
+            <div className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-sm font-medium text-amber-600">
+              Vista previa del estudiante: ves todos los cursos con las clases
+              abiertas. No se guarda avance ni entregas.{' '}
+              <Link
+                href={RUTA_DASHBOARD[cuenta.role] as Route}
+                className="font-semibold underline"
+              >
+                Volver a mi panel
+              </Link>
+            </div>
+          )}
+          {politica && (
+            <AvisoPoliticaDatos
+              slug={academia.slug}
+              version={politica.version}
+            />
+          )}
+          <AvisoMora mora={mora} />
+          {academiaSuspendida ? (
+            <div className="mx-auto max-w-xl px-4 py-20 text-center">
+              <h1 className="text-2xl font-bold text-foreground">
+                La plataforma no está disponible por ahora
+              </h1>
+              <p className="mt-3 text-muted-foreground">
+                Tus datos, notas y certificados están seguros. Si necesitas
+                algo, comunícate con {academia.nombre}.
+              </p>
+            </div>
+          ) : bloqueada ? (
+            <BloqueoPorMora />
+          ) : (
+            render({ academia, cuenta, previa })
+          )}
+        </div>
+        <AsistenteAula slug={academia.slug} />
+        {/* Mismo pie de página de Artiefy (ya usa la marca de la academia).
           Su fondo es oscuro siempre: con los grises y el blanco originales
           aunque la academia esté en modo claro. */}
-      <div
-        style={
-          {
-            ...GRISES_MODO_OSCURO,
-            '--color-white': '#FFFFFF',
-          } as React.CSSProperties
-        }
-      >
-        <Footer />
+        <div
+          style={
+            {
+              ...GRISES_MODO_OSCURO,
+              '--color-white': '#FFFFFF',
+            } as React.CSSProperties
+          }
+        >
+          <Footer />
+        </div>
       </div>
-    </div>
+    </ResponsiveSidebar>
   );
 }
 
