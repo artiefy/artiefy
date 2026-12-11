@@ -21,6 +21,7 @@ Artiefy: production education platform (Next.js 16 App Router, React 19, TypeScr
   - Lint and format run on Ultracite with oxlint + oxfmt, configured like ixartz/Next-js-Boilerplate: `oxlint.config.ts` extends `ultracite/oxlint/core`, `react` and `next` with type-aware rules on (`oxlint-tsgolint`); `oxfmt.config.ts` extends `ultracite/oxfmt` (2 spaces, LF, semicolons, single quotes, sorted imports and Tailwind classes against `src/styles/globals.css`). There is no ESLint or Prettier.
   - Rules under "Progressive migration" in `oxlint.config.ts` are legacy debt turned off on purpose: turn them back on one at a time with `npm run lint:fix` plus manual fixes. Never silence a rule inline.
   - The one-shot format commit is listed in `.git-blame-ignore-revs`.
+  - `lint/artiefy-guards.js` is a local oxlint JS plugin (`jsPlugins`, alpha in oxlint) that keeps two legacy ESLint guardrails: Drizzle `db.delete()` / `db.update()` must chain `.where()`, and `'use cache'` is banned in `src/server` and `src/models`.
 - DB: `db:generate`, `db:migrate`, `db:push`, `db:studio`. `npm run embeddings:regen` does a full OpenAI re-embedding. Ask for explicit approval before any `db:*` or `embeddings:regen`; never `db:push` or destructive SQL without it.
 - No test runner or test script exists, so `check` is the only baseline verification.
 - Hooks (Husky): pre-commit runs lint-staged (`ultracite fix` on staged files); pre-push runs `npm run check`. `npm run setup:hooks` reinstalls them.

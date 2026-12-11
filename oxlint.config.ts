@@ -233,6 +233,9 @@ const progressiveMigration = {
 export default defineConfig({
   env: core.env,
   extends: [core, react, next],
+  // Local guardrails oxlint has no native rule for (see lint/artiefy-guards.js).
+  // JS plugins are alpha in oxlint: if an upgrade breaks them, lint fails loudly.
+  jsPlugins: [{ name: 'artiefy', specifier: './lint/artiefy-guards.js' }],
   ignorePatterns: [
     ...core.ignorePatterns,
     // Agent tooling, not part of the app
@@ -284,8 +287,27 @@ export default defineConfig({
     'jsdoc/require-returns-description': 'error',
 
     ...progressiveMigration,
+
+    // Carried from the legacy ESLint config (eslint-plugin-drizzle): a Drizzle
+    // delete or update without `.where()` touches every row.
+    'artiefy/enforce-delete-with-where': [
+      'error',
+      { drizzleObjectName: ['db'] },
+    ],
+    'artiefy/enforce-update-with-where': [
+      'error',
+      { drizzleObjectName: ['db'] },
+    ],
   },
   overrides: [
+    {
+      // Carried from the legacy ESLint config: the shared data layer is also used
+      // by API routes, cron jobs and webhooks, so cache at the call site instead.
+      files: ['src/server/**/*.{ts,tsx}', 'src/models/**/*.{ts,tsx}'],
+      rules: {
+        'artiefy/no-use-cache-directive': 'error',
+      },
+    },
     {
       // Carried from the legacy ESLint config: the server layer, API routes and
       // shared helpers were verified free of floating promises, so the rule stays
