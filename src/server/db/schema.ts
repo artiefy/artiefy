@@ -4571,6 +4571,53 @@ export const academyGrupoHorarios = pgTable(
 
 // Recibos de pago (6.5): uno por pago, con consecutivo por academia.
 // SQL: scripts/academy_recibos_caja.sql.
+// Cola de facturación electrónica (6.6): una factura por pago aprobado, con
+// base, IVA y tratamiento según su concepto de cobro. SQL:
+// scripts/academy_facturas.sql.
+export const academyFacturas = pgTable(
+  'academy_facturas',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    pagoId: integer('pago_id')
+      .references(() => academyPagos.id, { onDelete: 'cascade' })
+      .notNull()
+      .unique(),
+    userId: text('user_id').notNull(),
+    concepto: text('concepto').notNull(),
+    tratamientoIva: text('tratamiento_iva', {
+      enum: ['excluido', 'exento', 'gravado'],
+    })
+      .default('excluido')
+      .notNull(),
+    ivaPorcentaje: integer('iva_porcentaje').default(0).notNull(),
+    base: integer('base').notNull(),
+    iva: integer('iva').default(0).notNull(),
+    total: integer('total').notNull(),
+    estado: text('estado', { enum: ['pendiente', 'emitida', 'error'] })
+      .default('pendiente')
+      .notNull(),
+    numero: text('numero'),
+    error: text('error'),
+    actualizadoPor: text('actualizado_por'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_facturas_academy_idx').on(
+      t.academyId,
+      t.estado,
+      t.createdAt
+    ),
+  ]
+);
+
 export const academyRecibos = pgTable(
   'academy_recibos',
   {

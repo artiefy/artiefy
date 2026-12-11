@@ -206,6 +206,10 @@ const MENU: Record<AcademyRole, ItemMenu[]> = {
           link: '/dashboard/super-admin/finanzas/pagos-en-linea',
         },
         {
+          title: 'Facturación electrónica',
+          link: '/dashboard/super-admin/finanzas/facturas',
+        },
+        {
           title: 'Solicitudes de certificado',
           link: '/dashboard/super-admin/finanzas/certificados',
         },

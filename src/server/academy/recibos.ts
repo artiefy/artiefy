@@ -8,6 +8,7 @@ import { academyPagos, academyRecibos } from '~/server/db/schema';
 import { type Academia, academiaPorId, ErrorAcademia } from './academias';
 import { carteraEstudiante } from './cartera';
 import { transporteDe } from './correo';
+import { encolarFactura } from './facturas';
 
 import 'server-only';
 
@@ -140,6 +141,9 @@ export async function emitirRecibo(academyId: number, pagoId: number) {
         .returning();
     }
     if (!recibo) return null;
+
+    // Factura electrónica (6.6): el pago queda en la cola de facturación.
+    await encolarFactura(academyId, pagoId);
 
     const academia = await academiaPorId(academyId);
     const destinos = [cartera.estudiante.email].filter(Boolean);
