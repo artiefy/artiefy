@@ -4227,6 +4227,24 @@ export const academyConfiguracion = pgTable('academy_configuracion', {
   updatedBy: text('updated_by'),
 });
 
+// Canal WhatsApp de los recordatorios de cobro (5.3): plantilla aprobada en
+// Meta que usa la academia (fuera de la ventana de 24 h Meta exige plantilla).
+export const academyRecordatoriosWhatsapp = pgTable(
+  'academy_recordatorios_whatsapp',
+  {
+    academyId: integer('academy_id')
+      .primaryKey()
+      .references(() => academies.id, { onDelete: 'cascade' }),
+    activo: boolean('activo').default(false).notNull(),
+    plantilla: text('plantilla').notNull(),
+    idioma: text('idioma').default('es').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedBy: text('updated_by'),
+  }
+);
+
 // Recordatorios de cobro enviados (5.3): uno por cuota, hito y canal.
 export const academyRecordatorios = pgTable(
   'academy_recordatorios',

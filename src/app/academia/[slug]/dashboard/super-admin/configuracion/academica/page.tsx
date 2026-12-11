@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { ConfiguracionAcademiaForm } from '~/components/academy/ConfiguracionAcademiaForm';
+import { RecordatoriosWhatsappAcademia } from '~/components/academy/seccion/RecordatoriosWhatsappAcademia';
 
 import { PanelDeRol } from '../../../_components/PanelDeRol';
 
@@ -17,7 +18,10 @@ export default function ConfiguracionPage({ params }: Props) {
         rol="super-admin"
         saludo={false}
         render={({ academia }) => (
-          <ConfiguracionAcademiaForm slug={academia.slug} />
+          <>
+            <ConfiguracionAcademiaForm slug={academia.slug} />
+            <RecordatoriosWhatsappAcademia slug={academia.slug} />
+          </>
         )}
       />
     </Suspense>
