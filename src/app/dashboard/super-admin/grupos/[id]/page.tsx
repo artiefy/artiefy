@@ -4416,9 +4416,9 @@ function ModalAgregar({
                         {r.name ?? r.email}
                       </span>
                       <span className="block truncate text-xs text-white/40">
-                        {r.identificacionNumero
-                          ? sinPuntos(r.identificacionNumero)
-                          : r.email}
+                        {[r.email, sinPuntos(r.identificacionNumero)]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     </span>
                     <GraduationCap className="size-4 shrink-0 text-[#22C4D3]" />
@@ -4542,11 +4542,15 @@ function ModalAgregar({
                           onChange={() => toggle(e.id)}
                           className="size-4 accent-[#22C4D3]"
                         />
-                        <span className="min-w-0 flex-1 truncate text-white">
-                          {e.name ?? e.email}
-                        </span>
-                        <span className="shrink-0 text-xs text-white/40">
-                          {sinPuntos(e.identificacionNumero)}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-white">
+                            {e.name ?? e.email}
+                          </span>
+                          <span className="block truncate text-xs text-white/40">
+                            {[e.email, sinPuntos(e.identificacionNumero)]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
                         </span>
                       </label>
                     ))}
