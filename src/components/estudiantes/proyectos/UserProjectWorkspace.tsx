@@ -30,6 +30,13 @@ export function UserProjectWorkspace({
 }: UserProjectWorkspaceProps) {
   const router = useRouter();
   const [project, setProject] = useState(initialProject);
+  // `router.refresh()` (after a delivery or a wizard save) sends a new
+  // project from the server; take it, or the page keeps showing the old one.
+  const [serverProject, setServerProject] = useState(initialProject);
+  if (initialProject !== serverProject) {
+    setServerProject(initialProject);
+    setProject(initialProject);
+  }
   const [showModal, setShowModal] = useState(false);
   const [modalStep, setModalStep] = useState<number | undefined>(undefined);
   const [addedSections, setAddedSections] = useState<

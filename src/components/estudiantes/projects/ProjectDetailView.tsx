@@ -1374,8 +1374,14 @@ export default function ProjectDetailView({
         </h1>
       </div>
 
-      {/* Tabs */}
-      <Tabs defaultValue="overview" className="space-y-4">
+      {/* Tabs. A project with a plan opens on its activities, where the
+          current one is already expanded and marked. */}
+      <Tabs
+        defaultValue={
+          isWorkspaceMenu && project.plan ? 'activities' : 'overview'
+        }
+        className="space-y-4"
+      >
         <div className="workspace-section-navigation sticky z-30 w-fit max-w-full">
           <div className="workspace-menu-shell flex items-center gap-1 overflow-x-auto p-1">
             <TabsList
@@ -1551,7 +1557,12 @@ export default function ProjectDetailView({
                 </div>
                 <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="size-4" />
-                  <span>Entrega: {formatDate(project.createdAt)}</span>
+                  <span>
+                    Entrega:{' '}
+                    {project.fecha_fin
+                      ? formatDate(project.fecha_fin)
+                      : 'Sin fecha'}
+                  </span>
                 </div>
 
                 {project.description?.trim() ? (
