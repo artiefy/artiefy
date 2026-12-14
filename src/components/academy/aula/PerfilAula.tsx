@@ -28,7 +28,7 @@ const RUTAS = {
   clase: (courseId: number, lessonId: number) =>
     `/dashboard/student/cursos/${courseId}/clases/${lessonId}`,
   programa: (id: number) => `/dashboard/student/programas/${id}`,
-  catalogo: '/dashboard/student',
+  catalogo: '/dashboard/student/catalogo',
 };
 
 export function PerfilAula({

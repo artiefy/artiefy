@@ -49,6 +49,14 @@
     {
       "path": "/api/cron/embeddings",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/academias-recordatorios",
+      "schedule": "5 13 * * *"
+    },
+    {
+      "path": "/api/cron/academias-mora",
+      "schedule": "5 5 * * *"
     }
   ],
   "headers": [

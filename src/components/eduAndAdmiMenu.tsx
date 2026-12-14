@@ -91,6 +91,8 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
   // En una academia, con el menú abierto se ve su logo en vez del nombre.
   const marca = useMarca();
   const logoAcademia = marca.esAcademia ? marca.logoUrl : null;
+  // Con el menú cerrado, el isotipo (o el favicon) de la academia.
+  const isotipoAcademia = marca.esAcademia ? (marca.isotipoUrl ?? null) : null;
 
   const [isOpen, setIsOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -260,6 +262,10 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
         {
           title: 'Logs credenciales',
           link: '/dashboard/super-admin/credentials-logs',
+        },
+        {
+          title: 'Correos a Secretaría',
+          link: '/dashboard/super-admin/correos-secretaria',
         },
         {
           title: 'Control de Accesos',
@@ -648,6 +654,13 @@ const ResponsiveSidebar = ({ children, menu }: ResponsiveSidebarProps) => {
                   src={logoAcademia}
                   alt={marca.nombre}
                   className="h-9 max-w-[200px] object-contain object-left"
+                />
+              ) : !shouldShowText && isotipoAcademia ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={isotipoAcademia}
+                  alt={marca.nombre}
+                  className="size-8 shrink-0 object-contain"
                 />
               ) : (
                 <div className="flex items-center gap-2 rounded-full">

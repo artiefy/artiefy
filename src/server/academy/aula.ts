@@ -12,11 +12,14 @@ import {
   academyModalidades,
   academyNiveles,
   academyProgramas,
+  academyUsers,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 import { ErrorAcademia } from './academias';
+import { codigoConstancia, leerCodigoConstancia } from './certificados';
 import { obtenerLeccion } from './contenido';
 import { listarCursos, obtenerCurso } from './cursos';
+import { membresia } from './usuarios';
 
 import 'server-only';
 
@@ -689,11 +692,61 @@ export async function certificadoEstudiante(
         )
         .catch(() => [])
     : [];
+  const cuenta = await membresia(academyId, userId);
+  const minutos = clases.reduce((t, c) => t + (c.duracionMin ?? 0), 0);
   return {
     curso: { id: curso.id, title: curso.title },
     educador: curso.instructorName,
     fecha: (ultima?.fecha ?? new Date()).toISOString(),
+    horas: minutos ? Math.round((minutos / 60) * 10) / 10 : null,
+    // Solo el estudiante tiene código verificable (no la vista previa).
+    codigo:
+      cuenta && !previa
+        ? codigoConstancia(academyId, cuenta.id, curso.id)
+        : null,
   };
+}
+
+/**
+ * Verificación pública de una constancia (3.9): con un código válido de ESTA
+ * academia y el curso terminado, devuelve nombre, curso, horas y fecha. Nunca
+ * incluye datos de pagos.
+ */
+export async function verificarConstancia(academyId: number, codigo: string) {
+  const ids = leerCodigoConstancia(academyId, codigo);
+  if (!ids) return null;
+  const [cuenta] = await db
+    .select({
+      userId: academyUsers.userId,
+      name: academyUsers.name,
+      email: academyUsers.email,
+    })
+    .from(academyUsers)
+    .where(
+      and(
+        eq(academyUsers.id, ids.cuentaId),
+        eq(academyUsers.academyId, academyId)
+      )
+    )
+    .limit(1);
+  if (!cuenta) return null;
+  try {
+    const datos = await certificadoEstudiante(
+      academyId,
+      cuenta.userId,
+      ids.courseId
+    );
+    if (!datos) return null;
+    return {
+      nombre: cuenta.name ?? cuenta.email,
+      curso: datos.curso.title,
+      horas: datos.horas,
+      fecha: datos.fecha,
+    };
+  } catch {
+    // Curso sin terminar (ErrorAcademia): el código no certifica nada.
+    return null;
+  }
 }
 
 // ------------------------------------------------------------ Programas ---
@@ -830,3 +883,34 @@ export type ProgramaEstudiante = NonNullable<
 export type TarjetaPrograma = Awaited<
   ReturnType<typeof programasEstudiante>
 >[number];
+
+/**
+ * Cursos del menú lateral del estudiante: en los que está matriculado y
+ * siguen activos, por título. En vista previa (personal), ninguno: el menú
+ * lleva a "Mis cursos".
+ */
+export async function cursosDelMenu(
+  academyId: number,
+  userId: string,
+  previa: boolean
+): Promise<{ id: number; title: string }[]> {
+  if (previa) return [];
+  return withRetry(() =>
+    db
+      .select({ id: academyCourses.id, title: academyCourses.title })
+      .from(academyEnrollments)
+      .innerJoin(
+        academyCourses,
+        eq(academyCourses.id, academyEnrollments.courseId)
+      )
+      .where(
+        and(
+          eq(academyEnrollments.academyId, academyId),
+          eq(academyEnrollments.userId, userId),
+          eq(academyCourses.academyId, academyId),
+          eq(academyCourses.isActive, true)
+        )
+      )
+      .orderBy(asc(academyCourses.title))
+  ).catch(() => []);
+}

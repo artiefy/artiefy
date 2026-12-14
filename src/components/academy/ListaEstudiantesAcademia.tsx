@@ -7,6 +7,7 @@ import {
   Columns3,
   Copy,
   Download,
+  FileUp,
   GraduationCap,
   Loader2,
   Mail,
@@ -26,6 +27,7 @@ import * as XLSX from 'xlsx';
 import { urlLogo } from '~/lib/academy/marca';
 import { type EstudianteAcademia } from '~/server/academy/estudiantes';
 import { CarteraEstudianteAcademia } from './CarteraEstudianteAcademia';
+import { ImportarUsuariosAcademia } from './ImportarUsuariosAcademia';
 import {
   enviar,
   Modal,
@@ -112,6 +114,13 @@ const COLUMNAS_BASE: Columna[] = [
     tipo: 'lista',
     opciones: CARTERA,
     porDefecto: true,
+  },
+  // Prórroga de pago (5.8): el estudiante queda al día hasta esa fecha.
+  {
+    id: 'prorroga_hasta',
+    label: 'Prórroga hasta',
+    tipo: 'fecha',
+    porDefecto: false,
   },
   { id: 'origen', label: 'Origen', tipo: 'texto', porDefecto: true },
   { id: 'programa', label: 'Programa', tipo: 'derivada', porDefecto: true },
@@ -318,6 +327,7 @@ export function ListaEstudiantesAcademia({
   const [cantidad, setCantidad] = useState(POR_TANDA);
   const [modal, setModal] = useState<
     | 'crear'
+    | 'importar'
     | 'correo'
     | 'masivo'
     | 'matricular'
@@ -412,8 +422,17 @@ export function ListaEstudiantesAcademia({
   // Acción de una fila contra el API de estudiantes (grupos, correo).
   const accionFila = async (cuerpo: Record<string, unknown>, ok: string) => {
     try {
-      await enviar(api, 'PATCH', cuerpo);
-      toast.success(ok);
+      const r = (await enviar(api, 'PATCH', cuerpo)) as {
+        enEspera?: string[];
+      } | null;
+      toast.success(
+        ok,
+        r?.enEspera?.length
+          ? {
+              description: `Grupo lleno, quedó en lista de espera: ${r.enEspera.join(', ')}.`,
+            }
+          : undefined
+      );
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -574,6 +593,12 @@ export function ListaEstudiantesAcademia({
                   setPrellenado(null);
                   setModal('crear');
                 },
+              },
+              {
+                label: 'Importar',
+                icon: <FileUp />,
+                tono: tonoBase,
+                onClick: () => setModal('importar'),
               },
               {
                 label: 'Correo',
@@ -1088,6 +1113,14 @@ export function ListaEstudiantesAcademia({
               await guardar([creado.userId], 'telefono', telefono);
             }
           }}
+        />
+      )}
+
+      {modal === 'importar' && (
+        <ImportarUsuariosAcademia
+          slug={slug}
+          onClose={() => setModal(null)}
+          onImportado={() => mutate()}
         />
       )}
 
@@ -2236,14 +2269,23 @@ function MatricularACurso({
     setGuardando(true);
     try {
       let total = 0;
+      let omitidos = 0;
       for (const courseId of elegidos) {
         const r = (await enviar(`/api/academia/${slug}/matriculas`, 'POST', {
           courseId,
           userIds,
-        })) as { matriculados?: number };
+        })) as { matriculados?: number; omitidos?: number };
         total += r.matriculados ?? 0;
+        omitidos += r.omitidos ?? 0;
       }
-      toast.success(`${total} matrículas nuevas`);
+      toast.success(
+        `${total} matrículas nuevas`,
+        omitidos
+          ? {
+              description: `${omitidos} quedaron por fuera por no tener aprobado el prerrequisito.`,
+            }
+          : undefined
+      );
       await onListo();
     } catch (error) {
       toast.error((error as Error).message);

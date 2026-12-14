@@ -88,7 +88,7 @@ export function ActividadesCursoAcademia({
                   <h3 className="text-lg font-semibold text-white">
                     {primera.leccion}
                   </h3>
-                  <span className="ml-auto text-xs text-[#94A3B8]">
+                  <span className="ml-auto text-xs text-muted-foreground">
                     {acts.length} actividad{acts.length !== 1 ? 'es' : ''}
                   </span>
                 </div>
@@ -108,7 +108,7 @@ export function ActividadesCursoAcademia({
                               Calificable
                             </span>
                           ) : (
-                            <span className="rounded-full bg-[var(--ac-superficie)]/40 px-2 py-0.5 text-xs text-[#94A3B8]">
+                            <span className="rounded-full bg-[var(--ac-superficie)]/40 px-2 py-0.5 text-xs text-muted-foreground">
                               No calificable
                             </span>
                           )}
@@ -134,7 +134,7 @@ export function ActividadesCursoAcademia({
                           )}
                         </div>
                         {act.description && (
-                          <p className="mt-2 line-clamp-2 text-sm text-[#94A3B8]">
+                          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
                             {act.description}
                           </p>
                         )}

@@ -1,6 +1,14 @@
 'use client';
 
-import { Loader2, Paperclip, Trash2, UserMinus, UserPlus } from 'lucide-react';
+import {
+  Loader2,
+  Lock,
+  Paperclip,
+  Trash2,
+  Unlock,
+  UserMinus,
+  UserPlus,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -25,6 +33,8 @@ interface Actividad {
   id: number;
   title: string;
   puntaje: number;
+  // Fecha límite (3.8): con ella se marca quién entregó tarde o no entregó.
+  fechaLimite?: string | null;
   leccion: string;
   orden: number;
 }
@@ -51,6 +61,21 @@ interface Entrega {
 const th =
   'px-4 py-3 text-left text-xs font-semibold whitespace-nowrap text-[var(--ac-primario)]/80 uppercase';
 
+// Estado de la entrega frente a la fecha límite de la actividad (3.8).
+type EstadoEntrega = 'a_tiempo' | 'tarde' | 'falta' | null;
+function estadoEntrega(a: Actividad, e: Estudiante): EstadoEntrega {
+  const entrega = e.entregas?.[a.id];
+  const limite = a.fechaLimite ? new Date(a.fechaLimite).getTime() : null;
+  if (entrega) {
+    return limite && new Date(entrega.entregadaAt).getTime() > limite
+      ? 'tarde'
+      : 'a_tiempo';
+  }
+  // Sin entrega: falta solo si ya pasó la fecha límite y no tiene nota.
+  if (limite && limite < Date.now() && e.notas[a.id] == null) return 'falta';
+  return null;
+}
+
 const diasDesde = (iso: string) =>
   Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
 
@@ -65,7 +90,17 @@ export function EstudiantesCursoAcademia({
   const { data, error, isLoading, sqlPendiente, mutate } = useDatosAcademia<{
     actividades: Actividad[];
     estudiantes: Estudiante[];
+    // Cierre de notas del curso (3.7).
+    cierre?: { periodo: string | null; createdAt: string } | null;
   }>(api);
+  // Pedir un texto (motivo o periodo) antes de una acción del cierre.
+  const [pidiendo, setPidiendo] = useState<{
+    titulo: string;
+    etiqueta: string;
+    obligatorio: boolean;
+    boton: string;
+    accion: (texto: string) => Promise<void>;
+  } | null>(null);
   const todos = useEstudiantesAcademia(slug);
   const [pestana, setPestana] = useState<'actuales' | 'completos'>('actuales');
   // Entrega abierta (botón del clip junto a la nota).
@@ -114,12 +149,44 @@ export function EstudiantesCursoAcademia({
     const actual = e.notas[a.id];
     const nueva = valor.trim() === '' ? null : Number(valor);
     if ((actual ?? null) === nueva) return;
-    try {
-      await enviar(api, 'PUT', {
-        activityId: a.id,
-        userId: e.userId,
-        nota: nueva,
+    const enviarNota = async (motivo?: string) => {
+      try {
+        await enviar(api, 'PUT', {
+          activityId: a.id,
+          userId: e.userId,
+          nota: nueva,
+          motivo,
+        });
+        if (motivo) toast.success('Nota cambiada; quedó en la auditoría');
+      } catch (err) {
+        toast.error((err as Error).message);
+      }
+      await mutate();
+    };
+    // Con las notas cerradas, el cambio pide motivo (queda en auditoría).
+    if (data?.cierre) {
+      setPidiendo({
+        titulo: `Cambiar nota de ${e.name ?? e.email ?? 'estudiante'}`,
+        etiqueta: `Las notas están cerradas. Motivo del cambio (${actual ?? '—'} → ${nueva ?? '—'})`,
+        obligatorio: true,
+        boton: 'Cambiar nota',
+        accion: enviarNota,
       });
+      return;
+    }
+    await enviarNota();
+  };
+
+  const cierre = async (accion: 'cerrar' | 'reabrir', texto: string) => {
+    try {
+      await enviar(api, 'POST', {
+        accion,
+        periodo: texto,
+        motivo: texto,
+      });
+      toast.success(
+        accion === 'cerrar' ? 'Notas cerradas' : 'Notas reabiertas'
+      );
     } catch (err) {
       toast.error((err as Error).message);
     }
@@ -155,6 +222,53 @@ export function EstudiantesCursoAcademia({
           <UserPlus className="size-4" /> Matricular estudiantes
         </button>
       </header>
+
+      {/* Cierre de notas (3.7) */}
+      {data && (
+        <div
+          className={`flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm ${
+            data.cierre
+              ? 'border-amber-400/30 bg-amber-400/10 text-amber-100'
+              : 'border-white/10 bg-white/[0.03] text-white/70'
+          }`}
+        >
+          {data.cierre ? (
+            <Lock className="size-4 shrink-0" />
+          ) : (
+            <Unlock className="size-4 shrink-0" />
+          )}
+          <span className="flex-1">
+            {data.cierre
+              ? `Notas cerradas${data.cierre.periodo ? ` (${data.cierre.periodo})` : ''} el ${fmtFecha(data.cierre.createdAt)}. Cambiar una nota pide motivo y queda en la auditoría.`
+              : 'Las notas están abiertas.'}
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              setPidiendo(
+                data.cierre
+                  ? {
+                      titulo: 'Reabrir notas',
+                      etiqueta: 'Motivo para reabrir',
+                      obligatorio: true,
+                      boton: 'Reabrir',
+                      accion: (t) => cierre('reabrir', t),
+                    }
+                  : {
+                      titulo: 'Cerrar notas',
+                      etiqueta: 'Periodo (opcional, p. ej. 2026-2)',
+                      obligatorio: false,
+                      boton: 'Cerrar notas',
+                      accion: (t) => cierre('cerrar', t),
+                    }
+              )
+            }
+            className="font-semibold text-[var(--ac-primario)] hover:underline"
+          >
+            {data.cierre ? 'Reabrir…' : 'Cerrar notas…'}
+          </button>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex justify-center gap-4 overflow-x-auto whitespace-nowrap">
@@ -330,6 +444,12 @@ export function EstudiantesCursoAcademia({
                             <span className="text-[10px] leading-none text-white/35">
                               /{a.puntaje}
                             </span>
+                            {a.fechaLimite && (
+                              <ResumenEntregas
+                                actividad={a}
+                                estudiantes={filas}
+                              />
+                            )}
                           </th>
                         ))
                       )}
@@ -427,6 +547,16 @@ export function EstudiantesCursoAcademia({
                                     <Paperclip className="size-3.5" />
                                   </button>
                                 )}
+                                {estadoEntrega(a, e) === 'tarde' && (
+                                  <span className="mt-0.5 block text-[10px] font-semibold text-amber-400">
+                                    Entregó tarde
+                                  </span>
+                                )}
+                                {estadoEntrega(a, e) === 'falta' && (
+                                  <span className="mt-0.5 block text-[10px] font-semibold text-red-400">
+                                    No entregó
+                                  </span>
+                                )}
                               </td>
                             ))
                           )}
@@ -475,6 +605,9 @@ export function EstudiantesCursoAcademia({
             await mutate();
           }}
         />
+      )}
+      {pidiendo && (
+        <PedirTexto {...pidiendo} onClose={() => setPidiendo(null)} />
       )}
       {verEntrega && (
         <Modal
@@ -579,8 +712,15 @@ function Matricular({
       const r = (await enviar(`/api/academia/${slug}/matriculas`, 'POST', {
         courseId,
         userIds: seleccion,
-      })) as { matriculados?: number };
-      toast.success(`${r.matriculados ?? 0} matriculados`);
+      })) as { matriculados?: number; omitidos?: number };
+      toast.success(
+        `${r.matriculados ?? 0} matriculados`,
+        r.omitidos
+          ? {
+              description: `${r.omitidos} sin el prerrequisito aprobado quedaron por fuera.`,
+            }
+          : undefined
+      );
       await onListo();
     } catch (err) {
       toast.error((err as Error).message);
@@ -614,5 +754,84 @@ function Matricular({
         </div>
       </div>
     </Modal>
+  );
+}
+
+function PedirTexto({
+  titulo,
+  etiqueta,
+  obligatorio,
+  boton,
+  accion,
+  onClose,
+}: {
+  titulo: string;
+  etiqueta: string;
+  obligatorio: boolean;
+  boton: string;
+  accion: (texto: string) => Promise<void>;
+  onClose: () => void;
+}) {
+  const [texto, setTexto] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  return (
+    <Modal titulo={titulo} onClose={onClose}>
+      <div className="space-y-4">
+        <label className="block">
+          <span className={estilos.etiqueta}>{etiqueta}</span>
+          <input
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            className={estilos.campo}
+            autoFocus
+          />
+        </label>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className={estilos.botonSec}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              setEnviando(true);
+              await accion(texto.trim());
+              setEnviando(false);
+              onClose();
+            }}
+            disabled={enviando || (obligatorio && texto.trim().length < 5)}
+            className={estilos.boton}
+          >
+            {enviando && <Loader2 className="size-4 animate-spin" />}
+            {boton}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Cabecera de la actividad: cuántos entregaron a tiempo, tarde o faltan.
+function ResumenEntregas({
+  actividad,
+  estudiantes,
+}: {
+  actividad: Actividad;
+  estudiantes: Estudiante[];
+}) {
+  const estados = estudiantes.map((e) => estadoEntrega(actividad, e));
+  const aTiempo = estados.filter((x) => x === 'a_tiempo').length;
+  const tarde = estados.filter((x) => x === 'tarde').length;
+  const falta = estados.filter((x) => x === 'falta').length;
+  return (
+    <span
+      className="mt-1 block text-[10px] leading-tight text-white/50 normal-case"
+      title={`Vence ${new Date(actividad.fechaLimite!).toLocaleString('es-CO')}`}
+    >
+      <span className="text-emerald-400">{aTiempo}</span>
+      {' · '}
+      <span className="text-amber-400">{tarde} tarde</span>
+      {' · '}
+      <span className="text-red-400">{falta} sin</span>
+    </span>
   );
 }

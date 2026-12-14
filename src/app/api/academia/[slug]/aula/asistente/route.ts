@@ -15,10 +15,8 @@ import {
   type MensajeChat,
   responderAsistente,
 } from '~/server/academy/aula-asistente';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
+import { cuentaDelAula } from '~/server/academy/mora';
 import { ACADEMY_ROLES } from '~/server/db/schema';
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -34,7 +32,7 @@ const limite = new Ratelimit({
 
 export async function POST(request: NextRequest, { params }: Ctx) {
   try {
-    const { academia, cuenta } = await cuentaDeAcademia(
+    const { academia, cuenta } = await cuentaDelAula(
       (await params).slug,
       ACADEMY_ROLES
     );

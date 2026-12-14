@@ -38,6 +38,7 @@ export async function detallePrograma(academyId: number, programaId: number) {
       coverImageKey: academyCourses.coverImageKey,
       isActive: academyCourses.isActive,
       educador: academyUsers.name,
+      horas: academyProgramaCursos.horas,
     })
     .from(academyProgramaCursos)
     .innerJoin(
@@ -52,7 +53,7 @@ export async function detallePrograma(academyId: number, programaId: number) {
       )
     )
     .where(eq(academyProgramaCursos.programaId, programaId))
-    .orderBy(asc(academyCourses.title));
+    .orderBy(asc(academyProgramaCursos.orden), asc(academyCourses.title));
   const ids = cursos.map((c) => c.id);
 
   const [clases, matriculas] = ids.length
@@ -107,6 +108,12 @@ export async function detallePrograma(academyId: number, programaId: number) {
       title: programa.title,
       description: programa.description,
       isActive: programa.isActive,
+      nombreCertificado: programa.nombreCertificado,
+      tipo: programa.tipo,
+      horas: programa.horas,
+      registroEtdh: programa.registroEtdh,
+      tipoCertificado: programa.tipoCertificado,
+      estado: programa.estado,
       createdAt: programa.createdAt.toISOString(),
     },
     materias: cursos.map((c) => ({

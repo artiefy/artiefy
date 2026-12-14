@@ -17,10 +17,8 @@ import {
   listarForo,
   publicarForo,
 } from '~/server/academy/aula-curso-extra';
-import {
-  cuentaDeAcademia,
-  respuestaDeError,
-} from '~/server/academy/autorizacion';
+import { respuestaDeError } from '~/server/academy/autorizacion';
+import { cuentaDelAula } from '~/server/academy/mora';
 import { ACADEMY_ROLES } from '~/server/db/schema';
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -35,7 +33,7 @@ const limite = new Ratelimit({
 });
 
 const resolver = async (params: Ctx['params']) =>
-  cuentaDeAcademia((await params).slug, ACADEMY_ROLES);
+  cuentaDelAula((await params).slug, ACADEMY_ROLES);
 
 export async function GET(request: NextRequest, { params }: Ctx) {
   try {

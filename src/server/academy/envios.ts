@@ -1,7 +1,10 @@
+import { clerkClient } from '@clerk/nextjs/server';
 import { Pool } from '@neondatabase/serverless';
 import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 import { env } from '~/env';
+import { deleteCourse } from '~/models/educatorsModels/courseModelsEducator';
+import { db } from '~/server/db';
 import * as schema from '~/server/db/schema';
 import {
   academyActivities,
@@ -68,6 +71,64 @@ export interface ResultadoUsuario {
   email: string;
   estado: 'vinculado' | 'creado' | 'actualizado' | 'error';
   error?: string;
+  // Dónde puede entrar la cuenta tras el envío.
+  acceso?: 'solo-academia' | 'ambos';
+}
+
+// Roles de Artiefy que nunca se dejan "solo en la academia": perderían su
+// panel de Artiefy.
+const PERSONAL_ARTIEFY = new Set(['admin', 'super-admin', 'educador']);
+
+/**
+ * Dónde puede entrar una cuenta de Artiefy enviada a una academia.
+ *  - Solo en la academia: lleva academyId/academySlug y ya no tiene `role` de
+ *    Artiefy; el middleware la manda siempre a su academia (src/proxy.ts).
+ *    El rol anterior se guarda en `rolArtiefy` para poder devolverlo. No se
+ *    borra nada de Artiefy.
+ *  - Ambos: si estaba "solo en la academia", recupera su rol de Artiefy.
+ */
+async function ajustarAcceso(
+  academia: Academia,
+  email: string,
+  soloAcademia: boolean
+): Promise<'solo-academia' | 'ambos'> {
+  const clerk = await clerkClient();
+  const { data } = await clerk.users.getUserList({ emailAddress: [email] });
+  const usuario = data[0];
+  if (!usuario) return 'ambos';
+  const meta = (usuario.publicMetadata ?? {}) as Record<string, unknown>;
+  const rol = typeof meta.role === 'string' ? meta.role : null;
+
+  if (soloAcademia) {
+    if (rol && PERSONAL_ARTIEFY.has(rol)) {
+      throw new ErrorAcademia(
+        'Se agregó a la academia, pero es personal de Artiefy: sigue entrando a Artiefy y a la academia.'
+      );
+    }
+    // updateUserMetadata fusiona: `role: null` es lo que quita el rol.
+    await clerk.users.updateUserMetadata(usuario.id, {
+      publicMetadata: {
+        role: null,
+        academyId: academia.id,
+        academySlug: academia.slug,
+        rolArtiefy: rol ?? meta.rolArtiefy ?? 'estudiante',
+      },
+    });
+    return 'solo-academia';
+  }
+
+  // Ambos: solo se toca si estaba limitada a una academia desde Artiefy.
+  if (!rol && typeof meta.rolArtiefy === 'string') {
+    await clerk.users.updateUserMetadata(usuario.id, {
+      publicMetadata: {
+        role: meta.rolArtiefy,
+        academyId: null,
+        academySlug: null,
+        rolArtiefy: null,
+      },
+    });
+  }
+  return 'ambos';
 }
 
 /**
@@ -78,7 +139,8 @@ export interface ResultadoUsuario {
 export async function enviarUsuarios(
   academia: Academia,
   usuarios: { email: string; nombre: string }[],
-  rol: schema.AcademyRole
+  rol: schema.AcademyRole,
+  soloAcademia = false
 ): Promise<ResultadoUsuario[]> {
   const resultados: ResultadoUsuario[] = [];
   for (const u of usuarios.slice(0, 200)) {
@@ -91,6 +153,7 @@ export async function enviarUsuarios(
       resultados.push({
         email: u.email,
         estado: r.vinculado ? 'vinculado' : r.creado ? 'creado' : 'actualizado',
+        acceso: await ajustarAcceso(academia, u.email, soloAcademia),
       });
     } catch (error) {
       resultados.push({
@@ -105,7 +168,7 @@ export async function enviarUsuarios(
   await registrarLog(
     academia.id,
     'Usuarios recibidos de Artiefy',
-    `${ok} de ${resultados.length} (${rol})`
+    `${ok} de ${resultados.length} (${rol})${soloAcademia ? ', solo en la academia' : ', en Artiefy y la academia'}`
   );
   return resultados;
 }
@@ -598,4 +661,39 @@ export async function duplicarCursoArtiefy(courseId: number, userId: string) {
     }
     return nuevo;
   });
+}
+
+// ------------------------------------------- "Solo en la academia" ---
+
+/**
+ * Tras copiar a la academia con "Solo en la academia": borra el original de
+ * Artiefy igual que su botón Eliminar (matrículas, clases, foros, parámetros
+ * y certificados). No toca los archivos de S3: la copia de la academia usa
+ * las mismas imágenes y videos.
+ */
+export async function borrarCursoDeArtiefy(courseId: number, titulo: string) {
+  await deleteCourse(courseId);
+  console.info('[ACADEMIAS] curso borrado de Artiefy tras enviarlo', {
+    courseId,
+    titulo,
+  });
+}
+
+/**
+ * Igual que "Eliminar programa" de Artiefy: quita sus matrículas y
+ * certificados y desliga sus materias. Sus cursos siguen en Artiefy (pueden
+ * estar en otros programas).
+ */
+export async function borrarProgramaDeArtiefy(programaId: number) {
+  await db
+    .delete(schema.enrollmentPrograms)
+    .where(eq(schema.enrollmentPrograms.programaId, programaId));
+  await db
+    .update(schema.materias)
+    .set({ programaId: null, courseid: null })
+    .where(eq(schema.materias.programaId, programaId));
+  await db
+    .delete(schema.certificates)
+    .where(eq(schema.certificates.programaId, programaId));
+  await db.delete(schema.programas).where(eq(schema.programas.id, programaId));
 }

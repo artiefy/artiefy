@@ -12,6 +12,7 @@ import { withRetry } from '~/server/db/withRetry';
 import { generarPasswordSegura } from '~/utils/generatePassword';
 import { type Academia, ErrorAcademia } from './academias';
 import { transporteDe } from './correo';
+import { soporteActivo } from './soporte';
 
 import 'server-only';
 
@@ -35,6 +36,7 @@ export const ETIQUETA_ROL: Record<AcademyRole, string> = {
   'super-admin': 'Super-admin',
   educador: 'Educador',
   estudiante: 'Estudiante',
+  acudiente: 'Acudiente',
 };
 
 /** Ruta del dashboard de cada rol dentro del subdominio de la academia. */
@@ -42,6 +44,7 @@ export const RUTA_DASHBOARD: Record<AcademyRole, string> = {
   'super-admin': '/dashboard/super-admin',
   educador: '/dashboard/educator',
   estudiante: '/dashboard/student',
+  acudiente: '/dashboard/acudiente',
 };
 
 export const esRolAcademia = (v: unknown): v is AcademyRole =>
@@ -66,6 +69,7 @@ const rolDesdeArtiefy = (rol: string | undefined): AcademyRole =>
       : 'estudiante';
 
 const RANGO: Record<AcademyRole, number> = {
+  acudiente: 0,
   estudiante: 0,
   educador: 1,
   'super-admin': 2,
@@ -83,7 +87,27 @@ export async function membresiaConArtiefy(
   metadata: { role?: string; academySlug?: string } | undefined
 ): Promise<UsuarioAcademia | null> {
   const fila = await membresia(academia.id, userId);
-  if (!academia.esArtiefy) return fila;
+  if (!academia.esArtiefy) {
+    // Modo soporte (2.3): el super-admin de Artiefy con una sesión de
+    // soporte activa entra como super-admin, sin quedar como miembro.
+    if (!fila && metadata?.role === 'super-admin') {
+      const soporte = await soporteActivo(academia.id, userId);
+      if (soporte) {
+        return {
+          id: -1,
+          academyId: academia.id,
+          userId,
+          email: soporte.email,
+          name: 'Soporte Artiefy',
+          role: 'super-admin',
+          cuentaPropia: false,
+          activo: true,
+          createdAt: soporte.inicio,
+        };
+      }
+    }
+    return fila;
+  }
   if (fila) {
     // Ya estaba (p. ej. lo enviaron como estudiante): si su rol en Artiefy es
     // más alto, se sube (un super-admin de Artiefy siempre es super-admin
@@ -317,6 +341,9 @@ export interface NuevoUsuario {
   email: string;
   nombre: string;
   rol: AcademyRole;
+  // false: no se envía correo (importación masiva); el acceso se manda
+  // después con "Reenviar acceso", que genera una contraseña nueva.
+  enviarCorreo?: boolean;
 }
 
 /**
@@ -328,7 +355,7 @@ export interface NuevoUsuario {
  */
 export async function agregarUsuario(
   academia: Academia,
-  { email, nombre, rol }: NuevoUsuario
+  { email, nombre, rol, enviarCorreo = true }: NuevoUsuario
 ): Promise<{ creado: boolean; vinculado: boolean; correoEnviado: boolean }> {
   const correo = email.trim().toLowerCase();
   const nombreLimpio = nombre.trim();
@@ -362,9 +389,11 @@ export async function agregarUsuario(
       role: rol,
       cuentaPropia: false,
     });
-    const correoEnviado = await intentarCorreo(
-      enviarAvisoDeAcceso(academia, correo, nombreLimpio, rol)
-    );
+    const correoEnviado = enviarCorreo
+      ? await intentarCorreo(
+          enviarAvisoDeAcceso(academia, correo, nombreLimpio, rol)
+        )
+      : false;
     return { creado: false, vinculado: true, correoEnviado };
   }
 
@@ -404,12 +433,14 @@ export async function agregarUsuario(
     throw error;
   }
 
-  let correoEnviado = true;
-  try {
-    await enviarCredenciales(academia, correo, nombreLimpio, password);
-  } catch (error) {
-    console.error('[ACADEMIAS] no se pudo enviar credenciales:', error);
-    correoEnviado = false;
+  let correoEnviado = enviarCorreo;
+  if (enviarCorreo) {
+    try {
+      await enviarCredenciales(academia, correo, nombreLimpio, password);
+    } catch (error) {
+      console.error('[ACADEMIAS] no se pudo enviar credenciales:', error);
+      correoEnviado = false;
+    }
   }
   return { creado: true, vinculado: false, correoEnviado };
 }

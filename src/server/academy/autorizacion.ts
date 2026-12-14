@@ -1,6 +1,8 @@
 import { auth } from '@clerk/nextjs/server';
 import { and, eq } from 'drizzle-orm';
+import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { rutaPermitida } from '~/lib/academy/permisos';
 import { db } from '~/server/db';
 import {
   academyActivities,
@@ -11,6 +13,9 @@ import {
   type AcademyRole,
 } from '~/server/db/schema';
 import { type Academia, academiaPorSlug, ErrorAcademia } from './academias';
+import { permisosLimitados } from './roles-secundarios';
+import { exigirSegundoFactor } from './seguridad';
+import { exigirSuscripcionAlDia } from './suscripcion';
 import { membresiaConArtiefy, type UsuarioAcademia } from './usuarios';
 
 import 'server-only';
@@ -29,7 +34,9 @@ export async function esSuperAdminArtiefy(): Promise<string | null> {
  */
 export async function cuentaDeAcademia(
   slug: string,
-  roles: readonly AcademyRole[]
+  roles: readonly AcademyRole[],
+  // true: la ruta sigue disponible con la suscripción en mora (exportar).
+  { permitirEnMora = false }: { permitirEnMora?: boolean } = {}
 ): Promise<{ academia: Academia; cuenta: UsuarioAcademia }> {
   const { userId, sessionClaims } = await auth();
   if (!userId) throw new ErrorAcademia('No autorizado', 401);
@@ -48,6 +55,29 @@ export async function cuentaDeAcademia(
       'Tu cuenta en esta academia está desactivada.',
       403
     );
+  }
+  // Segundo factor obligatorio para administradores, si la academia lo
+  // exige (2.7). Se valida en el servidor, no solo en la pantalla.
+  if (cuenta.role === 'super-admin') await exigirSegundoFactor(academia.id);
+  // Roles secundarios que limitan el acceso (2.2): sección y acción de la
+  // ruta real (la pone el proxy; el cliente no la puede cambiar).
+  if (cuenta.role === 'super-admin') {
+    const permisos = await permisosLimitados(academia.id, cuenta.id);
+    if (permisos) {
+      const h = await headers();
+      const ruta = h.get('x-academia-ruta');
+      const metodo = h.get('x-academia-metodo') ?? 'GET';
+      if (!ruta || !rutaPermitida(permisos, ruta, metodo)) {
+        throw new ErrorAcademia(
+          'Tu rol no tiene permiso para esta sección o acción.',
+          403
+        );
+      }
+    }
+  }
+  // Suscripción con Artiefy en mora (5.9): sin funciones de gestión.
+  if (cuenta.role === 'super-admin' && !permitirEnMora && !academia.esArtiefy) {
+    await exigirSuscripcionAlDia(academia.id);
   }
   return { academia, cuenta };
 }

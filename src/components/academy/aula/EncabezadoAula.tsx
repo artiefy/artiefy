@@ -1,7 +1,7 @@
 'use client';
 
 import { UserButton } from '@clerk/nextjs';
-import { BookOpen, Home, UserRound } from 'lucide-react';
+import { BookOpen, FileText, Home, UserRound, Wallet } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -20,12 +20,42 @@ const NAV: { href: string; label: string; icon: typeof Home }[] = [
     label: 'Mis cursos',
     icon: BookOpen,
   },
+  {
+    href: '/dashboard/student/historial',
+    label: 'Historial',
+    icon: FileText,
+  },
+  {
+    href: '/dashboard/student/estado-de-cuenta',
+    label: 'Estado de cuenta',
+    icon: Wallet,
+  },
   { href: '/dashboard/student/perfil', label: 'Perfil', icon: UserRound },
 ];
 
-export function EncabezadoAula({ slug }: { slug: string }) {
+export function EncabezadoAula({
+  slug,
+  compacto = false,
+}: {
+  slug: string;
+  // true: dentro del menú lateral (que ya trae logo, navegación y cuenta),
+  // solo el buscador y la campana de avisos.
+  compacto?: boolean;
+}) {
   const marca = useMarca();
   const pathname = usePathname();
+  if (compacto) {
+    return (
+      <div className="border-b border-white/5 bg-background/60 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-end gap-3 px-4 sm:px-6">
+          <div className="hidden flex-1 justify-center md:flex">
+            <BuscadorAula slug={slug} />
+          </div>
+          <CampanaAula slug={slug} />
+        </div>
+      </div>
+    );
+  }
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">

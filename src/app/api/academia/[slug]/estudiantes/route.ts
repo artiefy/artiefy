@@ -20,12 +20,22 @@ import {
   cambiarCorreo,
   cambiarGruposDeEstudiante,
   crearColumna,
+  datoActual,
   eliminarColumna,
   guardarDato,
   listarColumnas,
   listarEstudiantes,
 } from '~/server/academy/estudiantes';
 import { registrarLog } from '~/server/academy/logs';
+
+// Datos de un estudiante cuyo cambio queda auditado (8.5).
+const CAMPOS_AUDITADOS: Record<string, string> = {
+  prorroga_hasta: 'Prórroga de cartera',
+  valor_programa: 'Valor del programa',
+  numero_cuotas: 'Número de cuotas',
+  cartera: 'Estado de cartera',
+  estado: 'Estado del estudiante',
+};
 
 type Ctx = { params: Promise<{ slug: string }> };
 
@@ -62,8 +72,12 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       const grupoIds = Array.isArray(body.grupoIds)
         ? body.grupoIds.map(Number).filter(Number.isInteger)
         : [];
-      await cambiarGruposDeEstudiante(academia.id, userId, grupoIds);
-      return NextResponse.json({ ok: true });
+      const { enEspera } = await cambiarGruposDeEstudiante(
+        academia.id,
+        userId,
+        grupoIds
+      );
+      return NextResponse.json({ ok: true, enEspera });
     }
     if (body.accion === 'correo') {
       const email = typeof body.email === 'string' ? body.email : '';
@@ -80,7 +94,20 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       : [];
     const campo = typeof body.campo === 'string' ? body.campo : '';
     const valor = typeof body.valor === 'string' ? body.valor : '';
+    // Auditoría (8.5): los datos de cobro y de estado de un estudiante
+    // quedan con el valor anterior y el nuevo.
+    const anterior =
+      userIds.length === 1 && CAMPOS_AUDITADOS[campo]
+        ? await datoActual(academia.id, userIds[0]!, campo)
+        : null;
     const cambiados = await guardarDato(academia.id, userIds, campo, valor);
+    if (anterior !== null && anterior !== valor.trim()) {
+      await registrarLog(
+        academia.id,
+        CAMPOS_AUDITADOS[campo]!,
+        `${userIds[0]}: ${anterior || '(vacío)'} → ${valor.trim() || '(vacío)'}`
+      );
+    }
     if (userIds.length > 1) {
       await registrarLog(
         academia.id,

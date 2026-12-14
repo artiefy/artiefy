@@ -14,7 +14,7 @@ const RUTAS: RutasMisCursos = {
   clase: (courseId, lessonId) =>
     `/dashboard/student/cursos/${courseId}/clases/${lessonId}`,
   programa: (id: number) => `/dashboard/student/programas/${id}`,
-  catalogo: '/dashboard/student',
+  catalogo: '/dashboard/student/catalogo',
 };
 
 export function MiAprendizajeAula({

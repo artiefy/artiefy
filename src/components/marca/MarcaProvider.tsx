@@ -12,6 +12,8 @@ export interface Marca {
   nombre: string;
   // null: el logo de Artiefy.
   logoUrl: string | null;
+  // Isotipo de la academia (ícono sin texto) para el menú lateral cerrado.
+  isotipoUrl?: string | null;
   esAcademia: boolean;
   // Color principal (#RRGGBB) para lo que no lee las variables CSS, como el
   // fondo 3D. null: los colores de Artiefy.

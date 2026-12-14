@@ -4,6 +4,10 @@ import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import {
+  esFechaNacimientoValida,
+  MENSAJE_FECHA_NACIMIENTO,
+} from '~/lib/fecha-nacimiento';
 import { db } from '~/server/db';
 import { credentialsDeliveryLogs, emailLogs } from '~/server/db/schema';
 import {
@@ -18,6 +22,11 @@ import {
   userInscriptionDetails,
   users,
 } from '~/server/db/schema';
+import { fusionarMetadatosPublicos } from '~/server/lib/clerk-metadata';
+import {
+  type AcademicNotifyPayload,
+  construirNotificacionAcademica,
+} from '~/server/lib/emails/notificacionAcademica';
 import { marcarMatriculasManuales } from '~/server/lib/grupos-programas-sync';
 import { createUser } from '~/server/queries/queries';
 
@@ -58,35 +67,6 @@ const transporter = nodemailer.createTransport({
 });
 
 // Importa la nueva tabla
-
-interface AcademicNotifyPayload {
-  studentName: string;
-  studentEmail: string;
-  identificacionTipo: string;
-  identificacionNumero: string;
-  telefono: string;
-  pais: string;
-  ciudad: string;
-  direccion: string;
-  nivelEducacion: string;
-
-  programa: string;
-  fechaInicio: string;
-  sede: string;
-  horario: string;
-  modalidad: string;
-  numeroCuotas: string;
-  pagoInscripcion: string;
-  pagoCuota1: string;
-  comercial?: string;
-
-  // Links opcionales a S3 (si existen)
-  idDocUrl?: string | null;
-  utilityBillUrl?: string | null;
-  diplomaUrl?: string | null;
-  pagareUrl?: string | null;
-  comprobanteInscripcionUrl?: string | null;
-}
 
 // Función auxiliar para guardar logs de email - GARANTIZA persistencia
 async function logEmail(data: {
@@ -248,20 +228,8 @@ Ingresa en https://artiefy.com/sign-in y cambia tu contrasena.
   }
 }
 
-// Actualiza sendAcademicNotification
 async function sendAcademicNotification(to: string, p: AcademicNotifyPayload) {
-  const subject = `Nueva matrícula/compra – ${p.studentName} – ${p.programa}`;
-
-  const html = `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f9fc;padding:0;margin:0;">
-    <!-- ... tu HTML actual ... -->
-  </table>
-  `;
-
-  const text = `
-Artiefy · Secretaría Académica – Notificación de matrícula/compra
-  <!-- ... tu texto actual ... -->
-  `;
+  const { subject, html, text } = construirNotificacionAcademica(p);
 
   try {
     await transporter.sendMail({
@@ -322,7 +290,16 @@ const fieldsSchema = z.object({
   pais: z.string().min(1),
   ciudad: z.string().min(1),
   telefono: z.string().min(1),
-  birthDate: z.string().optional().default(''),
+  // Estricta: un año de 5 dígitos llegaba a Postgres como "+020121-04-13"
+  // y tumbaba la inscripción con un 500 después de tocar Clerk.
+  birthDate: z
+    .string()
+    .optional()
+    .default('')
+    .transform((v) => v.trim())
+    .refine((v) => v === '' || esFechaNacimientoValida(v), {
+      message: MENSAJE_FECHA_NACIMIENTO,
+    }),
   fecha: z.string().optional().default(''),
   nivelEducacion: z.string().min(1),
   tieneAcudiente: z.string().optional().default(''),
@@ -358,8 +335,27 @@ export async function POST(req: Request) {
     // 🔥 CAMBIO: Ahora recibimos JSON, no FormData
     const data = await req.json();
 
-    const fields = fieldsSchema.parse(data);
-    console.log('[FIELDS PARSED]:', JSON.stringify(fields));
+    // Validar TODO antes de tocar Clerk o la base de datos: un dato malo
+    // responde 400 con el campo y el mensaje, y no deja nada a medias.
+    const validacion = fieldsSchema.safeParse(data);
+    if (!validacion.success) {
+      const problema = validacion.error.issues[0];
+      const campo = String(problema?.path[0] ?? '');
+      console.warn('[FORM SUBMIT] datos inválidos en el campo:', campo);
+      return NextResponse.json(
+        {
+          error:
+            campo === 'birthDate'
+              ? MENSAJE_FECHA_NACIMIENTO
+              : `Revisa el campo ${campo || 'del formulario'}: ${problema?.message ?? 'valor inválido'}.`,
+          field: campo,
+        },
+        { status: 400 }
+      );
+    }
+    const fields = validacion.data;
+    // Sin datos personales en los logs: solo qué campos llegaron.
+    console.log('[FIELDS PARSED]:', Object.keys(fields).join(', '));
     // Tipar el objeto data para TypeScript
     interface FormDataWithFiles {
       docIdentidadKey?: string;
@@ -489,14 +485,16 @@ export async function POST(req: Request) {
     }
 
     // Actualizar SIEMPRE datos en Clerk (nuevo o existente)
+    // Los metadatos se fusionan: si el correo era de una cuenta existente
+    // (admin, educador…), reemplazarlos le borraba el rol.
     await client.users.updateUser(userId, {
       firstName: firstNameClerk,
       lastName: lastNameClerk,
-      publicMetadata: {
-        planType: 'Premium',
-        subscriptionStatus: 'active',
-        subscriptionEndDate: formattedEndDate,
-      },
+    });
+    await fusionarMetadatosPublicos(userId, {
+      planType: 'Premium',
+      subscriptionStatus: 'active',
+      subscriptionEndDate: formattedEndDate,
     });
 
     // Calcular fecha fin (ahora + 1 mes)
@@ -544,9 +542,9 @@ export async function POST(req: Request) {
         address: fields.direccion,
         country: fields.pais,
         city: fields.ciudad,
-        birthDate: fields.birthDate?.trim()
-          ? new Date(fields.birthDate).toISOString().split('T')[0]
-          : null,
+        // Ya validada como AAAA-MM-DD: se guarda tal cual, sin pasar por
+        // Date (que convertía años largos en "+020121-…").
+        birthDate: fields.birthDate || null,
         subscriptionEndDate,
         planType: 'Premium',
         subscriptionStatus: 'activo',
@@ -599,9 +597,7 @@ export async function POST(req: Request) {
           address: fields.direccion,
           country: fields.pais,
           city: fields.ciudad,
-          birthDate: fields.birthDate?.trim()
-            ? new Date(fields.birthDate).toISOString().split('T')[0]
-            : null,
+          birthDate: fields.birthDate || null,
           subscriptionEndDate,
           planType: 'Premium',
           subscriptionStatus: 'activo',
@@ -986,12 +982,27 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error('==== [FORM SUBMIT] FIN ERROR ====');
-    console.error('❌ Error en submit inscripción:', err);
+    // Solo el mensaje y el código: el error de Drizzle trae la consulta con
+    // todos los datos personales de la persona como parámetros.
+    const causa = (err as { cause?: { code?: string; message?: string } })
+      ?.cause;
+    const primeraLinea =
+      err instanceof Error
+        ? (err.message.split(/\r?\n/)[0] ?? '')
+        : 'desconocido';
+    console.error(
+      '❌ Error en submit inscripción:',
+      causa?.code ?? '',
+      causa?.message ?? primeraLinea
+    );
 
     // Intentar guardar log de error incluso si falló el proceso
     try {
-      const errorMessage =
-        err instanceof Error ? err.message : JSON.stringify(err);
+      // Sin la consulta ni sus parámetros (datos personales).
+      const errorMessage = [causa?.code, causa?.message ?? primeraLinea]
+        .filter(Boolean)
+        .join(' · ')
+        .slice(0, 500);
       await logEmail({
         email:
           typeof err === 'object' && err !== null && 'email' in err
@@ -1001,7 +1012,7 @@ export async function POST(req: Request) {
         subject: 'Error en submisión de formulario',
         status: 'failed',
         errorMessage,
-        errorDetails: err,
+        errorDetails: { code: causa?.code ?? null },
       });
     } catch (logErr) {
       console.error('[EMAIL LOG] No se pudo guardar log de error:', logErr);

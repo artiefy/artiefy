@@ -5,6 +5,7 @@ import {
   academyCourses,
   academyEnrollments,
   academyEstudianteDatos,
+  type AcademyRole,
   academyRolesSecundarios,
   academyUsers,
   academyUsuarioRoles,
@@ -23,7 +24,7 @@ export interface UsuarioDetalle {
   userId: string;
   email: string;
   name: string | null;
-  role: 'super-admin' | 'educador' | 'estudiante';
+  role: AcademyRole;
   activo: boolean;
   cuentaPropia: boolean;
   createdAt: string;

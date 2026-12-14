@@ -1,54 +1,9 @@
-import { Suspense } from 'react';
-import { InicioAula } from '~/components/academy/aula/InicioAula';
-import { inicioEstudiante, programasEstudiante } from '~/server/academy/aula';
-import { idsDestacados } from '~/server/academy/destacados';
-import { PanelEstudiante } from '../_components/PanelEstudiante';
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
 
-// <slug>.artiefy.com/dashboard/student — inicio del estudiante (como
-// /estudiantes de Artiefy): sus cursos con progreso y el catálogo.
+// <slug>.artiefy.com/dashboard/student — el estudiante entra directo a sus
+// cursos. El catálogo para inscribirse está en /dashboard/student/catalogo.
 
-type Props = { params: Promise<{ slug: string }> };
-
-export default function EstudianteAcademiaPage({ params }: Props) {
-  return (
-    <Suspense>
-      <PanelEstudiante
-        params={params}
-        render={({ academia, cuenta, previa }) => (
-          <Inicio
-            previa={previa}
-            academyId={academia.id}
-            userId={cuenta.userId}
-            nombre={cuenta.name?.split(' ')[0] ?? 'bienvenido'}
-          />
-        )}
-      />
-    </Suspense>
-  );
-}
-
-async function Inicio({
-  previa,
-  academyId,
-  userId,
-  nombre,
-}: {
-  previa: boolean;
-  academyId: number;
-  userId: string;
-  nombre: string;
-}) {
-  const [datos, programas, marcados] = await Promise.all([
-    inicioEstudiante(academyId, userId, previa),
-    programasEstudiante(academyId),
-    idsDestacados(academyId),
-  ]);
-  return (
-    <InicioAula
-      nombre={nombre}
-      datos={datos}
-      programas={programas}
-      topIds={marcados.top}
-    />
-  );
+export default function EstudianteAcademiaPage() {
+  redirect('/dashboard/student/mi-aprendizaje' as Route);
 }

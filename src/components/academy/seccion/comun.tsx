@@ -70,6 +70,20 @@ export async function enviar(
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
   const j = (await res.json().catch(() => ({}))) as { error?: string };
+  // Caja cerrada (6.7): pide la nota de la corrección y reintenta con ella.
+  if (
+    res.status === 409 &&
+    j.error?.startsWith('La caja del') &&
+    !(cuerpo && typeof cuerpo === 'object' && 'notaCaja' in cuerpo)
+  ) {
+    const nota = window.prompt(`${j.error}\n\nNota de la corrección:`);
+    if (nota?.trim()) {
+      return enviar(url, metodo, {
+        ...(cuerpo && typeof cuerpo === 'object' ? cuerpo : {}),
+        notaCaja: nota.trim(),
+      });
+    }
+  }
   if (!res.ok) throw new Error(j.error ?? 'No se pudo guardar');
   return j;
 }
@@ -255,6 +269,21 @@ export function useEstudiantesAcademia(slug: string) {
   }>(`/api/academia/${slug}/usuarios`);
   return (data?.usuarios ?? [])
     .filter((u) => u.role === 'estudiante')
+    .map((u) => ({ id: u.userId, name: u.name ?? u.email, email: u.email }));
+}
+
+/** Educadores de la academia (para asignarlos a grupos). */
+export function useEducadoresAcademia(slug: string) {
+  const { data } = useDatosAcademia<{
+    usuarios: {
+      userId: string;
+      name: string | null;
+      email: string;
+      role: string;
+    }[];
+  }>(`/api/academia/${slug}/usuarios`);
+  return (data?.usuarios ?? [])
+    .filter((u) => u.role === 'educador')
     .map((u) => ({ id: u.userId, name: u.name ?? u.email, email: u.email }));
 }
 

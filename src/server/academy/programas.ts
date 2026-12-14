@@ -1,9 +1,15 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import {
+  mensajeReservado,
+  terminoReservado,
+} from '~/lib/academy/lenguaje-regulado';
 import { db } from '~/server/db';
 import {
   academyCourses,
   academyProgramaCursos,
   academyProgramas,
+  ESTADOS_PROGRAMA_ACADEMIA,
+  TIPOS_PROGRAMA_ACADEMIA,
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 import { ErrorAcademia } from './academias';
@@ -11,6 +17,19 @@ import { ErrorAcademia } from './academias';
 import 'server-only';
 
 // Programas de una academia: agrupan cursos de la academia.
+//
+// Tipos de formación laboral y académica son oferta ETDH: no se pueden
+// publicar (estado activo) sin el número de registro del programa. Un curso
+// libre o diplomado de más de 160 horas se marca con un aviso (7.5).
+
+type TipoPrograma = (typeof TIPOS_PROGRAMA_ACADEMIA)[number];
+type EstadoPrograma = (typeof ESTADOS_PROGRAMA_ACADEMIA)[number];
+
+export const TIPOS_ETDH: readonly TipoPrograma[] = [
+  'formacion_laboral',
+  'formacion_academica',
+];
+export const HORAS_MAX_INFORMAL = 160;
 
 export async function listarProgramas(academyId: number) {
   const [programas, cursos] = await Promise.all([
@@ -27,6 +46,8 @@ export async function listarProgramas(academyId: number) {
           programaId: academyProgramaCursos.programaId,
           id: academyCourses.id,
           title: academyCourses.title,
+          orden: academyProgramaCursos.orden,
+          horas: academyProgramaCursos.horas,
         })
         .from(academyProgramaCursos)
         .innerJoin(
@@ -34,14 +55,39 @@ export async function listarProgramas(academyId: number) {
           eq(academyCourses.id, academyProgramaCursos.courseId)
         )
         .where(eq(academyCourses.academyId, academyId))
-        .orderBy(asc(academyCourses.title))
+        .orderBy(asc(academyProgramaCursos.orden), asc(academyCourses.title))
     ),
   ]);
+  // Aparte: sin el SQL de prerrequisitos la columna aún no existe.
+  const requieren = await db
+    .select({
+      programaId: academyProgramaCursos.programaId,
+      courseId: academyProgramaCursos.courseId,
+    })
+    .from(academyProgramaCursos)
+    .innerJoin(
+      academyProgramas,
+      eq(academyProgramas.id, academyProgramaCursos.programaId)
+    )
+    .where(
+      and(
+        eq(academyProgramas.academyId, academyId),
+        eq(academyProgramaCursos.requiereAnterior, true)
+      )
+    )
+    .catch(() => []);
   return programas.map((p) => ({
     ...p,
     cursos: cursos
       .filter((c) => c.programaId === p.id)
-      .map(({ id, title }) => ({ id, title })),
+      .map(({ id, title, horas }) => ({
+        id,
+        title,
+        horas,
+        requiereAnterior: requieren.some(
+          (r) => r.programaId === p.id && r.courseId === id
+        ),
+      })),
   }));
 }
 
@@ -49,7 +95,28 @@ interface DatosPrograma {
   title: string;
   description: string | null;
   isActive: boolean;
+  nombreCertificado: string | null;
+  tipo: TipoPrograma;
+  horas: number | null;
+  registroEtdh: string | null;
+  tipoCertificado: string | null;
+  estado: EstadoPrograma;
   courseIds: number[];
+  horasCursos: Record<number, number | null>;
+  // Cursos que piden aprobar antes el anterior (3.2).
+  requiereAnterior: number[];
+}
+
+const texto = (v: unknown, max = 300) =>
+  typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null;
+
+function horasDe(v: unknown, etiqueta: string): number | null {
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0 || n > 20000) {
+    throw new ErrorAcademia(`${etiqueta}: escribe un número entero de horas.`);
+  }
+  return n;
 }
 
 /** Valida el cuerpo; los cursos deben ser de la academia. */
@@ -74,25 +141,87 @@ async function validar(
             )
           )
       : [];
+  const tipo = TIPOS_PROGRAMA_ACADEMIA.find((t) => t === body.tipo);
+  if (body.tipo !== undefined && !tipo) {
+    throw new ErrorAcademia('Tipo de programa inválido.');
+  }
+  // Compatibilidad: quien aún manda solo isActive.
+  const estado =
+    ESTADOS_PROGRAMA_ACADEMIA.find((e) => e === body.estado) ??
+    (body.isActive === false ? 'archivado' : 'activo');
+  const registroEtdh = texto(body.registroEtdh, 120);
+  const tipoFinal = tipo ?? 'curso_libre';
+  if (estado === 'activo' && TIPOS_ETDH.includes(tipoFinal) && !registroEtdh) {
+    throw new ErrorAcademia(
+      'Un programa de formación laboral o académica (ETDH) no se puede publicar sin el número de registro. Guárdalo como borrador o escribe el registro.'
+    );
+  }
+
+  // Orden = orden en que llegan los cursos.
+  const courseIds = pedidos.filter((id) => validos.some((c) => c.id === id));
+  const horasPedidas =
+    body.horasCursos && typeof body.horasCursos === 'object'
+      ? (body.horasCursos as Record<string, unknown>)
+      : {};
+  const horasCursos: Record<number, number | null> = {};
+  for (const id of courseIds) {
+    horasCursos[id] = horasDe(horasPedidas[id], 'Horas del curso');
+  }
+
+  // Lenguaje regulado (7.6): sin títulos de la educación formal.
+  for (const campo of [body.nombreCertificado, body.tipoCertificado]) {
+    const t = terminoReservado(typeof campo === 'string' ? campo : null);
+    if (t) throw new ErrorAcademia(mensajeReservado(t));
+  }
+
+  // El primero no tiene anterior.
+  const requiereAnterior = Array.isArray(body.requiereAnterior)
+    ? courseIds.filter(
+        (id, i) =>
+          i > 0 && (body.requiereAnterior as unknown[]).map(Number).includes(id)
+      )
+    : [];
+
   return {
-    title,
-    description:
-      typeof body.description === 'string' && body.description.trim()
-        ? body.description.trim()
-        : null,
-    isActive: body.isActive !== false,
-    courseIds: validos.map((c) => c.id),
+    title: title.slice(0, 200),
+    description: texto(body.description, 5000),
+    isActive: estado === 'activo',
+    nombreCertificado: texto(body.nombreCertificado, 200),
+    tipo: tipoFinal,
+    horas: horasDe(body.horas, 'Horas del programa'),
+    registroEtdh,
+    tipoCertificado: texto(body.tipoCertificado, 200),
+    estado,
+    courseIds,
+    horasCursos,
+    requiereAnterior,
   };
 }
 
-async function guardarCursos(programaId: number, courseIds: number[]) {
+type DatosCursos = Pick<
+  DatosPrograma,
+  'courseIds' | 'horasCursos' | 'requiereAnterior'
+>;
+
+async function guardarCursos(
+  programaId: number,
+  { courseIds, horasCursos, requiereAnterior }: DatosCursos
+) {
   await db
     .delete(academyProgramaCursos)
     .where(eq(academyProgramaCursos.programaId, programaId));
   if (courseIds.length > 0) {
     await db
       .insert(academyProgramaCursos)
-      .values(courseIds.map((courseId) => ({ programaId, courseId })))
+      .values(
+        courseIds.map((courseId, orden) => ({
+          programaId,
+          courseId,
+          orden,
+          horas: horasCursos[courseId] ?? null,
+          requiereAnterior: requiereAnterior.includes(courseId),
+        }))
+      )
       .onConflictDoNothing();
   }
 }
@@ -101,12 +230,19 @@ export async function crearPrograma(
   academyId: number,
   body: Record<string, unknown>
 ) {
-  const { courseIds, ...datos } = await validar(academyId, body);
+  const { courseIds, horasCursos, requiereAnterior, ...datos } = await validar(
+    academyId,
+    body
+  );
   const [nuevo] = await db
     .insert(academyProgramas)
     .values({ academyId, ...datos })
     .returning({ id: academyProgramas.id });
-  await guardarCursos(nuevo!.id, courseIds);
+  await guardarCursos(nuevo!.id, {
+    courseIds,
+    horasCursos,
+    requiereAnterior,
+  });
   return { ...nuevo!, title: datos.title };
 }
 
@@ -131,12 +267,15 @@ export async function actualizarPrograma(
   body: Record<string, unknown>
 ) {
   await programaDe(academyId, id);
-  const { courseIds, ...datos } = await validar(academyId, body);
+  const { courseIds, horasCursos, requiereAnterior, ...datos } = await validar(
+    academyId,
+    body
+  );
   await db
     .update(academyProgramas)
     .set(datos)
     .where(eq(academyProgramas.id, id));
-  await guardarCursos(id, courseIds);
+  await guardarCursos(id, { courseIds, horasCursos, requiereAnterior });
   return datos.title;
 }
 

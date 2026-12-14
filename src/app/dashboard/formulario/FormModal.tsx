@@ -3,6 +3,12 @@
 import { Dialog } from '@headlessui/react';
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  esFechaNacimientoValida,
+  FECHA_NACIMIENTO_MINIMA,
+  hoyColombia,
+  MENSAJE_FECHA_NACIMIENTO,
+} from '~/lib/fecha-nacimiento';
 
 // Fecha completa en español con día + mes en letras + año. Si es inválida, devuelve el original.
 // Ej: "2025-03-15" -> "15 de marzo de 2025"
@@ -285,6 +291,9 @@ interface Props {
   apis?: ApisFormulario;
   // Sitio al que lleva la pantalla de gracias ("Ir a …"). Por defecto Artiefy.
   destino?: { nombre: string; url: string };
+  // Academias (Ley 1581, 7.2): enlace a su política de datos; muestra la
+  // casilla de autorización, obligatoria para enviar.
+  politicaDatosUrl?: string;
 }
 
 const DESTINO_ARTIEFY = { nombre: 'Artiefy', url: 'https://artiefy.com/' };
@@ -399,7 +408,9 @@ export default function FormModal({
   onClose,
   apis = APIS_ARTIEFY,
   destino = DESTINO_ARTIEFY,
+  politicaDatosUrl,
 }: Props) {
+  const [autorizaDatos, setAutorizaDatos] = useState(false);
   const handleClose = () => {
     if (isFn(onClose)) onClose(); // ejecuta si realmente es función
   };
@@ -696,6 +707,10 @@ export default function FormModal({
     // email formato
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email))
       e.email = 'Correo electrónico inválido';
+    // Año de 4 dígitos, fecha real y no posterior a hoy (un año de 5
+    // dígitos rompía la inscripción en el servidor).
+    if (f.birthDate && !esFechaNacimientoValida(f.birthDate))
+      e.birthDate = MENSAJE_FECHA_NACIMIENTO;
 
     // teléfono básico
     if (f.telefono && !/^[\d\s+\-()]{7,20}$/.test(f.telefono))
@@ -715,6 +730,16 @@ export default function FormModal({
     setSubmittedOK(null);
     setSubmitMessage('');
     setUploadingFiles(true);
+
+    if (politicaDatosUrl && !autorizaDatos) {
+      setSubmitting(false);
+      setUploadingFiles(false);
+      setSubmittedOK(false);
+      setSubmitMessage(
+        'Debes autorizar el tratamiento de tus datos personales para enviar la inscripción.'
+      );
+      return;
+    }
 
     // ✅ Validación aquí, no en render
     const v = validate(fields);
@@ -834,6 +859,9 @@ export default function FormModal({
         data.reciboServicioKey = recibo.key;
         data.reciboServicioUrl = recibo.url;
       }
+
+      // Constancia de la autorización (academias): el servidor la registra.
+      if (politicaDatosUrl && autorizaDatos) data.autorizaDatos = 'si';
 
       const acta = fileUploads.actaGrado;
       if (acta) {
@@ -1111,6 +1139,8 @@ export default function FormModal({
                       value={fields.birthDate}
                       onChange={(v) => handleChange('birthDate', v)}
                       error={errors.birthDate}
+                      min={FECHA_NACIMIENTO_MINIMA}
+                      max={hoyColombia()}
                     />
 
                     <FieldSelect
@@ -1308,6 +1338,30 @@ export default function FormModal({
                   </div>
                 </Section>
 
+                {politicaDatosUrl && (
+                  <label className="mt-6 flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={autorizaDatos}
+                      onChange={(e) => setAutorizaDatos(e.target.checked)}
+                      className="mt-1 size-4"
+                    />
+                    <span>
+                      Autorizo el tratamiento de mis datos personales (o los del
+                      menor que inscribo, como su acudiente) según la{' '}
+                      <a
+                        href={politicaDatosUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-cyan-400 underline"
+                      >
+                        política de tratamiento de datos
+                      </a>
+                      .
+                    </span>
+                  </label>
+                )}
+
                 {/* Acciones */}
                 <div className="sticky bottom-0 mt-6 flex gap-3 border-t border-cyan-900/30 bg-[var(--fm-fondo,#0B132B)] py-4">
                   <button
@@ -1362,12 +1416,16 @@ function FieldInput({
   onChange,
   type = 'text',
   error,
+  min,
+  max,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: React.HTMLInputTypeAttribute;
   error?: string;
+  min?: string;
+  max?: string;
 }) {
   return (
     <label className="flex flex-col text-white">
@@ -1375,6 +1433,8 @@ function FieldInput({
       <input
         type={type}
         value={value}
+        min={min}
+        max={max}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
         className={`rounded bg-[var(--fm-campo,#1C2541)] p-2 text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-500 focus:outline-none ${error ? 'border border-red-500' : ''} `}

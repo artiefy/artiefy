@@ -14,6 +14,7 @@ import {
   userCustomFields,
   users,
 } from '~/server/db/schema';
+import { fusionarMetadatosPublicos } from '~/server/lib/clerk-metadata';
 import { registrarMatriculas } from '~/server/lib/enrollment-log';
 import { marcarMatriculasManuales } from '~/server/lib/grupos-programas-sync';
 import type { BaseCourse, Program } from '~/types';
@@ -238,11 +239,8 @@ export async function createUser(
 
 export async function updateUserStatus(id: string, status: string) {
   try {
-    // Update in Clerk
-    const client = await clerkClient();
-    await client.users.updateUser(id, {
-      publicMetadata: { status },
-    });
+    // Update in Clerk (fusiona: `{ status }` solo borraba el rol)
+    await fusionarMetadatosPublicos(id, { status });
 
     // Update in database
     await db
@@ -267,14 +265,10 @@ export async function updateMultipleUserStatus(
   status: string
 ) {
   try {
-    const client = await clerkClient();
-
     // Update both Clerk and database for each user
     for (const id of userIds) {
-      // Update in Clerk
-      await client.users.updateUser(id, {
-        publicMetadata: { status },
-      });
+      // Update in Clerk (fusiona: `{ status }` solo borraba el rol)
+      await fusionarMetadatosPublicos(id, { status });
 
       // Update in database
       await db
@@ -496,12 +490,19 @@ export async function updateUserInClerk({
   try {
     const client = await clerkClient();
 
-    // 🔥 Aseguramos que Clerk reciba TODOS los valores correctamente
+    // Conserva el resto de metadatos (plan, suscripción…) y, si no llega
+    // rol, el que ya tenía: antes se reemplazaba todo y caía a estudiante.
+    const actual = await client.users.getUser(userId);
+    const previo = actual.publicMetadata ?? {};
     const updatedUser = await client.users.updateUser(userId, {
       firstName,
       lastName,
       publicMetadata: {
-        role: role || 'estudiante', // Valor por defecto si no existe
+        ...previo,
+        role:
+          role ||
+          (typeof previo.role === 'string' && previo.role) ||
+          'estudiante',
         status: status || 'activo',
         permissions: Array.isArray(permissions) ? permissions : [], // Validar array
       },
@@ -830,7 +831,7 @@ export async function updateFullUser(
 
   const client = await clerkClient();
   let userExistsInClerk = true;
-  let existingMetadata = {};
+  let existingMetadata: Record<string, unknown> = {};
 
   try {
     const user = await client.users.getUser(userId);
@@ -882,7 +883,11 @@ export async function updateFullUser(
       // (opcional) sanear metadata para evitar 422
       const newMetadataRaw = {
         ...existingMetadata,
-        role: (role ?? 'estudiante') as
+        // Sin rol en el cuerpo se conserva el que ya tenía.
+        role: (role ??
+          (typeof existingMetadata.role === 'string'
+            ? existingMetadata.role
+            : 'estudiante')) as
           | 'admin'
           | 'educador'
           | 'super-admin'

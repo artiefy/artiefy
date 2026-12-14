@@ -135,6 +135,60 @@ async function sendToMeta<T extends MetaMessageResponse>(
 }
 
 /**
+ * Envía UNA plantilla, sin respaldos: si Meta la rechaza lanza el error en vez
+ * de probar otro idioma o hello_world. Para avisos automáticos (recordatorios
+ * de cobro de las academias) donde un mensaje equivocado es peor que ninguno.
+ */
+export async function sendWhatsAppTemplateStrict(params: {
+  to: string;
+  templateName: string;
+  languageCode: string;
+  variables?: string[];
+  session?: string;
+}): Promise<MetaMessageResponse> {
+  const { to, templateName, languageCode, variables = [], session } = params;
+  const sessionConfig = getSession(session);
+  const payload: TemplatePayload = {
+    messaging_product: 'whatsapp',
+    to,
+    type: 'template',
+    template: {
+      name: templateName,
+      language: { code: languageCode },
+      ...(variables.length > 0
+        ? {
+            components: [
+              {
+                type: 'body',
+                parameters: variables.map<TemplateParameter>((v) => ({
+                  type: 'text',
+                  text: v,
+                })),
+              },
+            ],
+          }
+        : {}),
+    },
+  };
+  const ok = await sendToMeta<MetaMessageResponse>(
+    payload,
+    `ENVÍO DE PLANTILLA SIN RESPALDO (${templateName}/${languageCode})`,
+    sessionConfig
+  );
+  pushInbox({
+    id: ok.messages?.[0]?.id,
+    direction: 'outbound',
+    timestamp: Date.now(),
+    to,
+    type: 'template',
+    text: `[TPL] ${templateName}/${languageCode}`,
+    raw: ok,
+    session: sessionConfig.name,
+  });
+  return ok;
+}
+
+/**
  * Envía un mensaje WhatsApp a través de Meta API
  * Usado por CRON y por endpoints de API
  */

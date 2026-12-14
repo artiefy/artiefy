@@ -12,6 +12,7 @@ import {
   primaryKey,
   real,
   serial,
+  smallint,
   text,
   timestamp,
   unique,
@@ -3384,8 +3385,31 @@ export const grupoAsistencia = pgTable(
 // así que Artiefy y las demás academias no la ven. SQL: scripts/academies.sql.
 // ============================================================================
 
-export const ACADEMY_ROLES = ['super-admin', 'educador', 'estudiante'] as const;
+// 'acudiente' (2.6): SQL scripts/academy_acudiente.sql.
+export const ACADEMY_ROLES = [
+  'super-admin',
+  'educador',
+  'estudiante',
+  'acudiente',
+] as const;
 export type AcademyRole = (typeof ACADEMY_ROLES)[number];
+
+export const TIPOS_PROGRAMA_ACADEMIA = [
+  'formacion_laboral',
+  'formacion_academica',
+  'curso_libre',
+  'diplomado',
+] as const;
+export const ESTADOS_PROGRAMA_ACADEMIA = [
+  'borrador',
+  'activo',
+  'archivado',
+] as const;
+export const MODALIDADES_GRUPO_ACADEMIA = [
+  'presencial',
+  'virtual',
+  'mixta',
+] as const;
 
 export const academies = pgTable('academies', {
   id: serial('id').primaryKey(),
@@ -3622,7 +3646,19 @@ export const academyProgramas = pgTable(
       .notNull(),
     title: text('title').notNull(),
     description: text('description'),
+    // Sigue a `estado` (activo ↔ true) para lo que ya filtraba por él.
     isActive: boolean('is_active').default(true).notNull(),
+    // SQL: scripts/academy_programas_grupos_detalle.sql
+    nombreCertificado: text('nombre_certificado'),
+    tipo: text('tipo', { enum: TIPOS_PROGRAMA_ACADEMIA })
+      .default('curso_libre')
+      .notNull(),
+    horas: integer('horas'),
+    registroEtdh: text('registro_etdh'),
+    tipoCertificado: text('tipo_certificado'),
+    estado: text('estado', { enum: ESTADOS_PROGRAMA_ACADEMIA })
+      .default('activo')
+      .notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -3640,6 +3676,11 @@ export const academyProgramaCursos = pgTable(
     courseId: integer('course_id')
       .references(() => academyCourses.id, { onDelete: 'cascade' })
       .notNull(),
+    orden: integer('orden').default(0).notNull(),
+    horas: integer('horas'),
+    // Solo se toma con el curso anterior (por orden) aprobado.
+    // SQL: scripts/academy_prerrequisitos_espera.sql
+    requiereAnterior: boolean('requiere_anterior').default(false).notNull(),
   },
   (t) => [unique('academy_programa_cursos_unico').on(t.programaId, t.courseId)]
 );
@@ -3656,6 +3697,15 @@ export const academyGrupos = pgTable(
     courseId: integer('course_id').references(() => academyCourses.id, {
       onDelete: 'set null',
     }),
+    // SQL: scripts/academy_programas_grupos_detalle.sql
+    educadorId: text('educador_id'),
+    modalidad: text('modalidad', { enum: MODALIDADES_GRUPO_ACADEMIA }),
+    horario: text('horario'),
+    // Salón (presencial) o enlace de clase (virtual).
+    lugar: text('lugar'),
+    cupo: integer('cupo'),
+    fechaInicio: date('fecha_inicio'),
+    fechaFin: date('fecha_fin'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -3673,6 +3723,26 @@ export const academyGrupoEstudiantes = pgTable(
     userId: text('user_id').notNull(),
   },
   (t) => [unique('academy_grupo_estudiantes_unico').on(t.grupoId, t.userId)]
+);
+
+// Lista de espera de un grupo lleno: al liberarse un cupo entra el primero
+// (por created_at) y se le avisa. SQL: academy_prerrequisitos_espera.sql.
+export const academyGrupoEspera = pgTable(
+  'academy_grupo_espera',
+  {
+    id: serial('id').primaryKey(),
+    grupoId: integer('grupo_id')
+      .references(() => academyGrupos.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('academy_grupo_espera_unica').on(t.grupoId, t.userId),
+    index('academy_grupo_espera_grupo_idx').on(t.grupoId, t.createdAt),
+  ]
 );
 
 // Planilla de asistencia de los grupos (como la de Artiefy): fechas de clase
@@ -4246,6 +4316,838 @@ export const academyCorreo = pgTable('academy_correo', {
 // inscripción (logos de "Organiza", fechas de inicio y comerciales). Las
 // sedes y horarios del formulario salen de sus catálogos (espacios y
 // horarios). SQL: scripts/academy_ajustes.sql.
+// Configuración institucional de una academia (1.6). SQL:
+// scripts/academy_configuracion.sql. Sin fila, valores por defecto.
+export const academyConfiguracion = pgTable('academy_configuracion', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  notaMinima: real('nota_minima').default(3).notNull(),
+  notaMaxima: real('nota_maxima').default(5).notNull(),
+  moraRestringidoDesde: integer('mora_restringido_desde').default(5).notNull(),
+  moraSuspendidoDesde: integer('mora_suspendido_desde').default(30).notNull(),
+  periodos: jsonb('periodos')
+    .$type<{ nombre: string; inicio: string; fin: string }[]>()
+    .default(sql`'[]'::jsonb`)
+    .notNull(),
+  politicaDatos: text('politica_datos'),
+  politicaVersion: text('politica_version').default('1').notNull(),
+  textosLegales: text('textos_legales'),
+  contactoEmail: text('contacto_email'),
+  contactoTelefono: text('contacto_telefono'),
+  contactoDireccion: text('contacto_direccion'),
+  recordatoriosActivos: boolean('recordatorios_activos')
+    .default(false)
+    .notNull(),
+  // Asistencia mínima (%) y alertas por correo al bajar de ella (3.6).
+  asistenciaMinima: integer('asistencia_minima').default(80).notNull(),
+  alertasAsistencia: boolean('alertas_asistencia').default(false).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Canal WhatsApp de los recordatorios de cobro (5.3): plantilla aprobada en
+// Meta que usa la academia (fuera de la ventana de 24 h Meta exige plantilla).
+export const academyRecordatoriosWhatsapp = pgTable(
+  'academy_recordatorios_whatsapp',
+  {
+    academyId: integer('academy_id')
+      .primaryKey()
+      .references(() => academies.id, { onDelete: 'cascade' }),
+    activo: boolean('activo').default(false).notNull(),
+    plantilla: text('plantilla').notNull(),
+    idioma: text('idioma').default('es').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedBy: text('updated_by'),
+  }
+);
+
+// Recordatorios de cobro enviados (5.3): uno por cuota, hito y canal.
+export const academyRecordatorios = pgTable(
+  'academy_recordatorios',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    concepto: text('concepto').notNull(),
+    hito: integer('hito').notNull(),
+    canal: text('canal').default('correo').notNull(),
+    destino: text('destino'),
+    estado: text('estado', { enum: ['enviado', 'fallido'] }).notNull(),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('academy_recordatorios_unico').on(
+      t.academyId,
+      t.userId,
+      t.concepto,
+      t.hito,
+      t.canal
+    ),
+    index('academy_recordatorios_usuario_idx').on(t.academyId, t.userId),
+  ]
+);
+
+// Autorizaciones de tratamiento de datos (2.5 / 7.2): fecha, versión de la
+// política y quién la otorgó (el estudiante o su acudiente).
+export const academyAutorizaciones = pgTable(
+  'academy_autorizaciones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    version: text('version').notNull(),
+    otorgadaPor: text('otorgada_por', {
+      enum: ['estudiante', 'acudiente'],
+    }).notNull(),
+    nombreOtorgante: text('nombre_otorgante').notNull(),
+    documentoOtorgante: text('documento_otorgante'),
+    ip: text('ip'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_autorizaciones_usuario_idx').on(
+      t.academyId,
+      t.userId,
+      t.createdAt
+    ),
+  ]
+);
+
+// PayU propio de cada academia (6.1). La API key va cifrada.
+// SQL: scripts/academy_payu.sql.
+export const academyPayu = pgTable('academy_payu', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  merchantId: text('merchant_id').notNull(),
+  accountId: text('account_id').notNull(),
+  apiKeyCifrada: text('api_key_cifrada').notNull(),
+  modo: text('modo', { enum: ['sandbox', 'produccion'] })
+    .default('sandbox')
+    .notNull(),
+  activo: boolean('activo').default(true).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Intentos de pago en línea con PayU (6.2, 6.4).
+export const academyTransaccionesPayu = pgTable(
+  'academy_transacciones_payu',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    referencia: text('referencia').notNull().unique(),
+    concepto: text('concepto').notNull(),
+    monto: integer('monto').notNull(),
+    estado: text('estado', {
+      enum: ['pendiente', 'aprobado', 'rechazado', 'reversado'],
+    })
+      .default('pendiente')
+      .notNull(),
+    metodo: text('metodo'),
+    payuTransaccion: text('payu_transaccion'),
+    pagoId: integer('pago_id').references(() => academyPagos.id, {
+      onDelete: 'set null',
+    }),
+    detalle: text('detalle'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_transacciones_payu_idx').on(
+      t.academyId,
+      t.estado,
+      t.createdAt
+    ),
+  ]
+);
+
+// Catálogo de conceptos de cobro (4.1). SQL: academy_conceptos_cobro.sql.
+export const ACADEMY_CONCEPTO_TIPOS = [
+  'inscripcion',
+  'matricula',
+  'mensualidad',
+  'materiales',
+  'certificado',
+  'recargo',
+] as const;
+
+export const academyConceptosCobro = pgTable(
+  'academy_conceptos_cobro',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    tipo: text('tipo', { enum: ACADEMY_CONCEPTO_TIPOS }).notNull(),
+    nombre: text('nombre').notNull(),
+    programaId: integer('programa_id').references(() => academyProgramas.id, {
+      onDelete: 'cascade',
+    }),
+    periodo: text('periodo'),
+    valor: integer('valor').notNull(),
+    iva: text('iva', { enum: ['excluido', 'exento', 'gravado'] })
+      .default('excluido')
+      .notNull(),
+    ivaPorcentaje: integer('iva_porcentaje').default(0).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_conceptos_cobro_idx').on(
+      t.academyId,
+      t.programaId,
+      t.periodo
+    ),
+  ]
+);
+
+// Plantillas de plan de pago (4.2). SQL: scripts/academy_planes_pago.sql.
+export const academyPlanesPago = pgTable(
+  'academy_planes_pago',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    nombre: text('nombre').notNull(),
+    tipo: text('tipo', { enum: ['contado', 'cuotas'] }).notNull(),
+    numeroCuotas: integer('numero_cuotas').default(1).notNull(),
+    cuotaInicial: integer('cuota_inicial').default(0).notNull(),
+    periodicidad: text('periodicidad', { enum: ['mensual', 'quincenal'] })
+      .default('mensual')
+      .notNull(),
+    diaVencimiento: integer('dia_vencimiento'),
+    descuentoContado: integer('descuento_contado').default(0).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_planes_pago_nombre').on(t.academyId, t.nombre)]
+);
+
+// Modo soporte de Artiefy (2.3). SQL: scripts/academy_soporte.sql.
+export const academySoporteSesiones = pgTable(
+  'academy_soporte_sesiones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    email: text('email').notNull(),
+    motivo: text('motivo').notNull(),
+    inicio: timestamp('inicio', { withTimezone: true }).defaultNow().notNull(),
+    expira: timestamp('expira', { withTimezone: true }).notNull(),
+    fin: timestamp('fin', { withTimezone: true }),
+  },
+  (t) => [
+    index('academy_soporte_sesiones_idx').on(t.academyId, t.userId, t.expira),
+  ]
+);
+
+// Anuncios de la academia (8.4) y su historial de envíos.
+// SQL: scripts/academy_anuncios_suscripcion.sql.
+export const academyAnuncios = pgTable(
+  'academy_anuncios',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    destinoTipo: text('destino_tipo', {
+      enum: ['todos', 'grupo', 'programa'],
+    }).notNull(),
+    destinoId: integer('destino_id'),
+    destinoNombre: text('destino_nombre').notNull(),
+    asunto: text('asunto').notNull(),
+    mensaje: text('mensaje').notNull(),
+    incluirAcudientes: boolean('incluir_acudientes').default(false).notNull(),
+    total: integer('total').default(0).notNull(),
+    entregados: integer('entregados').default(0).notNull(),
+    fallidos: integer('fallidos').default(0).notNull(),
+    creadoPor: text('creado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_anuncios_academia_idx').on(t.academyId, t.createdAt)]
+);
+
+export const academyAnuncioEnvios = pgTable(
+  'academy_anuncio_envios',
+  {
+    id: serial('id').primaryKey(),
+    anuncioId: integer('anuncio_id')
+      .references(() => academyAnuncios.id, { onDelete: 'cascade' })
+      .notNull(),
+    email: text('email').notNull(),
+    tipo: text('tipo', { enum: ['estudiante', 'acudiente'] }).notNull(),
+    estado: text('estado', { enum: ['entregado', 'fallido'] }).notNull(),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_anuncio_envios_anuncio_idx').on(t.anuncioId)]
+);
+
+// Suscripción de la academia con Artiefy (5.9). Sin fila: al día.
+export const ACADEMY_SUSCRIPCION_ESTADOS = [
+  'al_dia',
+  'mora',
+  'suspendida',
+] as const;
+
+export const academySuscripcion = pgTable('academy_suscripcion', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  estado: text('estado', { enum: ACADEMY_SUSCRIPCION_ESTADOS })
+    .default('al_dia')
+    .notNull(),
+  nota: text('nota'),
+  updatedBy: text('updated_by'),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+// Solicitudes de certificado (7.1): con deuda se avisa a Finanzas y se
+// ofrece acuerdo; la decisión queda registrada.
+// SQL: scripts/academy_certificados_horarios.sql.
+export const academySolicitudesCertificado = pgTable(
+  'academy_solicitudes_certificado',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    tipo: text('tipo').notNull(),
+    comentario: text('comentario'),
+    conDeuda: boolean('con_deuda').default(false).notNull(),
+    vencido: integer('vencido').default(0).notNull(),
+    quiereAcuerdo: boolean('quiere_acuerdo').default(false).notNull(),
+    fechaLimite: date('fecha_limite').notNull(),
+    estado: text('estado', { enum: ['pendiente', 'aprobada', 'negada'] })
+      .default('pendiente')
+      .notNull(),
+    decisionNota: text('decision_nota'),
+    decididoPor: text('decidido_por'),
+    decididoAt: timestamp('decidido_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_solicitudes_certificado_idx').on(
+      t.academyId,
+      t.estado,
+      t.createdAt
+    ),
+  ]
+);
+
+// Horario de clase de cada grupo (3.5): día y horas, para el calendario y el
+// control de choques. SQL: scripts/academy_certificados_horarios.sql.
+export const academyGrupoHorarios = pgTable(
+  'academy_grupo_horarios',
+  {
+    id: serial('id').primaryKey(),
+    grupoId: integer('grupo_id')
+      .references(() => academyGrupos.id, { onDelete: 'cascade' })
+      .notNull(),
+    // 1 = lunes … 7 = domingo
+    dia: smallint('dia').notNull(),
+    horaInicio: text('hora_inicio').notNull(),
+    horaFin: text('hora_fin').notNull(),
+  },
+  (t) => [index('academy_grupo_horarios_grupo_idx').on(t.grupoId)]
+);
+
+// Recibos de pago (6.5): uno por pago, con consecutivo por academia.
+// SQL: scripts/academy_recibos_caja.sql.
+// Cola de facturación electrónica (6.6): una factura por pago aprobado, con
+// base, IVA y tratamiento según su concepto de cobro. SQL:
+// scripts/academy_facturas.sql.
+export const academyFacturas = pgTable(
+  'academy_facturas',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    pagoId: integer('pago_id')
+      .references(() => academyPagos.id, { onDelete: 'cascade' })
+      .notNull()
+      .unique(),
+    userId: text('user_id').notNull(),
+    concepto: text('concepto').notNull(),
+    tratamientoIva: text('tratamiento_iva', {
+      enum: ['excluido', 'exento', 'gravado'],
+    })
+      .default('excluido')
+      .notNull(),
+    ivaPorcentaje: integer('iva_porcentaje').default(0).notNull(),
+    base: integer('base').notNull(),
+    iva: integer('iva').default(0).notNull(),
+    total: integer('total').notNull(),
+    estado: text('estado', { enum: ['pendiente', 'emitida', 'error'] })
+      .default('pendiente')
+      .notNull(),
+    numero: text('numero'),
+    error: text('error'),
+    actualizadoPor: text('actualizado_por'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_facturas_academy_idx').on(
+      t.academyId,
+      t.estado,
+      t.createdAt
+    ),
+  ]
+);
+
+export const academyRecibos = pgTable(
+  'academy_recibos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    consecutivo: integer('consecutivo').notNull(),
+    pagoId: integer('pago_id')
+      .references(() => academyPagos.id, { onDelete: 'cascade' })
+      .notNull()
+      .unique(),
+    userId: text('user_id').notNull(),
+    concepto: text('concepto').notNull(),
+    monto: integer('monto').notNull(),
+    fecha: date('fecha').notNull(),
+    metodo: text('metodo'),
+    saldoRestante: integer('saldo_restante').notNull(),
+    enviadoA: text('enviado_a'),
+    enviadoAt: timestamp('enviado_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('academy_recibos_consecutivo').on(t.academyId, t.consecutivo),
+    index('academy_recibos_fecha_idx').on(t.academyId, t.fecha),
+  ]
+);
+
+// Cierre de caja diario (6.7).
+export const academyCierresCaja = pgTable(
+  'academy_cierres_caja',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    fecha: date('fecha').notNull(),
+    total: integer('total').notNull(),
+    porMetodo: jsonb('por_metodo').$type<Record<string, number>>().notNull(),
+    pagos: integer('pagos').notNull(),
+    recibosTotal: integer('recibos_total').notNull(),
+    cerradoPor: text('cerrado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_cierres_caja_dia').on(t.academyId, t.fecha)]
+);
+
+// Seguridad de acceso de una academia (2.7). Sin fila, no se exige nada.
+// SQL: scripts/academy_seguridad_invitaciones.sql.
+export const academySeguridad = pgTable('academy_seguridad', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  exigirSegundoFactor: boolean('exigir_segundo_factor')
+    .default(false)
+    .notNull(),
+  inactividadMinutos: integer('inactividad_minutos').default(0).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Invitaciones por correo con enlace de un solo uso (2.4).
+export const academyInvitaciones = pgTable(
+  'academy_invitaciones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    email: text('email').notNull(),
+    nombre: text('nombre').notNull(),
+    rol: text('rol').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiraAt: timestamp('expira_at', { withTimezone: true }).notNull(),
+    usadaAt: timestamp('usada_at', { withTimezone: true }),
+    creadoPor: text('creado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_invitaciones_academia_idx').on(t.academyId, t.createdAt),
+  ]
+);
+
+// Contrato entre Artiefy y la academia (7.4): términos de servicio y
+// acuerdo de tratamiento de datos. SQL: academy_contrato_solicitudes.sql.
+export const academyContratos = pgTable(
+  'academy_contratos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    version: text('version').notNull(),
+    terminos: text('terminos').notNull(),
+    aceptadoPor: text('aceptado_por').notNull(),
+    nombre: text('nombre').notNull(),
+    documento: text('documento'),
+    cargo: text('cargo'),
+    ip: text('ip'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_contratos_academia_idx').on(t.academyId, t.createdAt)]
+);
+
+// Consultas y reclamos de los titulares de datos (7.3).
+export const ACADEMY_SOLICITUD_TIPOS = [
+  'consulta',
+  'reclamo',
+  'actualizacion',
+  'supresion',
+] as const;
+
+export const academySolicitudesDatos = pgTable(
+  'academy_solicitudes_datos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    tipo: text('tipo', { enum: ACADEMY_SOLICITUD_TIPOS }).notNull(),
+    nombre: text('nombre').notNull(),
+    documento: text('documento').notNull(),
+    email: text('email').notNull(),
+    descripcion: text('descripcion').notNull(),
+    fechaLimite: date('fecha_limite').notNull(),
+    estado: text('estado', { enum: ['abierta', 'respondida'] })
+      .default('abierta')
+      .notNull(),
+    respuesta: text('respuesta'),
+    respondidaPor: text('respondida_por'),
+    respondidaAt: timestamp('respondida_at', { withTimezone: true }),
+    alertaEnviada: boolean('alerta_enviada').default(false).notNull(),
+    ip: text('ip'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_solicitudes_datos_academia_idx').on(
+      t.academyId,
+      t.estado,
+      t.fechaLimite
+    ),
+  ]
+);
+
+// Recálculo diario de la mora (5.2): último estado de cada estudiante y el
+// registro de cada día. SQL: scripts/academy_auditoria_mora.sql.
+export const academyMoraEstado = pgTable(
+  'academy_mora_estado',
+  {
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    estado: text('estado').notNull(),
+    desde: timestamp('desde', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.academyId, t.userId] })]
+);
+
+export interface CambioMora {
+  userId: string;
+  nombre: string;
+  de: string;
+  a: string;
+}
+
+export const academyMoraCorridas = pgTable(
+  'academy_mora_corridas',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    fecha: date('fecha').notNull(),
+    revisados: integer('revisados').notNull(),
+    cambios: integer('cambios').notNull(),
+    detalle: jsonb('detalle')
+      .$type<CambioMora[]>()
+      .default(sql`'[]'::jsonb`)
+      .notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [unique('academy_mora_corridas_dia').on(t.academyId, t.fecha)]
+);
+
+// Cierre de notas de un curso por periodo (3.7). SQL:
+// scripts/academy_notas_acuerdos.sql.
+export const academyCierresNotas = pgTable(
+  'academy_cierres_notas',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    courseId: integer('course_id')
+      .references(() => academyCourses.id, { onDelete: 'cascade' })
+      .notNull(),
+    periodo: text('periodo'),
+    cerradoPor: text('cerrado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    reabiertoPor: text('reabierto_por'),
+    reabiertoAt: timestamp('reabierto_at', { withTimezone: true }),
+    motivoReapertura: text('motivo_reapertura'),
+  },
+  (t) => [index('academy_cierres_notas_curso_idx').on(t.courseId, t.createdAt)]
+);
+
+// Auditoría de las notas cambiadas después del cierre (3.7).
+export const academyNotasCambios = pgTable(
+  'academy_notas_cambios',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    courseId: integer('course_id').notNull(),
+    activityId: integer('activity_id').notNull(),
+    userId: text('user_id').notNull(),
+    notaAnterior: real('nota_anterior'),
+    notaNueva: real('nota_nueva'),
+    motivo: text('motivo').notNull(),
+    por: text('por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_notas_cambios_curso_idx').on(
+      t.academyId,
+      t.courseId,
+      t.createdAt
+    ),
+  ]
+);
+
+// Acuerdos de pago (4.8): el saldo vencido se reestructura en cuotas nuevas
+// que el estudiante acepta en línea. SQL: academy_notas_acuerdos.sql.
+export interface CuotaAcuerdo {
+  concepto: string;
+  fecha: string;
+  valor: number;
+}
+
+export const academyAcuerdosPago = pgTable(
+  'academy_acuerdos_pago',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    originales: jsonb('originales').$type<string[]>().notNull(),
+    cuotas: jsonb('cuotas').$type<CuotaAcuerdo[]>().notNull(),
+    saldo: integer('saldo').notNull(),
+    estado: text('estado', { enum: ['propuesto', 'aceptado', 'anulado'] })
+      .default('propuesto')
+      .notNull(),
+    creadoPor: text('creado_por').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    aceptadoAt: timestamp('aceptado_at', { withTimezone: true }),
+    aceptadoNombre: text('aceptado_nombre'),
+    aceptadoIp: text('aceptado_ip'),
+    anuladoPor: text('anulado_por'),
+    anuladoAt: timestamp('anulado_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('academy_acuerdos_pago_user_idx').on(
+      t.academyId,
+      t.userId,
+      t.createdAt
+    ),
+  ]
+);
+
+// Tasa de usura vigente (efectiva anual, %) que el super-admin de Artiefy
+// carga cada mes: tope del interés de mora de las academias (4.7).
+// SQL: scripts/academy_cobro.sql.
+export const academyTasaUsura = pgTable('academy_tasa_usura', {
+  id: serial('id').primaryKey(),
+  vigenteDesde: date('vigente_desde').notNull().unique(),
+  tasaEa: real('tasa_ea').notNull(),
+  creadoPor: text('creado_por'),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+// Cobros de una academia: recargo por mora (4.7) y devolución por retiro
+// (4.9). SQL: scripts/academy_cobro.sql. Sin fila, sin recargo ni devolución.
+export const ACADEMY_RECARGO_TIPOS = ['ninguno', 'fijo', 'interes'] as const;
+
+export const academyCobro = pgTable('academy_cobro', {
+  academyId: integer('academy_id')
+    .primaryKey()
+    .references(() => academies.id, { onDelete: 'cascade' }),
+  recargoTipo: text('recargo_tipo', { enum: ACADEMY_RECARGO_TIPOS })
+    .default('ninguno')
+    .notNull(),
+  recargoValor: integer('recargo_valor').default(0).notNull(),
+  interesMoraEa: real('interes_mora_ea').default(0).notNull(),
+  devolucionPorcentaje: integer('devolucion_porcentaje').default(0).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedBy: text('updated_by'),
+});
+
+// Descuentos y becas (4.4): pendientes hasta que Finanzas los apruebe; solo
+// los aprobados bajan el valor del plan. SQL: scripts/academy_descuentos.sql.
+export const ACADEMY_DESCUENTO_ESTADOS = [
+  'pendiente',
+  'aprobado',
+  'rechazado',
+  'anulado',
+] as const;
+export const ACADEMY_DESCUENTO_ALCANCES = [
+  'estudiante',
+  'convenio',
+  'familiar',
+] as const;
+
+export const academyDescuentos = pgTable(
+  'academy_descuentos',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    alcance: text('alcance', { enum: ACADEMY_DESCUENTO_ALCANCES })
+      .default('estudiante')
+      .notNull(),
+    referencia: text('referencia'),
+    tipo: text('tipo', { enum: ['porcentaje', 'valor'] }).notNull(),
+    valor: integer('valor').notNull(),
+    motivo: text('motivo').notNull(),
+    estado: text('estado', { enum: ACADEMY_DESCUENTO_ESTADOS })
+      .default('pendiente')
+      .notNull(),
+    creadoPor: text('creado_por').notNull(),
+    revisadoPor: text('revisado_por'),
+    revisadoAt: timestamp('revisado_at', { withTimezone: true }),
+    notaRevision: text('nota_revision'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index('academy_descuentos_user_idx').on(t.academyId, t.userId)]
+);
+
+// Aceptación en línea del plan de pago (4.3): quién, cuándo, IP, versión y
+// texto de los términos y el cronograma aceptado. SQL:
+// scripts/academy_plan_aceptaciones.sql.
+export interface CuotaAceptada {
+  concepto: string;
+  fecha: string;
+  valor: number;
+}
+
+export const academyPlanAceptaciones = pgTable(
+  'academy_plan_aceptaciones',
+  {
+    id: serial('id').primaryKey(),
+    academyId: integer('academy_id')
+      .references(() => academies.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: text('user_id').notNull(),
+    aceptadoPor: text('aceptado_por', {
+      enum: ['estudiante', 'acudiente'],
+    }).notNull(),
+    nombre: text('nombre').notNull(),
+    documento: text('documento'),
+    version: text('version').notNull(),
+    terminos: text('terminos').notNull(),
+    cronograma: jsonb('cronograma').$type<CuotaAceptada[]>().notNull(),
+    valorTotal: integer('valor_total').notNull(),
+    ip: text('ip'),
+    userAgent: text('user_agent'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('academy_plan_aceptaciones_user_idx').on(
+      t.academyId,
+      t.userId,
+      t.createdAt
+    ),
+  ]
+);
+
 export const academyAjustes = pgTable('academy_ajustes', {
   id: serial('id').primaryKey(),
   academyId: integer('academy_id')
@@ -4253,6 +5155,8 @@ export const academyAjustes = pgTable('academy_ajustes', {
     .notNull()
     .unique(),
   faviconKey: text('favicon_key'),
+  // Isotipo (ícono sin texto). SQL: scripts/academy_isotipo.sql
+  isotipoKey: text('isotipo_key'),
   formularioLogos: text('formulario_logos')
     .array()
     .default(sql`'{}'::text[]`)

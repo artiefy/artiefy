@@ -2,8 +2,16 @@ import { and, eq } from 'drizzle-orm';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '~/server/db';
 import { userProgramPrice } from '~/server/db/schema';
+import { authorizeRole } from '~/server/utils/apiAuth';
 
 export async function GET(req: NextRequest) {
+  const acceso = await authorizeRole(['admin', 'super-admin']);
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: 'No autorizado' },
+      { status: acceso.status }
+    );
+  }
   console.log('➡️ Endpoint GET /price_program iniciado');
 
   const userId = req.nextUrl.searchParams.get('userId');
@@ -68,6 +76,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const acceso = await authorizeRole(['admin', 'super-admin']);
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: 'No autorizado' },
+      { status: acceso.status }
+    );
+  }
   const body = await req.json();
   const { userId, programaId, price } = body;
 
@@ -84,6 +99,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const acceso = await authorizeRole(['admin', 'super-admin']);
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: 'No autorizado' },
+      { status: acceso.status }
+    );
+  }
   const body = await req.json();
   const { userId, programaId, price } = body;
 

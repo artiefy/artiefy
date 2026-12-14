@@ -2,6 +2,12 @@
 
 import { Dialog } from '@headlessui/react';
 import { useEffect, useState } from 'react';
+import {
+  esFechaNacimientoValida,
+  FECHA_NACIMIENTO_MINIMA,
+  hoyColombia,
+  MENSAJE_FECHA_NACIMIENTO,
+} from '~/lib/fecha-nacimiento';
 
 /* =======================
    Listas estáticas
@@ -319,6 +325,10 @@ export default function FormModal({ isOpen, onClose }: Props) {
     // email formato
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email))
       e.email = 'Correo electrónico inválido';
+    // Año de 4 dígitos, fecha real y no posterior a hoy (un año de 5
+    // dígitos rompía la inscripción en el servidor).
+    if (f.birthDate && !esFechaNacimientoValida(f.birthDate))
+      e.birthDate = MENSAJE_FECHA_NACIMIENTO;
 
     // teléfono básico
     if (f.telefono && !/^[\d\s+\-()]{7,20}$/.test(f.telefono))
@@ -534,6 +544,8 @@ export default function FormModal({ isOpen, onClose }: Props) {
                 value={fields.birthDate}
                 onChange={(v) => handleChange('birthDate', v)}
                 error={errors.birthDate}
+                min={FECHA_NACIMIENTO_MINIMA}
+                max={hoyColombia()}
               />
 
               <FieldSelect
@@ -758,12 +770,16 @@ function FieldInput({
   onChange,
   type = 'text',
   error,
+  min,
+  max,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: React.HTMLInputTypeAttribute;
   error?: string;
+  min?: string;
+  max?: string;
 }) {
   return (
     <label className="flex flex-col text-white">
@@ -771,6 +787,8 @@ function FieldInput({
       <input
         type={type}
         value={value}
+        min={min}
+        max={max}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
         className={`rounded bg-[#1C2541] p-2 text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-500 focus:outline-none ${error ? 'border border-red-500' : ''} `}

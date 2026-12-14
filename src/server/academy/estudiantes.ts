@@ -7,6 +7,7 @@ import {
   academyCourses,
   academyEnrollments,
   academyEstudianteDatos,
+  academyGrupoEspera,
   academyGrupoEstudiantes,
   academyGrupos,
   academyProgramaCursos,
@@ -15,6 +16,7 @@ import {
 } from '~/server/db/schema';
 import { withRetry } from '~/server/db/withRetry';
 import { ErrorAcademia } from './academias';
+import { gruposLlenos, ponerEnEspera, promoverEspera } from './grupos';
 
 import 'server-only';
 
@@ -183,6 +185,26 @@ async function estudiantesValidos(
  * Guarda un campo (celda o "Editar Masivamente") de uno o varios
  * estudiantes. Valor vacío borra el campo.
  */
+/** Valor actual de un dato del estudiante (para auditar el cambio). */
+export async function datoActual(
+  academyId: number,
+  userId: string,
+  campo: string
+): Promise<string> {
+  const [fila] = await db
+    .select({ datos: academyEstudianteDatos.datos })
+    .from(academyEstudianteDatos)
+    .where(
+      and(
+        eq(academyEstudianteDatos.academyId, academyId),
+        eq(academyEstudianteDatos.userId, userId)
+      )
+    )
+    .limit(1);
+  const v = (fila?.datos as Record<string, unknown> | undefined)?.[campo];
+  return typeof v === 'string' ? v : '';
+}
+
 export async function guardarDato(
   academyId: number,
   userIds: string[],
@@ -372,21 +394,52 @@ export async function matricularEstudiantes(
 
 /**
  * Grupos del estudiante (celda "Grupos"): queda solo en los elegidos. Si un
- * grupo tiene curso, se matricula en él (como al guardar el grupo).
+ * grupo tiene curso, se matricula en él (como al guardar el grupo). En un
+ * grupo lleno queda en lista de espera; los grupos que deja liberan su cupo
+ * para el siguiente en espera.
  */
 export async function cambiarGruposDeEstudiante(
   academyId: number,
   userId: string,
   grupoIds: number[]
-) {
+): Promise<{ enEspera: string[] }> {
   const [valido] = await estudiantesValidos(academyId, [userId]);
   if (!valido) throw new ErrorAcademia('El estudiante no es de esta academia.');
   const propios = await db
-    .select({ id: academyGrupos.id, courseId: academyGrupos.courseId })
+    .select({
+      id: academyGrupos.id,
+      nombre: academyGrupos.nombre,
+      courseId: academyGrupos.courseId,
+      cupo: academyGrupos.cupo,
+    })
     .from(academyGrupos)
     .where(eq(academyGrupos.academyId, academyId));
   const idsAcademia = propios.map((g) => g.id);
   const elegidos = propios.filter((g) => grupoIds.includes(g.id));
+  const actuales =
+    idsAcademia.length > 0
+      ? (
+          await db
+            .select({ grupoId: academyGrupoEstudiantes.grupoId })
+            .from(academyGrupoEstudiantes)
+            .where(
+              and(
+                eq(academyGrupoEstudiantes.userId, userId),
+                inArray(academyGrupoEstudiantes.grupoId, idsAcademia)
+              )
+            )
+        ).map((f) => f.grupoId)
+      : [];
+  // Quien ya está en un grupo conserva su cupo.
+  const llenos = await gruposLlenos(
+    elegidos.filter((g) => !actuales.includes(g.id)),
+    userId
+  );
+  const entra = elegidos.filter((g) => !llenos.has(g.id));
+  const espera = elegidos.filter((g) => llenos.has(g.id));
+
+  // Primero la espera: sin su SQL falla aquí, antes de tocar los grupos.
+  for (const g of espera) await ponerEnEspera(g.id, [userId]);
 
   if (idsAcademia.length > 0) {
     await db
@@ -398,12 +451,25 @@ export async function cambiarGruposDeEstudiante(
         )
       );
   }
-  if (elegidos.length > 0) {
+  if (entra.length > 0) {
     await db
       .insert(academyGrupoEstudiantes)
-      .values(elegidos.map((g) => ({ grupoId: g.id, userId })))
+      .values(entra.map((g) => ({ grupoId: g.id, userId })))
       .onConflictDoNothing();
-    const cursos = elegidos
+    // Ya no espera en los grupos donde entró.
+    await db
+      .delete(academyGrupoEspera)
+      .where(
+        and(
+          eq(academyGrupoEspera.userId, userId),
+          inArray(
+            academyGrupoEspera.grupoId,
+            entra.map((g) => g.id)
+          )
+        )
+      )
+      .catch(() => undefined);
+    const cursos = entra
       .map((g) => g.courseId)
       .filter((id): id is number => id != null);
     if (cursos.length > 0) {
@@ -413,6 +479,11 @@ export async function cambiarGruposDeEstudiante(
         .onConflictDoNothing();
     }
   }
+  // Cupos que dejó libres.
+  for (const id of actuales) {
+    if (!entra.some((g) => g.id === id)) await promoverEspera(academyId, id);
+  }
+  return { enEspera: espera.map((g) => g.nombre) };
 }
 
 /**

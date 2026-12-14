@@ -76,13 +76,13 @@ export function DetalleCursoAcademia({
               <p className="text-lg text-white/80">{curso.subtitle}</p>
             )}
             {curso.description && (
-              <p className="max-w-2xl text-base whitespace-pre-line text-[#94A3B8]">
+              <p className="max-w-2xl text-base whitespace-pre-line text-muted-foreground">
                 {curso.description}
               </p>
             )}
           </div>
 
-          <div className="mt-8 rounded-xl border border-dashed border-border p-6 text-center text-sm text-[#94A3B8]">
+          <div className="mt-8 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             Las clases y actividades del curso aparecerán aquí.
           </div>
         </section>
@@ -109,7 +109,7 @@ export function DetalleCursoAcademia({
                     key={etiqueta}
                     className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
                   >
-                    <dt className="text-[#94A3B8]">{etiqueta}</dt>
+                    <dt className="text-muted-foreground">{etiqueta}</dt>
                     <dd className="text-right font-medium text-white">
                       {valor}
                     </dd>

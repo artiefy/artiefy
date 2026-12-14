@@ -31,6 +31,8 @@ const ROLES: { valor: Rol; texto: string }[] = [
   { valor: 'estudiante', texto: 'Estudiante' },
   { valor: 'educador', texto: 'Educador' },
   { valor: 'super-admin', texto: 'Super Admin' },
+  // 2.6: ve solo a los estudiantes que lo tienen como acudiente.
+  { valor: 'acudiente', texto: 'Acudiente' },
 ];
 
 const nombreDe = (u: UsuarioDetalle) => u.name?.trim() || u.email;
@@ -369,6 +371,7 @@ export function UsuariosAcademia({
                 <option value="super-admin">super-admin</option>
                 <option value="educador">Educador</option>
                 <option value="estudiante">Estudiante</option>
+                <option value="acudiente">Acudiente</option>
               </select>
             </div>
             <div className={tarjetaFiltro}>
@@ -785,6 +788,29 @@ function CrearUsuarioModal({
     descripcion: '',
   });
   const [creando, setCreando] = useState(false);
+  const [invitando, setInvitando] = useState(false);
+
+  // Invitación por correo con enlace de un solo uso (2.4).
+  const invitar = async () => {
+    if (!f.firstName.trim() || !f.lastName.trim() || !f.email.trim()) {
+      toast.error('Nombre, apellido y correo son obligatorios');
+      return;
+    }
+    setInvitando(true);
+    try {
+      await enviar(`${api}/invitar`, 'POST', {
+        nombre: `${f.firstName} ${f.lastName}`.trim(),
+        email: f.email,
+        rol: f.role,
+      });
+      toast.success(`Invitación enviada a ${f.email}: vence en 72 horas`);
+      onClose();
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setInvitando(false);
+    }
+  };
 
   const crear = async () => {
     if (!f.firstName.trim() || !f.lastName.trim() || !f.email.trim()) {
@@ -906,7 +932,18 @@ function CrearUsuarioModal({
         <p className="text-xs text-white/50">
           Si el correo ya tiene cuenta (por ejemplo en Artiefy), se agrega con
           esa misma cuenta. Si no, se crea y se le envían sus credenciales.
+          También puedes enviarle una invitación: un enlace de un solo uso que
+          vence a las 72 horas.
         </p>
+        <button
+          type="button"
+          onClick={() => void invitar()}
+          disabled={creando || invitando}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--ac-primario)]/40 px-4 py-2.5 text-sm font-semibold text-[var(--ac-primario)] hover:bg-[var(--ac-primario)]/10 disabled:opacity-50"
+        >
+          {invitando && <Loader2 className="size-4 animate-spin" />}
+          Enviar invitación por enlace (72 h)
+        </button>
         <button
           type="button"
           onClick={() => void crear()}

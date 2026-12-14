@@ -3,12 +3,20 @@ import {
   type EstadisticasAcademia,
   InicioSuperAdminAcademia,
 } from '~/components/academy/InicioSuperAdminAcademia';
+import { PestanasInicioAcademia } from '~/components/academy/PestanasInicioAcademia';
 import { type Academia } from '~/server/academy/academias';
-import { ETIQUETA_ROL, listarUsuarios } from '~/server/academy/usuarios';
+import { permisosLimitados } from '~/server/academy/roles-secundarios';
+import {
+  ETIQUETA_ROL,
+  listarUsuarios,
+  type UsuarioAcademia,
+} from '~/server/academy/usuarios';
 import { PanelDeRol } from '../_components/PanelDeRol';
+import { datosDeAcademia } from './configuracion/_datos';
 
-// <slug>.artiefy.com/dashboard/super-admin — Inicio: Estadísticas y
-// Configuraciones de la academia.
+// <slug>.artiefy.com/dashboard/super-admin — Inicio: dos pestañas (Datos de
+// la academia y Configuración) y los usuarios nuevos. El tablero financiero
+// está en Finanzas › Tablero.
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,14 +32,26 @@ export default function SuperAdminAcademiaPage({ params }: Props) {
         params={params}
         rol="super-admin"
         saludo={false}
-        render={({ academia }) => <Inicio academia={academia} />}
+        render={({ academia, cuenta }) => (
+          <Inicio academia={academia} cuenta={cuenta} />
+        )}
       />
     </Suspense>
   );
 }
 
-async function Inicio({ academia }: { academia: Academia }) {
-  const usuarios = await listarUsuarios(academia.id);
+async function Inicio({
+  academia,
+  cuenta,
+}: {
+  academia: Academia;
+  cuenta: UsuarioAcademia;
+}) {
+  const [usuarios, permisos] = await Promise.all([
+    listarUsuarios(academia.id),
+    // Roles que limitan el acceso (2.2): la configuración es solo del dueño.
+    permisosLimitados(academia.id, cuenta.id),
+  ]);
   const desde = haceUnaSemana();
   const nuevos = usuarios
     .filter((u) => u.createdAt.getTime() >= desde)
@@ -64,6 +84,14 @@ async function Inicio({ academia }: { academia: Academia }) {
         colorFondo: academia.colorFondo,
       }}
       estadisticas={estadisticas}
-    />
+    >
+      {!permisos && (
+        <PestanasInicioAcademia
+          academia={datosDeAcademia(academia)}
+          nombre={academia.nombre}
+          logoKey={academia.logoKey ?? null}
+        />
+      )}
+    </InicioSuperAdminAcademia>
   );
 }

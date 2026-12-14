@@ -207,7 +207,7 @@ export function DetalleClaseAcademia({
               Clase: {l.title}
             </h1>
             {l.description && (
-              <p className="mt-4 max-w-2xl text-base whitespace-pre-line text-[#94A3B8]">
+              <p className="mt-4 max-w-2xl text-base whitespace-pre-line text-muted-foreground">
                 {l.description}
               </p>
             )}
