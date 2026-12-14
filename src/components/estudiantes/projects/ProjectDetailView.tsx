@@ -54,6 +54,7 @@ import {
   type ProjectPlanActions,
   ProjectPlanBoard,
 } from './plan/ProjectPlanBoard';
+import { ProjectPlanKanban } from './plan/ProjectPlanKanban';
 import ProjectFeedbackThread from './ProjectFeedbackThread';
 import ProjectFilesTab from './ProjectFilesTab';
 import type { ProjectFileGroup } from './ProjectFilesTab';
@@ -382,6 +383,11 @@ export default function ProjectDetailView({
   const [timelineView, setTimelineView] = useState<
     'dias' | 'semanas' | 'meses'
   >('semanas');
+  // Projects with a plan can see their schedule as a Kanban by status too.
+  const [scheduleLayout, setScheduleLayout] = useState<'gantt' | 'kanban'>(
+    'gantt'
+  );
+  const showsKanban = Boolean(project.plan) && scheduleLayout === 'kanban';
   const [expandedObjectives, setExpandedObjectives] = useState<
     Record<number, boolean>
   >({});
@@ -3328,8 +3334,34 @@ export default function ProjectDetailView({
                     Cronograma
                   </h3>
                 </div>
-                <div className="flex items-center gap-2 sm:justify-end">
-                  <div className="flex items-center gap-1 rounded-lg bg-muted/30 p-1">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  {project.plan ? (
+                    <div
+                      role="group"
+                      aria-label="Vista del cronograma"
+                      className="flex items-center gap-1 rounded-lg bg-muted/30 p-1"
+                    >
+                      {(['gantt', 'kanban'] as const).map((layout) => (
+                        <button
+                          key={layout}
+                          type="button"
+                          aria-pressed={scheduleLayout === layout}
+                          onClick={() => setScheduleLayout(layout)}
+                          className={`inline-flex h-7 items-center justify-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none ${
+                            scheduleLayout === layout
+                              ? 'bg-accent text-background hover:bg-accent/90'
+                              : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                          }`}
+                        >
+                          {layout === 'gantt' ? 'Gantt' : 'Kanban'}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  <div
+                    hidden={showsKanban}
+                    className="flex items-center gap-1 rounded-lg bg-muted/30 p-1"
+                  >
                     {(['dias', 'semanas', 'meses'] as const).map((view) => (
                       <button
                         key={view}
@@ -3360,256 +3392,271 @@ export default function ProjectDetailView({
                   )}
                 </div>
               </div>
-              {(() => {
-                const allRows = getTimelineRows();
-                const timelineRows = allRows.filter(
-                  (row) => row.startDate && row.endDate
-                );
-                const rangeStart = timelineRows.reduce<Date | null>(
-                  (acc, row) =>
-                    !row.startDate
-                      ? acc
-                      : acc
-                        ? row.startDate < acc
-                          ? row.startDate
+              {showsKanban && project.plan ? (
+                <ProjectPlanKanban plan={project.plan} actions={planActions} />
+              ) : null}
+              {showsKanban
+                ? null
+                : (() => {
+                    const allRows = getTimelineRows();
+                    const timelineRows = allRows.filter(
+                      (row) => row.startDate && row.endDate
+                    );
+                    const rangeStart = timelineRows.reduce<Date | null>(
+                      (acc, row) =>
+                        !row.startDate
+                          ? acc
                           : acc
-                        : row.startDate,
-                  null
-                );
-                const rangeEnd = timelineRows.reduce<Date | null>(
-                  (acc, row) =>
-                    !row.endDate
-                      ? acc
-                      : acc
-                        ? row.endDate > acc
-                          ? row.endDate
+                            ? row.startDate < acc
+                              ? row.startDate
+                              : acc
+                            : row.startDate,
+                      null
+                    );
+                    const rangeEnd = timelineRows.reduce<Date | null>(
+                      (acc, row) =>
+                        !row.endDate
+                          ? acc
                           : acc
-                        : row.endDate,
-                  null
-                );
-                const columns = getTimelineColumns(
-                  rangeStart,
-                  rangeEnd,
-                  timelineView
-                );
-                const columnWidth = 80;
-                const gridWidth = Math.max(columns.length * columnWidth, 1);
-                const msPerDay = 1000 * 60 * 60 * 24;
-                const toUTCStart = (date: Date) =>
-                  Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-                const diffDays = (from: Date, to: Date) =>
-                  Math.max(
-                    0,
-                    Math.floor((toUTCStart(to) - toUTCStart(from)) / msPerDay)
-                  );
-                const today = new Date();
-                const todayUTC = new Date(
-                  Date.UTC(
-                    today.getUTCFullYear(),
-                    today.getUTCMonth(),
-                    today.getUTCDate()
-                  )
-                );
+                            ? row.endDate > acc
+                              ? row.endDate
+                              : acc
+                            : row.endDate,
+                      null
+                    );
+                    const columns = getTimelineColumns(
+                      rangeStart,
+                      rangeEnd,
+                      timelineView
+                    );
+                    const columnWidth = 80;
+                    const gridWidth = Math.max(columns.length * columnWidth, 1);
+                    const msPerDay = 1000 * 60 * 60 * 24;
+                    const toUTCStart = (date: Date) =>
+                      Date.UTC(
+                        date.getFullYear(),
+                        date.getMonth(),
+                        date.getDate()
+                      );
+                    const diffDays = (from: Date, to: Date) =>
+                      Math.max(
+                        0,
+                        Math.floor(
+                          (toUTCStart(to) - toUTCStart(from)) / msPerDay
+                        )
+                      );
+                    const today = new Date();
+                    const todayUTC = new Date(
+                      Date.UTC(
+                        today.getUTCFullYear(),
+                        today.getUTCMonth(),
+                        today.getUTCDate()
+                      )
+                    );
 
-                const getStatusClass = (row: {
-                  startDate: Date | null;
-                  endDate: Date | null;
-                  deliverableUrl?: string | null;
-                  linkUrl?: string | null;
-                }) => {
-                  if (row.deliverableUrl || row.linkUrl) return 'bg-green-500';
-                  if (!row.startDate || !row.endDate)
-                    return 'bg-muted-foreground/50';
-                  if (row.endDate < todayUTC) return 'bg-red-500';
-                  if (row.startDate <= todayUTC && row.endDate >= todayUTC) {
-                    return 'bg-accent';
-                  }
-                  return 'bg-muted-foreground/50';
-                };
+                    const getStatusClass = (row: {
+                      startDate: Date | null;
+                      endDate: Date | null;
+                      deliverableUrl?: string | null;
+                      linkUrl?: string | null;
+                    }) => {
+                      if (row.deliverableUrl || row.linkUrl)
+                        return 'bg-green-500';
+                      if (!row.startDate || !row.endDate)
+                        return 'bg-muted-foreground/50';
+                      if (row.endDate < todayUTC) return 'bg-red-500';
+                      if (
+                        row.startDate <= todayUTC &&
+                        row.endDate >= todayUTC
+                      ) {
+                        return 'bg-accent';
+                      }
+                      return 'bg-muted-foreground/50';
+                    };
 
-                if (timelineRows.length === 0) {
-                  return (
-                    <p className="text-sm text-muted-foreground">
-                      No hay cronograma definido aún.
-                    </p>
-                  );
-                }
+                    if (timelineRows.length === 0) {
+                      return (
+                        <p className="text-sm text-muted-foreground">
+                          No hay cronograma definido aún.
+                        </p>
+                      );
+                    }
 
-                return (
-                  <>
-                    <div className="w-full max-w-full scrollbar-thin overflow-x-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/50 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-track]:bg-transparent">
-                      <div className="flex min-w-[720px]">
-                        <div className="w-52 shrink-0 border-r border-border/30">
-                          <div className="mb-2 flex h-10 items-end border-b border-border/50 pr-3 pb-2">
-                            <span className="text-xs font-medium text-muted-foreground">
-                              Actividad
-                            </span>
-                          </div>
-                          <div className="space-y-2">
-                            {timelineRows.map((row) => (
-                              <div
-                                key={row.key}
-                                className="flex h-6 items-center pr-3"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs font-medium text-accent">
-                                    {row.key}
-                                  </span>
-                                  <span
-                                    className="max-w-[140px] truncate text-xs text-foreground"
-                                    title={row.title}
+                    return (
+                      <>
+                        <div className="w-full max-w-full scrollbar-thin overflow-x-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/50 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-track]:bg-transparent">
+                          <div className="flex min-w-[720px]">
+                            <div className="w-52 shrink-0 border-r border-border/30">
+                              <div className="mb-2 flex h-10 items-end border-b border-border/50 pr-3 pb-2">
+                                <span className="text-xs font-medium text-muted-foreground">
+                                  Actividad
+                                </span>
+                              </div>
+                              <div className="space-y-2">
+                                {timelineRows.map((row) => (
+                                  <div
+                                    key={row.key}
+                                    className="flex h-6 items-center pr-3"
                                   >
-                                    {row.title}
-                                  </span>
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs font-medium text-accent">
+                                        {row.key}
+                                      </span>
+                                      <span
+                                        className="max-w-[140px] truncate text-xs text-foreground"
+                                        title={row.title}
+                                      >
+                                        {row.title}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <div style={{ minWidth: gridWidth }}>
+                                <div className="mb-2 flex h-10 border-b border-border/50">
+                                  {columns.map((column, index) => (
+                                    <div
+                                      key={`${column.label}-${index}`}
+                                      className="flex flex-col justify-end border-l border-border/30 px-1 pb-2 text-center first:border-l-0"
+                                      style={{ width: columnWidth }}
+                                    >
+                                      <div className="truncate text-xs text-muted-foreground">
+                                        {column.label}
+                                      </div>
+                                      <div className="truncate text-xs font-medium text-foreground">
+                                        {column.sublabel}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                                <div className="space-y-2">
+                                  {timelineRows.map((row) => {
+                                    if (
+                                      !row.startDate ||
+                                      !row.endDate ||
+                                      !rangeStart
+                                    ) {
+                                      return null;
+                                    }
+                                    const startDate = row.startDate;
+                                    const endDate = row.endDate;
+                                    const getUnitRange = () => {
+                                      if (timelineView === 'dias') {
+                                        const offsetUnits = diffDays(
+                                          rangeStart,
+                                          startDate
+                                        );
+                                        const durationUnits =
+                                          diffDays(startDate, endDate) + 1;
+                                        return { offsetUnits, durationUnits };
+                                      }
+
+                                      if (timelineView === 'semanas') {
+                                        const offsetDays = diffDays(
+                                          rangeStart,
+                                          startDate
+                                        );
+                                        const endOffsetDays = diffDays(
+                                          rangeStart,
+                                          endDate
+                                        );
+                                        const offsetUnits = Math.floor(
+                                          offsetDays / 7
+                                        );
+                                        const durationUnits =
+                                          Math.floor(endOffsetDays / 7) -
+                                          offsetUnits +
+                                          1;
+                                        return { offsetUnits, durationUnits };
+                                      }
+
+                                      const rangeMonthIndex =
+                                        rangeStart.getUTCFullYear() * 12 +
+                                        rangeStart.getUTCMonth();
+                                      const startIndex =
+                                        startDate.getUTCFullYear() * 12 +
+                                        startDate.getUTCMonth();
+                                      const endIndex =
+                                        endDate.getUTCFullYear() * 12 +
+                                        endDate.getUTCMonth();
+                                      const offsetUnits =
+                                        startIndex - rangeMonthIndex;
+                                      const durationUnits =
+                                        endIndex - startIndex + 1;
+                                      return { offsetUnits, durationUnits };
+                                    };
+
+                                    const { offsetUnits, durationUnits } =
+                                      getUnitRange();
+                                    const leftPx = offsetUnits * columnWidth;
+                                    const widthPx = durationUnits * columnWidth;
+                                    return (
+                                      <div
+                                        key={`row-${row.key}`}
+                                        className="group relative h-6 rounded bg-muted/20"
+                                      >
+                                        <div className="absolute inset-0 flex">
+                                          {columns.map((_, index) => (
+                                            <div
+                                              key={`grid-${row.key}-${index}`}
+                                              className="border-l border-border/20 first:border-l-0"
+                                              style={{ width: columnWidth }}
+                                            />
+                                          ))}
+                                        </div>
+                                        <div
+                                          className={`absolute top-1 h-4 rounded-full transition-all group-hover:opacity-80 ${getStatusClass(row)} `}
+                                          title={`${row.title}: ${formatShortDate(
+                                            startDate
+                                          )} - ${formatShortDate(endDate)}`}
+                                          style={{
+                                            left: leftPx,
+                                            width: widthPx,
+                                          }}
+                                        />
+                                      </div>
+                                    );
+                                  })}
                                 </div>
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="flex-1">
-                          <div style={{ minWidth: gridWidth }}>
-                            <div className="mb-2 flex h-10 border-b border-border/50">
-                              {columns.map((column, index) => (
-                                <div
-                                  key={`${column.label}-${index}`}
-                                  className="flex flex-col justify-end border-l border-border/30 px-1 pb-2 text-center first:border-l-0"
-                                  style={{ width: columnWidth }}
-                                >
-                                  <div className="truncate text-xs text-muted-foreground">
-                                    {column.label}
-                                  </div>
-                                  <div className="truncate text-xs font-medium text-foreground">
-                                    {column.sublabel}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="space-y-2">
-                              {timelineRows.map((row) => {
-                                if (
-                                  !row.startDate ||
-                                  !row.endDate ||
-                                  !rangeStart
-                                ) {
-                                  return null;
-                                }
-                                const startDate = row.startDate;
-                                const endDate = row.endDate;
-                                const getUnitRange = () => {
-                                  if (timelineView === 'dias') {
-                                    const offsetUnits = diffDays(
-                                      rangeStart,
-                                      startDate
-                                    );
-                                    const durationUnits =
-                                      diffDays(startDate, endDate) + 1;
-                                    return { offsetUnits, durationUnits };
-                                  }
-
-                                  if (timelineView === 'semanas') {
-                                    const offsetDays = diffDays(
-                                      rangeStart,
-                                      startDate
-                                    );
-                                    const endOffsetDays = diffDays(
-                                      rangeStart,
-                                      endDate
-                                    );
-                                    const offsetUnits = Math.floor(
-                                      offsetDays / 7
-                                    );
-                                    const durationUnits =
-                                      Math.floor(endOffsetDays / 7) -
-                                      offsetUnits +
-                                      1;
-                                    return { offsetUnits, durationUnits };
-                                  }
-
-                                  const rangeMonthIndex =
-                                    rangeStart.getUTCFullYear() * 12 +
-                                    rangeStart.getUTCMonth();
-                                  const startIndex =
-                                    startDate.getUTCFullYear() * 12 +
-                                    startDate.getUTCMonth();
-                                  const endIndex =
-                                    endDate.getUTCFullYear() * 12 +
-                                    endDate.getUTCMonth();
-                                  const offsetUnits =
-                                    startIndex - rangeMonthIndex;
-                                  const durationUnits =
-                                    endIndex - startIndex + 1;
-                                  return { offsetUnits, durationUnits };
-                                };
-
-                                const { offsetUnits, durationUnits } =
-                                  getUnitRange();
-                                const leftPx = offsetUnits * columnWidth;
-                                const widthPx = durationUnits * columnWidth;
-                                return (
-                                  <div
-                                    key={`row-${row.key}`}
-                                    className="group relative h-6 rounded bg-muted/20"
-                                  >
-                                    <div className="absolute inset-0 flex">
-                                      {columns.map((_, index) => (
-                                        <div
-                                          key={`grid-${row.key}-${index}`}
-                                          className="border-l border-border/20 first:border-l-0"
-                                          style={{ width: columnWidth }}
-                                        />
-                                      ))}
-                                    </div>
-                                    <div
-                                      className={`absolute top-1 h-4 rounded-full transition-all group-hover:opacity-80 ${getStatusClass(row)} `}
-                                      title={`${row.title}: ${formatShortDate(
-                                        startDate
-                                      )} - ${formatShortDate(endDate)}`}
-                                      style={{
-                                        left: leftPx,
-                                        width: widthPx,
-                                      }}
-                                    />
-                                  </div>
-                                );
-                              })}
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-border/50 pt-4">
-                      <span className="text-xs text-muted-foreground">
-                        Estado:
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <div className="size-3 rounded-full bg-green-500" />
-                        <span className="text-xs text-muted-foreground">
-                          Completado
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className="size-3 rounded-full bg-accent" />
-                        <span className="text-xs text-muted-foreground">
-                          En progreso
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className="size-3 rounded-full bg-muted-foreground/50" />
-                        <span className="text-xs text-muted-foreground">
-                          Pendiente
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className="size-3 rounded-full bg-red-500" />
-                        <span className="text-xs text-muted-foreground">
-                          Atrasado
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                );
-              })()}
+                        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-border/50 pt-4">
+                          <span className="text-xs text-muted-foreground">
+                            Estado:
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <div className="size-3 rounded-full bg-green-500" />
+                            <span className="text-xs text-muted-foreground">
+                              Completado
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <div className="size-3 rounded-full bg-accent" />
+                            <span className="text-xs text-muted-foreground">
+                              En progreso
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <div className="size-3 rounded-full bg-muted-foreground/50" />
+                            <span className="text-xs text-muted-foreground">
+                              Pendiente
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <div className="size-3 rounded-full bg-red-500" />
+                            <span className="text-xs text-muted-foreground">
+                              Atrasado
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
             </div>
           </ActivitiesSectionPanel>
         </ActivitiesPanelGroup>
