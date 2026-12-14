@@ -235,7 +235,7 @@ export function DetalleCursoSuperAdminAcademia({
               key={etiqueta}
               className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
             >
-              <dt className="text-[#94A3B8]">{etiqueta}</dt>
+              <dt className="text-muted-foreground">{etiqueta}</dt>
               <dd className="text-right font-medium text-white">{valor}</dd>
             </div>
           ))}
@@ -276,7 +276,7 @@ export function DetalleCursoSuperAdminAcademia({
               {curso.description && (
                 <p
                   onClick={() => setDescripcionAbierta((v) => !v)}
-                  className={`max-w-2xl cursor-pointer text-base whitespace-pre-line text-[#94A3B8] transition-all hover:text-white ${
+                  className={`max-w-2xl cursor-pointer text-base whitespace-pre-line text-muted-foreground transition-all hover:text-white ${
                     descripcionAbierta ? '' : 'line-clamp-1'
                   }`}
                   title={

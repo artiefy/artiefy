@@ -6,7 +6,7 @@ import {
   FiBookOpen,
   FiCreditCard,
   FiFileText,
-  FiHome,
+  FiSearch,
   FiUser,
 } from 'react-icons/fi';
 
@@ -17,7 +17,7 @@ import { FondoAula } from '~/components/academy/aula/FondoAula';
 import { SinAcceso } from '~/components/academy/SinAcceso';
 import ResponsiveSidebar, { type ItemMenu } from '~/components/eduAndAdmiMenu';
 import Footer from '~/components/estudiantes/layout/Footer';
-import { GRISES_MODO_OSCURO } from '~/lib/academy/marca';
+import { COLORES_MODO_OSCURO, GRISES_MODO_OSCURO } from '~/lib/academy/marca';
 import { type Academia } from '~/server/academy/academias';
 import { cursosDelMenu } from '~/server/academy/aula';
 import { politicaPendiente } from '~/server/academy/autorizaciones';
@@ -35,14 +35,8 @@ function menuEstudiante(
   cursos: { id: number; title: string }[],
   volverA: string | null
 ): ItemMenu[] {
+  // Sin "Inicio": el estudiante entra directo a sus cursos.
   return [
-    {
-      kind: 'link',
-      id: 'inicio',
-      icon: <FiHome size={18} />,
-      title: 'Inicio',
-      link: '/dashboard/student',
-    },
     {
       kind: 'group',
       id: 'cursos',
@@ -58,6 +52,13 @@ function menuEstudiante(
           link: `/dashboard/student/cursos/${c.id}`,
         })),
       ],
+    },
+    {
+      kind: 'link',
+      id: 'catalogo',
+      icon: <FiSearch size={18} />,
+      title: 'Explorar cursos',
+      link: '/dashboard/student/catalogo',
     },
     {
       kind: 'link',
@@ -192,6 +193,7 @@ export async function PanelEstudiante({
           style={
             {
               ...GRISES_MODO_OSCURO,
+              ...COLORES_MODO_OSCURO,
               '--color-white': '#FFFFFF',
             } as React.CSSProperties
           }

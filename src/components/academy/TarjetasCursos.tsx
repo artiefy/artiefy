@@ -27,7 +27,7 @@ export function TarjetasCursos({
 }) {
   if (cursos.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-[#94A3B8]">
+      <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
         {vacio}
       </p>
     );
@@ -66,11 +66,11 @@ export function TarjetasCursos({
               <h3 className="line-clamp-2 text-base font-bold sm:text-lg">
                 {c.title}
               </h3>
-              <p className="line-clamp-2 text-sm text-[#94A3B8]">
+              <p className="line-clamp-2 text-sm text-muted-foreground">
                 {c.description ?? 'Sin descripción'}
               </p>
               <div className="mt-auto flex items-center justify-between pt-2 text-xs">
-                <span className="text-[#94A3B8] italic">
+                <span className="text-muted-foreground italic">
                   {c.instructorName ?? 'Sin instructor asignado'}
                 </span>
                 <span className="inline-flex items-center gap-1 font-semibold text-primary">
