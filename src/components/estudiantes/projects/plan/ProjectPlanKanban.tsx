@@ -187,7 +187,7 @@ function KanbanCard({
   const review = activity.delivery?.reviewStatus;
   const isDone = activity.shownStatus === 'completado';
 
-  const body = (
+  const details = (
     <>
       <p className="flex items-start gap-1.5 text-sm font-medium text-foreground">
         <span className="shrink-0 font-semibold text-primary tabular-nums">
@@ -206,32 +206,38 @@ function KanbanCard({
           </span>
         ) : null}
       </div>
-      {onOpen ? (
-        <button
-          type="button"
-          onClick={onOpen}
-          className={`${cardActionClass} mt-2`}
-        >
-          {isDone ? (
-            <>
-              <Eye aria-hidden="true" className="size-3.5" />
-              Ver entrega
-            </>
-          ) : (
-            <>
-              <Send aria-hidden="true" className="size-3.5" />
-              Entregar
-            </>
-          )}
-        </button>
-      ) : null}
     </>
   );
+
+  const action = onOpen ? (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`${cardActionClass} mt-2`}
+    >
+      {isDone ? (
+        <>
+          <Eye aria-hidden="true" className="size-3.5" />
+          Ver entrega
+        </>
+      ) : (
+        <>
+          <Send aria-hidden="true" className="size-3.5" />
+          Entregar
+        </>
+      )}
+    </button>
+  ) : null;
 
   const cardClass = 'rounded-lg border border-border/50 bg-card p-3 shadow-sm';
 
   if (!draggable) {
-    return <li className={cardClass}>{body}</li>;
+    return (
+      <li className={cardClass}>
+        {details}
+        {action}
+      </li>
+    );
   }
 
   return (
@@ -240,13 +246,20 @@ function KanbanCard({
         <li
           ref={provided.innerRef}
           {...provided.draggableProps}
-          {...provided.dragHandleProps}
-          aria-roledescription="Actividad arrastrable"
-          className={`${cardClass} cursor-grab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing ${
+          className={`${cardClass} ${
             snapshot?.isDragging ? 'ring-2 ring-primary/50' : ''
           }`}
         >
-          {body}
+          {/* Only the details are the drag handle, so the action button is
+              not nested inside another interactive element. */}
+          <div
+            {...provided.dragHandleProps}
+            aria-roledescription="Actividad arrastrable"
+            className="-m-1 cursor-grab rounded-md p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing"
+          >
+            {details}
+          </div>
+          {action}
         </li>
       )}
     </Draggable>

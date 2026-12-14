@@ -80,6 +80,11 @@ export async function POST(req: Request) {
     );
   }
 
+  // JSON only: a cross-site form cannot send it without a CORS preflight.
+  if (!req.headers.get('content-type')?.startsWith('application/json')) {
+    return respondWithError('Solicitud inválida', 415);
+  }
+
   let body: Record<string, unknown>;
   try {
     const raw: unknown = await req.json();

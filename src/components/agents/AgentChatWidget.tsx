@@ -1713,8 +1713,13 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
     setRunningCreations((prev) => prev.filter((item) => item !== key));
     patchActionState(owner.messageId, owner.index, next);
-    // Straight to the new project's page; the chat stays open beside it.
-    if (next.status === 'done' && next.href) {
+    // Straight to the new project's page, the chat open beside it, unless
+    // the person moved to another conversation while it was being saved.
+    if (
+      next.status === 'done' &&
+      next.href &&
+      activeConversationRef.current === owner.conversationId
+    ) {
       router.push(next.href as Route);
     }
   };
