@@ -31,9 +31,12 @@ const MAX_CREATED_RECORDS = 50;
 /** Attempts still travelling, so a double click shares one request. */
 const inFlight = new Map<string, Promise<ArtieCreationResult>>();
 
-/** The owner's working view of a standalone project. */
+/**
+ * The project's own detail page, the same one its cards open everywhere
+ * else; from there the owner enters the workspace with "Trabajar".
+ */
 export const artieProjectHref = (projectId: number) =>
-  `/estudiantes/proyectos/${projectId}/trabajar`;
+  `/proyectos/${projectId}`;
 
 export const isArtieCreationInFlight = (key: string) => inFlight.has(key);
 

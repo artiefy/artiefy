@@ -66,9 +66,12 @@ interface WorkflowReply {
 /**
  * Version of the n8n contract this route speaks. v2 adds the `artie` block;
  * v3 reads the project draft with `logro_esperado`, `fecha_fin` and the
- * activity details, and gets the plan rules this route validates.
+ * activity details, and gets the plan rules this route validates. v4 sends
+ * the form one question at a time ("Mis respuestas del formulario") and the
+ * plan card asks to create it or keep improving it, so Artie must handle
+ * "Quiero seguir mejorando el proyecto antes de crearlo".
  */
-const AGENTS_CLIENT_VERSION = 3;
+const AGENTS_CLIENT_VERSION = 4;
 
 /** How many of the person's own projects Artie gets to see by name. */
 const ARTIE_PROJECTS_LIMIT = 10;

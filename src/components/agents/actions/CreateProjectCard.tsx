@@ -2,17 +2,24 @@
 
 import {
   ArrowRight,
+  Check,
   CircleCheck,
   Coins,
   FolderPlus,
   Loader2,
+  PencilLine,
   RotateCcw,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { ArtieProjectDraft } from '~/lib/agents/artieActions';
+import { useId, useState } from 'react';
+import type {
+  ArtieChatMode,
+  ArtieProjectDraft,
+} from '~/lib/agents/artieActions';
 import { savePendingArtieDraft } from '~/lib/projects/pendingArtieDraft';
 import { formatPlanRange } from '~/lib/projects/planDates';
 import { ActionCard } from './ActionCard';
+import { ARTIE_CHAT_MODES, fromDraftMode, toDraftMode } from './artieChatModes';
 import type { ArtieActionState } from './types';
 
 type CreationState = Extract<ArtieActionState, { type: 'crear_proyecto' }>;
@@ -31,34 +38,117 @@ const secondaryButtonClass = `
   rounded-xl px-3 text-xs font-semibold
 `;
 
+const improveButtonClass = `
+  chat-icon-btn inline-flex h-10 w-full items-center justify-center gap-2
+  rounded-xl px-4 text-sm font-semibold
+  disabled:cursor-not-allowed disabled:opacity-50
+`;
+
+const modeOptionClass = `
+  flex min-h-11 items-start gap-2 rounded-xl border border-white/10
+  bg-white/[0.03] p-2.5 text-left transition-colors hover:bg-white/[0.06]
+  focus-visible:outline-2 focus-visible:outline-offset-2
+  focus-visible:outline-primary
+  aria-pressed:border-primary/60 aria-pressed:bg-primary/10
+  disabled:cursor-not-allowed disabled:opacity-50
+`;
+
 interface CreateProjectCardProps {
   draft: ArtieProjectDraft;
   state?: CreationState;
+  /** Mode of the conversation, used when the draft does not carry one. */
+  defaultMode: ArtieChatMode | null;
   /** The request for this card is travelling right now. */
   isRunning: boolean;
   isSignedIn: boolean;
+  /** A chat reply is in flight: "Seguir mejorándolo" has to wait for it. */
   disabled: boolean;
-  onCreate: () => void;
+  /** Creating does not go through the chat: only its own request blocks it. */
+  createDisabled: boolean;
+  onCreate: (mode: ArtieChatMode) => void;
+  /** "Seguir mejorándolo": back to Artie to adjust the plan. */
+  onImprove: () => void;
 }
 
 /**
- * The project Artie drafted, and its creation. Created automatically only
- * after the person confirmed the problem card; otherwise it waits for the
- * "Crear proyecto" button.
+ * The project Artie drafted, and the last step before saving it: the person
+ * picks how Artie accompanies them and either creates it or keeps improving
+ * it with Artie. Nothing is saved until they press "Sí, crear el proyecto".
  */
 export function CreateProjectCard({
   draft,
   state,
+  defaultMode,
   isRunning,
   isSignedIn,
   disabled,
+  createDisabled,
   onCreate,
+  onImprove,
 }: CreateProjectCardProps) {
+  const id = useId();
   const status = state?.status;
+  const [mode, setMode] = useState<ArtieChatMode>(() =>
+    fromDraftMode(draft.modo, defaultMode)
+  );
+  const draftWithMode: ArtieProjectDraft = {
+    ...draft,
+    modo: toDraftMode(mode),
+  };
+  const isDeciding = status === undefined || status === 'improving';
 
   return (
     <ActionCard icon={FolderPlus} title={draft.titulo}>
       <ProjectSummary draft={draft} />
+
+      {isDeciding ? (
+        <div
+          role="group"
+          aria-labelledby={`${id}-mode`}
+          className="mt-4 space-y-2"
+        >
+          <p
+            id={`${id}-mode`}
+            className="text-xs font-semibold text-foreground"
+          >
+            ¿Cómo quieres que te acompañe Artie?
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {ARTIE_CHAT_MODES.map((option) => {
+              const Icon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={mode === option.id}
+                  disabled={createDisabled}
+                  onClick={() => setMode(option.id)}
+                  className={modeOptionClass}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="mt-0.5 size-3.5 shrink-0 text-primary"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1 text-xs font-semibold text-foreground">
+                      {option.label}
+                      {mode === option.id ? (
+                        <Check
+                          aria-hidden="true"
+                          className="size-3 text-primary"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="block text-[11px] text-muted-foreground">
+                      {option.description}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
       <div role="status" aria-live="polite" className="mt-4">
         {status === 'done' && state?.href ? (
@@ -71,7 +161,7 @@ export function CreateProjectCard({
               href={state.href}
               className={`${primaryButtonClass} no-underline`}
             >
-              Ver proyecto
+              Ir a mi proyecto
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
@@ -84,14 +174,14 @@ export function CreateProjectCard({
             </p>
             <Link
               href="/sign-up"
-              onClick={() => savePendingArtieDraft(draft, null)}
+              onClick={() => savePendingArtieDraft(draftWithMode, mode)}
               className={`${primaryButtonClass} no-underline`}
             >
               Crear cuenta gratis
             </Link>
             <Link
               href="/sign-in"
-              onClick={() => savePendingArtieDraft(draft, null)}
+              onClick={() => savePendingArtieDraft(draftWithMode, mode)}
               className="block text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
             >
               Ya tengo cuenta
@@ -118,8 +208,8 @@ export function CreateProjectCard({
               </Link>
               <button
                 type="button"
-                disabled={disabled}
-                onClick={onCreate}
+                disabled={createDisabled}
+                onClick={() => onCreate(mode)}
                 className={secondaryButtonClass}
               >
                 <RotateCcw aria-hidden="true" className="size-3.5" />
@@ -147,8 +237,8 @@ export function CreateProjectCard({
             </p>
             <button
               type="button"
-              disabled={disabled}
-              onClick={onCreate}
+              disabled={createDisabled}
+              onClick={() => onCreate(mode)}
               className={secondaryButtonClass}
             >
               <RotateCcw aria-hidden="true" className="size-3.5" />
@@ -156,15 +246,35 @@ export function CreateProjectCard({
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={onCreate}
-            className={primaryButtonClass}
-          >
-            <FolderPlus aria-hidden="true" className="size-4" />
-            Crear proyecto
-          </button>
+          <div className="space-y-2">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {status === 'improving'
+                ? 'Le pediste a Artie seguir mejorándolo. Crea el plan ajustado cuando te lo muestre, o crea esta versión.'
+                : '¿Creamos tu proyecto con este plan o prefieres seguir mejorándolo con Artie?'}
+            </p>
+            <button
+              type="button"
+              disabled={createDisabled}
+              onClick={() => onCreate(mode)}
+              className={primaryButtonClass}
+            >
+              <FolderPlus aria-hidden="true" className="size-4" />
+              {status === 'improving'
+                ? 'Crear esta versión'
+                : 'Sí, crear el proyecto'}
+            </button>
+            {status === 'improving' ? null : (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={onImprove}
+                className={improveButtonClass}
+              >
+                <PencilLine aria-hidden="true" className="size-4" />
+                Seguir mejorándolo
+              </button>
+            )}
+          </div>
         )}
       </div>
     </ActionCard>
@@ -186,9 +296,8 @@ function ProjectSummary({ draft }: { draft: ArtieProjectDraft }) {
         </p>
       ) : null}
 
-      {draft.modo || draft.horas_semana || projectRange ? (
+      {draft.horas_semana || projectRange ? (
         <p className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          {draft.modo ? <span>Modo {draft.modo}</span> : null}
           {draft.horas_semana ? (
             <span>{draft.horas_semana} h por semana</span>
           ) : null}

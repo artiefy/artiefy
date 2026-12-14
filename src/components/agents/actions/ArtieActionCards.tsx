@@ -35,7 +35,9 @@ interface ArtieActionCardsProps {
     choice: ArtieProblemChoice,
     message: string
   ) => void;
-  onCreateProject: (index: number) => void;
+  onCreateProject: (index: number, mode: ArtieChatMode) => void;
+  /** "Seguir mejorándolo" on the card at `index`. */
+  onImproveProject: (index: number) => void;
 }
 
 /** The cards Artie attached to one reply, in the order it sent them. */
@@ -49,6 +51,7 @@ export function ArtieActionCards({
   onFormSubmit,
   onProblemChoice,
   onCreateProject,
+  onImproveProject,
 }: ArtieActionCardsProps) {
   return actions.map((action, index) => {
     const state = states?.[String(index)];
@@ -93,12 +96,15 @@ export function ArtieActionCards({
             key={index}
             draft={action.proyecto}
             state={state?.type === 'crear_proyecto' ? state : undefined}
+            defaultMode={knownMode}
             isRunning={isCreating(index)}
             isSignedIn={isSignedIn}
+            disabled={disabled}
             // Creating does not go through the chat, so only its own
             // request in flight holds the button.
-            disabled={isCreating(index)}
-            onCreate={() => onCreateProject(index)}
+            createDisabled={isCreating(index)}
+            onCreate={(mode) => onCreateProject(index, mode)}
+            onImprove={() => onImproveProject(index)}
           />
         );
       default:

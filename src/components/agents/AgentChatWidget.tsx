@@ -1713,8 +1713,10 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
     setRunningCreations((prev) => prev.filter((item) => item !== key));
     patchActionState(owner.messageId, owner.index, next);
-    // Project lists rendered on the server (/proyectos) pick it up at once.
-    if (next.status === 'done') router.refresh();
+    // Straight to the new project's page; the chat stays open beside it.
+    if (next.status === 'done' && next.href) {
+      router.push(next.href as Route);
+    }
   };
 
   const sendMessage = async (
@@ -1859,9 +1861,8 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       const agentMessageId = `${replyTime.getTime()}-agent`;
       const actions = Array.isArray(data.actions) ? data.actions : [];
 
-      // A project is only created on its own once the person has seen and
-      // answered a problem card in this conversation, and nothing was created
-      // since. Any other `crear_proyecto` waits for the card's button.
+      // A drafted project is never saved on its own: its card always ends
+      // with "Sí, crear el proyecto" or "Seguir mejorándolo".
       const lastProposal = priorMessages.findLastIndex(
         (message) =>
           message.role === 'agent' &&
@@ -1869,21 +1870,6 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             (action) => action.type === 'proponer_problema'
           )
       );
-      const createdSinceProposal = priorMessages
-        .slice(lastProposal + 1)
-        .some((message) =>
-          Object.values(message.actionStates ?? {}).some(
-            (state) =>
-              state.type === 'crear_proyecto' &&
-              (state.status === 'done' || state.status === 'creating')
-          )
-        );
-      const autoCreateIndex =
-        lastProposal >= 0 && !createdSinceProposal && user
-          ? actions.findIndex((action) => action.type === 'crear_proyecto')
-          : -1;
-      const autoCreateAction =
-        autoCreateIndex >= 0 ? actions[autoCreateIndex] : undefined;
 
       // Without a session nothing can be saved yet: the draft the person
       // confirmed waits in this browser and is created the moment they sign
@@ -1909,30 +1895,9 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
             'No pude responder en este momento. Intenta de nuevo.',
           time: formatTime(replyTime),
           actions: actions.length > 0 ? actions : undefined,
-          actionStates:
-            autoCreateAction?.type === 'crear_proyecto'
-              ? {
-                  [String(autoCreateIndex)]: {
-                    type: 'crear_proyecto',
-                    status: 'creating',
-                  },
-                }
-              : undefined,
         },
       ]);
       setRevealingId(agentMessageId);
-
-      if (autoCreateAction?.type === 'crear_proyecto') {
-        void runCreateProject(
-          {
-            conversationId: targetConversationId,
-            messageId: agentMessageId,
-            index: autoCreateIndex,
-          },
-          autoCreateAction.proyecto,
-          requestMode
-        );
-      }
     } catch (error) {
       // Aborting is how leaving a conversation cancels its reply, not a
       // failure the learner should ever be told about.
@@ -1986,15 +1951,33 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     void sendMessage(message);
   };
 
-  /** The card's own "Crear proyecto" (or "Reintentar") button. */
-  const handleCreateProject = (message: ChatMessage, index: number) => {
+  /**
+   * "Sí, crear el proyecto" (or "Reintentar"), with the mode the person
+   * picked on the card: it goes into the saved project and the chat.
+   */
+  const handleCreateProject = (
+    message: ChatMessage,
+    index: number,
+    mode: ArtieChatMode
+  ) => {
     const action = message.actions?.[index];
     if (action?.type !== 'crear_proyecto' || !conversationId) return;
+    setChatMode(mode);
     void runCreateProject(
       { conversationId, messageId: message.id, index },
-      action.proyecto,
-      chatMode
+      { ...action.proyecto, modo: mode === 'copilot' ? 'Copiloto' : 'Guiado' },
+      mode
     );
+  };
+
+  /** "Seguir mejorándolo": nothing is saved; Artie asks what to adjust. */
+  const handleImproveProject = (messageId: string, index: number) => {
+    if (isSending || quotaNotice) return;
+    patchActionState(messageId, index, {
+      type: 'crear_proyecto',
+      status: 'improving',
+    });
+    void sendMessage('Quiero seguir mejorando el proyecto antes de crearlo.');
   };
 
   const isCreatingProject = (messageId: string, index: number) =>
@@ -3020,8 +3003,11 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
                                   text
                                 )
                               }
-                              onCreateProject={(index) =>
-                                handleCreateProject(message, index)
+                              onCreateProject={(index, mode) =>
+                                handleCreateProject(message, index, mode)
+                              }
+                              onImproveProject={(index) =>
+                                handleImproveProject(message.id, index)
                               }
                             />
                           ) : null}
