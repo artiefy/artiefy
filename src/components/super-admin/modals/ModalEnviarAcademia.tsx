@@ -32,6 +32,7 @@ interface ResultadoUsuario {
   email: string;
   estado: 'vinculado' | 'creado' | 'actualizado' | 'error';
   error?: string;
+  acceso?: 'solo-academia' | 'ambos';
 }
 
 const ROLES = [
@@ -71,10 +72,31 @@ export function ModalEnviarAcademia({
   const [academiaId, setAcademiaId] = useState<number | null>(null);
   const [rol, setRol] = useState<(typeof ROLES)[number]['valor']>('estudiante');
   const [conEducadores, setConEducadores] = useState(false);
-  // Cursos y programas: dónde quedan. "solo": se copia y se borra de Artiefy.
+  // Dónde queda. Cursos y programas con "solo": se copian y se borran de
+  // Artiefy (pide confirmación). Usuarios con "solo": su cuenta solo entra a
+  // la academia (no se borra nada y se revierte enviándolos con "ambos").
   const [destino, setDestino] = useState<'ambos' | 'solo'>('ambos');
   const [confirmaBorrado, setConfirmaBorrado] = useState(false);
-  const soloAcademia = envio.tipo !== 'usuarios' && destino === 'solo';
+  const soloAcademia = destino === 'solo';
+  const pideConfirmacion = soloAcademia && envio.tipo !== 'usuarios';
+  const opcionesDestino = [
+    [
+      'ambos',
+      'En Artiefy y en la academia',
+      envio.tipo === 'usuarios'
+        ? 'Entran a Artiefy y a la academia con la misma cuenta.'
+        : 'Se copia a la academia y el original sigue en Artiefy.',
+    ],
+    [
+      'solo',
+      'Solo en la academia',
+      envio.tipo === 'usuarios'
+        ? 'Su cuenta solo podrá entrar a la academia. No se borra nada de Artiefy y se puede revertir enviándolos con la otra opción.'
+        : envio.tipo === 'curso'
+          ? 'Se copia a la academia y se borra de Artiefy, con sus matrículas, clases y notas.'
+          : 'Se copia a la academia y el programa se borra de Artiefy, con sus matrículas. Sus cursos siguen en Artiefy.',
+    ],
+  ] as const;
   const [enviando, setEnviando] = useState(false);
   const [resultados, setResultados] = useState<ResultadoUsuario[] | null>(null);
   const [enviado, setEnviado] = useState<{
@@ -90,14 +112,14 @@ export function ModalEnviarAcademia({
 
   const enviar = async () => {
     if (!academia) return toast.error('Selecciona una academia');
-    if (soloAcademia && !confirmaBorrado) {
+    if (pideConfirmacion && !confirmaBorrado) {
       return toast.error('Confirma que se borrará de Artiefy');
     }
     setEnviando(true);
     try {
       const cuerpo =
         envio.tipo === 'usuarios'
-          ? { tipo: 'usuarios', usuarios: envio.usuarios, rol }
+          ? { tipo: 'usuarios', usuarios: envio.usuarios, rol, soloAcademia }
           : envio.tipo === 'curso'
             ? {
                 tipo: 'curso',
@@ -134,7 +156,7 @@ export function ModalEnviarAcademia({
       } else {
         toast.success(`Enviado a ${academia.nombre}`);
       }
-      setEnviado({ slug: academia.slug, borrado: soloAcademia });
+      setEnviado({ slug: academia.slug, borrado: pideConfirmacion });
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -191,6 +213,13 @@ export function ModalEnviarAcademia({
                       ? (r.error ?? ESTADOS.error)
                       : ESTADOS[r.estado]}
                   </p>
+                  {r.acceso && r.estado !== 'error' && (
+                    <p className="text-xs text-white/50">
+                      {r.acceso === 'solo-academia'
+                        ? 'Solo entra a la academia'
+                        : 'Entra a Artiefy y a la academia'}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -247,6 +276,49 @@ export function ModalEnviarAcademia({
                 )}
               </div>
 
+              <div className="space-y-2">
+                <p className="text-xs font-semibold tracking-wide text-white/40 uppercase">
+                  ¿Dónde va a quedar?
+                </p>
+                {opcionesDestino.map(([valor, titulo, ayuda]) => (
+                  <label
+                    key={valor}
+                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-sm ${
+                      destino === valor
+                        ? 'border-[#22C4D3] bg-[#22C4D3]/10'
+                        : 'border-white/10 hover:bg-white/5'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="destino"
+                      checked={destino === valor}
+                      onChange={() => {
+                        setDestino(valor);
+                        setConfirmaBorrado(false);
+                      }}
+                      className="mt-0.5 size-4 accent-[#22C4D3]"
+                    />
+                    <span>
+                      <span className="font-medium text-white">{titulo}</span>
+                      <span className="block text-xs text-white/50">
+                        {ayuda}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+                {pideConfirmacion && (
+                  <label className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs text-red-200">
+                    <input
+                      type="checkbox"
+                      checked={confirmaBorrado}
+                      onChange={(e) => setConfirmaBorrado(e.target.checked)}
+                      className="mt-0.5 size-4 accent-red-400"
+                    />
+                    Entiendo que se borra de Artiefy y no se puede deshacer.
+                  </label>
+                )}
+              </div>
               {envio.tipo === 'usuarios' ? (
                 <label className="block space-y-2">
                   <span className="text-xs font-semibold tracking-wide text-white/40 uppercase">
@@ -267,73 +339,11 @@ export function ModalEnviarAcademia({
                   </select>
                   <span className="block text-xs text-white/50">
                     Quien ya tiene cuenta en Artiefy entra a la academia con su
-                    misma contraseña y recibe un aviso por correo. Los usuarios
-                    quedan en Artiefy y en la academia: comparten la misma
-                    cuenta.
+                    misma contraseña y recibe un aviso por correo.
                   </span>
                 </label>
               ) : (
                 <>
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold tracking-wide text-white/40 uppercase">
-                      ¿Dónde va a quedar?
-                    </p>
-                    {(
-                      [
-                        [
-                          'ambos',
-                          'En Artiefy y en la academia',
-                          'Se copia a la academia y el original sigue en Artiefy.',
-                        ],
-                        [
-                          'solo',
-                          'Solo en la academia',
-                          envio.tipo === 'curso'
-                            ? 'Se copia a la academia y se borra de Artiefy, con sus matrículas, clases y notas.'
-                            : 'Se copia a la academia y el programa se borra de Artiefy, con sus matrículas. Sus cursos siguen en Artiefy.',
-                        ],
-                      ] as const
-                    ).map(([valor, titulo, ayuda]) => (
-                      <label
-                        key={valor}
-                        className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-sm ${
-                          destino === valor
-                            ? 'border-[#22C4D3] bg-[#22C4D3]/10'
-                            : 'border-white/10 hover:bg-white/5'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="destino"
-                          checked={destino === valor}
-                          onChange={() => {
-                            setDestino(valor);
-                            setConfirmaBorrado(false);
-                          }}
-                          className="mt-0.5 size-4 accent-[#22C4D3]"
-                        />
-                        <span>
-                          <span className="font-medium text-white">
-                            {titulo}
-                          </span>
-                          <span className="block text-xs text-white/50">
-                            {ayuda}
-                          </span>
-                        </span>
-                      </label>
-                    ))}
-                    {destino === 'solo' && (
-                      <label className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs text-red-200">
-                        <input
-                          type="checkbox"
-                          checked={confirmaBorrado}
-                          onChange={(e) => setConfirmaBorrado(e.target.checked)}
-                          className="mt-0.5 size-4 accent-red-400"
-                        />
-                        Entiendo que se borra de Artiefy y no se puede deshacer.
-                      </label>
-                    )}
-                  </div>
                   <label className="flex items-start gap-2 text-sm text-white/80">
                     <input
                       type="checkbox"
@@ -396,7 +406,9 @@ export function ModalEnviarAcademia({
                 type="button"
                 onClick={() => void enviar()}
                 disabled={
-                  enviando || !academia || (soloAcademia && !confirmaBorrado)
+                  enviando ||
+                  !academia ||
+                  (pideConfirmacion && !confirmaBorrado)
                 }
                 className="inline-flex items-center gap-2 rounded-xl bg-[#22C4D3] px-4 py-2 text-sm font-semibold text-[#04101f] hover:bg-[#22C4D3]/90 disabled:opacity-50"
               >

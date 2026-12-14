@@ -60,7 +60,12 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       if (usuarios.length === 0) {
         throw new ErrorAcademia('No hay usuarios para enviar.');
       }
-      const resultados = await enviarUsuarios(academia, usuarios, body.rol);
+      const resultados = await enviarUsuarios(
+        academia,
+        usuarios,
+        body.rol,
+        body.soloAcademia === true
+      );
       return NextResponse.json({ ok: true, resultados });
     }
 
