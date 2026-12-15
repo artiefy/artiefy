@@ -1,18 +1,20 @@
 /**
- * GET /api/educadores/archivo-respuesta?url=<url S3>&modo=ver|descargar&nombre=
+ * GET /api/educadores/archivo-respuesta?actividad=<id>&estudiante=<userId>&modo=ver|descargar&nombre=
  *
  * Archivo que un estudiante entregó en una actividad. El archivo vive en S3
  * (otro dominio), donde el navegador ignora `download`: por eso se redirige a
  * una URL firmada con Content-Disposition `attachment` (descargar) o `inline`
- * (ver dentro del modal de calificación). Solo para educador/admin/super-admin
- * y solo para archivos del bucket de Artiefy.
+ * (ver dentro del modal de calificación). Solo admin/super-admin o el educador
+ * del curso de la actividad, y solo el archivo que ese estudiante entregó en
+ * esa actividad (se lee de Redis, no se acepta cualquier URL del bucket).
  */
 
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { Redis } from '@upstash/redis';
 import { NextResponse } from 'next/server';
 import { env } from '~/env';
-import { authorizeStaff } from '~/server/utils/apiAuth';
+import { autorizarEntregasDeActividad } from '~/server/lib/entregas-access';
 
 const s3 = new S3Client({
   region: env.AWS_REGION,
@@ -20,6 +22,11 @@ const s3 = new S3Client({
     accessKeyId: env.AWS_ACCESS_KEY_ID,
     secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
   },
+});
+
+const redis = new Redis({
+  url: env.UPSTASH_REDIS_REST_URL,
+  token: env.UPSTASH_REDIS_REST_TOKEN,
 });
 
 // Saca la key del objeto si la URL apunta al bucket de Artiefy (estilo
@@ -57,18 +64,30 @@ function keyDelBucket(valor: string): string | null {
 }
 
 export async function GET(request: Request) {
-  const acceso = await authorizeStaff();
+  const params = new URL(request.url).searchParams;
+  const activityId = Number(params.get('actividad'));
+  const estudiante = params.get('estudiante') ?? '';
+
+  const acceso = await autorizarEntregasDeActividad(activityId);
   if (!acceso.ok) {
     return NextResponse.json(
       { error: 'No autorizado' },
       { status: acceso.status }
     );
   }
-
-  const params = new URL(request.url).searchParams;
-  const key = keyDelBucket(params.get('url') ?? '');
-  if (!key) {
+  if (!estudiante || /[:*?[\]\s]/.test(estudiante)) {
     return NextResponse.json({ error: 'Archivo inválido' }, { status: 400 });
+  }
+
+  // Solo el archivo que ese estudiante entregó en esa actividad.
+  const entrega = await redis.get<{ fileUrl?: unknown }>(
+    `activity:${activityId}:user:${estudiante}:submission`
+  );
+  const fileUrl =
+    entrega && typeof entrega.fileUrl === 'string' ? entrega.fileUrl : '';
+  const key = keyDelBucket(fileUrl);
+  if (!key) {
+    return NextResponse.json({ error: 'Archivo inválido' }, { status: 404 });
   }
   const modo = params.get('modo') === 'ver' ? 'inline' : 'attachment';
   const nombre = (params.get('nombre') ?? key.split('/').pop() ?? 'archivo')

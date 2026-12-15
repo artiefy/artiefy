@@ -1,6 +1,7 @@
-import { auth, clerkClient } from '@clerk/nextjs/server';
+import { clerkClient } from '@clerk/nextjs/server';
 import { Redis } from '@upstash/redis';
 import { type NextRequest, NextResponse } from 'next/server';
+import { autorizarEntregasDeActividad } from '~/server/lib/entregas-access';
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL!,
@@ -49,9 +50,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { userId } = await auth();
-  if (!userId) {
-    return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  // Solo admin/super-admin o el educador del curso de la actividad.
+  const acceso = await autorizarEntregasDeActividad(Number(activityId));
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: 'No autorizado' },
+      { status: acceso.status }
+    );
   }
 
   // ✅ Cargar preguntas (si existen)

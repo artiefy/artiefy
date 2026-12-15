@@ -34,9 +34,14 @@ const esEnlace = (r: RespuestaArchivo) =>
 
 // El archivo está en S3 (otro dominio, donde `download` no funciona): la ruta
 // lo entrega firmado como descarga o para verlo en el modal.
-const urlArchivo = (r: RespuestaArchivo, modo: 'ver' | 'descargar') =>
+const urlArchivo = (
+  r: RespuestaArchivo,
+  modo: 'ver' | 'descargar',
+  activityId: string
+) =>
   `/api/educadores/archivo-respuesta?${new URLSearchParams({
-    url: r.fileContent,
+    actividad: activityId,
+    estudiante: r.userId,
     modo,
     nombre: r.fileName,
   }).toString()}`;
@@ -337,7 +342,7 @@ export default function VerRespuestasArchivos({
     }
     // La ruta responde con Content-Disposition: attachment, así que el
     // navegador descarga sin salir de la página.
-    window.location.href = urlArchivo(respuesta, 'descargar');
+    window.location.href = urlArchivo(respuesta, 'descargar', activityId);
   };
 
   if (loading) return <div>Cargando respuestas...</div>;
@@ -483,7 +488,7 @@ export default function VerRespuestasArchivos({
   const abierta = viendo ? respuestas[viendo] : undefined;
   const vista = abierta ? tipoVista(abierta) : null;
   const srcVista =
-    abierta && vista !== 'enlace' ? urlArchivo(abierta, 'ver') : '';
+    abierta && vista !== 'enlace' ? urlArchivo(abierta, 'ver', activityId) : '';
 
   return (
     <div>
