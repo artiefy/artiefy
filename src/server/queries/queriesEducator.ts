@@ -59,7 +59,7 @@ export async function getUsersEnrolledInCourse(courseId: number) {
   console.log('▶️ getUsersEnrolledInCourse – curso:', courseId);
 
   // 1) Inscritos en BD
-  const enrolledUsers = await db
+  const matriculas = await db
     .select({
       userId: enrollments.userId,
       courseId: enrollments.courseId,
@@ -68,6 +68,23 @@ export async function getUsersEnrolledInCourse(courseId: number) {
     })
     .from(enrollments)
     .where(eq(enrollments.courseId, courseId));
+
+  // `enrollments` no tiene restricción única: un estudiante puede tener dos
+  // filas del mismo curso. Se muestra una sola vez, con la matrícula más
+  // antigua; si alguna fila sigue sin completar, cuenta como actual.
+  const porUsuario = new Map<string, (typeof matriculas)[number]>();
+  for (const m of matriculas) {
+    const previa = porUsuario.get(m.userId);
+    if (!previa) {
+      porUsuario.set(m.userId, m);
+      continue;
+    }
+    porUsuario.set(m.userId, {
+      ...(m.enrolledAt < previa.enrolledAt ? m : previa),
+      completed: previa.completed && m.completed,
+    });
+  }
+  const enrolledUsers = [...porUsuario.values()];
 
   console.log('🔢 inscritos en BD:', enrolledUsers.length);
   if (enrolledUsers.length === 0) return [];
