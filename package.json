@@ -104,7 +104,7 @@
     "lucide-react": "^1.74.0",
     "motion": "^14.14.0",
     "multer": "^2.5.0",
-    "next": "^16.4.6",
+    "next": "16.5.2",
     "next-nprogress-bar": "^2.4.7",
     "next-seo": "^7.3.0",
     "next-themes": "^0.4.6",
