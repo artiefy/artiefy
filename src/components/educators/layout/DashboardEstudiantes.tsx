@@ -108,6 +108,8 @@ type DashboardTab = 'actuales' | 'completos' | 'asistencia';
 interface GrupoAsistenciaDisponible {
   id: number;
   nombre: string;
+  /** Estudiantes de la hoja (userIds). */
+  miembros?: string[];
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -564,14 +566,24 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
 
   const isStudentCompleted = (user: User): boolean => user.completed;
 
+  // Si el curso está en una hoja de grupo, las notas muestran solo a los
+  // estudiantes de esa hoja, no a todos los matriculados en el curso.
+  const miembrosHoja = contextoAsistenciaDisponible
+    ? new Set(
+        gruposAsistencia.find((g) => g.id === grupoAsistenciaId)?.miembros ?? []
+      )
+    : null;
+
   const tabFilteredUsers =
     activeTab === 'asistencia'
       ? []
-      : users.filter((user) =>
-          activeTab === 'completos'
-            ? isStudentCompleted(user)
-            : !isStudentCompleted(user)
-        );
+      : users
+          .filter((user) => !miembrosHoja || miembrosHoja.has(user.id))
+          .filter((user) =>
+            activeTab === 'completos'
+              ? isStudentCompleted(user)
+              : !isStudentCompleted(user)
+          );
 
   const searchedUsers = tabFilteredUsers
     .filter(
@@ -919,27 +931,27 @@ const DashboardEstudiantes: React.FC<LessonsListProps> = ({
           ))}
         </div>
 
+        {contextoAsistenciaDisponible && gruposAsistencia.length > 1 && (
+          <label className="relative z-20 mt-4 flex items-center gap-2 text-sm text-white/70">
+            Hoja del grupo
+            <select
+              value={grupoAsistenciaId ?? undefined}
+              onChange={(event) =>
+                setGrupoAsistenciaId(Number(event.target.value))
+              }
+              className="max-w-full rounded-lg border border-white/10 bg-[#0b1a2f] px-3 py-2 text-sm text-white focus:border-cyan-400/50 focus:outline-none"
+            >
+              {gruposAsistencia.map((grupo) => (
+                <option key={grupo.id} value={grupo.id}>
+                  {grupo.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {activeTab === 'asistencia' ? (
           contextoAsistenciaDisponible && grupoAsistenciaId != null ? (
             <div className="relative z-20 mt-4 min-w-0 overflow-hidden">
-              {gruposAsistencia.length > 1 && (
-                <label className="mb-3 flex items-center gap-2 text-sm text-white/70">
-                  Hoja del grupo
-                  <select
-                    value={grupoAsistenciaId}
-                    onChange={(event) =>
-                      setGrupoAsistenciaId(Number(event.target.value))
-                    }
-                    className="max-w-full rounded-lg border border-white/10 bg-[#0b1a2f] px-3 py-2 text-sm text-white focus:border-cyan-400/50 focus:outline-none"
-                  >
-                    {gruposAsistencia.map((grupo) => (
-                      <option key={grupo.id} value={grupo.id}>
-                        {grupo.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
               <GroupAttendanceEmbed
                 key={grupoAsistenciaId}
                 groupId={grupoAsistenciaId}
