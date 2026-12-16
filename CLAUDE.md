@@ -17,7 +17,7 @@ Artiefy: production education platform (Next.js 16 App Router, React 19, TypeScr
 ## Commands
 
 - `npm run dev` / `build` (`next build --debug-prerender`) / `start` / `preview`.
-- Check gate: `npm run check` = `npm run lint && npm run typecheck` (`ultracite check --type-aware`, then `tsc --noEmit`). `check:ts6` / `typecheck:ts6` run the same with `tsc6` (TypeScript 6). `lint:fix` (`ultracite fix --type-aware`), `fix`, `typecheck:watch`, and `format:check` / `format:write` (oxfmt) also exist.
+- Check gate: `npm run check` = `npm run lint && npm run typecheck` (`ultracite check --type-aware`, then `tsc --noEmit`). `lint:fix` (`ultracite fix --type-aware`), `fix`, `typecheck:watch`, and `format:check` / `format:write` (oxfmt) also exist.
   - Lint and format run on Ultracite with oxlint + oxfmt, configured like ixartz/Next-js-Boilerplate: `oxlint.config.ts` extends `ultracite/oxlint/core`, `react` and `next` with type-aware rules on (`oxlint-tsgolint`); `oxfmt.config.ts` extends `ultracite/oxfmt` (2 spaces, LF, semicolons, single quotes, sorted imports and Tailwind classes against `src/styles/globals.css`). There is no ESLint or Prettier.
   - Rules under "Progressive migration" in `oxlint.config.ts` are legacy debt turned off on purpose: turn them back on one at a time with `npm run lint:fix` plus manual fixes. Never silence a rule inline.
   - The one-shot format commit is listed in `.git-blame-ignore-revs`.
@@ -25,7 +25,7 @@ Artiefy: production education platform (Next.js 16 App Router, React 19, TypeScr
 - DB: `db:generate`, `db:migrate`, `db:push`, `db:studio`. `npm run embeddings:regen` does a full OpenAI re-embedding. Ask for explicit approval before any `db:*` or `embeddings:regen`; never `db:push` or destructive SQL without it.
 - No test runner or test script exists, so `check` is the only baseline verification.
 - Hooks (Husky): pre-commit runs lint-staged (`ultracite fix` on staged files); pre-push runs `npm run check`. `npm run setup:hooks` reinstalls them.
-- Toolchain quirk: `typescript` is aliased to `@typescript/typescript6` (typescript-eslint, the reason for the alias, is gone, so moving to TS 7 is a pending follow-up) while `node_modules/.bin/tsc` is TypeScript 7 (`@typescript/native`); `next.config.ts` sets `experimental.useTypeScriptCli: false` for this. `.npmrc` has `legacy-peer-deps=true`. Node `^24.15.0`, `packageManager` npm 12.
+- Toolchain: `typescript` is TypeScript 7 (`^7`), which has no JavaScript compiler API. `next build` type-checks with the project's `tsc` CLI (Next.js default); never set `experimental.useTypeScriptCli: false`, or the build exits. `.npmrc` has `legacy-peer-deps=true`. Node `^24.15.0`, `packageManager` npm 12.
 
 ## Architecture
 

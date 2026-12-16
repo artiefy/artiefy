@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "check": "npm run lint && npm run typecheck",
-    "check:ts6": "npm run lint && npm run typecheck:ts6",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -17,7 +16,6 @@
     "lint": "ultracite check --type-aware",
     "lint:fix": "ultracite fix --type-aware",
     "typecheck": "tsc --noEmit",
-    "typecheck:ts6": "tsc6 --noEmit",
     "typecheck:watch": "tsc --noEmit --watch",
     "format:write": "oxfmt",
     "format:check": "oxfmt --check",
@@ -169,7 +167,6 @@
     "@types/react-modal": "^3.16.3",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/three": "^0.187.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
     "baseline-browser-mapping": "^2.11.38",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
@@ -182,7 +179,7 @@
     "shadcn": "^4.23.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript": "^7.0.2",
     "ultracite": "^8.3.2"
   },
   "overrides": {

@@ -40,22 +40,6 @@ const nextConfig: NextConfig = {
     // Let `next dev` and `next build` surface upgrade reminders for the latest
     // stable release. Set by the agent upgrade flow.
     agentUpgrade: 'latest',
-    // Next.js 16.3 turned `useTypeScriptCli` on by default, which makes
-    // `next build` shell out to the `tsc` binary owned by the `typescript`
-    // package. This project aliases `typescript` to
-    // `@typescript/typescript6`, whose binary is named `tsc6`, so the CLI
-    // checker finds no `tsc` there and aborts the build claiming TypeScript
-    // is not installed. Opting out restores the in-process JavaScript
-    // compiler API, which the aliased TypeScript 6 does provide and which
-    // also produces better Next.js code frames.
-    //
-    // Type checking still runs on TypeScript 7: `node_modules/.bin/tsc`
-    // resolves to `@typescript/native`, so `npm run check` and
-    // `npm run typecheck` get the ~10x faster native compiler. The
-    // `typescript` package is still on 6: typescript-eslint, which needed the
-    // JavaScript compiler API that TypeScript 7 does not expose, was replaced
-    // by oxlint, so moving it to 7 is a pending follow-up.
-    useTypeScriptCli: false,
     // Rust React Compiler for Turbopack: replaces the Babel plugin, so
     // `babel-plugin-react-compiler` is not needed. Experimental in 16.4 and it
     // changes production output.
