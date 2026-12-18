@@ -1,23 +1,20 @@
-// Instalador silencioso para Husky
-// Evita errores en CI/prod y ejecuta la instalación localmente
-if (process.env.NODE_ENV === 'production' || process.env.CI === 'true') {
-  // No instalar hooks en CI o producción
-  process.exit(0);
-}
+// Installs the Husky Git hooks for local development.
+// Skipped in CI and production so `npm install` never fails there.
+const isCiOrProduction =
+  process.env.NODE_ENV === 'production' || process.env.CI === 'true';
 
-try {
-  const husky = (await import('husky')).default;
-  // Ejecuta la instalación de hooks (devs locales)
-  // Husky devuelve un mensaje; lo mostramos por información
-  // En caso de error, no fallamos la instalación de dependencias
-  // para evitar bloquear `npm install` si algo raro sucede.
-   
-  console.log(await husky());
-} catch (err) {
-   
-  console.warn(
-    'Husky install skipped or failed silently:',
-    err?.message || err
-  );
-  process.exit(0);
+if (!isCiOrProduction) {
+  try {
+    const { default: installHooks } = await import('husky');
+    const message = installHooks();
+
+    if (message) {
+      console.log(message);
+    }
+  } catch (error) {
+    console.warn(
+      'Husky install skipped:',
+      error instanceof Error ? error.message : error
+    );
+  }
 }

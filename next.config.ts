@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // Let `next dev` and `next build` surface upgrade reminders for the latest
     // stable release. Set by the agent upgrade flow.
-    agentUpgrade: 'latest',
+    agentUpgrade: false, // 16.5+ writes an AGENTS.md block when enabled; security alerts come from the SessionStart hook
     // Rust React Compiler for Turbopack: replaces the Babel plugin, so
     // `babel-plugin-react-compiler` is not needed. Experimental in 16.4 and it
     // changes production output.

@@ -4,6 +4,6 @@
 
 npm run check
 if [ $? -ne 0 ]; then
-  echo "Error: Push aborted because quality checks failed (ultracite and/or typecheck)."
+  echo "Error: Push aborted because quality checks failed (lint and/or typecheck)."
   exit 1
 fi
