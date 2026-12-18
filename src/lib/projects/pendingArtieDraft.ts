@@ -19,6 +19,12 @@ interface PendingArtieDraft {
   draft: ArtieProjectDraft;
   fallbackMode: ArtieChatMode | null;
   savedAt: number;
+  /**
+   * Creation key of the chat card the draft came from. Claiming under the
+   * card's own key means that card later finds the project instead of
+   * creating it a second time.
+   */
+  key?: string;
 }
 
 const PENDING_STORAGE_KEY = 'artiefy.artie-pending-project';
@@ -39,13 +45,15 @@ const isChatMode = (value: unknown): value is ArtieChatMode =>
 
 export function savePendingArtieDraft(
   draft: ArtieProjectDraft,
-  fallbackMode: ArtieChatMode | null
+  fallbackMode: ArtieChatMode | null,
+  key?: string
 ): void {
   try {
     const pending: PendingArtieDraft = {
       draft,
       fallbackMode,
       savedAt: Date.now(),
+      key,
     };
     window.localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(pending));
   } catch {
@@ -82,6 +90,7 @@ function takePendingArtieDraft(): PendingArtieDraft | null {
         ? parsed.fallbackMode
         : null,
       savedAt: parsed.savedAt,
+      key: typeof parsed.key === 'string' ? parsed.key : undefined,
     };
   } catch {
     return null;
@@ -128,7 +137,7 @@ export async function claimPendingArtieDraft(): Promise<ArtieCreationResult | nu
 
   try {
     const result = await createProjectFromArtie(pending.draft, {
-      key: `artie-pending:${pending.savedAt}`,
+      key: pending.key ?? `artie-pending:${pending.savedAt}`,
       fallbackMode: pending.fallbackMode,
     });
     if (result.status === 'needs_account') restorePendingArtieDraft(pending);

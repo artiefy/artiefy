@@ -197,12 +197,21 @@ const RESIZE_HANDLES: Record<ResizeEdge, { label: string; className: string }> =
     },
   };
 
-interface PanelRect {
-  x: number;
-  y: number;
+interface PanelSize {
   width: number;
   height: number;
 }
+
+interface PanelRect extends PanelSize {
+  x: number;
+  y: number;
+}
+
+/** Floor used until the panel's default size has been measured. */
+const FALLBACK_MIN_SIZE: PanelSize = {
+  width: PANEL_MIN_WIDTH,
+  height: PANEL_MIN_HEIGHT,
+};
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), Math.max(min, max));
@@ -232,37 +241,39 @@ function clampPanelRect(rect: PanelRect): PanelRect {
 /**
  * Applies one drag of one edge. Each axis is clamped before the opposite side
  * is derived, so pulling past the minimum stops the panel instead of sliding
- * it across the screen.
+ * it across the screen. `minSize` is the panel's default size: the learner
+ * can make it bigger and back, never smaller than it opened.
  */
 function resizePanelRect(
   rect: PanelRect,
   edge: ResizeEdge,
   dx: number,
-  dy: number
+  dy: number,
+  minSize: PanelSize
 ): PanelRect {
   let { x, y, width, height } = rect;
 
   if (edge.includes('e')) {
     width = clamp(
       rect.width + dx,
-      PANEL_MIN_WIDTH,
+      minSize.width,
       window.innerWidth - PANEL_MARGIN - rect.x
     );
   } else if (edge.includes('w')) {
     const right = rect.x + rect.width;
-    width = clamp(rect.width - dx, PANEL_MIN_WIDTH, right - PANEL_MARGIN);
+    width = clamp(rect.width - dx, minSize.width, right - PANEL_MARGIN);
     x = right - width;
   }
 
   if (edge.includes('s')) {
     height = clamp(
       rect.height + dy,
-      PANEL_MIN_HEIGHT,
+      minSize.height,
       window.innerHeight - PANEL_MARGIN - rect.y
     );
   } else if (edge.includes('n')) {
     const bottom = rect.y + rect.height;
-    height = clamp(rect.height - dy, PANEL_MIN_HEIGHT, bottom - PANEL_MARGIN);
+    height = clamp(rect.height - dy, minSize.height, bottom - PANEL_MARGIN);
     y = bottom - height;
   }
 
@@ -768,6 +779,11 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     edge: ResizeEdge;
     rect: PanelRect;
   } | null>(null);
+  /**
+   * Size the panel had before the learner first resized it. Resizing never
+   * goes below it; null until measured, and again after the panel re-docks.
+   */
+  const defaultSize = useRef<PanelSize | null>(null);
   /** Mirrors `isAtBottom` for effects that must read it without re-subscribing. */
   const isAtBottomRef = useRef(true);
   /** Timestamp until which scroll events come from a pin, not from the learner. */
@@ -1004,6 +1020,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
     if (hasPanelRect) {
       setPanelRect(null);
+      defaultSize.current = null;
       setIsDetached(false);
       setIsOpen(false);
       return;
@@ -1031,6 +1048,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
     if (isDetached) {
       setPanelRect(null);
+      defaultSize.current = null;
       setIsDetached(false);
       return;
     }
@@ -1044,6 +1062,7 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       window.innerHeight - PANEL_MARGIN * 2
     );
 
+    defaultSize.current = { width, height };
     setPanelRect(
       clampPanelRect({
         width,
@@ -1074,16 +1093,14 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     try {
       pipWindow.resizeTo(
         Math.round(
-          clamp(
-            rect.width + widthDelta,
-            PANEL_MIN_WIDTH,
-            pipWindow.screen.availWidth
-          )
+          // The window opens at PIP_WIDTH x PIP_HEIGHT: it grows from there
+          // and shrinks back, never below the size it opened at.
+          clamp(rect.width + widthDelta, PIP_WIDTH, pipWindow.screen.availWidth)
         ),
         Math.round(
           clamp(
             rect.height + heightDelta,
-            PANEL_MIN_HEIGHT,
+            PIP_HEIGHT,
             pipWindow.screen.availHeight
           )
         )
@@ -1104,6 +1121,9 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
 
     const box = rootRef.current?.getBoundingClientRect();
     if (!box) return null;
+
+    // The CSS-driven box is the default size: it becomes the resize floor.
+    defaultSize.current ??= { width: box.width, height: box.height };
 
     return { x: box.left, y: box.top, width: box.width, height: box.height };
   };
@@ -1183,7 +1203,15 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       return;
     }
 
-    setPanelRect(resizePanelRect(start.rect, start.edge, dx, dy));
+    setPanelRect(
+      resizePanelRect(
+        start.rect,
+        start.edge,
+        dx,
+        dy,
+        defaultSize.current ?? FALLBACK_MIN_SIZE
+      )
+    );
   };
 
   const handleResizeEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -1711,6 +1739,12 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
       };
     }
 
+    // The session expired mid-chat: same as signed out, the draft waits for
+    // the sign-in that "Ir a mi proyecto" leads to.
+    if (next.status === 'needs_account') {
+      savePendingArtieDraft(draft, fallbackMode, key);
+    }
+
     setRunningCreations((prev) => prev.filter((item) => item !== key));
     patchActionState(owner.messageId, owner.index, next);
     // Straight to the new project's page, the chat open beside it, unless
@@ -1968,9 +2002,29 @@ export function AgentChatWidget({ project }: AgentChatWidgetProps) {
     const action = message.actions?.[index];
     if (action?.type !== 'crear_proyecto' || !conversationId) return;
     setChatMode(mode);
+    const draft: ArtieProjectDraft = {
+      ...action.proyecto,
+      modo: mode === 'copilot' ? 'Copiloto' : 'Guiado',
+    };
+
+    // Signed out: the flow still ends on "Ir a mi proyecto". The draft waits
+    // in this browser and is saved, then opened, right after signing in.
+    if (isUserLoaded && !user) {
+      savePendingArtieDraft(
+        draft,
+        mode,
+        creationKeyFor(conversationId, message.id, index)
+      );
+      patchActionState(message.id, index, {
+        type: 'crear_proyecto',
+        status: 'needs_account',
+      });
+      return;
+    }
+
     void runCreateProject(
       { conversationId, messageId: message.id, index },
-      { ...action.proyecto, modo: mode === 'copilot' ? 'Copiloto' : 'Guiado' },
+      draft,
       mode
     );
   };

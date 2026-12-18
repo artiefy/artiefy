@@ -503,6 +503,7 @@ export async function generateProjectFromIdea(
     hasObjectives: objectives.length > 0,
     href: courseId
       ? `/estudiantes/cursos/${courseId}?projectId=${projectId}&view=projects`
-      : `/estudiantes/proyectos/${projectId}`,
+      : // The project's own detail page, the one its cards open everywhere.
+        `/proyectos/${projectId}`,
   });
 }

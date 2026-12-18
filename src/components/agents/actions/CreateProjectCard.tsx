@@ -16,10 +16,9 @@ import type {
   ArtieChatMode,
   ArtieProjectDraft,
 } from '~/lib/agents/artieActions';
-import { savePendingArtieDraft } from '~/lib/projects/pendingArtieDraft';
 import { formatPlanRange } from '~/lib/projects/planDates';
 import { ActionCard } from './ActionCard';
-import { ARTIE_CHAT_MODES, fromDraftMode, toDraftMode } from './artieChatModes';
+import { ARTIE_CHAT_MODES, fromDraftMode } from './artieChatModes';
 import type { ArtieActionState } from './types';
 
 type CreationState = Extract<ArtieActionState, { type: 'crear_proyecto' }>;
@@ -91,10 +90,6 @@ export function CreateProjectCard({
   const [mode, setMode] = useState<ArtieChatMode>(() =>
     fromDraftMode(draft.modo, defaultMode)
   );
-  const draftWithMode: ArtieProjectDraft = {
-    ...draft,
-    modo: toDraftMode(mode),
-  };
   const isDeciding = status === undefined || status === 'improving';
 
   return (
@@ -165,27 +160,50 @@ export function CreateProjectCard({
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
-        ) : !isSignedIn || status === 'needs_account' ? (
+        ) : status === 'needs_account' ? (
+          // Signed out, the flow ends on the same "Ir a mi proyecto" as
+          // everyone else's; the chat already kept the draft, and it is
+          // saved and opened right after signing in.
           <div className="space-y-3">
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Tu proyecto está listo. Crea tu cuenta gratis (estrenas 10 días de
-              Premium) o inicia sesión y queda guardado en tu cuenta
-              automáticamente.
+            <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+              <CircleCheck aria-hidden="true" className="size-4" />
+              ¡Tu proyecto está listo!
             </p>
-            <Link
-              href="/sign-up"
-              onClick={() => savePendingArtieDraft(draftWithMode, mode)}
-              className={`${primaryButtonClass} no-underline`}
-            >
-              Crear cuenta gratis
-            </Link>
-            <Link
-              href="/sign-in"
-              onClick={() => savePendingArtieDraft(draftWithMode, mode)}
-              className="block text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
-            >
-              Ya tengo cuenta
-            </Link>
+            {isSignedIn ? (
+              <button
+                type="button"
+                disabled={createDisabled}
+                onClick={() => onCreate(mode)}
+                className={primaryButtonClass}
+              >
+                Ir a mi proyecto
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </button>
+            ) : (
+              <>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Inicia sesión para guardarlo en tu cuenta y abrirlo.
+                </p>
+                {/* Signed out, `onCreate` only re-saves THIS card's draft
+                    as the pending one (a later plan may have replaced it),
+                    so sign-in claims the project the person confirmed. */}
+                <Link
+                  href="/sign-in"
+                  onClick={() => onCreate(mode)}
+                  className={`${primaryButtonClass} no-underline`}
+                >
+                  Ir a mi proyecto
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+                <Link
+                  href="/sign-up"
+                  onClick={() => onCreate(mode)}
+                  className="block text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  ¿No tienes cuenta? Créala gratis (10 días de Premium)
+                </Link>
+              </>
+            )}
           </div>
         ) : status === 'creating' && isRunning ? (
           <p className="flex items-center gap-2 text-sm text-foreground">
